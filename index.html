@@ -109,7 +109,12 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .unit{position:absolute;width:150px;height:232px;transform:translate(-50%,-100%) scale(calc(var(--k,1)*var(--s,1)));transform-origin:50% 100%;transition:opacity .4s,filter .4s;cursor:pointer}
 .unit .ring{position:absolute;left:50%;bottom:-14px;width:120px;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#000a,#0000);border:2px solid #0000;transition:box-shadow .2s,border-color .2s}
 .unit.p .ring{border-color:#4aa3ff40}.unit.e .ring{border-color:#ff5a5a40}
-.unit .fig{position:absolute;left:0;right:0;bottom:0;height:200px;display:flex;justify-content:center;align-items:flex-end;transition:translate .18s ease-out,filter .2s;pointer-events:none}
+.unit .fig{position:absolute;left:0;right:0;bottom:0;height:200px;display:flex;justify-content:center;align-items:flex-end;transition:filter .2s;pointer-events:none;transform-origin:50% 100%}
+.unit .fig img.pose,.unit .fig img.ghost{position:absolute;max-width:none}
+.unit .fig img.ghost{animation:none;pointer-events:none}
+.unit.flash .fig>*{filter:brightness(2.6) saturate(.35)!important}
+#stage{z-index:1}
+#fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .unit .fig>*{height:100%;width:auto;animation:breathe 3.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 100%;filter:drop-shadow(0 6px 6px #0008)}
 .unit .fig>svg{height:86%}
 @keyframes breathe{50%{transform:scaleY(1.02) scaleX(.995)}}
@@ -131,7 +136,7 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .unit.valid .ring{border-color:#fff;animation:pulse 1s infinite}
 .unit.valid .fig{filter:drop-shadow(0 0 8px #fff8)}
 .unit.invalid{opacity:.5}
-.unit.dead{opacity:.28;filter:grayscale(1)}
+.unit.dead{opacity:.16;filter:grayscale(1);transition:opacity 1.4s 1s}
 .unit.dead .ntag,.unit.dead .ring{display:none}
 .unit.dead .fig>*{animation:none}
 .unit.hit .fig{animation:shake .3s}
@@ -153,19 +158,23 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 #announce.show{opacity:1}
 
 /* bottom action panel */
-#bBottom{display:grid;grid-template-columns:1fr 520px 1fr;gap:12px;padding:12px 16px;background:#0b0e14ee;border-top:2px solid var(--gold2);height:205px}
+#bBottom{display:grid;grid-template-columns:1fr 560px 1fr;gap:12px;padding:12px 16px;background:#0b0e14ee;border-top:2px solid var(--gold2);height:205px}
 #log{overflow:auto;font-size:12px;color:var(--dim);line-height:1.55;background:#0d1016;border-radius:8px;padding:8px 10px;border:1px solid var(--line)}
 #log .p{color:#9fc6ef}#log .e{color:#ef9f9f}#log .c{color:var(--gold)}
-#moves{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
-#moves .waiting{grid-column:1/3;grid-row:1/3;display:grid;place-items:center;color:var(--dim);font-style:italic;background:#0d1016;border-radius:8px;border:1px solid var(--line)}
-.move{border-radius:10px;border:2px solid #0006;padding:8px 12px;text-align:left;color:#fff;position:relative;text-shadow:0 1px 2px #0009;display:flex;flex-direction:column;justify-content:center;transition:transform .1s}
+#moves{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:stretch}
+#moves .waiting{grid-column:1/5;display:grid;place-items:center;color:var(--dim);font-style:italic;background:#0d1016;border-radius:8px;border:1px solid var(--line)}
+.move{border-radius:12px;border:2px solid #0006;padding:8px 6px 7px;text-align:center;color:#fff;position:relative;text-shadow:0 1px 2px #0009;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;transition:transform .1s;overflow:hidden}
+.move .ico{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 35% 30%,#ffffff55,#0000 60%),#0005;border:2px solid #fff6;box-shadow:inset 0 -6px 12px #0006,0 2px 6px #0008;margin-top:4px}
+.move.ult .ico{border-color:#ffd77a;box-shadow:inset 0 -6px 12px #0006,0 0 14px #ffc94d99}
+.move .key{position:absolute;top:5px;left:7px;font-size:10px;opacity:.7}
+.move .pips{display:flex;gap:2px;justify-content:center}.move .pips i{width:7px;height:7px;border-radius:50%;background:#ffd77a;box-shadow:0 0 4px #ffc94d}.move .pips i.off{background:#0007;box-shadow:none;border:1px solid #ffd77a88}
 .move:hover:not(:disabled){transform:translateY(-2px);border-color:#fff}
 .move.picked{border-color:#fff;box-shadow:0 0 12px #fff8}
 .move:disabled{filter:grayscale(.85) brightness(.6);cursor:not-allowed}
-.move .mn{font-size:15px;font-weight:bold}
-.move .mm{font-size:11px;opacity:.92;margin-top:2px}
-.move .kind{position:absolute;top:6px;right:9px;font-size:10px;letter-spacing:.1em;opacity:.85}
-.move .cd{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:bold;background:#0007;border-radius:8px}
+.move .mn{font-size:13px;font-weight:bold;line-height:1.15}
+.move .mm{font-size:10px;opacity:.9;line-height:1.2}
+.move .kind{position:absolute;top:5px;right:7px;font-size:9px;letter-spacing:.08em;opacity:.85}
+.move .cd{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:bold;background:#000a;border-radius:10px;color:#fff}
 #detail{background:#0d1016;border-radius:8px;border:1px solid var(--line);padding:10px 12px;font-size:12px;color:var(--dim);line-height:1.5;overflow:auto}
 #detail h3{margin:0 0 4px;color:var(--ink);font-size:15px}
 #detail .hint{color:var(--gold);margin-top:6px}
@@ -314,10 +323,10 @@ const UNITS = {
   golem: { name:"Cinder Golem", title:"Construct", el:"fire", hp:2000, atk:115, def:95, spd:70, enemy:true,
     moves:[ {name:"Slam", kind:"basic", power:1.0, range:"melee", area:"single", combo:"knockdown", desc:""},
             {name:"Magma Burst", kind:"skill", power:1.0, cd:3, range:"ranged", area:"all", status:{type:"burn",turns:2,chance:.5}, desc:""} ] },
-  king:  { name:"The Hollow King", title:"Boss", el:"storm", hp:4200, atk:150, def:80, spd:105, enemy:true, boss:true,
+  king:  { name:"The Hollow King", title:"Boss", el:"storm", hp:3000, atk:132, def:80, spd:105, enemy:true, boss:true,
     moves:[ {name:"Crown Strike", kind:"basic", power:1.0, range:"melee", area:"single", combo:"stagger", desc:""},
             {name:"Storm Decree", kind:"skill", power:1.0, cd:2, range:"ranged", area:"row", combo:"launch", desc:""},
-            {name:"Throne of Ash", kind:"ult", power:1.8, cost:5, range:"ranged", area:"all", status:{type:"stun",turns:1,chance:.3}, desc:""} ],
+            {name:"Throne of Ash", kind:"ult", power:1.45, cost:5, range:"ranged", area:"all", status:{type:"stun",turns:1,chance:.3}, desc:""} ],
     chase:{on:"launch", name:"Kingfall", power:1.0, applies:"knockdown"} },
 };
 
@@ -373,6 +382,7 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
   <div id="field">
     <canvas id="arena"></canvas>
     <div id="stage"></div>
+    <canvas id="fxc"></canvas>
     <div class="energy l" id="enP"></div><div class="energy r" id="enE"></div>
     <div id="comboBanner"></div>
     <div id="announce"></div>
@@ -387,6 +397,7 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
 <div id="acct" class="hidden"><div class="box"><button class="x" id="aClose" aria-label="Close">✕</button><div id="aBody"></div></div></div>
 <div id="overlay" class="hidden"><div class="box" id="ovBox"></div></div>
 
+<script src="art/torch.js"></script>
 <script>
 /* ======================= SAVE / STATE ======================= */
 const SAVE_KEY = "squadbattler_save_v1";
@@ -645,7 +656,8 @@ function startBattle(i){
   $("battle").classList.remove("hidden");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
-  buildField(); updAll(); setBtns();
+  ANIMS.clear(); FX.parts.length=FX.projs.length=FX.rings.length=FX.streaks.length=0; FX.stop=FX.shake=FX.flash=FX.dim=FX.dimT=0;
+  buildField(); updAll(); setBtns(); ensureLoop();
   log(`Battle begins: ${ms.name}`,"c");
   runBattle();
 }
@@ -655,6 +667,7 @@ const FORM={x:[40,29,18], y:[59,72,86], s:[.8,.9,1], skew:[3.5,0,-3.5]};
 const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
   const d=u.d;
+  if(spriteOf(u)) return `<img class="pose" alt="">`;
   if(d.stand) return `<img src="${d.stand}" alt="">`;
   const c=EL[u.el].color, g="g"+u.uid, eye=u.side==="e"?"#ff4a3a":"#bfe8ff";
   const grad=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14161d"/></linearGradient></defs>`;
@@ -679,7 +692,8 @@ function buildField(){
     let x=FORM.x[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
     const sc=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
     const el=document.createElement("div"); el.className="unit "+u.side; el.id=u.uid;
-    el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${10+u.row*4+(u.side==="p"?u.col:2-u.col)}`;
+    u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
+    el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${u.z}`;
     el.innerHTML=`<div class="ring"></div><div class="fig" style="--d:-${(Math.random()*3).toFixed(2)}s">${figureHTML(u)}</div>`+
       `<div class="ntag"><div class="uname">${u.name} <span class="lv">${EL[u.el].icon}${u.lvl}</span></div><div class="hp"><i></i><s></s></div><div class="hptext"></div></div><div class="sts"></div>`;
     el.onclick=()=>clickUnit(u);
@@ -691,7 +705,8 @@ function buildField(){
 function layoutStage(){
   const f=$("field"); if(!f.clientHeight) return;
   $("stage").style.setProperty("--k",(f.clientHeight/620).toFixed(3));
-  drawArena();
+  drawArena(); sizeFX();
+  if(B) B.units.forEach(u=>{ placeUnit(u); if(spriteOf(u)){ const n=u.poseName||idlePose(u); u.poseName=null; setPose(u,n); } });
 }
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 function drawArena(){
@@ -743,6 +758,228 @@ function drawArena(){
   const vg=x.createRadialGradient(W/2,H*.55,H*.3,W/2,H*.55,W*.75); vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.7)");
   x.fillStyle=vg; x.fillRect(0,0,W,H);
 }
+/* ==================================================================
+   FIELD ANIMATION — every attack plays on the arena.
+   Fighters with drawings (SPRITES[d.rig]) swap between their poses;
+   everyone else moves with the generic actions below.
+   Channels are authored like the rig: drawing pixels, forward = -x.
+================================================================== */
+const ease2=t=>t*t*(3-2*t);
+function kf2(u,keys){ if(u<=keys[0][0]) return keys[0][1];
+  for(let i=1;i<keys.length;i++){ if(u<=keys[i][0]){ const [u0,v0]=keys[i-1],[u1,v1]=keys[i]; return v0+(v1-v0)*ease2((u-u0)/(u1-u0)); } }
+  return keys[keys.length-1][1]; }
+const GEN_ACTS={
+  melee:{dur:.95, ch:{move:[[0,0],[.14,0],[.38,1],[.66,1],[.92,0]], dx:[[0,0],[.14,40],[.36,0],[.42,-50],[.56,0]],
+    dy:[[0,0],[.16,-50],[.34,0]], sq:[[0,0],[.12,-.07],[.36,.05],[.42,-.07],[.5,0]], rot:[[0,0],[.36,-.08],[.44,.14],[.62,0]]}, ev:[[.42,"impact"]]},
+  ranged:{dur:.9, ch:{dx:[[0,0],[.26,50],[.34,-60],[.62,0]], sq:[[0,0],[.26,-.08],[.34,.07],[.5,0]], rot:[[0,0],[.26,.07],[.34,-.09],[.62,0]]}, ev:[[.34,"fire"]]},
+  cast:{dur:.85, ch:{dy:[[0,0],[.3,-70],[.62,0]], sq:[[0,0],[.25,-.09],[.36,.07],[.6,0]]}, ev:[[.36,"support"]]},
+  charge:{dur:.75, ch:{sq:[[0,0],[.65,-.11],[.8,.06],[1,0]], dy:[[0,0],[.65,22],[.8,-30],[1,0]]}, ev:[[.05,"charge"]]},
+  hit:{dur:.5, ch:{dx:[[0,0],[.14,60],[.55,20],[1,0]], rot:[[0,0],[.14,.09],[.55,.02],[1,0]], sq:[[0,0],[.14,-.06],[.4,0]]}},
+  heavyhit:{dur:.9, ch:{dx:[[0,0],[.12,120],[.55,80],[1,0]], rot:[[0,0],[.12,.14],[.5,.04],[1,0]], sq:[[0,0],[.12,-.1],[.25,.04],[.4,0]]}},
+  ko:{dur:.8, hold:true, ch:{dx:[[0,0],[.2,90],[1,110]], rot:[[0,0],[.5,1.35],[1,1.35]], dy:[[0,0],[.5,30],[1,30]]}},
+  win:{dur:1, hold:true, ch:{dy:[[0,0],[.15,10],[.3,-55],[.45,0]], sq:[[0,0],[.15,-.08],[.3,.06],[.45,0]]}},
+};
+/* actions for fighters with pose drawings (same pose names as the rig) */
+const RIG_ACTS={
+  punch:{ dur:1.5, poses:[[0,"base"],[.04,"run"],[.27,"windup"],[.39,"smearP"],[.41,"strike"],[.55,"smearU"],[.57,"upper"],[.70,"recover"],[.86,"settle"],[.96,"base"]], ch:{
+      move:[[0,0],[.04,0],[.27,1],[.72,1],[.9,0],[1,0]], dx:[[0,0],[.27,0],[.38,18],[.40,-14],[.5,0]],
+      dy:[[0,0],[.04,6],[.1,-22],[.22,-10],[.27,0],[.55,0],[.6,-50],[.7,0],[.82,-14],[.9,0]],
+      sq:[[0,0],[.03,-.06],[.08,.04],[.27,-.03],[.38,-.07],[.41,.06],[.47,0],[.55,-.05],[.58,.06],[.65,0]],
+      rot:[[0,0],[.1,-.05],[.24,-.03],[.38,.04],[.41,-.05],[.53,0],[.58,-.04],[.74,0]] }, ev:[[.412,"impact"],[.572,"chase"]] },
+  burst:{ dur:1.25, poses:[[0,"base"],[.06,"cast"],[.42,"blast"],[.66,"recover"],[.88,"base"]], ch:{
+      sq:[[0,0],[.06,-.05],[.38,-.09],[.42,.07],[.5,0]], dx:[[0,0],[.06,6],[.4,20],[.42,-28],[.7,-12],[1,0]],
+      rot:[[0,0],[.38,.05],[.43,-.06],[.75,-.03],[1,0]] }, ev:[[.425,"fire"]] },
+  guard:{ dur:1.0, poses:[[0,"base"],[.12,"guard"],[.86,"base"]], ch:{ sq:[[0,0],[.25,-.07],[.5,.02],[1,0]], dy:[[0,0],[.25,8],[.6,4],[1,0]] }, ev:[[.3,"support"]] },
+  ult:{ dur:1.6, poses:[[0,"base"],[.04,"charge"],[.3,"jump"],[.42,"beam"],[.8,"settle"],[.94,"base"]], ch:{
+      sq:[[0,0],[.26,-.12],[.32,.1],[.43,-.1],[.5,0]], dy:[[0,0],[.26,14],[.33,-150],[.4,-70],[.43,0]] }, ev:[[.06,"charge"],[.5,"fire"]] },
+  chase:{ dur:1.0, poses:[[0,"run"],[.3,"smearU"],[.33,"upper"],[.6,"recover"],[.85,"base"]], ch:{
+      move:[[0,0],[.3,1],[.62,1],[.92,0]], dy:[[0,0],[.33,0],[.42,-50],[.6,0]], sq:[[0,0],[.3,-.05],[.34,.07],[.45,0]] }, ev:[[.35,"impact"]] },
+  hit:{ dur:.55, poses:[[0,"flinch"],[.7,"base"]], ch:GEN_ACTS.hit.ch },
+  heavyhit:{ dur:1.0, poses:[[0,"kneelR"],[.8,"base"]], ch:GEN_ACTS.heavyhit.ch },
+  ko:{ dur:.8, hold:true, poses:[[0,"kneelR"]], ch:{dx:[[0,0],[.2,70],[1,80]], sq:[[0,0],[.2,-.1],[.35,.03],[.5,0]]} },
+  win:{ dur:1.2, hold:true, poses:[[0,"base"],[.15,"victory"]], ch:GEN_ACTS.win.ch },
+};
+const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
+const spriteOf=u=>u.d.rig&&window.SPRITES&&SPRITES[u.d.rig];
+
+/* ---- geometry: field pixels ---- */
+function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeight}; }
+function placeUnit(u){
+  const {W,H}=fieldSize(), k=H/620;
+  let x=FORM.x[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
+  const s=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
+  u.home={x:x/100*W, y:FORM.y[u.row]/100*H, S:k*s}; u.dir=u.side==="p"?1:-1;
+  u.off=u.off||{x:0,y:0};
+}
+const drawK=u=>{ const sp=spriteOf(u); return 200/(sp?sp.ref:1100)*u.home.S; };   // drawing px -> field px
+function feet(u){ return [u.home.x+u.off.x, u.home.y+u.off.y]; }
+function anchorPt(u,name){
+  const sp=spriteOf(u), [fx,fy]=feet(u);
+  if(sp){ const p=sp.poses[u.poseName||"base"]||sp.poses.base, a=p.an[name]||p.an.chest, K=drawK(u)*p.scale, fl=u.dir*(p.facing||1);
+    return [fx+(a[0]-p.pivot[0])*K*fl, fy+(a[1]-p.pivot[1])*K]; }
+  const S=u.home.S, cy=fy-118*S;
+  if(name==="fist") return [fx+u.dir*42*S, cy+8*S];
+  if(name==="head") return [fx, fy-170*S];
+  return [fx, cy];
+}
+/* ---- poses on the field ---- */
+function setPose(u,name){
+  const sp=spriteOf(u); if(!sp) return;
+  if(!sp.poses[name]) name="base";
+  const el=$(u.uid); if(!el) return; const img=el.querySelector(".fig img.pose"); if(!img) return;
+  if(u.poseName===name && img.dataset.k===String(u.home.S)) return;
+  const attacking=u._anim && !/hit|ko|win/.test(u._anim.name) && !/base|recover|settle/.test(name);
+  if(u.poseName && u.poseName!==name && attacking) ghost(u,img);
+  const p=sp.poses[name], K=200/sp.ref*p.scale, fl=u.dir*(p.facing||1);
+  img.src=p.src; img.style.width=p.w*K+"px"; img.style.height=p.h*K+"px";
+  img.style.left=(75-p.pivot[0]*K)+"px"; img.style.top=(200-p.pivot[1]*K)+"px";
+  img.style.transformOrigin=`${p.pivot[0]*K}px ${p.pivot[1]*K}px`; img.style.scale=fl<0?"-1 1":"1 1";
+  img.dataset.k=String(u.home.S);
+  if(u.poseName && u.poseName!==name){ u.popT=0; u.popAmt=attacking?.07:.045; }
+  u.poseName=name;
+}
+function ghost(u,img){
+  const g=img.cloneNode(); g.className="ghost"; g.style.filter=`brightness(1.6) sepia(1) saturate(5) hue-rotate(${u.side==="p"?-20:220}deg)`;
+  img.parentNode.insertBefore(g,img); g.animate([{opacity:.55},{opacity:0}],{duration:240/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
+}
+const idlePose=u=> !u.alive ? "kneelR" : (u.hp/u.maxhp<.35 ? "hurt" : "base");
+
+/* ---- one clock for every animation; freezes briefly on hits ---- */
+const ANIMS=new Set(); let fieldRAF=0, fieldLast=0;
+function ensureLoop(){ if(!fieldRAF){ fieldLast=performance.now(); fieldRAF=requestAnimationFrame(fieldLoop); } }
+function fieldLoop(now){
+  const dt=Math.min(.05,(now-fieldLast)/1000); fieldLast=now; const sp=B?B.speed:1;
+  if(FX.stop>0) FX.stop-=dt; else for(const a of [...ANIMS]) stepAnim(a,dt*sp);
+  for(const u of (B?B.units:[])) if(u.popT!=null && u.popT<.6 && !u._anim){ u.popT+=dt*sp; applyXf(u,0,0,0,0); }
+  stepFX(dt*sp); drawFX();
+  fieldRAF = $("battle").classList.contains("hidden") ? 0 : requestAnimationFrame(fieldLoop);
+}
+function playAnim(u,name,ctx={}){
+  const A=(spriteOf(u)&&RIG_ACTS[name])||GEN_ACTS[name]||GEN_ACTS.melee;
+  if(u._anim) endAnim(u._anim,true);
+  return new Promise(res=>{ const a={u,name,A,t:0,fired:new Set(),ctx,res,pend:0}; u._anim=a; ANIMS.add(a);
+    const el=$(u.uid); if(el && !/hit|ko/.test(name)) el.style.zIndex=90; ensureLoop(); });
+}
+function stepAnim(a,dt){
+  const {u,A}=a, prev=a.t/A.dur; a.t+=dt; const k=Math.min(1,a.t/A.dur);
+  for(const [eu,ev] of (A.ev||[])) if(prev<eu && k>=eu && !a.fired.has(eu)){ a.fired.add(eu); a.ctx.on && a.ctx.on(ev,a); }
+  if(A.poses){ let n=A.poses[0][1]; for(const [pu,nm] of A.poses) if(k>=pu) n=nm; if(n==="base") n=idlePose(u); setPose(u,n); }
+  const ch=A.ch||{}, v=n=>ch[n]?kf2(k,ch[n]):0, K=drawK(u);
+  const mv=v("move"), spot=a.ctx.spot||{x:0,y:0};
+  u.popT=(u.popT??9)+dt;
+  applyXf(u, spot.x*mv - v("dx")*u.dir*K, spot.y*mv + v("dy")*K, -v("rot")*u.dir, v("sq"));
+  if(k>=1 && a.pend<=0) endAnim(a);
+}
+function applyXf(u,ox,oy,rot,sq){
+  const el=$(u.uid); if(!el) return; const fig=el.querySelector(".fig");
+  if(u.popT!=null && u.popT<.6) sq+=(u.popAmt||.05)*Math.exp(-u.popT*13)*Math.cos(u.popT*30);
+  u.off.x=ox; u.off.y=oy;
+  el.style.translate=`${ox}px ${oy}px`;
+  fig.style.rotate=`${rot}rad`; fig.style.scale=`${1-sq*.6} ${1+sq}`;
+}
+function endAnim(a,interrupted){
+  if(!ANIMS.has(a)) return; ANIMS.delete(a); const u=a.u; if(u._anim===a) u._anim=null;
+  const el=$(u.uid);
+  if(!a.A.hold){ applyXf(u,0,0,0,0); setPose(u,idlePose(u)); }
+  if(el) el.style.zIndex=u.z;
+  a.res();
+}
+
+/* ---- effects layer: particles, projectiles, rings, streaks, flash, shake ---- */
+const FX={parts:[],projs:[],rings:[],streaks:[],flash:0,flashCol:"255,255,255",shake:0,stop:0,dim:0,dimT:0,spr:{}};
+function glowSprite(col){ if(FX.spr[col]) return FX.spr[col];
+  const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(.25,`rgba(${col},.9)`); g.addColorStop(.6,`rgba(${col},.35)`); g.addColorStop(1,`rgba(${col},0)`);
+  x.fillStyle=g; x.fillRect(0,0,64,64); return FX.spr[col]=c; }
+function sparks(x,y,col,n,o={}){ for(let i=0;i<n;i++){ const a=(o.angle??-Math.PI/2)+(Math.random()-.5)*(o.spread??6.3), sp=(o.speed??260)*(.4+Math.random()*.8);
+  FX.parts.push({x:x+(Math.random()-.5)*(o.jit??10),y:y+(Math.random()-.5)*(o.jit??10),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:(o.life??.5)*(.6+Math.random()*.7),size:(o.size??16)*(.6+Math.random()*.8),grav:o.grav??260,col}); } }
+function ring(x,y,col,r,heavy){ FX.rings.push({x,y,col,r,life:0,max:heavy?.5:.32,w:heavy?10:6}); }
+function streakBurst(x,y,r,col){ for(let i=0;i<12;i++){ const a=Math.random()*6.283; FX.streaks.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,a,len:r*(.6+Math.random()*.7),w:2+Math.random()*4,life:0,max:.16,col}); } }
+function shakeField(m){ FX.shake=Math.max(FX.shake,m); }
+function projectile(from,to,col,size,onArrive,dur=.32){ FX.projs.push({sx:from[0],sy:from[1],tx:to[0],ty:to[1],x:from[0],y:from[1],t:0,dur,col,size,onArrive}); }
+function stepFX(dt){
+  if(FX.stop>0) dt*=.15;
+  for(let i=FX.parts.length-1;i>=0;i--){ const p=FX.parts[i]; p.life+=dt; if(p.life>=p.max){ FX.parts.splice(i,1); continue; } p.vy+=p.grav*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.97; }
+  for(let i=FX.projs.length-1;i>=0;i--){ const p=FX.projs[i]; p.t+=dt/p.dur; const u=Math.min(1,p.t);
+    p.x=p.sx+(p.tx-p.sx)*u; p.y=p.sy+(p.ty-p.sy)*u-Math.sin(u*Math.PI)*30;
+    sparks(p.x,p.y,p.col,2,{speed:40,life:.3,size:p.size*.7,grav:0,jit:p.size*.4});
+    if(u>=1){ FX.projs.splice(i,1); p.onArrive&&p.onArrive(); } }
+  for(let i=FX.rings.length-1;i>=0;i--){ const r=FX.rings[i]; r.life+=dt; if(r.life>=r.max) FX.rings.splice(i,1); }
+  for(let i=FX.streaks.length-1;i>=0;i--){ const s=FX.streaks[i]; s.life+=dt; if(s.life>=s.max) FX.streaks.splice(i,1); }
+  FX.flash=Math.max(0,FX.flash-dt*3.5); FX.shake=Math.max(0,FX.shake-dt*60); FX.dim+=(FX.dimT-FX.dim)*Math.min(1,dt*6);
+}
+function drawFX(){
+  const c=$("fxc"); if(!c) return; const x=c.getContext("2d"), {W,H}=fieldSize(), dpr=c.width/Math.max(1,W);
+  x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  const sx=(Math.random()-.5)*FX.shake, sy=(Math.random()-.5)*FX.shake;
+  $("stage").style.translate=`${sx}px ${sy}px`; x.translate(sx,sy);
+  if(FX.dim>.01){ x.fillStyle=`rgba(5,3,10,${FX.dim})`; x.fillRect(-20,-20,W+40,H+40); }
+  x.globalCompositeOperation="lighter";
+  for(const r of FX.rings){ const k=r.life/r.max; x.strokeStyle=`rgba(${r.col},${1-k})`; x.lineWidth=r.w*(1-k*.7);
+    x.beginPath(); x.ellipse(r.x,r.y,r.r*(.3+k),r.r*(.3+k)*.45,0,0,7); x.stroke(); }
+  for(const s of FX.streaks){ const k=s.life/s.max, L=s.len*(.6+k*.6), x0=s.x+Math.cos(s.a)*L*k*.5, y0=s.y+Math.sin(s.a)*L*k*.5;
+    x.strokeStyle=`rgba(${s.col},${.9*(1-k)})`; x.lineWidth=s.w*(1-k*.6); x.lineCap="round"; x.beginPath(); x.moveTo(x0,y0); x.lineTo(x0+Math.cos(s.a)*L,y0+Math.sin(s.a)*L); x.stroke(); }
+  for(const p of FX.parts){ const k=p.life/p.max, s=p.size*(1-k*.5); x.globalAlpha=1-k; x.drawImage(glowSprite(p.col),p.x-s,p.y-s,s*2,s*2); }
+  for(const p of FX.projs){ const s=p.size*1.6; x.globalAlpha=1; x.drawImage(glowSprite(p.col),p.x-s,p.y-s,s*2,s*2); }
+  x.globalAlpha=1; x.globalCompositeOperation="source-over";
+  if(FX.flash>0){ x.fillStyle=`rgba(${FX.flashCol},${FX.flash*.5})`; x.fillRect(-20,-20,W+40,H+40); }
+}
+function sizeFX(){ const c=$("fxc"), {W,H}=fieldSize(), dpr=Math.min(2,devicePixelRatio||1); c.width=W*dpr; c.height=H*dpr; }
+
+/* ---- what each move looks like ---- */
+function animOf(u,m){
+  if(spriteOf(u) && m.anim && RIG_ACTS[m.anim]) return m.anim;
+  if(isSupport(m)) return "cast";
+  return m.range==="melee" ? "melee" : "ranged";
+}
+function spotFor(u,t){
+  if(!t || t===u || t.side===u.side) return {x:0,y:0};
+  const gap=(70*t.home.S+55*u.home.S);
+  return {x:(t.home.x-u.dir*gap)-u.home.x, y:t.home.y-u.home.y+2};
+}
+/* hits: {on(i,frac,final,heavy)}  — i = index into targets */
+async function animateMove(u,m,t,targets,rolls,cb){
+  const name=animOf(u,m), heavy=m.kind==="ult", col=(ELFX[u.el]||ELFX.fire);
+  const foes=targets.map((x,i)=>i).filter(i=>rolls[i]);
+  const primary=targets.includes(t)&&t.side!==u.side?t:(foes.length?targets[foes[0]]:null);
+  const A=(spriteOf(u)&&RIG_ACTS[name])||GEN_ACTS[name];
+  const multi=(A.ev||[]).filter(e=>e[1]==="impact"||e[1]==="chase").length>1;
+  if(heavy && !spriteOf(u)) await playAnim(u,"charge",{on:()=>{ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.45; sparks(cx,cy,col[0],50,{speed:300,grav:0,size:22}); ring(cx,u.home.y,col[0],140*u.home.S,true); }});
+  const strike=(frac,final)=>{
+    for(const i of foes){ const x=targets[i]; const [hx,hy]=anchorPt(x,"chest");
+      sparks(hx,hy,col[0],heavy?46:28,{speed:heavy?420:320,size:heavy?24:18,grav:200}); sparks(hx,hy,col[1],10,{speed:180,size:12,grav:0});
+      ring(hx,x.home.y,col[0],(heavy?170:110)*x.home.S,heavy); streakBurst(hx,hy,(heavy?160:110)*x.home.S,col[1]);
+      cb.on(i,frac,final,heavy); }
+    FX.stop=Math.max(FX.stop, heavy?.16:.08); shakeField(heavy?20:9); if(heavy){ FX.flash=.7; FX.flashCol=col[1]; }
+  };
+  await playAnim(u,name,{ spot: name==="melee"||name==="punch"||name==="chase" ? spotFor(u,primary) : null,
+    on:(ev,a)=>{
+      if(ev==="impact") strike(multi?.67:1, !multi);
+      else if(ev==="chase") strike(1,true);
+      else if(ev==="fire"){
+        const from=anchorPt(u,"fist");
+        if(!foes.length) return;
+        for(const i of foes){ const x=targets[i]; a.pend++;
+          projectile(from,anchorPt(x,"chest"),col[0],heavy?26:18,()=>{ const [hx,hy]=anchorPt(x,"chest");
+            sparks(hx,hy,col[0],heavy?46:30,{speed:heavy?420:300,size:heavy?24:18}); ring(hx,x.home.y,col[0],(heavy?170:110)*x.home.S,heavy);
+            streakBurst(hx,hy,110*x.home.S,col[1]); cb.on(i,1,true,heavy); FX.stop=Math.max(FX.stop,heavy?.14:.07); shakeField(heavy?18:8);
+            if(heavy){ FX.flash=.6; FX.flashCol=col[1]; }
+            if(--a.pend<=0 && a.t>=a.A.dur) endAnim(a); }, heavy?.38:.3); }
+      }
+      else if(ev==="support"){
+        for(const x of targets){ const [cx,cy]=anchorPt(x,"chest"); const sc=m.heal?["120,255,160","220,255,230"]:["140,200,255","230,245,255"];
+          sparks(cx,cy+40*x.home.S,sc[0],30,{angle:-Math.PI/2,spread:1.2,speed:180,grav:-120,size:16,jit:70*x.home.S}); ring(cx,x.home.y,sc[0],110*x.home.S); }
+        cb.support();
+      }
+    }});
+  FX.dimT=0;
+}
+function hitReact(att,x,heavy){
+  const el=$(x.uid); if(el){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),140/(B?B.speed:1)); }
+  if(x.alive) playAnim(x, heavy?"heavyhit":"hit");
+}
+function koAnim(u){ const el=$(u.uid); if(!el) return; playAnim(u,"ko"); }
+
 function updUnit(u){
   const el=$(u.uid); if(!el) return;
   const pct=u.hp/u.maxhp*100;
@@ -753,6 +990,7 @@ function updUnit(u){
   el.querySelector(".sts").innerHTML=Object.entries(u.st).map(([k,v])=>`<span title="${k} ${v}">${icons[k]}${v}</span>`).join("");
   let cb=el.querySelector(".combo");
   if(u.combo){ if(!cb){cb=document.createElement("div");cb.className="combo";el.appendChild(cb);} cb.textContent=WORLD.comboStates[u.combo]; } else if(cb) cb.remove();
+  if(!u.alive && !u._ko){ u._ko=true; koAnim(u); }
   el.classList.toggle("dead",!u.alive);
   el.classList.toggle("active",B.cur===u);
 }
@@ -772,6 +1010,7 @@ async function runBattle(){
     B.units.forEach(u=>u.acted=false);
     B.order = B.units.filter(u=>u.alive).sort((a,b)=>b.spd-a.spd || (a.side==="p"?-1:1));
     log(`— Round ${B.round} —`,"c");
+    if(B.round===7) log("The arena grows restless: damage rises every round from now on.","c");
     for(const u of me.order){
       if(me.over || B!==me) return;
       if(!u.alive) continue;
@@ -807,7 +1046,8 @@ function hurt(t,d){
 }
 function calc(a,t,power){
   const eff=effMult(a.el,t.el);
-  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff;
+  const rage=B&&B.round>6 ? 1+0.15*(B.round-6) : 1;   // sudden death: fights can't stall forever
+  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage;
   const crit=Math.random()<0.1; if(crit) d*=1.5;
   return {d:Math.max(1,Math.round(d)),eff,crit};
 }
@@ -826,7 +1066,7 @@ function cineInit(){
 }
 addEventListener("message",e=>{ const m=e.data||{}; if(m.evt==="ready") CINE.ready=true; if(m.evt==="done"&&m.id===CINE.id) cineEnd(); });
 function cineEnd(){ if(!CINE.res) return; const r=CINE.res; CINE.res=null; CINE.el.classList.remove("show"); setTimeout(r,180); }
-const cineCan=(u,m)=>CINE.on && CINE.ready && u.d.rig && m.anim;
+const cineCan=(u,m)=>CINE.on && CINE.ready && u.d.rig && m.anim && m.kind==="ult";
 function cinematic(u,m,t,targets,rolls){
   let i=targets.findIndex(x=>x===t && x.side!==u.side); if(i<0) i=targets.findIndex(x=>x.side!==u.side);
   const tg=i>=0?targets[i]:null, r=i>=0?rolls[i]:null;
@@ -845,31 +1085,38 @@ function cinematic(u,m,t,targets,rolls){
 async function perform(u,m,t){
   B.energy[u.side]-= (m.cost||0);
   if(m.cd) u.cds[m.name]=m.cd+1;   // +1 because endTurn ticks immediately
-  const ult=m.kind==="ult";
+  const ult=m.kind==="ult", cine=cineCan(u,m);
   log(`<b>${u.name}</b> uses ${ult?"★ ":""}${m.name}${t&&t!==u&&needsTarget(m)?" on "+t.name:""}.`, u.side);
-  if(ult) await announce(`★ ${u.name} — ${m.name} ★`);
+  if(ult && !cine) await announce(`★ ${u.name} — ${m.name} ★`);
   updAll();
   const targets=areaTargets(u,m,t).filter(x=>x&&x.alive);
   const rolls=targets.map(x=> x.side!==u.side && m.power ? calc(u,x,m.power) : null);
-  if(cineCan(u,m)) await cinematic(u,m,t,targets,rolls); else await lunge(u);
-  if(B.over) return;
-  let eff=1;
-  for(const [i,x] of targets.entries()){
-    if(x.side!==u.side && m.power){
-      const r=rolls[i]; hurt(x,r.d); hitFx(x); if(r.eff>1) eff=1.5; else if(r.eff<1 && eff===1) eff=0.75;
-      float(x,(r.crit?"CRIT ":"")+r.d, r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":"");
-      if(!x.alive) log(`${x.name} is defeated!`,"c");
-      else {
-        if(m.combo){ x.combo=m.combo; }
-        if(m.status && Math.random()<m.status.chance){ x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); float(x,m.status.type.toUpperCase(),"note"); }
-      }
+  let eff=1; const dealt=new Map();
+  const onHit=(i,frac,final,heavy)=>{
+    const x=targets[i], r=rolls[i]; if(!r||!x.alive) return;
+    const done=dealt.get(x)||0, part=final ? r.d-done : Math.round(r.d*frac); if(part<=0) return;
+    dealt.set(x,done+part); hurt(x,part); hitReact(u,x,heavy);
+    if(r.eff>1) eff=1.5; else if(r.eff<1 && eff===1) eff=0.75;
+    float(x,(r.crit&&!done?"CRIT ":"")+part, r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":"");
+    if(!x.alive) log(`${x.name} is defeated!`,"c");
+    else if(final){
+      if(m.combo) x.combo=m.combo;
+      if(m.status && Math.random()<m.status.chance){ x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); float(x,m.status.type.toUpperCase(),"note"); }
     }
-  }
-  if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ const h=Math.round(u.atk*m.heal*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
-  if(m.shield){ for(const a of targets){ const s=Math.round(u.atk*m.shield); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
+    updUnit(x);
+  };
+  let supported=false;
+  const onSupport=()=>{ if(supported) return; supported=true;
+    if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ const h=Math.round(u.atk*m.heal*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
+    if(m.shield){ for(const a of targets){ const s=Math.round(u.atk*m.shield); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
+    updAll(); };
+  if(cine){ await cinematic(u,m,t,targets,rolls); if(B.over) return; targets.forEach((x,i)=>onHit(i,1,true,true)); await wait(450); }
+  else { await animateMove(u,m,t,targets,rolls,{on:onHit,support:onSupport}); if(B.over) return; }
+  targets.forEach((x,i)=>{ if(rolls[i] && x.alive && (dealt.get(x)||0)<rolls[i].d) onHit(i,1,true,ult); });
+  if(m.heal||m.shield) onSupport();
   updAll();
   if(eff>1) log("It's super effective!","c"); else if(eff<1) log("It's not very effective…");
-  await wait(550);
+  await wait(320);
   await chain(u);
 }
 async function chain(attacker){
@@ -890,13 +1137,14 @@ async function chain(attacker){
     tg.combo=null;
     B.cur=al; updAll();
     log(`↳ ${al.name} chases with ${ch.name}!`,"c");
-    await lunge(al);
-    const r=calc(al,tg,ch.power); hurt(tg,r.d); hitFx(tg);
-    float(tg,(r.crit?"CRIT ":"")+r.d, r.crit?"crit":r.eff>1?"eff":"");
-    if(!tg.alive) log(`${tg.name} is defeated!`,"c");
-    else if(ch.applies) tg.combo=ch.applies;
-    updAll();
-    await wait(600);
+    const r=calc(al,tg,ch.power); let landed=false;
+    const land=()=>{ if(landed) return; landed=true; hurt(tg,r.d); hitReact(al,tg,false);
+      float(tg,(r.crit?"CRIT ":"")+r.d, r.crit?"crit":r.eff>1?"eff":"");
+      if(!tg.alive) log(`${tg.name} is defeated!`,"c"); else if(ch.applies) tg.combo=ch.applies; updUnit(tg); };
+    const mv={kind:"basic", area:"single", power:ch.power, range:(spriteOf(al)||al.d.moves[0].range==="melee")?"melee":"ranged", anim:spriteOf(al)?"chase":null};
+    await animateMove(al,mv,tg,[tg],[r],{on:()=>land(),support:()=>{}});
+    land(); updAll();
+    await wait(260);
     if(checkEnd()) break;
   }
   B.units.forEach(x=>x.combo=null);
@@ -941,14 +1189,23 @@ function finishChoice(act){
   const p=B.pending; if(!p) return; B.pending=null; B.picked=null; clearTargets(); p.res(act);
 }
 function renderWaiting(txt){ $("moves").innerHTML=`<div class="waiting">${txt}</div>`; }
+function moveIcon(m){
+  if(m.icon) return m.icon;
+  if(m.kind==="ult") return "✸";
+  if(m.heal) return "✚"; if(m.shield) return "⛨";
+  if(m.status&&m.status.type==="stun") return "⚡"; if(m.status&&m.status.type==="burn") return "🔥";
+  if(["row","column","all"].includes(m.area)) return "✺";
+  return m.range==="melee" ? "✊" : "➶";
+}
 function renderMoves(u){
   $("moves").innerHTML = u.d.moves.map((m,i)=>{
     const e=EL[u.el]; const cd=u.cds[m.name]||0; const can=usable(u,m) && (!needsTarget(m)||validTargets(u,m).length);
-    const kind=m.kind==="ult"?`★ ULT · ${m.cost} ${WORLD.energyName}`:m.kind==="skill"?`SKILL${m.cd?" · CD "+m.cd:""}`:"BASIC";
-    const meta=[m.power?`PWR ${Math.round(m.power*100)}`:"", m.heal?"HEAL":"", m.shield?"SHIELD":"", m.range&&m.power?m.range:"", m.area, m.combo?WORLD.comboStates[m.combo]:""].filter(Boolean).join(" · ");
-    const bg = m.kind==="ult" ? `linear-gradient(135deg,#8a6420,${e.color})` : `linear-gradient(135deg,${e.color},#1b2130 140%)`;
-    return `<button class="move ${B.picked===m?"picked":""}" data-mv="${i}" style="background:${bg}" ${can?"":"disabled"}>
-      <span class="kind">${kind}</span><span class="mn">${m.name}</span><span class="mm">${meta}</span>${cd>0?`<span class="cd">${cd}</span>`:""}</button>`;
+    const kind=m.kind==="ult"?"ULT":m.kind==="skill"?"SKILL":"BASIC";
+    const meta=[m.power?`PWR ${Math.round(m.power*100)}`:"", m.heal?"HEAL":"", m.shield?"SHIELD":"", m.area&&m.area!=="single"&&m.area!=="self"?m.area.toUpperCase():"", m.combo?WORLD.comboStates[m.combo]:""].filter(Boolean).join(" · ");
+    const pips = m.cost ? `<span class="pips">${Array.from({length:m.cost},(_,k)=>`<i class="${k<B.energy[u.side]?"":"off"}"></i>`).join("")}</span>` : "";
+    const bg = m.kind==="ult" ? `linear-gradient(160deg,#8a6420,${e.color} 120%)` : `linear-gradient(160deg,${e.color},#1b2130 130%)`;
+    return `<button class="move ${m.kind==="ult"?"ult":""} ${B.picked===m?"picked":""}" data-mv="${i}" style="background:${bg}" ${can?"":"disabled"}>
+      <span class="key">${i+1}</span><span class="kind">${kind}</span><span class="ico">${moveIcon(m)}</span><span class="mn">${m.name}</span><span class="mm">${meta}</span>${pips}${cd>0?`<span class="cd">${cd}</span>`:""}</button>`;
   }).join("");
   document.querySelectorAll("#moves .move").forEach(b=>{
     const m=u.d.moves[+b.dataset.mv];
@@ -1005,7 +1262,8 @@ function checkEnd(){
   const pAlive=B.units.some(u=>u.side==="p"&&u.alive), eAlive=B.units.some(u=>u.side==="e"&&u.alive);
   if(pAlive&&eAlive) return false;
   B.over=true;
-  setTimeout(()=>endBattle(pAlive), 700);
+  setTimeout(()=>B.units.filter(u=>u.alive).forEach(u=>playAnim(u,"win")), 450/B.speed);
+  setTimeout(()=>endBattle(pAlive), 1500/B.speed);
   return true;
 }
 function endBattle(win){
