@@ -1529,6 +1529,74 @@ html{background:#08090e}body{background:transparent!important}
 .r2-det .rd-lv{margin:10px 0 8px}
 .r2-det .stats{margin-bottom:4px}
 
+/* ---------- MISSIONS ---------- */
+.r2-mlist{display:flex;flex-direction:column;gap:12px;max-width:1100px}
+.r2-chh{display:flex;align-items:center;gap:10px;margin:6px 0 -2px}
+.r2-chh i{flex:1;height:2px;background:linear-gradient(90deg,rgba(255,213,31,.5),transparent)}
+.r2-chh em{font:800 italic 12px var(--U);letter-spacing:.12em;color:#a7a3c2;text-transform:uppercase}
+.r2-mc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:14px 20px 14px 26px;min-height:122px;overflow:hidden;
+  background:#0a0918 var(--bg,none) center/cover;border-left:5px solid rgba(255,255,255,.25);box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+.r2-mc::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,9,24,.97) 30%,rgba(10,9,24,.72) 65%,rgba(10,9,24,.55))}
+.r2-mc>*{position:relative;z-index:1}
+.r2-mc .num{position:absolute;left:-6px;top:-14px;z-index:0;font:400 120px/1 var(--H);color:rgba(255,255,255,.06);transform:skewX(-10deg);pointer-events:none}
+.r2-mc .st{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.r2-mc .st small{color:#a7a3c2}
+.r2-mc b{display:block;font:400 34px/.9 var(--H);letter-spacing:.02em;color:#fff;text-transform:uppercase;transform:skewX(-8deg);transform-origin:left;text-shadow:2px 2px 0 #000}
+.r2-mc p{margin:4px 0 8px;font:600 14px/1.3 var(--U);color:#cfcbe4}
+.r2-mc .r2-rw{max-width:none}
+.r2-mc .foes small{display:block;color:#a7a3c2;margin-bottom:4px}
+.r2-mc .foes>div{display:flex;gap:6px}
+.r2-mc .mf{width:46px}.r2-mc .mf .r2-face{height:50px}
+.r2-mc.nx{border-left-color:var(--y);box-shadow:inset 0 0 0 2px var(--y),6px 6px 0 #5b3fd1}
+.r2-mc.dn{border-left-color:#5b3fd1}
+.r2-mc.lk{filter:grayscale(.85) brightness(.6)}
+.r2-mc.lk .foes{visibility:hidden}
+
+/* ---------- CODEX ---------- */
+.r2-cx{display:flex;flex-direction:column;gap:22px;max-width:1100px}
+.r2-sec{display:flex;align-items:center;gap:12px;font:400 30px/1 var(--H);letter-spacing:.03em;color:#fff;text-transform:uppercase;transform:skewX(-8deg);transform-origin:left;margin-bottom:10px;text-shadow:2px 2px 0 #000}
+.r2-sec::after{content:"";flex:1;height:3px;background:linear-gradient(90deg,var(--y) 0 50px,rgba(255,255,255,.14) 50px,transparent)}
+.r2-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.r2-rule{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:rgba(10,9,20,.88);border-left:4px solid var(--y);box-shadow:5px 5px 0 rgba(0,0,0,.4)}
+.r2-rule .r2-ico b{display:grid;place-items:center;font:400 24px/1 var(--H);color:#000}.r2-rule .r2-ico .cr{width:24px;height:24px}
+.r2-rule p,.r2-note,.r2-lore p{margin:3px 0 0;font:600 14px/1.35 var(--U);color:#d8d4ea}
+.r2-rule p b,.r2-note b{color:var(--y);font-weight:800}
+.r2-note{margin:-4px 0 10px}
+.r2-wheel{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.r2-el{display:flex;align-items:center;gap:8px;height:46px;padding:0 16px;transform:skewX(-12deg);
+  background:linear-gradient(90deg,var(--ec) 0 46%,#0a0918 46% 54%,color-mix(in srgb,var(--bc) 55%,#0a0918) 54%);box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.r2-el>*{transform:skewX(12deg)}
+.r2-el .a,.r2-el .b{flex:1;font:400 21px/1 var(--H);letter-spacing:.04em;color:#fff;text-transform:uppercase;white-space:nowrap;text-shadow:1px 1px 0 #000}
+.r2-el .b{text-align:right}
+.r2-el i{font:800 italic 10px var(--U);letter-spacing:.14em;color:var(--y);text-transform:uppercase}
+.r2-combos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.r2-combo{padding:12px 14px}
+.r2-combo b{display:block;font:400 28px/1 var(--H);color:#fff;letter-spacing:.03em;margin-bottom:6px}
+.r2-combo .who{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.r2-combo .none{font:600 13px var(--U);color:#8f8ba8}
+.r2-lore{padding:14px 18px}.r2-lore p+p{margin-top:10px}
+.r2-reset{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:10px}
+.r2-reset span{font:600 13px var(--U);color:#8f8ba8}
+.r2-ghost{height:38px;padding:0 18px;border:2px solid #ff5a6a;background:transparent;color:#ff8a95;font:400 20px/1 var(--H);letter-spacing:.05em;transform:skewX(-12deg);cursor:pointer}
+.r2-ghost:hover{background:rgba(255,90,106,.15)}
+
+/* short sideways screens */
+@media (max-height:520px) and (min-width:761px){
+  .r2-mc{min-height:96px;padding:10px 14px 10px 20px;gap:12px}.r2-mc b{font-size:26px}.r2-mc p{display:none}.r2-mc .num{font-size:90px}
+  .r2-mc .mf{width:36px}.r2-mc .mf .r2-face{height:40px}
+  .r2-sec{font-size:24px}
+}
+/* upright phones */
+@media (max-width:760px){
+  .r2-mc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tx tx" "foes btn";padding:12px 14px 14px 18px;gap:10px}
+  .r2-mc .tx{grid-area:tx}.r2-mc .foes{grid-area:foes}.r2-mc .r2-cta{grid-area:btn}
+  .r2-mc b{font-size:30px}
+  .r2-mc .mf{width:38px}.r2-mc .mf .r2-face{height:42px}
+  .r2-rules{grid-template-columns:minmax(0,1fr)}
+  .r2-wheel{grid-template-columns:minmax(0,1fr)}
+  .r2-combos{grid-template-columns:minmax(0,1fr)}
+  .r2-cx{padding-bottom:10px}
+}
 /* ---------- laptop / tablet: side-by-side ---------- */
 @media (min-width:761px){
   .r2-ttl{font-size:56px}
@@ -1951,10 +2019,10 @@ function renderHub(){
   const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Missions",squad:"Formation",codex:"Codex"};
   const hb=$("hubBg"); if(hb&&hb._t!==TT[tab]){ hb._t=TT[tab]; hb.innerHTML=bigName(TT[tab]); }
   if(tab==="home") m.innerHTML = homeHTML();
-  if(tab==="missions") m.innerHTML = r2hd("Missions",`${S.cleared}<small>/${MISSIONS.length}</small>`)+`<div class="missions">${MISSIONS.map(missionHTML).join("")}</div>`;
+  if(tab==="missions") m.innerHTML = missionsHTML();
   if(tab==="squad") m.innerHTML = squadHTML();
   if(tab==="roster") m.innerHTML = rosterHTML();
-  if(tab==="codex") m.innerHTML = codexHTML() + `<p style="margin-top:24px"><button class="btn ghost" id="mobileReset" onclick="$('resetBtn').click()">Reset save</button></p>`;
+  if(tab==="codex") m.innerHTML = codexHTML();
   bindHub();
 }
 /* ---- refreshed menus: shared pieces ---- */
@@ -1998,15 +2066,26 @@ function howToHTML(){
         <p>• Elements: ${Object.values(EL).map(e=>`${e.icon}${e.name} beats ${EL[e.beats].name}`).join(" · ")}</p>
         <p>• Toggle <b>AUTO</b> in battle for semi-auto play.</p></div></div>`;
 }
+function missionsHTML(){
+  let h="", ch=null;
+  MISSIONS.forEach((ms,i)=>{ if(ms.chapter!==ch){ ch=ms.chapter; const n=MISSIONS.filter(x=>x.chapter===ch).length, d=MISSIONS.filter((x,j)=>x.chapter===ch&&j<S.cleared).length;
+      h+=`<div class="r2-chh"><span class="r2-tagy">${ch}</span><i></i><em>${d}/${n} cleared</em></div>`; }
+    h+=missionHTML(ms,i); });
+  return r2hd("Missions",`${S.cleared}<small>/${MISSIONS.length}</small>`)+`<div class="r2 r2-mlist">${h}</div>`;
+}
 function missionHTML(ms,i){
-  const locked=i>S.cleared, done=i<S.cleared;
-  const foes=ms.enemies.map(f=>portraitHTML(UNITS[f.u],"mini")).join("");
-  const bg=BATTLE_BG[i];
-  return `<div class="mission ${locked?"locked":""} ${done?"done":""}" style="${bg?`--bg:url('${bg.src}')`:""}">
-    <div class="info"><div class="ch">${ms.chapter} · Mission ${i+1}${done?` <span class="ok">✔ Cleared</span>`:""}</div><div class="nm">${ms.name}</div><div class="ds">${ms.desc}</div>
-    <div style="margin-top:6px"><span class="tag">💰 ${ms.gold}</span><span class="tag">✨ ${ms.xp} XP</span>${ms.recruit&&!done?`<span class="tag" style="color:var(--gold)">Recruit: ${UNITS[ms.recruit].name}</span>`:""}<span class="tag">Enemy Lv ${Math.max(...ms.enemies.map(e=>e.lvl))}</span></div></div>
-    <div class="foes">${foes}</div>
-    <button class="btn" data-start="${i}" ${locked?"disabled":""}>${locked?"Locked":done?"Replay":"Fight"}</button></div>`;
+  const locked=i>S.cleared, done=i<S.cleared, next=i===S.cleared, bg=BATTLE_BG[i], lv=Math.max(...ms.enemies.map(e=>e.lvl));
+  const seen=new Set(), foes=ms.enemies.filter(f=>!seen.has(f.u)&&seen.add(f.u)).map(f=>{ const d=UNITS[f.u]; return `<span class="mf" style="--ec:${EL[d.el].color}" title="${d.name}">${r2face(f.u,"r2-face")}</span>`; }).join("");
+  return `<div class="r2-mc ${locked?"lk":""} ${done?"dn":""} ${next?"nx":""}" style="${bg?`--bg:url('${bg.src}')`:""}">
+    <span class="num">${String(i+1).padStart(2,"0")}</span>
+    <div class="tx">
+      <div class="st">${next?`<span class="r2-tagy">▶ Next</span>`:done?`<span class="r2-chip y">✔ Cleared</span>`:locked?`<span class="r2-chip">🔒 Locked</span>`:""}<small>Mission ${i+1} · Enemy Lv ${lv}</small></div>
+      <b>${ms.name}</b><p>${ms.desc}</p>
+      <div class="r2-rw"><span class="r2-chip">💰 ${ms.gold}</span><span class="r2-chip">✨ ${ms.xp} XP</span>${ms.recruit&&!done?`<span class="r2-chip y">Recruit: ${UNITS[ms.recruit].name}</span>`:""}</div>
+    </div>
+    <div class="foes"><small>Enemies</small><div>${foes}</div></div>
+    <button class="r2-cta ${next?"":"sm"}" data-start="${i}" ${locked?"disabled":""}><span>${locked?"Locked":done?"↻ Replay":"▶ Fight"}</span></button>
+  </div>`;
 }
 function formationHTML(edit){
   let h=`<div class="formation">`;
@@ -2104,9 +2183,27 @@ function rosterHTML(){
   </div>`;
 }
 function codexHTML(){
-  return `${r2hd("Codex")}${howToHTML()}<div class="card" style="max-width:760px;line-height:1.6;margin-top:16px">${WORLD.lore.map(p=>`<p>${p}</p>`).join("")}</div>
-  <h3 style="margin-top:22px">Element Wheel</h3><div class="elrow">${Object.values(EL).map(e=>`<div class="elchip" style="background:${e.color}">${e.icon} ${e.name} › beats ${EL[e.beats].name}</div>`).join("")}</div>
-  <h3 style="margin-top:22px">Combo States</h3><div class="mvlist" style="font-size:13px">${Object.entries(WORLD.comboStates).map(([k,v])=>`<div><b>${v}</b> — fighters whose Chase reacts to this state follow up: ${Object.keys(S.owned).filter(id=>UNITS[id].chase&&UNITS[id].chase.on===k).map(id=>UNITS[id].name).join(", ")||"none in your roster yet"}</div>`).join("")}</div>`;
+  const E=Object.entries(EL), en=WORLD.energyName;
+  const rules=[["⚡","Speed order","Fighters act in <b>speed order</b>. On your turn, pick one of <b>4 moves</b>, then a target."],
+    [CROWN,"Leader","Your team is 4 heroes or minions. One hero is the <b>Leader</b>: their aura powers the whole team until they fall."],
+    ["⚔","Melee & ranged","<b>Melee</b> moves only reach the front-most enemy in each row. <b>Ranged</b> moves hit anyone."],
+    ["✦",en,`Every action builds <b>${en}</b>. Ultimates spend it.`],
+    ["↯","Combos","Moves can leave foes <b>AIRBORNE</b>, <b>KNOCKED DOWN</b> or <b>STAGGERED</b>. Allies whose <b>Chase</b> matches follow up, and chases can chain."],
+    ["▶","Auto","Toggle <b>AUTO</b> in battle for semi-auto play."]];
+  const chasers=k=>Object.keys(S.owned).filter(id=>UNITS[id].chase&&UNITS[id].chase.on===k);
+  return `${r2hd("Codex")}<div class="r2 r2-cx">
+   <section><div class="r2-sec">How combat works</div>
+     <div class="r2-rules">${rules.map(([i,n,d],k)=>`<div class="r2-rule"><span class="r2-ico"><b>${i}</b></span><div><small>${String(k+1).padStart(2,"0")} · ${n}</small><p>${d}</p></div></div>`).join("")}</div></section>
+   <section><div class="r2-sec">Element wheel</div>
+     <p class="r2-note">Strong hits deal <b>×1.5</b>. Weak hits deal <b>×0.75</b>.</p>
+     <div class="r2-wheel">${E.map(([k,e])=>`<div class="r2-el" style="--ec:${e.color};--bc:${EL[e.beats].color}"><span class="a">${e.icon} ${e.name}</span><i>beats</i><span class="b">${EL[e.beats].icon} ${EL[e.beats].name}</span></div>`).join("")}</div></section>
+   <section><div class="r2-sec">Combo states</div>
+     <div class="r2-combos">${Object.entries(WORLD.comboStates).map(([k,v])=>{ const c=chasers(k); return `<div class="r2-card r2-combo"><b>${v}</b><small>Followed up by</small>
+       <div class="who">${c.length?c.map(id=>`<span class="r2-chip" style="background:${EL[UNITS[id].el].color}">${UNITS[id].name}</span>`).join(""):`<span class="none">No one in your roster yet</span>`}</div></div>`; }).join("")}</div></section>
+   <section><div class="r2-sec">The world</div>
+     <div class="r2-card r2-lore">${WORLD.lore.map(p=>`<p>${p}</p>`).join("")}</div></section>
+   <div class="r2-reset"><button class="r2-ghost" id="mobileReset" onclick="$('resetBtn').click()">Reset save</button><span>Erases all progress on this device.</span></div>
+  </div>`;
 }
 function bindHub(){
   if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
