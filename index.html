@@ -1063,7 +1063,16 @@ function anchorPt(u,name){
 }
 /* ---- poses on the field ---- */
 /* living flames: looping fire layers laid over a pose (drawn by the artist, swayed into a loop) */
-const FLAMES={ torch:{ base:{src:"art/flames/torch_base.webp",n:12,fps:14,pad:50} } };
+const FLAMES={ torch:{
+    base:{src:"art/flames/torch_base.webp",n:12,fps:14,pad:50},
+    beam:{src:"art/flames/torch_beam.webp",n:10,fps:14,pad:50},
+    guard:{src:"art/flames/torch_guard.webp",n:10,fps:14,pad:50},
+    kneelR:{src:"art/flames/torch_kneelR.webp",n:10,fps:14,pad:50},
+    cast:{src:"art/flames/torch_cast.webp",n:10,fps:14,pad:50},
+    charge:{src:"art/flames/torch_charge.webp",n:10,fps:14,pad:50},
+    flinch:{src:"art/flames/torch_flinch.webp",n:10,fps:14,pad:50},
+    recover:{src:"art/flames/torch_recover.webp",n:10,fps:14,pad:50},
+} };
 function setFlames(u,el,p,name,K){
   const F=(FLAMES[u.id]||{})[name]; let f=el.querySelector(".fig .flm");
   if(!F){ if(f) f.remove(); return; }
