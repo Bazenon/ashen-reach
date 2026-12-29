@@ -1765,7 +1765,7 @@ async function cutArt(src){ if(CUT_ART[src]) return CUT_ART[src];
   const i=new Image(); i.src=src; try{ await Promise.race([i.decode(),wait(400)]); }catch(e){} return CUT_ART[src]=i; }
 /* per-fighter banner backgrounds: image, and where the eye sits in it (fractions) */
 const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.34], pos:[.30,.40]},
-  torch_od:{src:"art/cutin/torch_od_close.webp", w:1800, h:880, eye:[.439,.42], pos:[.5,.62]} };
+  torch_od:{src:"art/cutin/torch_od_close.webp", w:1800, h:880, eye:[.439,.42], pos:[.5,.66]} };
 async function cutIn(u,m){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
   let art;
@@ -1776,7 +1776,7 @@ async function cutIn(u,m){
   el.innerHTML=`<div class="dim"></div><div class="skew"><div class="band${BG?" pic":""}">${BG?`<div class="bg"><div class="glint"><i></i><i></i><i></i></div></div><div class="shade"></div><div class="shine"></div>`:`<div class="lines"></div>`}<div class="txt"><div class="who">${u.name}</div><div class="mv">${m.name}</div></div></div><div class="art"></div></div>`;
   el.querySelector(".art").appendChild(art);
   const q=s=>el.querySelector(s), out="cubic-bezier(.16,1,.3,1)";
-  if(BG){ q(".bg").prepend(bgImg); }
+  if(BG){ bgImg.style.objectPosition=`${BG.pos[0]*100}% ${BG.pos[1]*100}%`; q(".bg").prepend(bgImg); }
   el.classList.add("on"); el.style.opacity="0";
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // lay out before moving
   { // keep the drawing big but never wider than ~36% of the screen, centred on the band
