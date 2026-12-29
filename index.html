@@ -120,6 +120,10 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .unit .fig{position:absolute;left:0;right:0;bottom:0;height:200px;display:flex;justify-content:center;align-items:flex-end;transition:filter .2s;pointer-events:none;transform-origin:50% 100%}
 .unit .fig img.pose,.unit .fig img.ghost{position:absolute;max-width:none}
 .unit .fig img.ghost{animation:none;pointer-events:none}
+.unit.trail{pointer-events:none;cursor:default;transition:none}
+.unit.trail .fig{transition:none}
+.unit.trail .fig img{animation:none!important;filter:brightness(1.35) sepia(1) saturate(4.5) hue-rotate(-18deg) drop-shadow(0 0 9px #ff7a1a)!important}
+.unit.trail.e .fig img{filter:brightness(1.35) sepia(1) saturate(4.5) hue-rotate(200deg) drop-shadow(0 0 9px #7aa8ff)!important}
 .unit.flash .fig>*{filter:brightness(2.6) saturate(.35)!important}
 #stage{z-index:1}
 #fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
@@ -297,23 +301,22 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 /* ===== camera ===== */
 #cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 #arena{z-index:0}
-.ci{position:absolute;inset:0;z-index:85;pointer-events:none;display:none;overflow:hidden}
-.ci.in,.ci.out{display:block}
-.ci::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .15s}
-.ci.in::before{opacity:.55}.ci.out::before{opacity:0}
-.ci .band{position:absolute;left:-12%;right:-12%;top:28%;height:44%;transform:skewY(-7deg) translateX(-110%);transition:transform .22s cubic-bezier(.2,.9,.25,1);
-  background:linear-gradient(90deg,#000 0%,color-mix(in srgb,var(--ec) 55%,#000) 40%,var(--ec) 70%,#fff8 100%);box-shadow:0 0 0 3px #000,0 0 40px color-mix(in srgb,var(--ec) 70%,#0000);overflow:hidden}
-.ci.r .band{transform:skewY(7deg) translateX(110%)}
-.ci.in .band{transform:skewY(-7deg) translateX(0)}.ci.r.in .band{transform:skewY(7deg) translateX(0)}
-.ci.out .band{transform:skewY(-7deg) translateX(110%);transition-duration:.18s}.ci.r.out .band{transform:skewY(7deg) translateX(-110%)}
-.ci .band::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fff0 0 38px,#fff2 38px 40px);animation:ciLines .5s linear infinite}
-@keyframes ciLines{to{background-position:-200px 0}}
+.ci{position:absolute;inset:0;z-index:85;pointer-events:none;visibility:hidden;overflow:hidden}
+.ci.on{visibility:visible}
+.ci .dim{position:absolute;inset:0;background:#000;opacity:0;will-change:opacity}
+.ci .skew{position:absolute;left:-15%;right:-15%;top:28%;height:44%;transform:skewY(-7deg)}
+.ci.r .skew{transform:skewY(7deg)}
+.ci .band{position:absolute;inset:0;transform:translate3d(-110%,0,0);will-change:transform;overflow:hidden;
+  background:linear-gradient(90deg,#000 0%,color-mix(in srgb,var(--ec) 55%,#000) 40%,var(--ec) 70%,#fff8 100%);box-shadow:0 0 0 3px #000,0 0 34px color-mix(in srgb,var(--ec) 60%,#0000)}
+.ci .lines{position:absolute;top:0;bottom:0;left:0;width:200%;background:repeating-linear-gradient(90deg,#fff0 0 38px,#fff2 38px 40px);will-change:transform}
 .ci .art{position:absolute;left:14%;top:-30%;height:170%;transform:skewY(7deg)}
 .ci.r .art{left:auto;right:14%;transform:skewY(-7deg) scaleX(-1)}
-.ci .art img{height:100%;filter:drop-shadow(0 0 12px #000)}
-.ci .art .ph{height:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:bold 90px Georgia,serif;color:#fff;text-shadow:0 4px 12px #000}
+.ci .art>*{height:100%;will-change:transform,opacity}
+.ci .art img{filter:drop-shadow(0 0 10px #000)}
+.ci .art .ph{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:bold 90px Georgia,serif;color:#fff;text-shadow:0 4px 12px #000}
 .ci .txt{position:absolute;right:16%;top:50%;transform:translateY(-50%) skewY(7deg);text-align:right;font-family:Georgia,serif;text-shadow:0 3px 0 #000,0 0 18px #000}
 .ci.r .txt{right:auto;left:16%;text-align:left;transform:translateY(-50%) skewY(-7deg)}
+.ci .txt>div{will-change:transform,opacity}
 .ci .who{font-size:clamp(14px,2.4vw,22px);color:#fff;letter-spacing:.2em;text-transform:uppercase}
 .ci .mv{font-size:clamp(28px,6vw,60px);color:#ffe9a8;font-weight:bold;letter-spacing:.04em}
 #gnd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
@@ -995,7 +998,7 @@ const GEN_ACTS={
 };
 /* actions for fighters with pose drawings (same pose names as the rig) */
 const RIG_ACTS={
-  punch:{ dur:1.5, poses:[[0,"base"],[.04,"run"],[.27,"windup"],[.39,"smearP"],[.41,"strike"],[.55,"smearU"],[.57,"upper"],[.70,"recover"],[.86,"settle"],[.96,"base"]], ch:{
+  punch:{ dur:1.5, trail:1, poses:[[0,"base"],[.04,"run"],[.27,"windup"],[.39,"smearP"],[.41,"strike"],[.55,"smearU"],[.57,"upper"],[.70,"recover"],[.86,"settle"],[.96,"base"]], ch:{
       move:[[0,0],[.04,0],[.27,1],[.72,1],[.9,0],[1,0]], dx:[[0,0],[.27,0],[.38,18],[.40,-14],[.5,0]],
       dy:[[0,0],[.04,6],[.1,-22],[.22,-10],[.27,0],[.55,0],[.6,-50],[.7,0],[.82,-14],[.9,0]],
       sq:[[0,0],[.03,-.06],[.08,.04],[.27,-.03],[.38,-.07],[.41,.06],[.47,0],[.55,-.05],[.58,.06],[.65,0]],
@@ -1006,7 +1009,7 @@ const RIG_ACTS={
   guard:{ dur:1.0, poses:[[0,"base"],[.12,"guard"],[.86,"base"]], ch:{ sq:[[0,0],[.25,-.07],[.5,.02],[1,0]], dy:[[0,0],[.25,8],[.6,4],[1,0]] }, ev:[[.3,"support"]] },
   ult:{ dur:2.3, poses:[[0,"base"],[.03,"charge"],[.21,"jump"],[.29,"beam"],[.84,"settle"],[.95,"base"]], ch:{
       sq:[[0,0],[.18,-.12],[.22,.1],[.3,-.1],[.35,0]], dy:[[0,0],[.18,14],[.23,-150],[.28,-70],[.3,0]] }, ev:[[.04,"charge"],[.33,"fire"]] },
-  chase:{ dur:1.0, poses:[[0,"run"],[.3,"smearU"],[.33,"upper"],[.6,"recover"],[.85,"base"]], ch:{
+  chase:{ dur:1.0, trail:1, poses:[[0,"run"],[.3,"smearU"],[.33,"upper"],[.6,"recover"],[.85,"base"]], ch:{
       move:[[0,0],[.3,1],[.62,1],[.92,0]], dy:[[0,0],[.33,0],[.42,-50],[.6,0]], sq:[[0,0],[.3,-.05],[.34,.07],[.45,0]] }, ev:[[.35,"impact"]] },
   hit:{ dur:.55, poses:[[0,"flinch"],[.7,"base"]], ch:GEN_ACTS.hit.ch },
   heavyhit:{ dur:1.0, poses:[[0,"kneelR"],[.8,"base"]], ch:GEN_ACTS.heavyhit.ch },
@@ -1053,6 +1056,16 @@ function setPose(u,name){
   if(u.poseName && u.poseName!==name){ u.popT=0; u.popAmt=attacking?.07:.045; }
   u.poseName=name;
 }
+/* afterimage: a copy of the fighter left behind in the air, fading out, while he dashes and swings */
+function trail(u,alpha=.5){
+  const el=$(u.uid); if(!el||!el.parentNode) return;
+  const g=el.cloneNode(true); g.removeAttribute("id"); g.classList.add("trail"); g.classList.remove("tgt","act","flash","sel");
+  for(const c of [...g.children]) if(!c.classList.contains("fig")) c.remove();
+  g.querySelectorAll(".fig>*:not(img.pose)").forEach(n=>n.remove());
+  g.style.zIndex=(parseInt(el.style.zIndex)||10)-1;
+  el.parentNode.insertBefore(g,el);
+  g.animate([{opacity:alpha},{opacity:0}],{duration:200/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
+}
 function ghost(u,img){
   const g=img.cloneNode(); g.className="ghost"; g.style.filter=`brightness(1.6) sepia(1) saturate(5) hue-rotate(${u.side==="p"?-20:220}deg)`;
   img.parentNode.insertBefore(g,img); g.animate([{opacity:.55},{opacity:0}],{duration:240/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
@@ -1083,6 +1096,12 @@ function stepAnim(a,dt){
   const mv=v("move"), spot=a.ctx.spot||{x:0,y:0};
   u.popT=(u.popT??9)+dt;
   applyXf(u, spot.x*mv - v("dx")*u.dir*K, spot.y*mv + v("dy")*K, -v("rot")*u.dir, v("sq"));
+  // afterimages for fast melee moves (Flame Punch, chases): drop one every few pixels of travel or on a new pose
+  if(A.trail && spriteOf(u) && CINE.on && k<.9){
+    const lx=a.tx??u.off.x, ly=a.ty??u.off.y, d=Math.hypot(u.off.x-lx,u.off.y-ly), pz=a.tp!==u.poseName;
+    a.tt=(a.tt||0)+dt;
+    if((d>16*K && a.tt>.022) || (pz && /smear|strike|upper/.test(u.poseName||""))){ trail(u,pz?.6:.42); a.tx=u.off.x; a.ty=u.off.y; a.tt=0; }
+    a.tp=u.poseName; if(a.tx==null){ a.tx=u.off.x; a.ty=u.off.y; } }
   if(k>=1 && a.pend<=0) endAnim(a);
 }
 function applyXf(u,ox,oy,rot,sq){
@@ -1318,12 +1337,29 @@ function camFocus(u,t,heavy,kind){
 function camReset(){ camSet(1,0,0,.45/(B?B.speed:1)); }
 
 /* ultimate cut-in banner */
+const CUT_ART={};
+async function cutArt(src){ if(CUT_ART[src]) return CUT_ART[src];
+  const i=new Image(); i.src=src; try{ await Promise.race([i.decode(),wait(400)]); }catch(e){} return CUT_ART[src]=i; }
 async function cutIn(u,m){
-  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el];
-  const art=sprite ? `<img src="${(sprite.poses.charge||sprite.poses.base).src}" alt="">` : `<div class="ph" style="background:radial-gradient(circle at 40% 30%,${e.color},#000 80%)">${u.name[0]}</div>`;
-  el.className="ci "+(u.side==="p"?"l":"r"); el.style.setProperty("--ec",e.color);
-  el.innerHTML=`<div class="band"><div class="art">${art}</div><div class="txt"><div class="who">${u.name}</div><div class="mv">${m.name}</div></div></div>`;
-  void el.offsetWidth; el.classList.add("in"); await wait(820); el.classList.add("out"); await wait(220); el.className="ci";
+  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1;
+  let art;
+  if(sprite){ const img=(await cutArt((sprite.poses.charge||sprite.poses.base).src)).cloneNode(); img.alt=""; art=img; }
+  else { art=document.createElement("div"); art.className="ph"; art.style.background=`radial-gradient(circle at 40% 30%,${e.color},#000 80%)`; art.textContent=u.name[0]; }
+  el.className="ci "+(L>0?"l":"r"); el.style.setProperty("--ec",e.color);
+  el.innerHTML=`<div class="dim"></div><div class="skew"><div class="band"><div class="lines"></div><div class="art"></div><div class="txt"><div class="who">${u.name}</div><div class="mv">${m.name}</div></div></div></div>`;
+  el.querySelector(".art").appendChild(art);
+  const T=1150/sp, IN=300/sp, OUT=240/sp, hold=(T-OUT)/T, inK=IN/T;
+  const q=s=>el.querySelector(s), out="cubic-bezier(.16,1,.3,1)";
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // let it lay out before moving
+  el.classList.add("on");
+  const run=[
+    q(".dim").animate([{opacity:0},{opacity:.55,offset:inK*.6},{opacity:.55,offset:hold},{opacity:0}],{duration:T,fill:"forwards"}),
+    q(".band").animate([{transform:`translate3d(${-110*L}%,0,0)`,easing:out},{transform:"translate3d(0,0,0)",offset:inK},{transform:`translate3d(${1.5*L}%,0,0)`,offset:hold,easing:"cubic-bezier(.6,0,.85,.25)"},{transform:`translate3d(${110*L}%,0,0)`}],{duration:T,fill:"forwards"}),
+    q(".lines").animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(${-25*L}%,0,0)`}],{duration:T,fill:"forwards"}),
+    art.animate([{transform:"translate3d(-50px,0,0)",opacity:0,easing:out},{transform:"translate3d(0,0,0)",opacity:1,offset:inK*1.2},{transform:"translate3d(26px,0,0)",opacity:1}],{duration:T,fill:"forwards"}),
+    ...[...q(".txt").children].map((d,i)=>d.animate([{transform:`translate3d(${90*L}px,0,0)`,opacity:0,easing:out},{transform:`translate3d(${90*L}px,0,0)`,opacity:0,offset:inK*(.5+i*.25)},{transform:"translate3d(0,0,0)",opacity:1,offset:inK*(1.35+i*.25),easing:"linear"},{transform:`translate3d(${-18*L}px,0,0)`,opacity:1}],{duration:T,fill:"forwards"}))];
+  await run[1].finished.catch(()=>{});
+  el.className="ci"; el.innerHTML="";
 }
 
 function updUnit(u){
