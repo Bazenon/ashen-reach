@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1218">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Ashen Reach — Squad Battler</title>
 <style>
 :root{
@@ -88,7 +91,7 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 #cine.show{opacity:1;pointer-events:auto}
 #cine iframe{width:100%;height:100%;border:0;display:block}
 #cine .skip{position:absolute;right:18px;bottom:18px;background:#0b0e14d9;color:#e0b45a;border:1px solid #a87d2c;border-radius:8px;padding:7px 14px;font:13px/1 inherit;cursor:pointer}
-#battle{position:fixed;inset:0;background:radial-gradient(ellipse at center,#232b3b 0%,#0c0f15 75%);display:flex;flex-direction:column;z-index:10}
+#battle{position:fixed;inset:0;background:radial-gradient(ellipse at center,#232b3b 0%,#0c0f15 75%);display:flex;flex-direction:column;z-index:30}
 #bTop{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#0b0e14cc;border-bottom:1px solid var(--line)}
 #bTop .mname{font-family:Georgia,serif;color:var(--gold);font-size:17px}
 #timeline{flex:1;display:flex;gap:4px;justify-content:center;overflow:hidden}
@@ -195,10 +198,91 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 #acct .swap{background:none;border:none;color:var(--gold);cursor:pointer;font:inherit;font-size:13px;padding:0;margin-top:12px}
 #acct .x{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--dim);font-size:16px;cursor:pointer}
 #overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:50}
-#overlay .box{background:var(--panel);border:2px solid var(--gold2);border-radius:14px;padding:28px 34px;min-width:380px;max-width:520px;text-align:center}
+#overlay .box{background:var(--panel);border:2px solid var(--gold2);border-radius:14px;padding:28px 34px;min-width:min(380px,90vw);max-width:min(520px,94vw);max-height:92vh;overflow:auto;text-align:center}
 #overlay h2{font-size:34px;margin:0 0 10px;color:var(--gold)}
 #overlay .rw{color:var(--dim);line-height:1.8;margin:12px 0 20px}
 #overlay .rw b{color:var(--ink)}
+
+/* ================= phone layout ================= */
+#logBtn,#rotate{display:none}
+html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,.unit,.fslot,.fcard{touch-action:manipulation}
+@media (max-width:760px){
+  html,body{font-size:13px}
+  #topbar{gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));flex-wrap:nowrap}
+  #topbar .logo{font-size:15px;letter-spacing:.06em;line-height:1}
+  .res{padding:4px 8px;gap:4px;font-size:12px;white-space:nowrap}
+  #topbar .res .lbl{display:none}
+  #hub{display:block;height:auto}
+  #nav{position:fixed;left:0;right:0;bottom:0;width:auto;z-index:20;flex-direction:row;gap:0;padding:4px 4px max(4px,env(safe-area-inset-bottom));border-right:0;border-top:2px solid var(--gold2);background:#141924f5}
+  #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11px;border:0;background:none;border-radius:8px;text-align:center}
+  #nav button .ic{font-size:20px;line-height:1}
+  #nav button.on{background:#3a2f17}
+  #nav .foot{display:none}
+  #main{padding:14px 12px 86px;overflow:visible}
+  .banner{padding:18px}
+  .banner h1{font-size:26px}
+  .grid2{grid-template-columns:1fr}
+  .mission{flex-wrap:wrap;gap:10px;padding:12px}
+  .mission .info{flex-basis:calc(100% - 60px)}
+  .mission .btn{margin-left:auto}
+  .roster{grid-template-columns:1fr}
+  .formation{grid-template-columns:repeat(3,min(96px,26vw));grid-template-rows:repeat(3,min(96px,26vw))}
+  .colhdr{grid-template-columns:repeat(3,min(96px,26vw))}
+  .fslot .portrait{width:min(80px,21vw);height:min(80px,21vw)}
+  #mobileReset{display:block!important}
+}
+#mobileReset{display:none}
+.move .txt{display:flex;flex-direction:column;align-items:center;gap:3px}
+/* battle on small screens (phone landscape, or any short window) */
+@media (max-height:540px), (max-width:760px){
+  #bTop{gap:6px;padding:4px 8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  #bTop .mname{display:none}
+  #timeline .mini{width:24px;height:24px;font-size:10px}
+  .tbtn{padding:5px 8px;font-size:11px}
+  #logBtn{display:inline-block}
+  .energy{top:6px;padding:2px 6px;font-size:10px;gap:2px}
+  .energy i{width:10px;height:10px}
+  #comboBanner{font-size:24px}
+  #bBottom{display:block;height:auto;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  #moves{gap:6px;height:64px}
+  #moves .waiting{font-size:12px}
+  .move{flex-direction:row;justify-content:flex-start;text-align:left;gap:8px;padding:4px 8px;border-radius:10px}
+  .move .ico{width:42px;height:42px;font-size:21px;margin:0;flex-shrink:0}
+  .move .mn{font-size:12px}
+  .move .mm,.move .key{display:none}
+  .move .kind{top:3px;right:5px;font-size:8px}
+  .move .pips{position:absolute;bottom:4px;right:6px}
+  .move .cd{font-size:22px}
+  .move .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  #log,#detail{display:none}
+  #bBottom.open{position:relative}
+  #bBottom.open #log,#bBottom.open #detail{display:block;position:absolute;bottom:100%;width:calc(50% - 12px);height:min(46vh,220px);margin-bottom:6px;z-index:70;box-shadow:0 -4px 16px #000a}
+  #bBottom.open #log{left:8px}#bBottom.open #detail{right:8px}
+  .float{font-size:16px}.float.crit{font-size:20px}
+  .unit .ntag{width:92px;transform-origin:50% 100%;scale:min(2.1,calc(.95 / (var(--k) * var(--s))))}
+  .unit .hptext{display:none}
+  .unit .sts{scale:min(2,calc(.9 / (var(--k) * var(--s))));transform-origin:0 0}
+  .unit .combo{scale:min(2,calc(.9 / (var(--k) * var(--s))));transform-origin:50% 100%}
+  #cine .skip{right:10px;bottom:10px}
+}
+/* phone held upright during a battle */
+@media (orientation:portrait) and (max-width:760px){
+  #battle:not(.upright) #rotate{display:grid}
+  #rotate{position:absolute;inset:0;z-index:80;background:#0b0e14f2;place-items:center;text-align:center;padding:30px}
+  #rotate .ph{font-size:56px;display:inline-block;animation:tilt 1.8s ease-in-out infinite}
+  #rotate h3{color:var(--gold);font-size:20px;margin:14px 0 6px}
+  #rotate p{color:var(--dim);margin:0 0 18px}
+  @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  #battle.upright #field{flex:none;height:min(82vw,52vh)}
+  #battle.upright #bBottom{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+  #battle.upright #moves{grid-template-columns:1fr 1fr;height:auto;flex:none;order:-1}
+  #battle.upright #bBottom{overflow:hidden}
+  #battle.upright .move{height:58px}
+  #battle.upright .move .mm{display:block}
+  #battle.upright #log{display:block;flex:1;min-height:0;position:static;width:auto;height:auto;margin:0}
+  #battle.upright #logBtn{display:none}
+}
 </style>
 </head>
 <body>
@@ -352,19 +436,19 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
 <div id="topbar">
   <div class="logo" id="logo"></div>
   <div class="spacer"></div>
-  <div class="res">Captain Lv <b id="plv">1</b></div>
+  <div class="res"><span class="lbl">Captain </span>Lv <b id="plv">1</b></div>
   <div class="res">💰 <b id="pgold">0</b></div>
-  <div class="res">⚔️ Story <b id="pprog">0</b></div>
+  <div class="res">⚔️<span class="lbl"> Story</span> <b id="pprog">0</b></div>
   <button class="res acct" id="acctBtn">Sign in</button>
 </div>
 
 <div id="hub">
   <div id="nav">
-    <button data-tab="home" class="on">🏯 Home</button>
-    <button data-tab="missions">📜 Missions</button>
-    <button data-tab="squad">🧭 Formation</button>
-    <button data-tab="roster">👥 Roster</button>
-    <button data-tab="codex">📖 Codex</button>
+    <button data-tab="home" class="on"><span class="ic">🏯</span> Home</button>
+    <button data-tab="missions"><span class="ic">📜</span> Missions</button>
+    <button data-tab="squad"><span class="ic">🧭</span> Formation</button>
+    <button data-tab="roster"><span class="ic">👥</span> Roster</button>
+    <button data-tab="codex"><span class="ic">📖</span> Codex</button>
     <div class="foot">Progress saves automatically.<button class="btn ghost" id="resetBtn">Reset save</button></div>
   </div>
   <div id="main"></div>
@@ -377,6 +461,7 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
     <button class="tbtn" id="autoBtn">AUTO: OFF</button>
     <button class="tbtn" id="speedBtn">SPEED 1x</button>
     <button class="tbtn" id="cineBtn">ANIMATIONS: ON</button>
+    <button class="tbtn" id="logBtn">LOG</button>
     <button class="tbtn" id="fleeBtn">Retreat</button>
   </div>
   <div id="field">
@@ -387,6 +472,7 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
     <div id="comboBanner"></div>
     <div id="announce"></div>
   </div>
+  <div id="rotate"><div><span class="ph">📱</span><h3>Turn your phone sideways</h3><p>Battles are made for landscape.</p><button class="btn ghost" id="uprightBtn">Play upright anyway</button></div></div>
   <div id="bBottom">
     <div id="log"></div>
     <div id="moves"></div>
@@ -525,7 +611,7 @@ function renderHub(){
   if(tab==="missions") m.innerHTML = `<h2>Missions</h2><div class="missions">${MISSIONS.map(missionHTML).join("")}</div>`;
   if(tab==="squad") m.innerHTML = squadHTML();
   if(tab==="roster") m.innerHTML = rosterHTML();
-  if(tab==="codex") m.innerHTML = codexHTML();
+  if(tab==="codex") m.innerHTML = codexHTML() + `<p style="margin-top:24px"><button class="btn ghost" id="mobileReset" onclick="$('resetBtn').click()">Reset save</button></p>`;
   bindHub();
 }
 function homeHTML(){
@@ -702,13 +788,15 @@ function buildField(){
   });
   layoutStage();
 }
+function fieldK(){ const f=$("field"); return Math.min(f.clientHeight/620, f.clientWidth/1180); }
 function layoutStage(){
   const f=$("field"); if(!f.clientHeight) return;
-  $("stage").style.setProperty("--k",(f.clientHeight/620).toFixed(3));
+  $("stage").style.setProperty("--k",fieldK().toFixed(3));
   drawArena(); sizeFX();
   if(B) B.units.forEach(u=>{ placeUnit(u); if(spriteOf(u)){ const n=u.poseName||idlePose(u); u.poseName=null; setPose(u,n); } });
 }
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
+addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 function drawArena(){
   const c=$("arena"), f=$("field"), dpr=Math.min(2,devicePixelRatio||1), W=f.clientWidth, H=f.clientHeight;
   c.width=W*dpr; c.height=H*dpr; const x=c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0);
@@ -805,7 +893,7 @@ const spriteOf=u=>u.d.rig&&window.SPRITES&&SPRITES[u.d.rig];
 /* ---- geometry: field pixels ---- */
 function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeight}; }
 function placeUnit(u){
-  const {W,H}=fieldSize(), k=H/620;
+  const {W,H}=fieldSize(), k=fieldK();
   let x=FORM.x[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
   const s=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
   u.home={x:x/100*W, y:FORM.y[u.row]/100*H, S:k*s}; u.dir=u.side==="p"?1:-1;
@@ -1205,7 +1293,7 @@ function renderMoves(u){
     const pips = m.cost ? `<span class="pips">${Array.from({length:m.cost},(_,k)=>`<i class="${k<B.energy[u.side]?"":"off"}"></i>`).join("")}</span>` : "";
     const bg = m.kind==="ult" ? `linear-gradient(160deg,#8a6420,${e.color} 120%)` : `linear-gradient(160deg,${e.color},#1b2130 130%)`;
     return `<button class="move ${m.kind==="ult"?"ult":""} ${B.picked===m?"picked":""}" data-mv="${i}" style="background:${bg}" ${can?"":"disabled"}>
-      <span class="key">${i+1}</span><span class="kind">${kind}</span><span class="ico">${moveIcon(m)}</span><span class="mn">${m.name}</span><span class="mm">${meta}</span>${pips}${cd>0?`<span class="cd">${cd}</span>`:""}</button>`;
+      <span class="key">${i+1}</span><span class="kind">${kind}</span><span class="ico">${moveIcon(m)}</span><span class="txt"><span class="mn">${m.name}</span><span class="mm">${meta}</span></span>${pips}${cd>0?`<span class="cd">${cd}</span>`:""}</button>`;
   }).join("");
   document.querySelectorAll("#moves .move").forEach(b=>{
     const m=u.d.moves[+b.dataset.mv];
@@ -1247,11 +1335,17 @@ function showDetail(u){
 }
 
 /* ---------- controls / end ---------- */
+const SMALL=matchMedia("(max-height:540px), (max-width:760px)");
 function setBtns(){
-  $("autoBtn").textContent="AUTO: "+(B.auto?"ON":"OFF"); $("autoBtn").classList.toggle("on",B.auto);
-  $("speedBtn").textContent=`SPEED ${B.speed}x`; $("speedBtn").classList.toggle("on",B.speed>1);
-  $("cineBtn").textContent="ANIMATIONS: "+(CINE.on?"ON":"OFF"); $("cineBtn").classList.toggle("on",CINE.on);
+  const sm=SMALL.matches;
+  $("autoBtn").textContent=(sm?"AUTO":"AUTO: "+(B.auto?"ON":"OFF")); $("autoBtn").classList.toggle("on",B.auto);
+  $("speedBtn").textContent=sm?`${B.speed}x`:`SPEED ${B.speed}x`; $("speedBtn").classList.toggle("on",B.speed>1);
+  $("cineBtn").textContent=sm?"FX":"ANIMATIONS: "+(CINE.on?"ON":"OFF"); $("cineBtn").classList.toggle("on",CINE.on);
+  $("fleeBtn").textContent=sm?"✕":"Retreat";
 }
+SMALL.addEventListener("change",()=>{ if(B) setBtns(); });
+$("logBtn").onclick=()=>$("bBottom").classList.toggle("open");
+$("uprightBtn").onclick=()=>{ $("battle").classList.add("upright"); layoutStage(); };
 $("cineBtn").onclick=()=>{ CINE.on=!CINE.on; setBtns(); };
 $("autoBtn").onclick=()=>{ B.auto=!B.auto; setBtns(); if(B.auto&&B.pending){ const u=B.pending.u; finishChoice(aiChoose(u)); } };
 $("speedBtn").onclick=()=>{ B.speed = B.speed===1?2:B.speed===2?3:1; setBtns(); };
