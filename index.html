@@ -296,16 +296,13 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 
 /* ===== camera ===== */
 #cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#arena{z-index:0}
+#gnd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#turnArrow{position:absolute;z-index:3;pointer-events:none;width:0;height:0;display:none}
+#turnArrow i{position:absolute;left:-13px;bottom:0;width:26px;height:30px;background:linear-gradient(#fff4c4,#ffc94d 45%,#c8871c);clip-path:polygon(0 0,100% 0,100% 38%,50% 100%,0 38%);filter:drop-shadow(0 0 6px #ffc94d) drop-shadow(0 2px 2px #0009);animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px)}}
 .unit .reticle{display:none}
 .unit.tgt .ring{opacity:0}
-.unit.tgt .reticle{display:block;position:absolute;left:50%;bottom:-69px;width:140px;height:140px;margin-left:-70px;pointer-events:none;transform:scaleY(.3);transform-origin:50% 50%;z-index:-1}
-.unit .reticle::before,.unit .reticle::after{content:"";position:absolute;inset:0;border-radius:50%}
-/* dashed ring lying on the floor, turning slowly */
-.unit .reticle::before{background:conic-gradient(#ff6a5a 0 16%,#0000 0 25%,#ff6a5a 0 41%,#0000 0 50%,#ff6a5a 0 66%,#0000 0 75%,#ff6a5a 0 91%,#0000 0);
-  -webkit-mask:radial-gradient(closest-side,#0000 82%,#000 84% 97%,#0000 99%);mask:radial-gradient(closest-side,#0000 82%,#000 84% 97%,#0000 99%);
-  filter:drop-shadow(0 0 6px #ff5a5a);animation:spin 6s linear infinite}
-/* soft red glow on the ground */
-.unit .reticle::after{inset:14%;background:radial-gradient(closest-side,#ff5a5a40,#ff5a5a00)}
 @keyframes spin{to{rotate:360deg}}
 #squadBar{display:none}
 #tip{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:90;width:min(340px,80vw);background:#0d1016f2;border:1px solid var(--gold2);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--dim);line-height:1.5;box-shadow:0 6px 24px #000c;opacity:0;pointer-events:none;transition:opacity .12s}
@@ -562,7 +559,9 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
   </div>
   <div id="field">
     <div id="cam"><canvas id="arena"></canvas>
+    <canvas id="gnd"></canvas>
     <div id="stage"></div>
+    <div id="turnArrow"><i></i></div>
     <canvas id="fxc"></canvas></div>
     <div class="energy l" id="enP"></div><div class="energy r" id="enE"></div>
     <div id="comboBanner"></div>
@@ -1014,7 +1013,7 @@ function anchorPt(u,name){
     return [fx+(a[0]-p.pivot[0])*K*fl, fy+(a[1]-p.pivot[1])*K]; }
   const S=u.home.S, cy=fy-118*S;
   if(name==="fist") return [fx+u.dir*42*S, cy+8*S];
-  if(name==="head") return [fx, fy-170*S];
+  if(name==="head") return [fx, fy-150*S];
   return [fx, cy];
 }
 /* ---- poses on the field ---- */
@@ -1046,7 +1045,7 @@ function fieldLoop(now){
   const dt=Math.min(.05,(now-fieldLast)/1000); fieldLast=now; const sp=B?B.speed:1;
   if(FX.stop>0) FX.stop-=dt; else for(const a of [...ANIMS]) stepAnim(a,dt*sp);
   for(const u of (B?B.units:[])) if(u.popT!=null && u.popT<.6 && !u._anim){ u.popT+=dt*sp; applyXf(u,0,0,0,0); }
-  stepFX(dt*sp); drawFX();
+  stepFX(dt*sp); drawFX(); drawGround(now); placeArrow();
   fieldRAF = $("battle").classList.contains("hidden") ? 0 : requestAnimationFrame(fieldLoop);
 }
 function playAnim(u,name,ctx={}){
@@ -1119,7 +1118,30 @@ function drawFX(){
   x.globalAlpha=1; x.globalCompositeOperation="source-over";
   if(FX.flash>0){ x.fillStyle=`rgba(${FX.flashCol},${FX.flash*.5})`; x.fillRect(-20,-20,W+40,H+40); }
 }
-function sizeFX(){ const c=$("fxc"), {W,H}=fieldSize(), dpr=Math.min(2,devicePixelRatio||1); c.width=W*dpr; c.height=H*dpr; }
+function sizeFX(){ const {W,H}=fieldSize(), dpr=Math.min(2,devicePixelRatio||1); for(const id of ["fxc","gnd"]){ const c=$(id); if(c){ c.width=W*dpr; c.height=H*dpr; } } }
+/* target marker: a dashed ring painted on the floor around the target's feet, turning slowly */
+function drawGround(now){
+  const c=$("gnd"); if(!c) return; const x=c.getContext("2d"), {W,H}=fieldSize(), dpr=c.width/Math.max(1,W);
+  x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  const t=B&&B.pending&&B.sel&&B.sel.alive?B.sel:null; if(!t||!t.home) return;
+  const [fx,fy]=feet(t), r=64*t.home.S, ph=now/1000;
+  x.save(); x.translate(fx,fy+2); x.scale(1,.3);          // squash a circle flat onto the floor
+  const g=x.createRadialGradient(0,0,0,0,0,r); g.addColorStop(0,"rgba(255,80,70,.30)"); g.addColorStop(.75,"rgba(255,80,70,.12)"); g.addColorStop(1,"rgba(255,80,70,0)");
+  x.fillStyle=g; x.beginPath(); x.arc(0,0,r,0,7); x.fill();
+  x.shadowColor="#ff5a4a"; x.shadowBlur=10;
+  x.strokeStyle="#ff6a5a"; x.lineWidth=Math.max(3,7*t.home.S); x.setLineDash([r*.62,r*.3]); x.lineDashOffset=-ph*r*.55;
+  x.beginPath(); x.arc(0,0,r,0,7); x.stroke();
+  x.setLineDash([]); x.lineWidth=Math.max(1.5,3*t.home.S); x.strokeStyle="rgba(255,140,120,.55)";
+  x.beginPath(); x.arc(0,0,r*.72,0,7); x.stroke();
+  x.restore();
+}
+/* bouncing arrow over the hero whose turn it is */
+function placeArrow(){
+  const a=$("turnArrow"); if(!a) return; const u=B&&B.pending&&B.pending.u;
+  if(!u||!u.alive||!u.home){ a.style.display="none"; return; }
+  const [hx,hy]=anchorPt(u,"head"); a.style.display="block";
+  a.style.left=hx+"px"; a.style.top=(hy-(spriteOf(u)?30:6)*u.home.S)+"px";
+}
 
 /* ---- what each move looks like ---- */
 function animOf(u,m){
