@@ -1369,6 +1369,15 @@ html{background:#08090e}body{background:transparent!important}
 }
 /* upright phone formation: leave headroom so back-row fighters don't cover the hint */
 @media (max-width:760px){ .fm-floor{margin-top:12vw} }
+/* afterimage canvases: sized by inline style like the pose img, no breathing or filters */
+.unit .fig>canvas.tcv,.unit .fig>canvas.ghost{position:absolute;max-width:none;animation:none!important;filter:none!important;pointer-events:none}
+.unit.trail .fig>canvas.tcv{filter:drop-shadow(0 0 6px #ff7a1a)!important}
+.unit.trail.e .fig>canvas.tcv{filter:drop-shadow(0 0 6px #7aa8ff)!important}
+@media (max-height:500px), (max-width:600px){ .unit.trail .fig>canvas.tcv{filter:none!important} }
+/* turn bar portraits are tappable; skill buttons show power under the name in the sideways HUD */
+#battle.hud #vt .mini{pointer-events:auto;cursor:pointer}
+.move .pw{display:none}
+#battle.hud .move .pw{display:block;margin:2px auto 0;width:max-content;font:800 italic 9px/1 var(--hf);letter-spacing:.05em;color:var(--y);background:rgba(10,10,16,.9);padding:2px 6px;text-align:center}
 </style>
 </head>
 <body>
@@ -2322,12 +2331,26 @@ function trail(u,alpha=.5,ms=200){
   const g=el.cloneNode(true); g.removeAttribute("id"); g.classList.add("trail"); g.classList.remove("tgt","act","flash","sel");
   for(const c of [...g.children]) if(!c.classList.contains("fig")) c.remove();
   g.querySelectorAll(".fig>*:not(img.pose)").forEach(n=>n.remove());
+  { const gi=g.querySelector(".fig img.pose"), si=el.querySelector(".fig img.pose"), cv=si&&tintCanvas(si,u.side); if(gi&&cv){ cv.className="tcv"; cv.style.cssText=si.style.cssText; gi.replaceWith(cv); } }
   g.style.zIndex=(parseInt(el.style.zIndex)||10)-1;
   el.parentNode.insertBefore(g,el);
   g.animate([{opacity:alpha},{opacity:0}],{duration:ms/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
 }
+/* afterimages are pre-coloured small canvases, cached per pose: iPhone Safari would not draw full-size filtered <img> copies in time */
+const TINT=new Map();
+function tintCanvas(img,side){
+  if(!img.complete||!img.naturalWidth) return null;
+  const key=img.src+"|"+side; let c=TINT.get(key); if(c) return c.cloneNode?copyCv(c):null;
+  const h=Math.min(320,img.naturalHeight), w=Math.max(1,Math.round(img.naturalWidth*h/img.naturalHeight));
+  c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d");
+  x.drawImage(img,0,0,w,h); x.globalCompositeOperation="source-atop";
+  x.fillStyle=side==="p"?"rgba(255,128,36,.62)":"rgba(96,150,255,.62)"; x.fillRect(0,0,w,h);
+  x.globalCompositeOperation="lighter"; x.globalAlpha=.25; x.drawImage(c,0,0);
+  TINT.set(key,c); return copyCv(c);
+}
+function copyCv(c){ const d=document.createElement("canvas"); d.width=c.width; d.height=c.height; d.getContext("2d").drawImage(c,0,0); return d; }
 function ghost(u,img){
-  const g=img.cloneNode(); g.className="ghost"; g.style.filter=`brightness(1.6) sepia(1) saturate(5) hue-rotate(${u.side==="p"?-20:220}deg)`;
+  const g=tintCanvas(img,u.side); if(!g) return; g.className="ghost"; g.style.cssText=img.style.cssText;
   img.parentNode.insertBefore(g,img); g.animate([{opacity:.55},{opacity:0}],{duration:240/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
 }
 const idlePose=u=> !u.alive ? "kneelR" : (u.hp/u.maxhp<.35 && !(u.pv&&u.pv.form) ? "hurt" : "base");
@@ -2717,7 +2740,8 @@ function updAll(){
   renderSquadBar(); markTarget(); renderHUD();
   const uz=+getComputedStyle($("battle")).getPropertyValue("--uz")||1, fit=Math.max(3,Math.min(7,Math.floor((innerHeight/uz-180)/38)+1));
   const up=B.order.filter(u=>u.alive&&(!u.acted||u===B.cur)).slice(0,fit);
-  $("vt").innerHTML = up.map((u,i)=>{ const d=u.d, e=EL[d.el]; return `<div class="mini ${u.side} ${u===B.cur?"now":""}" title="${u.name}" style="--ec:${e.color};${d.img?`background-image:url('${d.img}')`:``}">${d.img?"":`<span class="lt">${d.name[0]}</span>`}${u===B.cur?"":`<b>${i}</b>`}</div>`; }).join("");
+  $("vt").innerHTML = up.map((u,i)=>{ const d=u.d, e=EL[d.el]; return `<div class="mini ${u.side} ${u===B.cur?"now":""}" data-uid="${u.uid}" title="${u.name}" style="--ec:${e.color};${d.img?`background-image:url('${d.img}')`:``}">${d.img?"":`<span class="lt">${d.name[0]}</span>`}${u===B.cur?"":`<b>${i}</b>`}</div>`; }).join("");
+  $("vt").querySelectorAll(".mini").forEach(n=>{ const x=B.units.find(q=>q.uid===n.dataset.uid); if(x) n.onclick=e=>{ e.stopPropagation(); clickUnit(x); }; });   // turn bar = another way to pick a target
   $("timeline").innerHTML = B.order.map(u=>{ const d=u.d; const e=EL[d.el]; return `<div class="mini ${u.side} ${u===B.cur?"now":""} ${(!u.alive||u.acted)?"gone":""}" title="${u.name}" style="${d.img?`background-image:url('${d.img}')`:`background:${e.color}`}">${d.img?"":d.name[0]}</div>`; }).join("");
 }
 /* ---- battle HUD: chips, enemy leader bar, hero card, spirit gauge ---- */
@@ -3016,7 +3040,7 @@ function renderMoves(u){
     const slot = m.kind==="ult" ? "s-ult" : m.kind==="basic" ? "s-basic" : "s-k"+(++kc);
     const fill=m.cost?Math.min(1,B.energy[u.side]/m.cost):1, up=m.kind==="ult"&&HUDQ.matches?`<span class="upt" style="${bustStyle(u,true).css}">${bustStyle(u,true).txt}</span>`:"";
     return `<button class="move ${slot} ${m.kind==="ult"?"ult":""} ${B.picked===m?"picked":""}" data-mv="${i}" style="background:${bg};--ec:${e.color};--fill:${fill}" ${can?"":"disabled"}>${up}
-      <span class="key">${i+1}</span><span class="kind">${kind}</span><span class="ico">${HUDQ.matches?moveIconSvg(m):moveIcon(m)}</span><span class="txt"><span class="mn">${m.name}</span><span class="mm">${meta}</span></span>${pips}${cd>0?`<span class="cd">${cd}</span>`:""}</button>`;
+      <span class="key">${i+1}</span><span class="kind">${kind}</span><span class="ico">${HUDQ.matches?moveIconSvg(m):moveIcon(m)}</span><span class="txt"><span class="mn">${m.name}</span><span class="mm">${meta}</span>${m.power?`<span class="pw">PWR ${Math.round(m.power*100)}</span>`:""}</span>${pips}${cd>0?`<span class="cd">${cd}</span>`:""}</button>`;
   }).join("");
   document.querySelectorAll("#moves .move").forEach(b=>{
     const m=u.d.moves[+b.dataset.mv];
