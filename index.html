@@ -1411,6 +1411,30 @@ html{background:#08090e}body{background:transparent!important}
   #battle.hud #vt .mini{width:27px;height:27px}
   #battle.hud #vt .mini.now{width:36px;height:36px}
 }
+/* ===== phones held upright: the battlefield gets the screen, skills sit in one compact row ===== */
+@media (orientation:portrait) and (max-width:760px){
+  #battle.upright #field{height:auto;flex:1 1 auto;min-height:0}
+  #battle.upright #bBottom{flex:none;overflow:visible;padding:8px 8px max(10px,env(safe-area-inset-bottom));gap:0}
+  #battle.upright #moves{display:flex;gap:8px;justify-content:center;order:0}
+  #battle.upright .move{flex:1 1 0;min-width:0;max-width:96px;height:92px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+  #battle.upright .move .ico{width:42px;height:42px;flex:none;font-size:24px}
+  #battle.upright .move .ico .mart{width:42px;height:42px}
+  #battle.upright .move .txt{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;width:100%}
+  #battle.upright .move .mn{font-size:11px;line-height:1.1;white-space:normal;overflow:hidden;max-width:100%;max-height:2.3em;width:auto}
+  #battle.upright .move .mm,#battle.upright .move .kind,#battle.upright .move .key{display:none}
+  #battle.upright .move .pw{display:block;font:800 italic 9px/1 var(--hf,sans-serif);color:var(--y,#ffd51f);letter-spacing:.04em}
+  #battle.upright #log{display:none}
+  #battle.upright #logBtn{display:inline-block}
+  #battle.upright #bBottom.open #log{display:block;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);height:38vh;z-index:70;margin:0;background:#0d1016f2;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;box-shadow:0 -4px 16px #000a}
+  /* compact name tags: level + HP bar (the full card is a long-press away) */
+  #battle.upright .unit .ntag{display:flex;align-items:center;gap:3px;width:86px}
+  #battle.upright .unit .uname{font-size:0;line-height:0;flex:none;overflow:visible}
+  #battle.upright .unit .uname .lv{display:inline-flex;align-items:center}
+  #battle.upright .unit .uname .lv em{font:700 10px/14px var(--hf,sans-serif);font-style:normal;color:#fff;margin-left:-4px;padding:0 5px 0 7px;background:linear-gradient(#3f7fd0,#24589e)}
+  #battle.upright .unit.e .uname .lv em{background:linear-gradient(#e2584a,#a8281c)}
+  #battle.upright .unit .uname .lv .elb{width:16px;height:16px;font-size:10px;position:relative;z-index:1}
+  #battle.upright .unit .hp{flex:1;height:6px;margin:0}
+}
 /* skill names: one line, never over the icon art */
 #battle.hud #moves .move .mn{white-space:nowrap;max-width:none;width:max-content}
 /* long-press info card */
@@ -2510,7 +2534,8 @@ const FORM_PHONE={x:[42,29.5,17], ex:[41.5,29,16.5], y:[54,68,83], s:[.82,.91,1]
 const PHONEQ=matchMedia("(orientation:landscape) and (max-height:500px)");
 const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
 /* phone held upright ("play upright anyway"): bigger fighters, rows spread over the taller arena */
-const FORM_UP={x:[43,31.5,20], ex:[40,29.5,19], y:[50,64,79], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:560, kW:880};
+// tuned by measuring every slot: fighters ~1.6x bigger than before, rows spread down the tall field, a clear gap between sides
+const FORM_UP={x:[40.5,29,17.5], ex:[41,29.5,18], y:[45.5,64.5,84.5], s:[.82,.91,1], skew:[.5,0,-2.5], hz:.33, kH:280, kW:560};
 let FORM=FORM_WIDE;
 const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
