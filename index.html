@@ -207,7 +207,8 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 #detail .hint{color:var(--gold);margin-top:6px}
 
 /* overlay */
-.acct{cursor:pointer;color:var(--ink);font:inherit}
+.acct{cursor:pointer;color:var(--ink);font:inherit;display:inline-flex;align-items:center;gap:6px}
+.acct .ai{width:16px;height:16px;flex:none}
 .acct:hover{border-color:var(--gold)}
 .acct.on{border-color:#4caf6a88}
 #acct{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:60}
@@ -303,7 +304,7 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
   #rotate p{color:var(--dim);margin:0 0 18px}
   @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   #battle.upright #bTop,#battle.upright #bBottom{position:relative;background:#0b0e14}
-  #battle.upright #field{position:relative;flex:none;height:min(82vw,52vh)}
+  #battle.upright #field{position:relative;flex:none;height:min(122vw,56vh)}
   #battle.upright #bBottom{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
   #battle.upright #moves{grid-template-columns:1fr 1fr;height:auto;flex:none;order:-1}
   #battle.upright #bBottom{overflow:hidden}
@@ -813,7 +814,10 @@ body{background:none}
   #topbar .logo{font-size:16px;letter-spacing:.14em}#topbar .logo .cr{width:18px;height:18px}
   #nav{width:auto;padding:4px 4px max(4px,env(safe-area-inset-bottom));background:rgba(7,9,13,.96);border-top:1px solid var(--edge);border-right:0;backdrop-filter:blur(8px)}
   #topbar{gap:5px}.res{font-size:13px;padding:4px 7px}
-  #acctBtn{flex-shrink:0;width:34px;height:28px;padding:0 0 0 8px;overflow:hidden;white-space:nowrap;display:block;text-align:left}
+  #acctBtn{flex-shrink:0;width:34px;height:28px;padding:0;overflow:hidden;display:grid;place-items:center}
+  #acctBtn .at{display:none}
+  #nav>button{flex:1 1 0;min-width:0}
+  .rshow,#main{overflow-x:clip}
   #topbar .logo{letter-spacing:.1em}
   #nav button{flex-direction:column;gap:3px;font-size:10px;letter-spacing:.08em;padding:6px 2px}
   #nav button .ic{width:22px;height:22px}
@@ -1563,7 +1567,7 @@ const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS
   <div class="res"><span class="lbl">Captain </span>Lv <b id="plv">1</b></div>
   <div class="res">💰 <b id="pgold">0</b></div>
   <div class="res">⚔️<span class="lbl"> Story</span> <b id="pprog">0</b></div>
-  <button class="res acct" id="acctBtn">Sign in</button>
+  <button class="res acct" id="acctBtn"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="at">Sign in</span></button>
 </div>
 
 <div id="hub">
@@ -1660,7 +1664,7 @@ function cloudQueue(){ if(!CLOUD.user || (typeof NOSAVE!=="undefined" && NOSAVE)
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function renderAcct(){
   const b=document.getElementById("acctBtn"); if(!b) return;
-  b.textContent = CLOUD.user ? "👤 "+CLOUD.user.email.split("@")[0] : "Sign in";
+  b.innerHTML = "<svg class=\"ai\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg><span class=\"at\">"+esc(CLOUD.user ? CLOUD.user.email.split("@")[0] : "Sign in")+"</span>";
   b.title = CLOUD.status || (CLOUD.user?"Signed in":"Sign in to save across devices");
   b.classList.toggle("on",!!CLOUD.user);
   if(!document.getElementById("acct").classList.contains("hidden")) acctDialog();
@@ -2099,9 +2103,11 @@ const FORM_WIDE={x:[40,29,18], ex:[36.5,26.5,16.5], y:[59,72,86], s:[.8,.9,1], s
 // phones: camera pulled in — rows use more of the height, sides closer, fighters bigger
 const FORM_HUD={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[51,64,77], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:470, kW:1040};
 /* sideways phones: bigger fighters, columns pushed out toward the screen edges */
-const FORM_PHONE={x:[45,32,19], ex:[41,28.5,16], y:[55,66.5,78], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:420, kW:900};
+const FORM_PHONE={x:[45,32,19], ex:[43,31,20.5], y:[54,65.5,75.5], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:420, kW:900};
 const PHONEQ=matchMedia("(orientation:landscape) and (max-height:500px)");
 const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
+/* phone held upright ("play upright anyway"): bigger fighters, rows spread over the taller arena */
+const FORM_UP={x:[43,31.5,20], ex:[40,29.5,19], y:[50,64,79], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:560, kW:880};
 let FORM=FORM_WIDE;
 const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
@@ -2143,12 +2149,25 @@ function buildField(){
   layoutStage();
 }
 const HUDQ=matchMedia("(orientation:landscape)");
-function fieldK(){ const f=$("field"); $("battle").classList.toggle("hud",HUDQ.matches); $("battle").style.setProperty("--uz",HUDQ.matches?Math.max(1,Math.min(1.6,innerHeight/400)).toFixed(3):1); FORM=HUDQ.matches?(PHONEQ.matches?FORM_PHONE:FORM_HUD):SMALL.matches?FORM_TIGHT:FORM_WIDE; return Math.min(f.clientHeight/FORM.kH, f.clientWidth/FORM.kW); }
+function fieldK(){ const f=$("field"); $("battle").classList.toggle("hud",HUDQ.matches); $("battle").style.setProperty("--uz",HUDQ.matches?Math.max(1,Math.min(1.6,innerHeight/400)).toFixed(3):1); FORM=HUDQ.matches?(PHONEQ.matches?FORM_PHONE:FORM_HUD):$("battle").classList.contains("upright")?FORM_UP:SMALL.matches?FORM_TIGHT:FORM_WIDE; return Math.min(f.clientHeight/FORM.kH, f.clientWidth/FORM.kW); }
 function layoutStage(){
   const f=$("field"); if(!f.clientHeight) return;
   $("stage").style.setProperty("--k",fieldK().toFixed(3));
   drawArena(); sizeFX();
   if(B) B.units.forEach(u=>{ placeUnit(u); if(spriteOf(u)){ const n=u.poseName||idlePose(u); u.poseName=null; setPose(u,n); } });
+  requestAnimationFrame(unstackTags);
+}
+/* a tall fighter in front can push its name tag into the one behind it: slide the front tag down until they clear */
+function unstackTags(){
+  if(!B) return;
+  const L=B.units.map(u=>({u,t:$(u.uid)&&$(u.uid).querySelector(".ntag")})).filter(o=>o.t&&o.u.alive);
+  L.forEach(o=>{ o.t.style.translate=""; o.dy=0; }); L.sort((a,b)=>a.u.row-b.u.row);
+  for(let i=0;i<L.length;i++) for(let pass=0;pass<4;pass++){ let need=0;      /* the unit's own scale shrinks the nudge, so re-measure */
+    for(let j=0;j<i;j++){ if(L[j].u.side!==L[i].u.side) continue;
+      const A=L[j].t.getBoundingClientRect(), C=L[i].t.getBoundingClientRect();
+      const w=Math.min(A.right,C.right)-Math.max(A.left,C.left), h=Math.min(A.bottom,C.bottom)-Math.max(A.top,C.top);
+      if(w>2&&h>-1) need=Math.max(need,A.bottom-C.top+2); }
+    if(need<=0) break; L[i].dy+=need; L[i].t.style.translate=`0 ${Math.round(L[i].dy)}px`; }
 }
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
