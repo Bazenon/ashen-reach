@@ -1435,6 +1435,10 @@ html{background:#08090e}body{background:transparent!important}
   #battle.upright .unit .uname .lv .elb{width:16px;height:16px;font-size:10px;position:relative;z-index:1}
   #battle.upright .unit .hp{flex:1;height:6px;margin:0}
 }
+/* Kindrix: Ring Brand */
+.unit .sts .brd{color:#ff4fa0;font-weight:900;text-shadow:0 0 6px #ff4fa0}
+.unit.brandburst .fig{animation:brandBurst .6s ease-out}
+@keyframes brandBurst{0%{filter:brightness(2.2) drop-shadow(0 0 18px #ff4fa0)}100%{filter:none}}
 /* skill names: one line, never over the icon art */
 #battle.hud #moves .move .mn{white-space:nowrap;max-width:none;width:max-content}
 /* long-press info card */
@@ -1867,6 +1871,16 @@ const UNITS = {
       swap:{ "Drake Dive":{name:"Cinderfall Dive", art:"art/icons/dracnis_cinderfall_dive.webp", anim:"dive", kind:"skill", power:1.35, cd:2, range:"ranged", area:"splash", combo:"knockdown", status:{type:"burn",turns:2,chance:1},
         desc:"Signature · Apex only. A flaming dive onto any enemy that hits the target and everyone next to it, Knocks them down and sets them Burning."} } } },
 
+  kindrix:{ name:"Kindrix", title:"Minion · Ring Striker", el:"fire", minion:true, hp:900, atk:116, def:48, spd:130,
+    stand:"art/kindrix/kindrix.webp", img:"art/kindrix/kindrix_face.webp", figK:1.15, face:{x:.5,y:.2,k:.2}, passive:"ringbrand",
+    moves:[ {name:"Hookring Lash", kind:"basic", power:0.9, range:"melee", area:"single", brand:1, desc:"A tail-ring whip. Brands the foe (+1)."},
+            {name:"Ring Toss", kind:"skill", power:1.0, cd:2, range:"ranged", area:"single", brand:2, desc:"Hurls his burning ring at any enemy, even the back row. Brands them twice (+2)."},
+            {name:"Afterburn Rush", kind:"skill", power:0.75, cd:3, range:"melee", area:"row", brand:1, afterburn:25, status:{type:"burn",turns:2,chance:.6}, desc:"A blazing dash through a whole row. Brands each foe (+1), 60% to Burn, and gives +25 extra Afterburn."} ],
+    chase:{on:"knockdown", name:"Ringfire Snap", power:0.7, applies:"stagger"},
+    evo:{ name:"Kindrix Corona", stat:0.15, heal:0.2, spirit:1,
+      desc:"ATK, DEF and SPD +15%, heals 20% HP, gives the team +1 Spirit. His Brands burst at 2 stacks instead of 3 and he gains Afterburn 50% faster. Ring Toss becomes Corona Ring.",
+      swap:{ "Ring Toss":{name:"Corona Ring", kind:"skill", power:1.0, cd:2, range:"ranged", area:"row", brand:2, desc:"Signature · Corona only. The ring blazes through a whole row of any enemy line, Branding every foe hit twice (+2)."} } } },
+
   // ----- enemies -----
   wolf:  { name:"Ash Wolf", title:"Feral", el:"wind", hp:700, atk:95, def:35, spd:115, enemy:true,
     moves:[ {name:"Bite", kind:"basic", power:1.0, range:"melee", area:"single", desc:""},
@@ -1910,7 +1924,7 @@ const MISSIONS = [
     enemies:[{u:"king",slot:4,lvl:6},{u:"brute",slot:0,lvl:6},{u:"hex",slot:8,lvl:6},{u:"drake",slot:6,lvl:6}], gold:500, xp:260 },
 ];
 
-const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis"];
+const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix"];
 const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS], squad:[{id:"torch",slot:3},{id:"thorne",slot:4},{id:"kael",slot:1},{id:"mira",slot:7}], gold:200 };
 </script>
 
@@ -2382,6 +2396,17 @@ const PASSIVES={
     dmg(u,t){ return u.pv.evo&&comboed(t)?1.2:1; },
     gauge(u){ return {v:u.pv.evo?100:u.pv.ins,max:100,on:!!u.pv.evo,label:u.pv.evo?"APEX":"INSTINCT"}; }
   },
+  ringbrand:{ name:"Ringburn", icon:"fire",
+    desc:"Every hit from Kindrix Brands the foe with pink flame. At 3 Brands it BURSTS for heavy damage and the Brand jumps to another foe (+1). "+
+         "Each action fills Afterburn (+20, +15 per Burst). At 100 Afterburn he takes an EXTRA TURN at once. "+
+         "Instinct fills with every Brand he lands (+8 each), each Burst (+30) and each extra turn (+25); at 100 he evolves into Kindrix Corona.",
+    init(u){ u.pv={ab:0,ins:0,evo:0,bursts:0}; },
+    onHit(u,t,m){ if(!t.alive) return; const n=(m&&m.brand)||1; brandAdd(u,t,n,true); },
+    after(u,m){ const g=(20+15*u.pv.bursts+(m.afterburn||0))*(u.pv.evo?1.5:1); u.pv.bursts=0;
+      u.pv.ab=Math.min(100,u.pv.ab+Math.round(g));
+      if(u.pv.ab>=100&&u.alive){ u.pv.ab=0; u._extra=1; } updUnit(u); },
+    gauge(u){ return {v:u.pv.ab,max:100,on:!!u.pv.evo,label:u.pv.evo?"CORONA":"AFTERBURN"}; }
+  },
   oath:{ name:"Blood Oath", icon:"storm", art:"art/icons/regalis_blood_oath.webp",
     desc:"Each time an enemy he made Bleed is defeated, Regalis swears an Oath (max 3). Each Oath gives +10% damage and 5% lifesteal. At 3 Oaths his visor blazes.",
     init(u){ u.pv={oath:0}; },
@@ -2411,6 +2436,17 @@ function evolve(u){ const E=u.d.evo; if(!E||u.pv.evo) return; u.pv.evo=1; u.pv.i
   if(spriteOf(u)){ u.poseName=null; setPose(u,idlePose(u)); }
   const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
 const comboed=t=>!!(t&&(t.combo||t.st.burn||t.st.stun));
+/* Ring Brand (Kindrix): stacks on a foe; at the cap it bursts and the Brand jumps to another foe */
+function brandAdd(u,t,n,canBurst){ if(!t||!t.alive) return; const cap=u.pv&&u.pv.evo?2:3;
+  t.st.brand=Math.min(cap,(t.st.brand||0)+n); t.st.brandBy=u; if(canBurst&&u.pv) instinct(u,8*n);
+  if(t.st.brand>=cap&&canBurst){ delete t.st.brand; delete t.st.brandBy;
+    const d=Math.round(calc(u,t,0.9).d+t.maxhp*0.06); hurt(t,d); float(t,"BRAND BURST "+d,"crit"); log(`💥 ${t.name}'s Brand bursts for ${d}!`,"c");
+    const el=$(t.uid); if(el){ el.classList.remove("brandburst"); void el.offsetWidth; el.classList.add("brandburst"); setTimeout(()=>el.classList.remove("brandburst"),700); }
+    if(u.pv){ u.pv.bursts=(u.pv.bursts||0)+1; instinct(u,30); }
+    if(!t.alive) log(`${t.name} is defeated!`,"c");
+    const foes=B.units.filter(x=>x.alive&&x.side===t.side&&x!==t).sort((a,b)=>(Math.abs(a.row-t.row)+Math.abs(a.col-t.col))-(Math.abs(b.row-t.row)+Math.abs(b.col-t.col)));
+    if(foes[0]){ brandAdd(u,foes[0],1,false); float(foes[0],"BRANDED","note"); }
+  } updUnit(t); }
 
 /* Bleed: loses 5% max HP (x its multiplier) at the start of each turn. bleedBy = who made it bleed (for Blood Oath) */
 function applyBleed(x,by,turns){ if(!x.alive) return; x.st.bleed=Math.max(x.st.bleed||0,turns); x.st.bleedK=x.st.bleedK||1; x.st.bleedBy=by.uid; float(x,"BLEED","note"); }
@@ -3115,7 +3151,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
   FX.dimT=0; camReset();
 }
 /* Blue Sun Rupture: the sun forms over his hands, then flies into the enemy lines and bursts over all of them */
-function odImg(u,src,x,y,w){ const host=$(u.uid).parentNode, i=new Image(); i.src=src; i.className="fxi";
+function odImg(u,src,x,y,w){ const host=($(u.uid)&&$(u.uid).parentNode)||document.createElement("div"), i=new Image(); i.src=src; i.className="fxi";
   i.style.cssText=`position:absolute;left:${x-w/2}px;top:${y-w/2}px;width:${w}px;height:${w}px;z-index:150;pointer-events:none;`; host.appendChild(i); return i; }
 function sunForm(u,a){ const sp=spriteOf(u), p=sp&&sp.poses.raise, [x,y]=anchorPt(u,"fist"), w=((p&&p.sunW)||400)*drawK(u)*1.1, s=B.speed;
   const i=odImg(u,"art/od/sun.webp",x,y,w); a.sun={i,x,y,w};
@@ -3189,6 +3225,7 @@ const tipEsc=s=>String(s??"");
 function passiveCard(u){ const p=PV(u); if(!p) return false; const g=p.gauge?pvCall(u,"gauge"):null, E=u.d.evo;
   return `<div class="tpv">${p.art?`<img src="${p.art}" alt="">`:`<span class="ti">${svgI(p.icon)}</span>`}<div><div class="tk">Passive</div><h3>${p.name}</h3></div></div>
    <p>${p.desc}</p>${g?`<div class="tg"><span>${g.label}</span><i><b style="width:${g.v/g.max*100}%"></b></i><em>${g.on?"ACTIVE":g.v+" / "+g.max}</em></div>`:""}
+   ${E&&g&&g.label!=="INSTINCT"&&!(u.pv&&u.pv.evo)?`<div class="tg"><span>INSTINCT</span><i><b style="width:${(u.pv.ins||0)}%"></b></i><em>${u.pv.ins||0} / 100</em></div>`:""}
    ${E?`<div class="tsec"><b>${u.pv&&u.pv.evo?"Evolved":"At 100 Instinct"} → ${E.name}</b><p>${E.desc}</p></div>`:""}`; }
 function unitCard(u){ const d=u.d, p=PV(u), E=d.evo, mvKind=m=>m.kind==="ult"?`ULT · ${m.cost} ${WORLD.energyName}`:m.kind==="skill"?`SKILL${m.cd?` · ${m.cd} turn CD`:""}`:"BASIC";
   return `<h3>${u.name} <span class="tt">Lv ${u.lvl} · ${d.title||""}</span></h3>${elChip(u.el)}${d.minion?`<span class="tag">MINION</span>`:""}
@@ -3267,7 +3304,7 @@ function updUnit(u){
   el.querySelector(".hp s").style.width=Math.min(100,u.shield/u.maxhp*100)+"%";
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
-  const icons={burn:"🔥",stun:"💫",weaken:"🔻",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',parry:"⚔️"};
+  const icons={brand:'<b class="brd">◎</b>',burn:"🔥",stun:"💫",weaken:"🔻",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',parry:"⚔️"};
   el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
   let cb=el.querySelector(".combo");
   if(u.combo){ if(!cb){cb=document.createElement("div");cb.className="combo";el.appendChild(cb);} cb.textContent=WORLD.comboStates[u.combo]; } else if(cb) cb.remove();
@@ -3342,6 +3379,8 @@ async function runBattle(){
       if(me.over || B!==me) return;
       u.acted=true;
       if(checkEnd()) return;
+      while(u._extra && u.alive){ u._extra=0; float(u,"EXTRA TURN","crit"); log(`🔥 ${u.name}'s Afterburn ignites: <b>extra turn!</b>`,"c"); if(u.pv&&u.d.evo) instinct(u,25); await wait(500);
+        await takeTurn(u); if(me.over || B!==me) return; if(checkEnd()) return; }
     }
   }
 }
