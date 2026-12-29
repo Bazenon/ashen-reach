@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#0f1218">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ashen Reach">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>Ashen Reach — Squad Battler</title>
 <style>
 :root{
@@ -204,7 +209,7 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 #overlay .rw b{color:var(--ink)}
 
 /* ================= phone layout ================= */
-#logBtn,#rotate{display:none}
+#logBtn,#rotate,#fsBtn{display:none}
 html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,.unit,.fslot,.fcard{touch-action:manipulation}
 @media (max-width:760px){
@@ -236,19 +241,23 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 .move .txt{display:flex;flex-direction:column;align-items:center;gap:3px}
 /* battle on small screens (phone landscape, or any short window) */
 @media (max-height:540px), (max-width:760px){
-  #bTop{gap:6px;padding:4px 8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  #field{position:absolute;inset:0}
+  #bTop{position:absolute;top:0;left:0;right:0;z-index:65;background:linear-gradient(#000c,#0000);border:0;gap:6px;padding:4px 8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
   #bTop .mname{display:none}
   #timeline .mini{width:24px;height:24px;font-size:10px}
   .tbtn{padding:5px 8px;font-size:11px}
   #logBtn{display:inline-block}
-  .energy{top:6px;padding:2px 6px;font-size:10px;gap:2px}
+  #fsBtn.can{display:inline-block}
+  .energy{top:auto;bottom:76px;padding:2px 6px;font-size:10px;gap:2px}
   .energy i{width:10px;height:10px}
   #comboBanner{font-size:24px}
-  #bBottom{display:block;height:auto;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
-  #moves{gap:6px;height:64px}
+  #bBottom{position:absolute;left:0;right:0;bottom:0;z-index:65;border:0;background:linear-gradient(#0000,#000b 45%);display:block;height:auto;padding:14px 8px 6px;padding-bottom:max(6px,env(safe-area-inset-bottom));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  #moves{gap:6px;height:56px;max-width:720px;margin:0 auto}
+  .move{background-blend-mode:normal;opacity:.96;box-shadow:0 2px 8px #000a}
+  #moves .waiting{background:#0d1016aa;border-color:#0000}
   #moves .waiting{font-size:12px}
   .move{flex-direction:row;justify-content:flex-start;text-align:left;gap:8px;padding:4px 8px;border-radius:10px}
-  .move .ico{width:42px;height:42px;font-size:21px;margin:0;flex-shrink:0}
+  .move .ico{width:38px;height:38px;font-size:19px;margin:0;flex-shrink:0}
   .move .mn{font-size:12px}
   .move .mm,.move .key{display:none}
   .move .kind{top:3px;right:5px;font-size:8px}
@@ -257,10 +266,10 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
   .move .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
   #log,#detail{display:none}
   #bBottom.open{position:relative}
-  #bBottom.open #log,#bBottom.open #detail{display:block;position:absolute;bottom:100%;width:calc(50% - 12px);height:min(46vh,220px);margin-bottom:6px;z-index:70;box-shadow:0 -4px 16px #000a}
+  #bBottom.open #log,#bBottom.open #detail{display:block;position:absolute;bottom:100%;width:calc(50% - 12px);height:min(46vh,220px);margin-bottom:-6px;z-index:70;box-shadow:0 -4px 16px #000a;background:#0d1016ee}
   #bBottom.open #log{left:8px}#bBottom.open #detail{right:8px}
   .float{font-size:16px}.float.crit{font-size:20px}
-  .unit .ntag{width:92px;transform-origin:50% 100%;scale:min(2.1,calc(.95 / (var(--k) * var(--s))))}
+  .unit .ntag{width:92px;transform-origin:50% 100%;scale:min(2.1,calc(.85 / (var(--k) * var(--s))))}
   .unit .hptext{display:none}
   .unit .sts{scale:min(2,calc(.9 / (var(--k) * var(--s))));transform-origin:0 0}
   .unit .combo{scale:min(2,calc(.9 / (var(--k) * var(--s))));transform-origin:50% 100%}
@@ -274,7 +283,8 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
   #rotate h3{color:var(--gold);font-size:20px;margin:14px 0 6px}
   #rotate p{color:var(--dim);margin:0 0 18px}
   @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-  #battle.upright #field{flex:none;height:min(82vw,52vh)}
+  #battle.upright #bTop,#battle.upright #bBottom{position:relative;background:#0b0e14}
+  #battle.upright #field{position:relative;flex:none;height:min(82vw,52vh)}
   #battle.upright #bBottom{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
   #battle.upright #moves{grid-template-columns:1fr 1fr;height:auto;flex:none;order:-1}
   #battle.upright #bBottom{overflow:hidden}
@@ -461,6 +471,7 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
     <button class="tbtn" id="autoBtn">AUTO: OFF</button>
     <button class="tbtn" id="speedBtn">SPEED 1x</button>
     <button class="tbtn" id="cineBtn">ANIMATIONS: ON</button>
+    <button class="tbtn" id="fsBtn" aria-label="Full screen">⛶</button>
     <button class="tbtn" id="logBtn">LOG</button>
     <button class="tbtn" id="fleeBtn">Retreat</button>
   </div>
@@ -683,7 +694,7 @@ function codexHTML(){
   <h3 style="margin-top:22px">Combo States</h3><div class="mvlist" style="font-size:13px">${Object.entries(WORLD.comboStates).map(([k,v])=>`<div><b>${v}</b> — fighters whose Chase reacts to this state follow up: ${Object.keys(S.owned).filter(id=>UNITS[id].chase&&UNITS[id].chase.on===k).map(id=>UNITS[id].name).join(", ")||"none in your roster yet"}</div>`).join("")}</div>`;
 }
 function bindHub(){
-  document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startBattle(+b.dataset.start));
+  document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull(); startBattle(+b.dataset.start); });
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=e=>{e.stopPropagation(); const id=b.dataset.train,o=S.owned[id],c=o.lvl*60; if(S.gold>=c){S.gold-=c;o.lvl++;o.xp=0;save();renderHub();}});
   if(tab==="squad"){
     document.querySelectorAll(".fcard[data-f]").forEach(c=>c.onclick=()=>{ selFighter = selFighter===c.dataset.f?null:c.dataset.f; renderHub(); });
@@ -749,7 +760,10 @@ function startBattle(i){
 }
 /* ---------- 2.5D arena: fighters stand in formation on the floor ----------
    col 0 = front line (nearest the enemy), row 0 = furthest back (top of screen) */
-const FORM={x:[40,29,18], y:[59,72,86], s:[.8,.9,1], skew:[3.5,0,-3.5]};
+const FORM_WIDE={x:[40,29,18], y:[59,72,86], s:[.8,.9,1], skew:[3.5,0,-3.5], hz:.44, kH:620, kW:1180};
+// phones: camera pulled in — rows use more of the height, sides closer, fighters bigger
+const FORM_TIGHT={x:[42.5,32,21.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
+let FORM=FORM_WIDE;
 const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
   const d=u.d;
@@ -788,7 +802,7 @@ function buildField(){
   });
   layoutStage();
 }
-function fieldK(){ const f=$("field"); return Math.min(f.clientHeight/620, f.clientWidth/1180); }
+function fieldK(){ const f=$("field"); FORM=SMALL.matches?FORM_TIGHT:FORM_WIDE; return Math.min(f.clientHeight/FORM.kH, f.clientWidth/FORM.kW); }
 function layoutStage(){
   const f=$("field"); if(!f.clientHeight) return;
   $("stage").style.setProperty("--k",fieldK().toFixed(3));
@@ -801,7 +815,7 @@ function drawArena(){
   const c=$("arena"), f=$("field"), dpr=Math.min(2,devicePixelRatio||1), W=f.clientWidth, H=f.clientHeight;
   c.width=W*dpr; c.height=H*dpr; const x=c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0);
   let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const hz=H*.44;
+  const hz=H*FORM.hz;
   // back wall: stone courses
   const wg=x.createLinearGradient(0,0,0,hz); wg.addColorStop(0,"#120d10"); wg.addColorStop(1,"#3a2620");
   x.fillStyle=wg; x.fillRect(0,0,W,hz);
@@ -897,6 +911,7 @@ function placeUnit(u){
   let x=FORM.x[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
   const s=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
   u.home={x:x/100*W, y:FORM.y[u.row]/100*H, S:k*s}; u.dir=u.side==="p"?1:-1;
+  const el=$(u.uid); if(el){ el.style.left=u.home.x+"px"; el.style.top=u.home.y+"px"; }
   u.off=u.off||{x:0,y:0};
 }
 const drawK=u=>{ const sp=spriteOf(u); return 200/(sp?sp.ref:1100)*u.home.S; };   // drawing px -> field px
@@ -1345,6 +1360,18 @@ function setBtns(){
 }
 SMALL.addEventListener("change",()=>{ if(B) setBtns(); });
 $("logBtn").onclick=()=>$("bBottom").classList.toggle("open");
+// ---- full screen on phones (Android/desktop browsers; iPhone uses Add to Home Screen instead)
+const FS_OK=!!(document.documentElement.requestFullscreen) && document.fullscreenEnabled;
+const STANDALONE=matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone;
+if(FS_OK && !STANDALONE) $("fsBtn").classList.add("can");
+async function goFull(){
+  if(!FS_OK || STANDALONE || document.fullscreenElement) return;
+  try{ await document.documentElement.requestFullscreen({navigationUI:"hide"}); }catch(e){ return; }
+  try{ await screen.orientation.lock("landscape"); }catch(e){}
+}
+function leaveFull(){ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }
+$("fsBtn").onclick=()=>{ document.fullscreenElement ? leaveFull() : goFull(); };
+document.addEventListener("fullscreenchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },250));
 $("uprightBtn").onclick=()=>{ $("battle").classList.add("upright"); layoutStage(); };
 $("cineBtn").onclick=()=>{ CINE.on=!CINE.on; setBtns(); };
 $("autoBtn").onclick=()=>{ B.auto=!B.auto; setBtns(); if(B.auto&&B.pending){ const u=B.pending.u; finishChoice(aiChoose(u)); } };
@@ -1379,7 +1406,7 @@ function endBattle(win){
   $("ovHub").onclick=()=>{ $("overlay").classList.add("hidden"); closeBattle(); };
   $("ovRetry").onclick=()=>{ $("overlay").classList.add("hidden"); startBattle(B.mi); };
 }
-function closeBattle(){ $("battle").classList.add("hidden"); tab="missions"; renderHub(); }
+function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); tab="missions"; renderHub(); }
 
 renderHub();
 $("acctBtn").onclick=()=>acctDialog();
