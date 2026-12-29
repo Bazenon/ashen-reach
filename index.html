@@ -3242,6 +3242,8 @@ function updAll(){
 /* ---- battle HUD: chips, enemy leader bar, hero card, spirit gauge ---- */
 function bustStyle(u,big){
   const sp=spriteOf(u), e=EL[u.el];
+  // once a minion evolves, show the drawn evolution portrait (e.g. Dracnis Apex) rather than a crop of the full body
+  if(u.pv&&u.pv.evo&&u.d.evo&&u.d.evo.img) return {css:`background-image:url('${u.d.evo.img}');background-size:cover;background-position:50% 30%`,txt:""};
   if(sp){ const p=sp.poses.base, hx=(p.an&&p.an.head?p.an.head[0]/p.w*100:50).toFixed(1);
     return {css:`background-image:url('${p.src}');background-size:auto ${big?240:250}%;background-position:${hx}% ${big?6:7}%`,txt:""}; }
   if(u.d.img) return {css:`background-image:url('${u.d.img}');background-size:cover;background-position:50% 18%`,txt:""};
