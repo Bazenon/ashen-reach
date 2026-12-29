@@ -130,6 +130,10 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .unit .fig>*{height:100%;width:auto;animation:breathe 3.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 100%;filter:drop-shadow(0 6px 6px #0008)}
 .unit .fig>svg{height:86%}
 @keyframes breathe{50%{transform:scaleY(1.02) scaleX(.995)}}
+.unit .fig>.flm{position:absolute;height:auto;pointer-events:none;mix-blend-mode:screen;filter:none;background-repeat:no-repeat;
+  animation:breathe 3.2s ease-in-out infinite,flm var(--fd,.86s) steps(var(--fn,12),jump-none) infinite;animation-delay:var(--d,0s),0s}
+@keyframes flm{from{background-position:0 0}to{background-position:100% 0}}
+#battle.nofx .flm{display:none}
 .unit .ntag{position:absolute;left:50%;bottom:208px;transform:translateX(-50%);width:118px;text-align:center;pointer-events:none}
 .unit .uname{font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000,0 0 4px #000}
 .unit.p .uname{color:#cfe4ff}.unit.e .uname{color:#ffd0c8}
@@ -878,7 +882,7 @@ function startBattle(i){
   B={mi:i, ms, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   S.squad.forEach(s=>B.units.push(makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot)));
   ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
-  fxPreload(); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); }
+  fxPreload(); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); }
   $("battle").classList.remove("hidden");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
@@ -1058,6 +1062,19 @@ function anchorPt(u,name){
   return [fx, cy];
 }
 /* ---- poses on the field ---- */
+/* living flames: looping fire layers laid over a pose (drawn by the artist, swayed into a loop) */
+const FLAMES={ torch:{ base:{src:"art/flames/torch_base.webp",n:12,fps:14,pad:50} } };
+function setFlames(u,el,p,name,K){
+  const F=(FLAMES[u.id]||{})[name]; let f=el.querySelector(".fig .flm");
+  if(!F){ if(f) f.remove(); return; }
+  if(!f){ f=document.createElement("div"); f.className="flm"; el.querySelector(".fig").appendChild(f); }
+  const P=F.pad*K, img=el.querySelector(".fig img.pose");
+  f.style.backgroundImage=`url(${F.src})`; f.style.backgroundSize=`${F.n*100}% 100%`;
+  f.style.setProperty("--fn",F.n); f.style.setProperty("--fd",(F.n/F.fps)+"s");
+  f.style.width=(p.w*K+2*P)+"px"; f.style.height=(p.h*K+2*P)+"px";
+  f.style.left=(parseFloat(img.style.left)-P)+"px"; f.style.top=(parseFloat(img.style.top)-P)+"px";
+  f.style.transformOrigin=`${p.pivot[0]*K+P}px ${p.pivot[1]*K+P}px`; f.style.scale=img.style.scale;
+}
 function setPose(u,name){
   const sp=spriteOf(u); if(!sp) return;
   if(!sp.poses[name]) name="base";
@@ -1070,6 +1087,7 @@ function setPose(u,name){
   img.style.left=(75-p.pivot[0]*K)+"px"; img.style.top=(200-p.pivot[1]*K)+"px";
   img.style.transformOrigin=`${p.pivot[0]*K}px ${p.pivot[1]*K}px`; img.style.scale=fl<0?"-1 1":"1 1";
   img.dataset.k=String(u.home.S);
+  setFlames(u,el,p,name,K);
   if(u.poseName && u.poseName!==name){ u.popT=0; u.popAmt=attacking?.07:.045; }
   u.poseName=name;
 }
@@ -1718,7 +1736,7 @@ function setBtns(){
   const sm=SMALL.matches;
   $("autoBtn").textContent=(sm?"AUTO":"AUTO: "+(B.auto?"ON":"OFF")); $("autoBtn").classList.toggle("on",B.auto);
   $("speedBtn").textContent=sm?`${B.speed}x`:`SPEED ${B.speed}x`; $("speedBtn").classList.toggle("on",B.speed>1);
-  $("cineBtn").textContent=sm?"FX":"ANIMATIONS: "+(CINE.on?"ON":"OFF"); $("cineBtn").classList.toggle("on",CINE.on);
+  $("cineBtn").textContent=sm?"FX":"ANIMATIONS: "+(CINE.on?"ON":"OFF"); $("cineBtn").classList.toggle("on",CINE.on); $("battle").classList.toggle("nofx",!CINE.on);
   $("fleeBtn").textContent=sm?"✕":"Retreat";
 }
 SMALL.addEventListener("change",()=>{ if(B) setBtns(); });
