@@ -2631,14 +2631,14 @@ const RIG_ACTS={
       sq:[[0,0],[.2,-.12],[.25,.1],[.32,0],[.43,0],[.45,-.14],[.52,.04],[.6,0]], dy:[[0,0],[.2,14],[.29,-950],[.38,-1050],[.44,0]],
       dx:[[0,0],[.24,0],[.3,-60],[.44,-90],[.8,-90],[.95,0]] }, ev:[[.04,"charge"],[.45,"crown"]] },
   // ---- Dracnis ----
-  talons:{ dur:1.2, trail:1, poses:[[0,"base"],[.03,"windup"],[.1,"run"],[.28,"windup"],[.33,"claw"],[.5,"follow"],[.68,"settle"],[.9,"base"]], ch:{
+  talons:{ dur:1.2, trail:1, clampY:1, poses:[[0,"base"],[.03,"windup"],[.1,"run"],[.28,"windup"],[.33,"claw"],[.5,"follow"],[.68,"settle"],[.9,"base"]], ch:{
       move:[[0,0],[.1,0],[.29,1],[.64,1],[.86,0],[1,0]], dy:[[0,0],[.03,10],[.1,-18],[.22,-6],[.28,0],[.64,0],[.72,-20],[.82,0]],
       dx:[[0,0],[.28,10],[.34,-34],[.46,8],[.56,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.2,0],[.29,-.08],[.34,.08],[.44,0],[.64,-.04],[.7,.03],[.78,0]], rot:[[0,0],[.28,-.04],[.34,.07],[.5,0]] }, ev:[[.35,"impact"]] },
-  dive:{ dur:1.6, trail:1, poses:[[0,"base"],[.03,"windup"],[.15,"jump"],[.34,"plunge"],[.47,"windup"],[.58,"settle"],[.66,"run"],[.86,"settle"],[.95,"base"]], ch:{
+  dive:{ dur:1.6, trail:1, clampY:1, poses:[[0,"base"],[.03,"windup"],[.15,"jump"],[.34,"plunge"],[.47,"windup"],[.58,"settle"],[.66,"run"],[.86,"settle"],[.95,"base"]], ch:{
       move:[[0,0],[.15,0],[.44,1],[.62,1],[.84,0],[1,0]], dy:[[0,0],[.03,12],[.15,-40],[.26,-620],[.34,-560],[.45,0],[.5,8],[.56,0],[.66,-30],[.8,0]],
       sq:[[0,0],[.03,-.1],[.15,.08],[.24,0],[.44,.05],[.46,-.14],[.53,.04],[.6,0]], rot:[[0,0],[.15,-.06],[.3,.05],[.44,.1],[.48,0]] }, ev:[[.04,"charge"],[.455,"slam"]] },
-  tail:{ dur:1.4, trail:1, poses:[[0,"base"],[.03,"windup"],[.1,"run"],[.28,"windup"],[.33,"tailL"],[.47,"tailR"],[.62,"follow"],[.72,"settle"],[.92,"base"]], ch:{
+  tail:{ dur:1.4, trail:1, clampY:1, poses:[[0,"base"],[.03,"windup"],[.1,"run"],[.28,"windup"],[.33,"tailL"],[.47,"tailR"],[.62,"follow"],[.72,"settle"],[.92,"base"]], ch:{
       move:[[0,0],[.1,0],[.29,1],[.66,1],[.88,0],[1,0]], dy:[[0,0],[.03,10],[.1,-16],[.22,-6],[.28,0],[.66,0],[.74,-18],[.84,0]],
       dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
@@ -2798,7 +2798,12 @@ function stepAnim(a,dt){
   const ch=A.ch||{}, v=n=>ch[n]?kf2(k,ch[n]):0, K=drawK(u);
   const mv=v("move"), spot=a.ctx.spot||{x:0,y:0};
   u.popT=(u.popT??9)+dt;
-  applyXf(u, spot.x*mv - v("dx")*u.dir*K, spot.y*mv + v("dy")*K, -v("rot")*u.dir, v("sq"));
+  const X=spot.x*mv - v("dx")*u.dir*K, Y=spot.y*mv + v("dy")*K;
+  applyXf(u, X, Y, -v("rot")*u.dir, v("sq"));
+  // clampY: never let the drawing rise past the top of the battlefield (short sideways phones), so leaps stay in frame
+  if(A.clampY){ const el=$(u.uid), im=el&&el.querySelector(".fig img.pose");
+    if(im&&im.offsetHeight){ const r=im.getBoundingClientRect(), f=$("field").getBoundingClientRect(), over=f.top+4-r.top;
+      if(over>0){ const sc=r.height/(im.offsetHeight*(1+v("sq")))||1; applyXf(u, X, Y+over/sc, -v("rot")*u.dir, v("sq")); } } }
   // afterimages for fast melee moves (Flashfire Fist, chases): drop one every few pixels of travel or on a new pose
   if(A.trail && spriteOf(u) && CINE.on && k<.9){
     const lx=a.tx??u.off.x, ly=a.ty??u.off.y, d=Math.hypot(u.off.x-lx,u.off.y-ly), pz=a.tp!==u.poseName;
