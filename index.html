@@ -297,6 +297,27 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 /* ===== camera ===== */
 #cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 #arena{z-index:0}
+#vfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#cam{transition-property:transform}
+.ci{position:absolute;inset:0;z-index:85;pointer-events:none;display:none;overflow:hidden}
+.ci.in,.ci.out{display:block}
+.ci::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .15s}
+.ci.in::before{opacity:.55}.ci.out::before{opacity:0}
+.ci .band{position:absolute;left:-12%;right:-12%;top:28%;height:44%;transform:skewY(-7deg) translateX(-110%);transition:transform .22s cubic-bezier(.2,.9,.25,1);
+  background:linear-gradient(90deg,#000 0%,color-mix(in srgb,var(--ec) 55%,#000) 40%,var(--ec) 70%,#fff8 100%);box-shadow:0 0 0 3px #000,0 0 40px color-mix(in srgb,var(--ec) 70%,#0000);overflow:hidden}
+.ci.r .band{transform:skewY(7deg) translateX(110%)}
+.ci.in .band{transform:skewY(-7deg) translateX(0)}.ci.r.in .band{transform:skewY(7deg) translateX(0)}
+.ci.out .band{transform:skewY(-7deg) translateX(110%);transition-duration:.18s}.ci.r.out .band{transform:skewY(7deg) translateX(-110%)}
+.ci .band::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fff0 0 38px,#fff2 38px 40px);animation:ciLines .5s linear infinite}
+@keyframes ciLines{to{background-position:-200px 0}}
+.ci .art{position:absolute;left:14%;top:-30%;height:170%;transform:skewY(7deg)}
+.ci.r .art{left:auto;right:14%;transform:skewY(-7deg) scaleX(-1)}
+.ci .art img{height:100%;filter:drop-shadow(0 0 12px #000)}
+.ci .art .ph{height:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:bold 90px Georgia,serif;color:#fff;text-shadow:0 4px 12px #000}
+.ci .txt{position:absolute;right:16%;top:50%;transform:translateY(-50%) skewY(7deg);text-align:right;font-family:Georgia,serif;text-shadow:0 3px 0 #000,0 0 18px #000}
+.ci.r .txt{right:auto;left:16%;text-align:left;transform:translateY(-50%) skewY(-7deg)}
+.ci .who{font-size:clamp(14px,2.4vw,22px);color:#fff;letter-spacing:.2em;text-transform:uppercase}
+.ci .mv{font-size:clamp(28px,6vw,60px);color:#ffe9a8;font-weight:bold;letter-spacing:.04em}
 #gnd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #turnArrow{position:absolute;z-index:3;pointer-events:none;width:0;height:0;display:none}
 #turnArrow i{position:absolute;left:-9px;bottom:0;width:18px;height:21px;background:linear-gradient(#fff4c4,#ffc94d 45%,#c8871c);clip-path:polygon(0 0,100% 0,100% 38%,50% 100%,0 38%);filter:drop-shadow(0 0 6px #ffc94d) drop-shadow(0 2px 2px #0009);animation:bob .9s ease-in-out infinite}
@@ -563,6 +584,7 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
     <canvas id="gnd"></canvas>
     <div id="stage"></div>
     <div id="turnArrow"><i></i></div>
+    <canvas id="vfx"></canvas>
     <canvas id="fxc"></canvas></div>
     <div class="energy l" id="enP"></div><div class="energy r" id="enE"></div>
     <div id="comboBanner"></div>
@@ -571,6 +593,7 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
   <div id="squadBar"></div>
   <div id="vt"></div>
   <div id="tip"></div>
+  <div id="cutin" class="ci"></div>
   <div id="rotate"><div><span class="ph">📱</span><h3>Turn your phone sideways</h3><p>Battles are made for landscape.</p><button class="btn ghost" id="uprightBtn">Play upright anyway</button></div></div>
   <div id="bBottom">
     <div id="log"></div>
@@ -838,7 +861,7 @@ function startBattle(i){
   B={mi:i, ms, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   S.squad.forEach(s=>B.units.push(makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot)));
   ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
-  if(B.units.some(x=>x.d.rig)) cineInit();
+  vfxInit(); VFX.list.length=0;
   $("battle").classList.remove("hidden");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
@@ -1046,7 +1069,7 @@ function fieldLoop(now){
   const dt=Math.min(.05,(now-fieldLast)/1000); fieldLast=now; const sp=B?B.speed:1;
   if(FX.stop>0) FX.stop-=dt; else for(const a of [...ANIMS]) stepAnim(a,dt*sp);
   for(const u of (B?B.units:[])) if(u.popT!=null && u.popT<.6 && !u._anim){ u.popT+=dt*sp; applyXf(u,0,0,0,0); }
-  stepFX(dt*sp); drawFX(); drawGround(now); placeArrow();
+  stepFX(dt*sp); vfxStep(dt*sp*(FX.stop>0?.15:1)); drawFX(); vfxDraw(); drawGround(now); placeArrow();
   fieldRAF = $("battle").classList.contains("hidden") ? 0 : requestAnimationFrame(fieldLoop);
 }
 function playAnim(u,name,ctx={}){
@@ -1081,7 +1104,7 @@ function endAnim(a,interrupted){
 }
 
 /* ---- effects layer: particles, projectiles, rings, streaks, flash, shake ---- */
-const FX={parts:[],projs:[],rings:[],streaks:[],flash:0,flashCol:"255,255,255",shake:0,stop:0,dim:0,dimT:0,spr:{}};
+const FX={lines:0,parts:[],projs:[],rings:[],streaks:[],flash:0,flashCol:"255,255,255",shake:0,stop:0,dim:0,dimT:0,spr:{}};
 function glowSprite(col){ if(FX.spr[col]) return FX.spr[col];
   const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(.25,`rgba(${col},.9)`); g.addColorStop(.6,`rgba(${col},.35)`); g.addColorStop(1,`rgba(${col},0)`);
@@ -1091,17 +1114,18 @@ function sparks(x,y,col,n,o={}){ for(let i=0;i<n;i++){ const a=(o.angle??-Math.P
 function ring(x,y,col,r,heavy){ FX.rings.push({x,y,col,r,life:0,max:heavy?.5:.32,w:heavy?10:6}); }
 function streakBurst(x,y,r,col){ for(let i=0;i<12;i++){ const a=Math.random()*6.283; FX.streaks.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,a,len:r*(.6+Math.random()*.7),w:2+Math.random()*4,life:0,max:.16,col}); } }
 function shakeField(m){ FX.shake=Math.max(FX.shake,m); }
-function projectile(from,to,col,size,onArrive,dur=.32){ FX.projs.push({sx:from[0],sy:from[1],tx:to[0],ty:to[1],x:from[0],y:from[1],t:0,dur,col,size,onArrive}); }
+function projectile(from,to,col,size,onArrive,dur=.32,el){ const p={sx:from[0],sy:from[1],tx:to[0],ty:to[1],x:from[0],y:from[1],px:from[0],py:from[1],t:0,dur,col,size,onArrive,el}; FX.projs.push(p);
+  if(el){ p.ball=vfx({type:"ball",x:p.x,y:p.y,w:size*3.4,h:size*1.25,dur:99,el,loop:true,follow:()=>[p.x,p.y,Math.atan2(p.y-p.py,p.x-p.px)]}); } }
 function stepFX(dt){
   if(FX.stop>0) dt*=.15;
   for(let i=FX.parts.length-1;i>=0;i--){ const p=FX.parts[i]; p.life+=dt; if(p.life>=p.max){ FX.parts.splice(i,1); continue; } p.vy+=p.grav*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.97; }
   for(let i=FX.projs.length-1;i>=0;i--){ const p=FX.projs[i]; p.t+=dt/p.dur; const u=Math.min(1,p.t);
-    p.x=p.sx+(p.tx-p.sx)*u; p.y=p.sy+(p.ty-p.sy)*u-Math.sin(u*Math.PI)*30;
-    sparks(p.x,p.y,p.col,2,{speed:40,life:.3,size:p.size*.7,grav:0,jit:p.size*.4});
-    if(u>=1){ FX.projs.splice(i,1); p.onArrive&&p.onArrive(); } }
+    p.px=p.x; p.py=p.y; p.x=p.sx+(p.tx-p.sx)*u; p.y=p.sy+(p.ty-p.sy)*u-Math.sin(u*Math.PI)*30;
+    sparks(p.x,p.y,p.col,p.ball?1:2,{speed:40,life:.3,size:p.size*(p.ball?.4:.7),grav:0,jit:p.size*.4});
+    if(u>=1){ FX.projs.splice(i,1); if(p.ball){ const k=VFX.list.indexOf(p.ball); if(k>=0) VFX.list.splice(k,1); } p.onArrive&&p.onArrive(); } }
   for(let i=FX.rings.length-1;i>=0;i--){ const r=FX.rings[i]; r.life+=dt; if(r.life>=r.max) FX.rings.splice(i,1); }
   for(let i=FX.streaks.length-1;i>=0;i--){ const s=FX.streaks[i]; s.life+=dt; if(s.life>=s.max) FX.streaks.splice(i,1); }
-  FX.flash=Math.max(0,FX.flash-dt*3.5); FX.shake=Math.max(0,FX.shake-dt*60); FX.dim+=(FX.dimT-FX.dim)*Math.min(1,dt*6);
+  FX.lines=Math.max(0,FX.lines-dt); FX.flash=Math.max(0,FX.flash-dt*3.5); FX.shake=Math.max(0,FX.shake-dt*60); FX.dim+=(FX.dimT-FX.dim)*Math.min(1,dt*6);
 }
 function drawFX(){
   const c=$("fxc"); if(!c) return; const x=c.getContext("2d"), {W,H}=fieldSize(), dpr=c.width/Math.max(1,W);
@@ -1115,11 +1139,14 @@ function drawFX(){
   for(const s of FX.streaks){ const k=s.life/s.max, L=s.len*(.6+k*.6), x0=s.x+Math.cos(s.a)*L*k*.5, y0=s.y+Math.sin(s.a)*L*k*.5;
     x.strokeStyle=`rgba(${s.col},${.9*(1-k)})`; x.lineWidth=s.w*(1-k*.6); x.lineCap="round"; x.beginPath(); x.moveTo(x0,y0); x.lineTo(x0+Math.cos(s.a)*L,y0+Math.sin(s.a)*L); x.stroke(); }
   for(const p of FX.parts){ const k=p.life/p.max, s=p.size*(1-k*.5); x.globalAlpha=1-k; x.drawImage(glowSprite(p.col),p.x-s,p.y-s,s*2,s*2); }
-  for(const p of FX.projs){ const s=p.size*1.6; x.globalAlpha=1; x.drawImage(glowSprite(p.col),p.x-s,p.y-s,s*2,s*2); }
+  for(const p of FX.projs){ if(p.ball&&VFX.ok) continue; const s=p.size*1.6; x.globalAlpha=1; x.drawImage(glowSprite(p.col),p.x-s,p.y-s,s*2,s*2); }
   x.globalAlpha=1; x.globalCompositeOperation="source-over";
   if(FX.flash>0){ x.fillStyle=`rgba(${FX.flashCol},${FX.flash*.5})`; x.fillRect(-20,-20,W+40,H+40); }
+  if(FX.lines>0){ const cx=W/2, cy=H*.5, R=Math.hypot(W,H)*.55; x.strokeStyle="rgba(255,255,255,.55)"; x.lineCap="round";
+    for(let i=0;i<26;i++){ const a=Math.random()*6.283, r0=R*(.62+Math.random()*.25), r1=R*1.05; x.lineWidth=1+Math.random()*3;
+      x.beginPath(); x.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0*.7); x.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1*.7); x.stroke(); } }
 }
-function sizeFX(){ const {W,H}=fieldSize(), dpr=Math.min(2,devicePixelRatio||1); for(const id of ["fxc","gnd"]){ const c=$(id); if(c){ c.width=W*dpr; c.height=H*dpr; } } }
+function sizeFX(){ const {W,H}=fieldSize(), dpr=Math.min(2,devicePixelRatio||1); for(const id of ["fxc","gnd","vfx"]){ const c=$(id); if(c){ const d=id==="vfx"?Math.min(dpr,1.5):dpr; c.width=W*d; c.height=H*d; } } }
 /* target marker: a dashed ring painted on the floor around the target's feet, turning slowly */
 function drawGround(now){
   const c=$("gnd"); if(!c) return; const x=c.getContext("2d"), {W,H}=fieldSize(), dpr=c.width/Math.max(1,W);
@@ -1158,41 +1185,75 @@ function spotFor(u,t){
 }
 /* hits: {on(i,frac,final,heavy)}  — i = index into targets */
 async function animateMove(u,m,t,targets,rolls,cb){
-  const name=animOf(u,m), heavy=m.kind==="ult", col=(ELFX[u.el]||ELFX.fire);
+  const name=animOf(u,m), heavy=m.kind==="ult", col=(ELFX[u.el]||ELFX.fire), el=u.el, S=u.home.S;
   const foes=targets.map((x,i)=>i).filter(i=>rolls[i]);
   const primary=targets.includes(t)&&t.side!==u.side?t:(foes.length?targets[foes[0]]:null);
   const A=(spriteOf(u)&&RIG_ACTS[name])||GEN_ACTS[name];
   const multi=(A.ev||[]).filter(e=>e[1]==="impact"||e[1]==="chase").length>1;
+  const melee = name==="melee"||name==="punch"||name==="chase";
+  const support = isSupport(m) || (!foes.length && (m.heal||m.shield));
+  // ---- ultimate staging: cut-in, then charge with flames gathering
+  if(heavy){
+    if(CINE.on) await cutIn(u,m);
+    if(B.over) return;
+    camFocus(u,u,true,"cast"); FX.dimT=.55; FX.lines=1.1;
+    vAura(u,support?(m.heal?"heal":"shield"):el,1.1,1.25);
+    { const [fx,fy]=feet(u); vfx({type:"wave",x:fx,y:fy,w:170*S,h:48*S,dur:.9,el:support?"heal":el}); }
+    if(!spriteOf(u)) await playAnim(u,"charge",{on:()=>{ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,col[0],40,{speed:300,grav:0,size:18}); }});
+  }
   camFocus(u,primary||targets[0],heavy,name);
-  if(heavy && !spriteOf(u)) await playAnim(u,"charge",{on:()=>{ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.45; sparks(cx,cy,col[0],50,{speed:300,grav:0,size:22}); ring(cx,u.home.y,col[0],140*u.home.S,true); }});
+  let firstHeavy=true;
+  const hitFx=(x,big)=>{ const [hx,hy]=anchorPt(x,"chest"), XS=x.home.S;
+    vBurst(hx,hy,XS*(big?1.15:.85),el,big);
+    sparks(hx,hy,col[0],big?26:14,{speed:big?420:300,size:big?12:9,grav:240}); sparks(hx,hy,col[1],6,{speed:160,size:8,grav:0});
+    streakBurst(hx,hy,(big?160:110)*XS,col[1]);
+    if(big && firstHeavy){ firstHeavy=false; impactFrame(); } };
   const strike=(frac,final)=>{
     for(const i of foes){ const x=targets[i]; const [hx,hy]=anchorPt(x,"chest");
-      sparks(hx,hy,col[0],heavy?46:28,{speed:heavy?420:320,size:heavy?24:18,grav:200}); sparks(hx,hy,col[1],10,{speed:180,size:12,grav:0});
-      ring(hx,x.home.y,col[0],(heavy?170:110)*x.home.S,heavy); streakBurst(hx,hy,(heavy?160:110)*x.home.S,col[1]);
-      cb.on(i,frac,final,heavy); }
-    FX.stop=Math.max(FX.stop, heavy?.16:.08); shakeField(heavy?20:9); if(heavy){ FX.flash=.7; FX.flashCol=col[1]; }
+      if(melee||heavy&&m.range==="melee") vSlash(hx,hy,x.home.S,el,u.dir,heavy);
+      hitFx(x,heavy); cb.on(i,frac,final,heavy); }
+    FX.stop=Math.max(FX.stop, heavy?.18:.08); shakeField(heavy?22:9); if(heavy){ FX.flash=.6; FX.flashCol=col[1]; }
   };
-  await playAnim(u,name,{ spot: name==="melee"||name==="punch"||name==="chase" ? spotFor(u,primary) : null,
+  const land=(i,a)=>{ const x=targets[i]; hitFx(x,heavy); cb.on(i,1,true,heavy);
+    FX.stop=Math.max(FX.stop,heavy?.16:.07); shakeField(heavy?18:8); if(heavy){ FX.flash=.55; FX.flashCol=col[1]; }
+    if(a && --a.pend<=0 && a.t>=a.A.dur) endAnim(a); };
+  await playAnim(u,name,{ spot: melee ? spotFor(u,primary) : null,
     on:(ev,a)=>{
       if(ev==="impact") strike(multi?.67:1, !multi);
       else if(ev==="chase") strike(1,true);
+      else if(ev==="charge"){ if(heavy){ vAura(u,el,.9,1.1); FX.lines=Math.max(FX.lines,.8); } }
       else if(ev==="fire"){
         const from=anchorPt(u,"fist");
         if(!foes.length) return;
-        for(const i of foes){ const x=targets[i]; a.pend++;
-          projectile(from,anchorPt(x,"chest"),col[0],heavy?26:18,()=>{ const [hx,hy]=anchorPt(x,"chest");
-            sparks(hx,hy,col[0],heavy?46:30,{speed:heavy?420:300,size:heavy?24:18}); ring(hx,x.home.y,col[0],(heavy?170:110)*x.home.S,heavy);
-            streakBurst(hx,hy,110*x.home.S,col[1]); cb.on(i,1,true,heavy); FX.stop=Math.max(FX.stop,heavy?.14:.07); shakeField(heavy?18:8);
-            if(heavy){ FX.flash=.6; FX.flashCol=col[1]; }
-            if(--a.pend<=0 && a.t>=a.A.dur) endAnim(a); }, heavy?.38:.3); }
+        if(heavy && m.area==="all"){                       // rain of blasts over every foe
+          foes.forEach((i,k)=>{ a.pend++; const x=targets[i], [hx,hy]=anchorPt(x,"chest");
+            vfx({type:"ball",x:hx,y:hy-170*x.home.S,w:30*x.home.S,h:80*x.home.S,rot:Math.PI/2,dur:.25,el,delay:k*.12});
+            setTimeout(()=>land(i,a),(k*120+230)/B.speed); });
+          FX.lines=1;
+        } else if(heavy){                                 // beam(s): row/single/column
+          const order=foes.slice().sort((p,q)=>Math.abs(targets[p].home.x-u.home.x)-Math.abs(targets[q].home.x-u.home.x));
+          const lanes = m.area==="column" ? order.map(i=>[i]) : [order];
+          const dur=1.05;
+          for(const lane of lanes){ const far=targets[lane[lane.length-1]], end=anchorPt(far,"chest");
+            const ext=[end[0]+u.dir*90*S, end[1]+(end[1]-from[1])*.1];
+            vBeam(from,ext,S,el,dur,lane.length>1?58:50);
+            lane.forEach((i,k)=>{ a.pend++; const dx=Math.abs(targets[i].home.x-from[0])/Math.max(1,Math.abs(ext[0]-from[0]));
+              setTimeout(()=>land(i,a),(dx*dur*.16*1000+80+k*60)/B.speed); }); }
+        } else {
+          for(const i of foes){ const x=targets[i]; a.pend++;
+            projectile(from,anchorPt(x,"chest"),col[0],18*S,()=>land(i,a),.32,el); }
+        }
       }
       else if(ev==="support"){
-        for(const x of targets){ const [cx,cy]=anchorPt(x,"chest"); const sc=m.heal?["120,255,160","220,255,230"]:["140,200,255","230,245,255"];
-          sparks(cx,cy+40*x.home.S,sc[0],30,{angle:-Math.PI/2,spread:1.2,speed:180,grav:-120,size:16,jit:70*x.home.S}); ring(cx,x.home.y,sc[0],110*x.home.S); }
+        const pal=m.heal?"heal":"shield";
+        for(const x of targets){ const [cx,cy]=anchorPt(x,"chest"), [fx,fy]=feet(x), XS=x.home.S;
+          vAura(x,pal,.9,.8); vfx({type:"wave",x:fx,y:fy,w:110*XS,h:32*XS,dur:.7,el:pal});
+          if(m.shield) vfx({type:"burst",x:cx,y:cy,w:95*XS,h:110*XS,dur:.7,el:"shield",alpha:.55});
+          sparks(cx,cy+40*XS,m.heal?"120,255,160":"140,200,255",14,{angle:-Math.PI/2,spread:1.2,speed:160,grav:-120,size:9,jit:60*XS}); }
         cb.support();
       }
     }});
-  FX.dimT=0; camReset();
+  FX.dimT=0; FX.lines=0; camReset();
 }
 function hitReact(att,x,heavy){
   const el=$(x.uid); if(el){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),140/(B?B.speed:1)); }
@@ -1240,6 +1301,145 @@ function camFocus(u,t,heavy,kind){
 }
 function camReset(){ camSet(1,0,0,.45/(B?B.speed:1)); }
 
+/* ==================================================================
+   VFX — real-time fire and elemental energy drawn on the graphics card.
+   Every effect is a quad with a noise shader: bursts, rising flames,
+   beams, fireballs, slashes and shockwaves, tinted per element.
+================================================================== */
+const VPAL={  // [smoke, deep, mid, hot], style: 0 fire 1 water 2 wind 3 earth 4 storm
+  fire:{c:[[.09,.05,.04],[.78,.10,.02],[1,.46,.06],[1,.95,.72]],s:0},
+  water:{c:[[.02,.05,.10],[.03,.22,.62],[.18,.62,1],[.86,1,1]],s:1},
+  wind:{c:[[.03,.07,.05],[.05,.45,.30],[.36,.96,.66],[.92,1,.95]],s:2},
+  earth:{c:[[.12,.08,.05],[.50,.27,.08],[.92,.62,.22],[1,.93,.72]],s:3},
+  storm:{c:[[.05,.02,.10],[.36,.10,.82],[.72,.46,1],[.96,.92,1]],s:4},
+  heal:{c:[[.02,.08,.04],[.10,.50,.20],[.46,1,.56],[.93,1,.90]],s:1},
+  shield:{c:[[.02,.05,.10],[.10,.36,.82],[.52,.80,1],[.95,1,1]],s:1},
+};
+const VFX={gl:null,prog:null,list:[],ok:false,u:{}};
+const VS=`attribute vec2 aP;uniform vec2 uRes;uniform vec4 uRect;uniform float uRot;varying vec2 v;
+void main(){v=aP;vec2 p=aP*uRect.zw;float c=cos(uRot),s=sin(uRot);p=vec2(c*p.x-s*p.y,s*p.x+c*p.y)+uRect.xy;vec2 q=p/uRes*2.-1.;gl_Position=vec4(q.x,-q.y,0.,1.);}`;
+const FS=`precision mediump float;varying vec2 v;
+uniform float uType,uProg,uTime,uSeed,uStyle,uAspect,uAlpha;uniform vec3 uC0,uC1,uC2,uC3;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){float n=noise(p);if(uStyle>3.5)n=1.-abs(n*2.-1.);s+=a*n;p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+vec3 ramp(float h){h=clamp(h,0.,1.2);vec3 c=mix(uC0,uC1,smoothstep(0.,.32,h));c=mix(c,uC2,smoothstep(.28,.62,h));c=mix(c,uC3,smoothstep(.6,1.,h));return c*(1.+max(0.,h-1.)*2.);}
+vec2 swirl(vec2 p,float k){float r=length(p),a=k*(1.-r);float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
+void main(){
+ float T=uTime*(uStyle>.5&&uStyle<1.5?.6:1.),P=uProg,heat=0.,smoke=0.;vec2 p=v;
+ if(uStyle>1.5&&uStyle<2.5)p=swirl(p,1.6+T*.6);
+ if(uType<.5){ /* burst */
+  float r=length(p),e=1.-pow(1.-P,3.),R=.32+.68*e;
+  float n=fbm(p*2.6+vec2(uSeed,uSeed*.7)-vec2(0.,T*1.6)+p*T*.6);
+  heat=(1.-r/R)*1.35+(n-.5)*1.-P*1.15+.3;heat*=smoothstep(1.,.82,r);
+  smoke=smoothstep(R*1.05,R*.35,r)*smoothstep(.15,.6,P)*(1.-P)*n*1.6;
+ } else if(uType<1.5){ /* rising flame: bottom of quad = base */
+  vec2 q=vec2(p.x,(1.-p.y)*.5);   /* q.y 0 base .. 1 tip */
+  float n=fbm(vec2(q.x*2.6,q.y*2.2-T*2.8)+uSeed),n2=fbm(vec2(q.x*5.,q.y*4.-T*4.)+uSeed*2.);
+  float w=mix(1.,.15,q.y)+(n-.5)*.5;
+  heat=(1.-abs(q.x+(n2-.5)*.35*q.y)/max(w,.05))*(1.15-q.y*1.05)+(n-.5)*.9;
+  heat*=smoothstep(0.,.12,q.y+.04);
+  float env=smoothstep(0.,.15,P)*smoothstep(1.,.7,P);heat*=env;heat+=(env-1.)*.4;
+  smoke=smoothstep(.35,1.,q.y)*n*.7*env*(1.-abs(q.x));
+ } else if(uType<2.5){ /* beam from left (origin) to right (end) */
+  float x=p.x*.5+.5,y=p.y;
+  float n=fbm(vec2(x*uAspect*.9-T*7.,y*2.2+uSeed)),n2=fbm(vec2(x*uAspect*2.-T*11.,y*4.));
+  float reach=smoothstep(0.,.16,P),env=smoothstep(0.,.06,P)*smoothstep(1.,.72,P);
+  float w=(.42+.22*n2)*(.55+.45*env)*(1.+.35*smoothstep(.85,1.,x));
+  float core=1.-abs(y+(n-.5)*.35)/w;
+  heat=(core*1.05+(n-.5)*1.1+(n2-.5)*.5)*env;heat*=smoothstep(reach,reach-.06,x)*smoothstep(0.,.03,x);
+  heat+=smoothstep(.35,0.,length(vec2((x)*uAspect*.5,y)))*.9*env;   /* muzzle flare */
+  smoke=(1.-abs(y))*n*.45*smoothstep(.55,1.,P)*step(x,reach);
+ } else if(uType<3.5){ /* fireball travelling to +x */
+  float ax=(p.x-.45)*uAspect,tail=max(0.,-ax)/(uAspect*1.45);
+  float n=fbm(vec2(ax*1.6+T*9.,p.y*2.4)+uSeed);
+  float blob=1.-length(vec2(max(ax,0.)*1.1,p.y))/.95;
+  float wob=(fbm(vec2(ax*.8+T*6.,uSeed))-.5)*.5*tail;
+  float tr=(1.-abs(p.y-wob)/max(.05,(1.-tail)*.75))*pow(1.-tail,1.6);
+  heat=max(blob*1.5,tr*1.1)+(n-.5)*1.1*(.6+tail);heat*=smoothstep(1.,.55,abs(p.y));
+  smoke=tr*n*.5*smoothstep(.4,1.,tail);
+ } else if(uType<4.5){ /* shockwave ring */
+  float r=length(p),e=1.-pow(1.-P,2.5),R=.12+.86*e,n=fbm(p*4.+uSeed+T);
+  float band=1.-abs(r-R)/(.16*(1.-P*.6));
+  heat=(band*1.25+(n-.5)*.6*max(band,0.))*(1.-P);smoke=max(band,0.)*n*.35*P;
+ } else { /* slash crescent */
+  float r=length(p),a=atan(p.y,p.x),span=2.5,hd=mix(-span*.5,span*.5,smoothstep(0.,.4,P));
+  float along=clamp((a+span*.5)/span,0.,1.),vis=step(a,hd)*step(-span*.5,a)*smoothstep(hd-1.9,hd,a);
+  float th=.17*(.25+.75*sin(along*3.1416)),band=1.-abs(r-.7)/max(th,.01);
+  float n=fbm(vec2(a*3.,r*5.)+uSeed-T*3.);
+  heat=(band*1.6+(n-.5)*.6)*vis*(1.-smoothstep(.5,1.,P));
+ }
+ heat*=uAlpha;smoke*=uAlpha;
+ float a=smoothstep(.04,.3,heat);vec3 col=ramp(heat)*a*1.5;
+ float sa=clamp(smoke,0.,1.)*(1.-a)*.6;
+ gl_FragColor=vec4(col+uC0*.35*sa,sa);
+}`;
+function vfxInit(){
+  if(VFX.gl!==null) return VFX.ok; const c=$("vfx");
+  const gl=c&&c.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false});
+  VFX.gl=gl||false; if(!gl) return false;
+  const sh=(t,src)=>{ const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+  try{ const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); VFX.prog=p; }
+  catch(e){ console.warn("VFX off:",e); VFX.gl=false; return false; }
+  gl.useProgram(VFX.prog);
+  const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(VFX.prog,"aP"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  for(const n of ["uRes","uRect","uRot","uType","uProg","uTime","uSeed","uStyle","uAspect","uAlpha","uC0","uC1","uC2","uC3"]) VFX.u[n]=gl.getUniformLocation(VFX.prog,n);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  VFX.ok=true; return true;
+}
+const VT={burst:0,flame:1,beam:2,ball:3,wave:4,slash:5};
+/* add an effect. o: {type,x,y,w,h,rot,dur,el,alpha,delay,follow(fn)->[x,y,rot]} */
+function vfx(o){ if(!VFX.ok) return null; const e=Object.assign({t:-(o.delay||0),rot:0,dur:.6,el:"fire",alpha:1,seed:Math.random()*50},o); VFX.list.push(e); return e; }
+function vfxStep(dt){ for(let i=VFX.list.length-1;i>=0;i--){ const e=VFX.list[i]; e.t+=dt; if(e.t>=e.dur && !e.loop) VFX.list.splice(i,1); } }
+function vfxDraw(){
+  if(!VFX.ok) return; const gl=VFX.gl, c=$("vfx"), {W,H}=fieldSize(), dpr=c.width/Math.max(1,W), U=VFX.u;
+  gl.viewport(0,0,c.width,c.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(U.uRes,W,H);
+  const items=VFX.list.slice();
+  // fighters who are burning carry small flames at their feet
+  if(B) for(const u of B.units) if(u.alive && u.st.burn && u.home){ const [fx,fy]=feet(u), S=u.home.S;
+    items.push({type:"flame",x:fx-12*S,y:fy-40*S,w:26*S,h:44*S,t:.5,dur:1,el:"fire",alpha:.8,seed:u.uid.length*7.3,_tm:performance.now()/1000},
+               {type:"flame",x:fx+14*S,y:fy-30*S,w:20*S,h:34*S,t:.5,dur:1,el:"fire",alpha:.7,seed:u.uid.length*3.1+9,_tm:performance.now()/1000}); }
+  for(const e of items){ if(e.t<0) continue;
+    let x=e.x,y=e.y,rot=e.rot; if(e.follow){ const f=e.follow(); x=f[0]; y=f[1]; if(f[2]!=null) rot=f[2]; }
+    const pal=VPAL[e.el]||VPAL.fire, P=e.loop?.5:Math.min(1,e.t/e.dur);
+    gl.uniform4f(U.uRect,x,y,e.w,e.h); gl.uniform1f(U.uRot,rot); gl.uniform1f(U.uType,VT[e.type]);
+    gl.uniform1f(U.uProg,P); gl.uniform1f(U.uTime,e._tm!=null?e._tm:e.t); gl.uniform1f(U.uSeed,e.seed); gl.uniform1f(U.uStyle,pal.s);
+    gl.uniform1f(U.uAspect,e.w/Math.max(1,e.h)); gl.uniform1f(U.uAlpha,e.alpha);
+    gl.uniform3fv(U.uC0,pal.c[0]); gl.uniform3fv(U.uC1,pal.c[1]); gl.uniform3fv(U.uC2,pal.c[2]); gl.uniform3fv(U.uC3,pal.c[3]);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+}
+/* ---- building blocks ---- */
+const vEl=u=>u.el;
+function vBurst(x,y,S,el,big){ const r=(big?150:92)*S;
+  vfx({type:"burst",x,y,w:r,h:r,dur:big?.9:.62,el});
+  vfx({type:"wave",x,y:y+(big?70:46)*S,w:r*1.5,h:r*.42,dur:big?.7:.5,el,alpha:.9});
+  if(big) vfx({type:"burst",x:x+(Math.random()-.5)*40*S,y:y-30*S,w:r*.7,h:r*.7,dur:.8,el,delay:.08}); }
+function vSlash(x,y,S,el,dir,big){ const r=(big?120:86)*S;
+  vfx({type:"slash",x,y,w:r,h:r,rot:dir>0?-.5:Math.PI+.5,dur:.32,el}); }
+function vAura(u,el,dur,scale=1){ const [fx,fy]=feet(u), S=u.home.S*scale;
+  for(const [dx,w,h,d] of [[-34,40,90,0],[30,38,84,.06],[0,58,128,.03],[-12,30,64,.1],[18,30,70,.12]])
+    vfx({type:"flame",x:fx+dx*S,y:fy-h*.5*S,w:w*S,h:h*.5*S*1.0,dur,el,delay:d,alpha:.95}); }
+function vBeam(from,to,S,el,dur,width){ const dx=to[0]-from[0], dy=to[1]-from[1], L=Math.hypot(dx,dy);
+  return vfx({type:"beam",x:(from[0]+to[0])/2,y:(from[1]+to[1])/2,w:L/2,h:(width||46)*S,rot:Math.atan2(dy,dx),dur,el}); }
+function impactFrame(){
+  const c=$("cam"); if(!c) return; const sp=B?B.speed:1;
+  c.style.filter="grayscale(1) contrast(5) invert(1)";
+  setTimeout(()=>{ c.style.filter="grayscale(1) contrast(3.2) brightness(1.4)"; },55/sp);
+  setTimeout(()=>{ c.style.filter=""; },120/sp);
+}
+/* ultimate cut-in banner */
+async function cutIn(u,m){
+  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el];
+  const art=sprite ? `<img src="${(sprite.poses.charge||sprite.poses.base).src}" alt="">` : `<div class="ph" style="background:radial-gradient(circle at 40% 30%,${e.color},#000 80%)">${u.name[0]}</div>`;
+  el.className="ci "+(u.side==="p"?"l":"r"); el.style.setProperty("--ec",e.color);
+  el.innerHTML=`<div class="band"><div class="art">${art}</div><div class="txt"><div class="who">${u.name}</div><div class="mv">${m.name}</div></div></div>`;
+  void el.offsetWidth; el.classList.add("in"); await wait(820); el.classList.add("out"); await wait(220); el.className="ci";
+}
+
 function updUnit(u){
   const el=$(u.uid); if(!el) return;
   const pct=u.hp/u.maxhp*100;
@@ -1286,7 +1486,7 @@ async function takeTurn(u){
   const myB=B;
   B.cur=u; updAll();
   // start-of-turn effects
-  if(u.st.burn){ const d=Math.round(u.maxhp*0.06); hurt(u,d); float(u,"-"+d+" 🔥","eff"); log(`${u.name} burns for ${d}.`, u.side); u.st.burn--; if(!u.st.burn) delete u.st.burn; updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
+  if(u.st.burn){ const d=Math.round(u.maxhp*0.06); { const [cx,cy]=anchorPt(u,"chest"); vBurst(cx,cy,u.home.S*.8,"fire",false); } hurt(u,d); float(u,"-"+d+" 🔥","eff"); log(`${u.name} burns for ${d}.`, u.side); u.st.burn--; if(!u.st.burn) delete u.st.burn; updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
   if(u.st.stun){ delete u.st.stun; float(u,"STUNNED","note"); log(`${u.name} is stunned and loses the turn.`, u.side); await wait(700); endTurn(u); return; }
   let act;
   if(u.side==="p" && !B.auto) act = await playerChoose(u);
@@ -1327,7 +1527,7 @@ function cineInit(){
 }
 addEventListener("message",e=>{ const m=e.data||{}; if(m.evt==="ready") CINE.ready=true; if(m.evt==="done"&&m.id===CINE.id) cineEnd(); });
 function cineEnd(){ if(!CINE.res) return; const r=CINE.res; CINE.res=null; CINE.el.classList.remove("show"); setTimeout(r,180); }
-const cineCan=(u,m)=>CINE.on && CINE.ready && u.d.rig && m.anim && m.kind==="ult";
+const cineCan=()=>false;   // ultimates now play on the field with cut-ins (FX button toggles the cut-in)
 function cinematic(u,m,t,targets,rolls){
   let i=targets.findIndex(x=>x===t && x.side!==u.side); if(i<0) i=targets.findIndex(x=>x.side!==u.side);
   const tg=i>=0?targets[i]:null, r=i>=0?rolls[i]:null;
