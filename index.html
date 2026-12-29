@@ -1167,10 +1167,10 @@ function drawStrip(x,sp,f,X,Y,rot){ const M=sp.M, h=sp.w*M.fh/M.fw;
   x.save(); x.translate(X,Y); if(rot) x.rotate(rot); if(sp.flip) x.scale(-1,1); x.globalAlpha=sp.alpha;
   x.drawImage(sp.img,f*M.fw,0,M.fw,M.fh,-M.ax*sp.w,-M.ay*h,sp.w,h); x.restore(); }
 /* a flame beam from Torch's fist: start flare, a growing body of looping frames, impact at the far end */
-function fireBeam(from,to,S,h,onReach,delay=0){
+function fireBeam(from,to,S,h,onReach,delay=0,imp){
   const dx=to[0]-from[0], dy=to[1]-from[1];
-  FX.beams.push({x:from[0],y:from[1],rot:Math.atan2(dy,dx),L:Math.hypot(dx,dy),S,h,t:-delay,dur:1.05,hit:false,onReach,
-    st:fxImg("beam_start","fire"),bd:fxImg("beam_body","fire")}); }
+  FX.beams.push({x:from[0],y:from[1],rot:Math.atan2(dy,dx),L:Math.hypot(dx,dy),S,h,t:-delay,dur:1.05,hit:false,onReach,imp,impT:-1,
+    st:fxImg("beam_start","fire"),bd:fxImg("beam_body","fire"),im:fxImg("beam_impact","fire"),cA:document.createElement("canvas"),cB:document.createElement("canvas")}); }
 function stepFX(dt){
   if(FX.stop>0) dt*=.15;
   for(let i=FX.parts.length-1;i>=0;i--){ const p=FX.parts[i]; p.life+=dt; if(p.life>=p.max){ FX.parts.splice(i,1); continue; } p.vy+=p.grav*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.97; }
@@ -1182,7 +1182,8 @@ function stepFX(dt){
   for(let i=FX.rings.length-1;i>=0;i--){ const r=FX.rings[i]; r.life+=dt; if(r.life>=r.max) FX.rings.splice(i,1); }
   for(let i=FX.sprs.length-1;i>=0;i--){ const sp=FX.sprs[i]; sp.t+=dt; if(!sp.loop && sp.t*sp.fps>=sp.M.n) FX.sprs.splice(i,1); }
   for(let i=FX.beams.length-1;i>=0;i--){ const b=FX.beams[i]; b.t+=dt;
-    if(!b.hit && b.t>0 && beamFront(b)>=b.L-1){ b.hit=true; b.onReach&&b.onReach(); }
+    if(b.impT>=0) b.impT+=dt;
+    if(!b.hit && b.t>0 && beamFront(b)>=b.L-1){ b.hit=true; b.impT=0; b.onReach&&b.onReach(); }
     if(b.t>=b.dur){ if(!b.hit){ b.hit=true; b.onReach&&b.onReach(); } FX.beams.splice(i,1); } }
   for(let i=FX.streaks.length-1;i>=0;i--){ const s=FX.streaks[i]; s.life+=dt; if(s.life>=s.max) FX.streaks.splice(i,1); }
   FX.flash=Math.max(0,FX.flash-dt*3.5); FX.shake=Math.max(0,FX.shake-dt*60); FX.dim+=(FX.dimT-FX.dim)*Math.min(1,dt*6);
@@ -1208,18 +1209,35 @@ function drawFX(){
   if(FX.flash>0){ x.fillStyle=`rgba(${FX.flashCol},${FX.flash*.5})`; x.fillRect(-20,-20,W+40,H+40); }
 }
 function beamFront(b){ const stW=b.h*1.55, base=stW*.62; return base+Math.max(0,(b.t-.14)/.16)*(b.L); }
-function drawBeam(x,b){ if(b.t<0) return; const Ms=FXMETA.beam_start, Mb=FXMETA.beam_body;
-  const fade=b.t>b.dur-.18?Math.max(0,(b.dur-b.t)/.18):1;
+function drawBeam(x,b){ if(b.t<0) return; const Ms=FXMETA.beam_start, Mb=FXMETA.beam_body, Mi=FXMETA.beam_impact;
+  const fade=b.t>b.dur-.2?Math.max(0,(b.dur-b.t)/.2):1;
+  const dpr=x.getTransform().a, stW=b.h*1.55, stH=stW*Ms.fh/Ms.fw, base=stW*.62, front=Math.min(b.L+b.h*.25,beamFront(b));
+  const H=Math.max(b.h,stH)+8, x0=Ms.ax*stW+4, Wd=x0+front+b.h*.5;
+  const prep=(c)=>{ const w=Math.ceil(Wd*dpr), h=Math.ceil(H*dpr); if(c.width<w) c.width=w; if(c.height<h) c.height=h;
+    const g=c.getContext("2d"); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); g.setTransform(dpr,0,0,dpr,x0*dpr,H/2*dpr); return g; };
+  // body: looping frames tiled out to the front, faded in where it meets the flare and tapered off at the tip
+  if(b.bd.naturalWidth && front>base){ const g=prep(b.cA), tw=b.h*Mb.tw/Mb.fh, f=Math.floor(b.t*Mb.fps)%Mb.n;
+    for(let d=base-b.h*.3;d<front;d+=tw-8){ const w=Math.min(tw,front-d+8), sw=Mb.tw*(w/tw); g.drawImage(b.bd,f*Mb.fw+Mb.tx,0,sw,Mb.fh,d,-b.h/2,w,b.h); }
+    const tip=Math.min(b.h*1.1,(front-base)*.6), gr=g.createLinearGradient(base-b.h*.3,0,front,0), span=front-(base-b.h*.3);
+    gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(Math.min(.45,b.h*.45/span),"#000");
+    gr.addColorStop(Math.max(.5,1-tip/span),"#000"); gr.addColorStop(1,"rgba(0,0,0,0)");
+    g.globalCompositeOperation="destination-in"; g.fillStyle=gr; g.fillRect(base-b.h*.3,-H/2,span+2,H); g.globalCompositeOperation="source-over"; }
+  // start flare at the fist, its flat right edge faded out under the body
+  if(b.st.naturalWidth){ const g=prep(b.cB), k=Math.floor(b.t*Ms.fps), f=k<Ms.n?k:Ms.n-2+(k%2), l=-Ms.ax*stW;
+    g.drawImage(b.st,f*Ms.fw,0,Ms.fw,Ms.fh,l,-Ms.ay*stH,stW,stH);
+    const gr=g.createLinearGradient(l,0,l+stW,0); gr.addColorStop(0,"#000"); gr.addColorStop(.55,"#000"); gr.addColorStop(.97,"rgba(0,0,0,0)");
+    g.globalCompositeOperation="destination-in"; g.fillStyle=gr; g.fillRect(l-2,-H/2,stW+4,H); g.globalCompositeOperation="source-over"; }
   x.save(); x.translate(b.x,b.y); x.rotate(b.rot); x.globalAlpha=fade;
-  // body: looping frames tiled from the start flare out to the far end
-  const stW=b.h*1.55, base=stW*.62, front=Math.min(b.L+b.h*.3,beamFront(b));
-  if(b.bd.naturalWidth && front>base){ const tw=b.h*Mb.tw/Mb.fh, f=Math.floor(b.t*Mb.fps)%Mb.n;
-    for(let d=base-8;d<front;d+=tw-6){ const w=Math.min(tw,front-d+6), sw=Mb.tw*(w/tw);
-      x.drawImage(b.bd,f*Mb.fw+Mb.tx,0,sw,Mb.fh,d,-b.h/2,w,b.h); } }
-  // start flare at the fist
-  if(b.st.naturalWidth){ const k=Math.floor(b.t*Ms.fps), f=k<Ms.n?k:Ms.n-2+(k%2), h=stW*Ms.fh/Ms.fw;
-    x.drawImage(b.st,f*Ms.fw,0,Ms.fw,Ms.fh,-Ms.ax*stW,-Ms.ay*h,stW,h); }
-  x.restore(); }
+  const sx=Math.ceil(Wd*dpr), sy=Math.ceil(H*dpr);
+  if(front>base) x.drawImage(b.cA,0,0,sx,sy,-x0,-H/2,sx/dpr,sy/dpr);
+  x.drawImage(b.cB,0,0,sx,sy,-x0,-H/2,sx/dpr,sy/dpr);
+  x.restore();
+  // impact at the target keeps burning while the beam is on, then plays out its smoke frames
+  if(b.imp && b.impT>=0 && b.im.naturalWidth){ const k=Math.floor(b.impT*Mi.fps), ending=b.t>b.dur-.22;
+    const f=ending?Math.min(Mi.n-1,4+Math.floor((b.t-(b.dur-.22))*10)):(k<4?k:2+(k%2)), ih=b.imp.w*Mi.fh/Mi.fw;
+    x.save(); x.translate(b.imp.x,b.imp.y); x.rotate(b.rot); x.globalAlpha=ending?Math.max(.35,fade):1;
+    x.drawImage(b.im,f*Mi.fw,0,Mi.fw,Mi.fh,-Mi.ax*b.imp.w,-Mi.ay*ih,b.imp.w,ih); x.restore(); }
+}
 function sizeFX(){ const {W,H}=fieldSize(), dpr=Math.min(2,devicePixelRatio||1); for(const id of ["fxc","gnd"]){ const c=$(id); if(c){ c.width=W*dpr; c.height=H*dpr; } } }
 /* target marker: a dashed ring painted on the floor around the target's feet, turning slowly */
 function drawGround(now){
@@ -1289,9 +1307,8 @@ async function animateMove(u,m,t,targets,rolls,cb){
         if(!foes.length) return;
         if(heavy && u.d.rig){                                  // Torch: a flame beam to each target
           foes.forEach((i,k)=>{ a.pend++; const x=targets[i], c=anchorPt(x,"chest");
-            const dx=c[0]-from[0], dy=c[1]-from[1], L=Math.hypot(dx,dy), ext=40*x.home.S;
-            fireBeam(from,[c[0]+dx/L*ext,c[1]+dy/L*ext],S,(foes.length>1?95:120)*S,()=>{
-              fxs("beam_impact","fire",c[0],c[1],270*x.home.S,{rot:Math.atan2(dy,dx)}); land(i,a,false); },k*.07); });
+            const dx=c[0]-from[0], dy=c[1]-from[1], L=Math.hypot(dx,dy), ext=10*x.home.S;
+            fireBeam(from,[c[0]+dx/L*ext,c[1]+dy/L*ext],S,(foes.length>1?95:120)*S,()=>land(i,a,false),k*.07,{x:c[0],y:c[1],w:270*x.home.S}); });
           shakeField(10);
         } else if(heavy && m.area==="all"){                    // rain of fireballs from above
           foes.forEach((i,k)=>{ a.pend++; const x=targets[i], c=anchorPt(x,"chest");
