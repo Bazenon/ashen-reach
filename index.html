@@ -1392,6 +1392,25 @@ html{background:#08090e}body{background:transparent!important}
 /* Blood Oath x3: visor glow (own element: iOS Safari won't repaint filters on the breathing picture) */
 .unit .fig>.visor{position:absolute;pointer-events:none;opacity:0;transition:opacity .5s;animation:visorBreathe 3.2s ease-in-out infinite;animation-delay:var(--d,0s);z-index:2}
 .unit .fig>.visor canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;animation:visorPulse 1.3s ease-in-out infinite alternate}
+/* ===== sideways phones: compact HUD so the battlefield gets the room ===== */
+@media (orientation:landscape) and (max-height:500px){
+  #battle.hud #hero .bust{width:72px;height:76px}
+  #battle.hud #hero .info{min-width:108px;padding-bottom:4px}
+  #battle.hud #hero .nm{font-size:19px;margin-bottom:4px}
+  #battle.hud #hero .bar{height:10px}
+  #battle.hud #hero .hpn{font-size:10px}
+  #battle.hud #hero .pv{margin-top:4px}
+  #battle.hud #hero .pv .pl{font-size:9.5px}
+  #battle.hud #hero .pv .pi.art{width:22px;height:22px;margin:-2px 0}
+  #battle.hud #hero .pv .pi.art img{width:20px;height:20px}
+  #battle.hud .move,#battle.hud .move.s-basic,#battle.hud .move.s-k1,#battle.hud .move.s-k2,#battle.hud .move.s-k3,#battle.hud .move.s-ult{width:50px;height:50px}
+  #battle.hud .move .ico .mart{width:40px !important;height:40px !important}
+  #battle.hud #moves{margin-right:10px;gap:11px;bottom:max(12px,env(safe-area-inset-bottom))}
+  #battle.hud #moves .move .mn{font-size:10px}
+  #battle.hud #vt{gap:6px}
+  #battle.hud #vt .mini{width:27px;height:27px}
+  #battle.hud #vt .mini.now{width:36px;height:36px}
+}
 /* skill names: one line, never over the icon art */
 #battle.hud #moves .move .mn{white-space:nowrap;max-width:none;width:max-content}
 /* long-press info card */
@@ -2484,8 +2503,10 @@ function startBattle(i){
 const FORM_WIDE={x:[40,29,18], ex:[36.5,26.5,16.5], y:[59,72,86], s:[.8,.9,1], skew:[3.5,0,-3.5], hz:.44, kH:620, kW:1180};
 // phones: camera pulled in — rows use more of the height, sides closer, fighters bigger
 const FORM_HUD={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[51,64,77], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:470, kW:1040};
-/* sideways phones: bigger fighters, columns pushed out toward the screen edges */
-const FORM_PHONE={x:[45,32,19], ex:[43,31,20.5], y:[54,65.5,75.5], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:420, kW:900};
+/* sideways phones: rows spread top-to-bottom so no fighter hides behind another; the front row
+   leans inward (skew) to clear the hero card and skill buttons in the bottom corners.
+   Tuned by measuring every slot against the HUD and the fighters in front. */
+const FORM_PHONE={x:[42,29.5,17], ex:[41.5,29,16.5], y:[54,68,83], s:[.82,.91,1], skew:[6.5,0,-7], hz:.31, kH:420, kW:900};
 const PHONEQ=matchMedia("(orientation:landscape) and (max-height:500px)");
 const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
 /* phone held upright ("play upright anyway"): bigger fighters, rows spread over the taller arena */
