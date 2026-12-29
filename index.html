@@ -1032,7 +1032,7 @@ function layoutStage(){
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 /* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
-const BATTLE_BG={ 0:{src:"art/bg/bg1_gate.webp",hz:.41}, 1:{src:"art/bg/bg2_camp.webp",hz:.38}, 2:{src:"art/bg/bg3_chapel.webp",hz:.32}, 3:{src:"art/bg/bg4_coast.webp",hz:.42}, 4:{src:"art/bg/bg5_forge.webp",hz:.325} };
+const BATTLE_BG={ 0:{src:"art/bg/bg1_gate.webp",hz:.41}, 1:{src:"art/bg/bg2_camp.webp",hz:.38}, 2:{src:"art/bg/bg3_chapel.webp",hz:.32}, 3:{src:"art/bg/bg4_coast.webp",hz:.42}, 4:{src:"art/bg/bg5_forge.webp",hz:.325}, 5:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
   if(!im){ im=BGIMG[d.src]=new Image(); im.decoding="async"; im.onload=()=>{ if(B&&B.mi===i) drawArena(); }; im.src=d.src; }
