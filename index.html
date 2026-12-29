@@ -1779,15 +1779,15 @@ const UNITS = {
   /* Evolving minion. evo: the form it takes when its Instinct gauge fills (see EVOLUTION below).
      swap: moves that change into a signature move once evolved. */
   dracnis:{ name:"Dracnis", title:"Minion · Drake Frame", el:"fire", minion:true, hp:980, atk:120, def:52, spd:118,
-    stand:"art/dracnis/dracnis.webp", img:"art/dracnis/dracnis_face.webp", figK:1.2, face:{x:.41,y:.245,k:.17}, passive:"predator",
-    moves:[ {name:"Rending Talons", kind:"basic", power:0.95, range:"melee", area:"single", combo:"stagger", desc:"A double claw swipe that Staggers."},
-            {name:"Drake Dive", kind:"skill", power:1.2, cd:2, range:"ranged", area:"single", combo:"knockdown", desc:"Takes to the air and dives onto any enemy, even the back row. Knocks them down."},
-            {name:"Scorch Tail", kind:"skill", power:0.8, cd:3, range:"melee", area:"row", status:{type:"burn",turns:2,chance:1}, desc:"A blazing tail sweep across a whole row. Sets them Burning for 2 turns."} ],
+    rig:"dracnis", stand:"art/dracnis/dracnis.webp", img:"art/dracnis/dracnis_face.webp", figK:1.2, face:{x:.41,y:.245,k:.17}, passive:"predator",
+    moves:[ {name:"Rending Talons", art:"art/icons/dracnis_rending_talons.webp", anim:"talons", kind:"basic", power:0.95, range:"melee", area:"single", combo:"stagger", desc:"A double claw swipe that Staggers."},
+            {name:"Drake Dive", art:"art/icons/dracnis_drake_dive.webp", anim:"dive", kind:"skill", power:1.2, cd:2, range:"ranged", area:"single", combo:"knockdown", desc:"Takes to the air and dives onto any enemy, even the back row. Knocks them down."},
+            {name:"Scorch Tail", art:"art/icons/dracnis_scorch_tail.webp", anim:"tail", kind:"skill", power:0.8, cd:3, range:"melee", area:"row", status:{type:"burn",turns:2,chance:1}, desc:"A blazing tail sweep across a whole row. Sets them Burning for 2 turns."} ],
     chase:{on:"launch", name:"Skyrend Talon", power:0.75, applies:"knockdown"},
     /* evo.stand / evo.img: optional evolved full-body art and portrait; without them the base art gets the evolved glow */
-    evo:{ name:"Dracnis Apex", stat:0.15, heal:0.2, spirit:1,
+    evo:{ name:"Dracnis Apex", stand:"art/dracnis/dracnis_apex.webp", img:"art/dracnis/dracnis_apex_face.webp", figK:1.25, stat:0.15, heal:0.2, spirit:1,
       desc:"ATK, DEF and SPD +15%, heals 20% HP, gives the team +1 Spirit, and deals +20% damage to foes that are Burning, Staggered, Airborne or Knocked Down. Drake Dive becomes Cinderfall Dive.",
-      swap:{ "Drake Dive":{name:"Cinderfall Dive", kind:"skill", power:1.35, cd:2, range:"ranged", area:"splash", combo:"knockdown", status:{type:"burn",turns:2,chance:1},
+      swap:{ "Drake Dive":{name:"Cinderfall Dive", art:"art/icons/dracnis_cinderfall_dive.webp", anim:"dive", kind:"skill", power:1.35, cd:2, range:"ranged", area:"splash", combo:"knockdown", status:{type:"burn",turns:2,chance:1},
         desc:"Signature · Apex only. A flaming dive onto any enemy that hits the target and everyone next to it, Knocks them down and sets them Burning."} } } },
 
   // ----- enemies -----
@@ -1899,6 +1899,7 @@ const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS
 <script src="art/torch.js"></script>
 <script src="art/torch_od.js"></script>
 <script src="art/regalis.js"></script>
+<script src="art/dracnis.js"></script>
 <script>
 /* ======================= SAVE / STATE ======================= */
 const SAVE_KEY = "squadbattler_save_v1";
@@ -2201,7 +2202,7 @@ function rosterHTML(){
      <button class="r2-cta sm wide" data-train="${id}" ${S.gold<cost?"disabled":""}><span>Train to Lv ${o.lvl+1} · 💰 ${cost}</span></button>
      <div class="rd-sec">Skills</div>${d.moves.map(mv).join("")}
      ${P?`<div class="rd-sec">${mn&&d.evo?"Instinct":"Passive"}</div><div class="rmv pv"><span class="rmv-ic">${P.art?`<img class="mart" src="${P.art}" alt="">`:svgI("fire")}</span><div><div class="rmv-n">${P.name}</div><div class="rmv-d">${P.desc}</div></div></div>`:""}
-     ${A?`<div class="rd-sec">Leader aura</div><div class="rmv lead"><span class="rmv-ic">${CROWN}</span><div><div class="rmv-n">${A.name}</div><div class="rmv-d">${A.desc}</div></div></div>`:`${d.evo?`<div class="rd-sec">Evolution</div><div class="rmv evo"><span class="rmv-ic">🧬</span><div><div class="rmv-n">${d.evo.name}</div><div class="rmv-d">${d.evo.desc}</div></div></div>${Object.values(d.evo.swap||{}).map(mv).join("")}`:""}<div class="rd-sec">Minion</div><div class="rmv-d">Can't lead. Gets +20% HP when it shares the Leader's element.</div>`}
+     ${A?`<div class="rd-sec">Leader aura</div><div class="rmv lead"><span class="rmv-ic">${CROWN}</span><div><div class="rmv-n">${A.name}</div><div class="rmv-d">${A.desc}</div></div></div>`:`${d.evo?`<div class="rd-sec">Evolution</div><div class="rmv evo"><span class="rmv-ic">${d.evo.img?`<img class="mart" src="${d.evo.img}" alt="">`:"🧬"}</span><div><div class="rmv-n">${d.evo.name}</div><div class="rmv-d">${d.evo.desc}</div></div></div>${Object.values(d.evo.swap||{}).map(mv).join("")}`:""}<div class="rd-sec">Minion</div><div class="rmv-d">Can't lead. Gets +20% HP when it shares the Leader's element.</div>`}
      ${d.chase?`<div class="rd-sec">Chase</div><div class="rmv-d"><b>${d.chase.name}</b> — follows up on ${WORLD.comboStates[d.chase.on]}, leaves the foe ${WORLD.comboStates[d.chase.applies]}.</div>`:""}
    </div>
   </div>`;
@@ -2284,7 +2285,7 @@ const PASSIVES={
     endTurn(u){ if(u.pv.fresh){ u.pv.fresh=false; return; } if(u.pv.od && --u.pv.od===0){ u.pv.heat=0; float(u,"COOLDOWN","note"); log(`${u.name}'s reactor cools down.`); odEnd(u,true); } },
     gauge(u){ return {v:u.pv.od?100:u.pv.heat,max:100,on:!!u.pv.od,label:u.pv.od?`OVERDRIVE · ${u.pv.od}`:"HEAT"}; }
   },
-  predator:{ name:"Predator", icon:"fire",
+  predator:{ name:"Predator", icon:"fire", art:"art/icons/dracnis_predator.webp",
     desc:"Instinct fills when Dracnis hits a foe that is Burning, Staggered, Airborne or Knocked Down (+25; other hits +10) and when he lands a chase (+20). Landing a chase also makes his dive ready again. At 100 he evolves into Dracnis Apex.",
     init(u){ u.pv={ins:0,evo:0}; },
     onHit(u,t){ instinct(u, comboed(t)?25:10); },
@@ -2313,11 +2314,12 @@ function evolve(u){ const E=u.d.evo; if(!E||u.pv.evo) return; u.pv.evo=1; u.pv.i
   if(E.swap) u.d.moves=u.d.moves.map(m=>E.swap[m.name]||m);
   const sp=E.spirit??1; if(sp) B.energy[u.side]=Math.min(WORLD.energyMax,B.energy[u.side]+sp);
   const was=u.name; u.name=E.name;
-  if(E.img) u.d.img=E.img; if(E.stand){ u.d.stand=E.stand; const fi=$(u.uid)&&$(u.uid).querySelector(".fig>img:not(.pose)"); if(fi) fi.src=E.stand; }
+  if(E.img) u.d.img=E.img; if(E.stand){ u.d.stand=E.stand; if(E.figK) u.d.figK=E.figK; const fi=$(u.uid)&&$(u.uid).querySelector(".fig>img:not(.pose)"); if(fi){ fi.src=E.stand; if(u.d.figK) fi.style.height=u.d.figK*100+"%"; } }
   const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300);
     const n=el.querySelector(".uname"); if(n&&n.firstChild&&n.firstChild.nodeType===3) n.firstChild.textContent=u.name+" "; }
   float(u,"EVOLVED!","crit"); if(h) setTimeout(()=>float(u,"+"+h,"heal"),250);
   log(`🧬 ${was} evolves into <b>${u.name}</b>!${sp?` +${sp} ${WORLD.energyName}.`:""}`,"c");
+  if(spriteOf(u)){ u.poseName=null; setPose(u,idlePose(u)); }
   const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
 const comboed=t=>!!(t&&(t.combo||t.st.burn||t.st.stun));
 
@@ -2628,11 +2630,23 @@ const RIG_ACTS={
   coronation:{ dur:2.8, poses:[[0,"base"],[.03,"charge"],[.24,"jump"],[.44,"plunge"],[.8,"rise"],[.88,"settle"],[.97,"base"]], ch:{
       sq:[[0,0],[.2,-.12],[.25,.1],[.32,0],[.43,0],[.45,-.14],[.52,.04],[.6,0]], dy:[[0,0],[.2,14],[.29,-950],[.38,-1050],[.44,0]],
       dx:[[0,0],[.24,0],[.3,-60],[.44,-90],[.8,-90],[.95,0]] }, ev:[[.04,"charge"],[.45,"crown"]] },
+  // ---- Dracnis ----
+  talons:{ dur:1.2, trail:1, poses:[[0,"base"],[.03,"windup"],[.1,"run"],[.28,"windup"],[.33,"claw"],[.5,"follow"],[.68,"settle"],[.9,"base"]], ch:{
+      move:[[0,0],[.1,0],[.29,1],[.64,1],[.86,0],[1,0]], dy:[[0,0],[.03,10],[.1,-18],[.22,-6],[.28,0],[.64,0],[.72,-20],[.82,0]],
+      dx:[[0,0],[.28,10],[.34,-34],[.46,8],[.56,0]],
+      sq:[[0,0],[.03,-.08],[.1,.05],[.2,0],[.29,-.08],[.34,.08],[.44,0],[.64,-.04],[.7,.03],[.78,0]], rot:[[0,0],[.28,-.04],[.34,.07],[.5,0]] }, ev:[[.35,"impact"]] },
+  dive:{ dur:1.6, trail:1, poses:[[0,"base"],[.03,"windup"],[.15,"jump"],[.34,"plunge"],[.47,"windup"],[.58,"settle"],[.66,"run"],[.86,"settle"],[.95,"base"]], ch:{
+      move:[[0,0],[.15,0],[.44,1],[.62,1],[.84,0],[1,0]], dy:[[0,0],[.03,12],[.15,-40],[.26,-620],[.34,-560],[.45,0],[.5,8],[.56,0],[.66,-30],[.8,0]],
+      sq:[[0,0],[.03,-.1],[.15,.08],[.24,0],[.44,.05],[.46,-.14],[.53,.04],[.6,0]], rot:[[0,0],[.15,-.06],[.3,.05],[.44,.1],[.48,0]] }, ev:[[.04,"charge"],[.455,"slam"]] },
+  tail:{ dur:1.4, trail:1, poses:[[0,"base"],[.03,"windup"],[.1,"run"],[.28,"windup"],[.33,"tailL"],[.47,"tailR"],[.62,"follow"],[.72,"settle"],[.92,"base"]], ch:{
+      move:[[0,0],[.1,0],[.29,1],[.66,1],[.88,0],[1,0]], dy:[[0,0],[.03,10],[.1,-16],[.22,-6],[.28,0],[.66,0],[.74,-18],[.84,0]],
+      dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
+      sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
 };
-const MELEE_ACTS=new Set(["melee","punch","chase","rcut","claw","counter"]);
+const MELEE_ACTS=new Set(["melee","punch","chase","rcut","claw","counter","talons","dive","tail"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
-const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&SPRITES[u.d.rig+"_od"])||SPRITES[u.d.rig]);
+const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&SPRITES[u.d.rig+"_od"])||(u.pv&&u.pv.evo&&SPRITES[u.d.rig+"_evo"])||SPRITES[u.d.rig]);
 
 /* ---- geometry: field pixels ---- */
 function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeight}; }
@@ -2789,7 +2803,7 @@ function stepAnim(a,dt){
   if(A.trail && spriteOf(u) && CINE.on && k<.9){
     const lx=a.tx??u.off.x, ly=a.ty??u.off.y, d=Math.hypot(u.off.x-lx,u.off.y-ly), pz=a.tp!==u.poseName;
     a.tt=(a.tt||0)+dt;
-    const hot=/smear|strike|upper|claw|counter/.test(u.poseName||"");
+    const hot=/smear|strike|upper|claw|counter|tail|plunge/.test(u.poseName||"");
     if(hot && (pz || (d>6*K && a.tt>.018))){ trail(u,pz?.7:.55,320); a.tx=u.off.x; a.ty=u.off.y; a.tt=0; }      // the swing itself: dense, bright, lingers
     else if(d>16*K && a.tt>.022){ trail(u,.42); a.tx=u.off.x; a.ty=u.off.y; a.tt=0; }
     a.tp=u.poseName; if(a.tx==null){ a.tx=u.off.x; a.ty=u.off.y; } }
@@ -2973,6 +2987,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
     on:(ev,a)=>{
       if(ev==="impact") strike(multi?.67:1, !multi);
       else if(ev==="chase") strike(1,true);
+      else if(ev==="slam"){ strike(1,true); const [fx,fy]=feet(u); ring(fx,fy,col[0],(m.area==="splash"?230:160)*S,true); sparks(fx,fy-30*S,col[0],m.area==="splash"?40:22,{angle:-Math.PI/2,spread:2.2,speed:420,grav:420,size:13,jit:50*S}); shakeField(m.area==="splash"?22:14); if(m.area==="splash"){ FX.flash=.3; FX.flashCol=col[1]; } }
       else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.5; sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
       else if(ev==="crown"){ if(foes.length) crownErupt(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
