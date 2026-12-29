@@ -1454,7 +1454,7 @@ html{background:#08090e}body{background:transparent!important}
 .r2-tm{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
 .r2-tmi{min-width:0;text-align:center}
 .r2-face{position:relative;display:block;height:58px;overflow:hidden;background:linear-gradient(180deg,var(--ec),#120f24);transform:skewX(-10deg);border-bottom:3px solid var(--ec)}
-.r2-face img{position:absolute;left:50%;top:-4%;height:330%;max-width:none;transform:translateX(-50%) skewX(10deg)}
+.r2-face img{position:absolute;left:50%;top:38%;height:var(--fh,200%);max-width:none;transform:translate(calc(-1*var(--hx,50%)),calc(-1*var(--hy,12%))) skewX(10deg)}
 .r2-face.pf img{top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:skewX(10deg) scale(1.25)}
 .r2-face.lt b,.bf.lt b{position:absolute;inset:0;display:grid;place-items:center;font:400 34px var(--H);color:rgba(255,255,255,.55);transform:skewX(10deg)}
 .r2-tmi.ld .r2-face{box-shadow:inset 0 0 0 2px var(--y)}
@@ -1476,7 +1476,7 @@ html{background:#08090e}body{background:transparent!important}
 .r2-cell .lt{position:absolute;inset:0 0 20px;display:grid;place-items:center;font:400 54px var(--H);color:rgba(255,255,255,.35);transform:skewX(10deg)}
 .r2-cell .nm{position:absolute;left:-10px;right:-10px;bottom:0;padding:4px 16px 3px;background:rgba(0,0,0,.84);display:flex;justify-content:space-between;align-items:baseline;gap:4px;font:400 17px/1 var(--H);letter-spacing:.04em;white-space:nowrap}
 .r2-cell .nm small{font-size:11px;letter-spacing:.06em}
-.r2-cell .ldt{position:absolute;left:4px;top:4px;display:flex;align-items:center;gap:3px;background:var(--y);color:#000;font:800 italic 10px/1 var(--U);letter-spacing:.1em;padding:3px 6px;transform:skewX(10deg);text-transform:uppercase}
+.r2-cell .ldt{display:inline-grid;place-items:center;flex:none;width:20px;height:17px;background:var(--y);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%);align-self:center;margin-right:2px}.r2-cell .ldt .cr{width:13px;height:13px}.r2-cell .nm .nn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.r2-cell.ld .nm{box-shadow:inset 0 2px 0 var(--y)}
 .r2-cell .ldt .cr{width:11px;height:11px;fill:#000;filter:none}
 .r2-cell .pl{position:absolute;inset:0;display:grid;place-items:center;font:400 32px var(--H);color:rgba(255,255,255,.18);transform:skewX(10deg)}
 .r2-cell.open{border:2px solid var(--y);background:rgba(255,213,31,.14)}.r2-cell.open .pl{color:var(--y)}
@@ -1516,7 +1516,7 @@ html{background:#08090e}body{background:transparent!important}
 .r2-ban.on{box-shadow:inset 0 0 0 3px var(--y),0 0 18px rgba(255,213,31,.55),4px 4px 0 rgba(0,0,0,.5)}
 .r2-ban.lk{filter:grayscale(1) brightness(.5);cursor:default}
 .r2-ban .bf{position:absolute;right:-10px;top:0;bottom:0;width:48%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
-.r2-ban .bf img{position:absolute;left:50%;top:-5%;height:330%;max-width:none;transform:translateX(-50%) skewX(12deg)}
+.r2-ban .bf img{position:absolute;left:50%;top:40%;height:var(--fh,200%);max-width:none;transform:translate(calc(-1*var(--hx,50%)),calc(-1*var(--hy,12%))) skewX(12deg)}
 .r2-ban .bf.pf img{top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:skewX(12deg) scale(1.15)}
 .r2-ban .bt{position:absolute;left:14px;top:6px;bottom:6px;right:34%;display:flex;flex-direction:column;justify-content:space-between;transform:skewX(12deg);z-index:2}
 .r2-ban .bi{display:flex;gap:5px;align-items:center;min-width:0}
@@ -2028,8 +2028,11 @@ function renderHub(){
 /* ---- refreshed menus: shared pieces ---- */
 function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
   return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
-function r2face(id,cls){ const d=UNITS[id], a=d.img||heroArt(id);
-  return a?`<span class="${cls} ${d.img?"pf":""}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
+function faceVars(id){ const d=UNITS[id], p=d.rig&&window.SPRITES&&SPRITES[d.rig]&&SPRITES[d.rig].poses.base, an=p&&p.an;
+  const hx=an&&an.head?an.head[0]/p.w:.5, hy=an&&an.head?an.head[1]/p.h:.12, k=an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
+  return `--fh:${(52/k).toFixed(0)}%;--hx:${(hx*100).toFixed(1)}%;--hy:${(hy*100).toFixed(1)}%`; }
+function r2face(id,cls){ const d=UNITS[id], full=heroArt(id), a=full||d.img;
+  return a?`<span class="${cls} ${full?"":"pf"}" style="${faceVars(id)}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
 const r2stars=id=>`<span class="r2-stars">${"★".repeat(UNITS[id].minion?3:5)}</span>`;
 function homeHTML(){
   if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
@@ -2107,7 +2110,7 @@ function squadHTML(){
     const col=2-dc, slot=r*3+col, f=S.squad.find(q=>q.slot===slot), ld=f&&f.id===S.leader, on=f&&f.id===selFighter;
     const cls=`r2-cell ${col===0?"front":""} ${f?"f":""} ${ld?"ld":""} ${on?"on":""} ${sel&&!f&&!swapOnly?"open":""} ${swapOnly&&f?"swap":""}`;
     if(f){ const d=UNITS[f.id], a=heroArt(f.id);
-      cells+=`<button class="${cls}" data-slot="${slot}" style="--ec:${EL[d.el].color}">${a?`<img src="${a}" alt="">`:`<span class="lt">${d.name[0]}</span>`}${ld?`<span class="ldt">${CROWN} Lead</span>`:""}<span class="nm">${d.name}<small>Lv ${S.owned[f.id].lvl}</small></span></button>`; }
+      cells+=`<button class="${cls}" data-slot="${slot}" style="--ec:${EL[d.el].color}">${a?`<img src="${a}" alt="">`:`<span class="lt">${d.name[0]}</span>`}<span class="nm">${ld?`<span class="ldt" title="Leader">${CROWN}</span>`:""}<span class="nn">${d.name}</span><small>Lv ${S.owned[f.id].lvl}</small></span></button>`; }
     else cells+=`<button class="${cls}" data-slot="${slot}" aria-label="Empty slot"><span class="pl">+</span></button>`;
   }
   const ban=k=>{ const u=UNITS[k], ow=S.owned[k], insq=S.squad.some(q=>q.id===k);
