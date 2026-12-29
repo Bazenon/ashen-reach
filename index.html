@@ -966,7 +966,7 @@ function startBattle(i){
   B={mi:i, ms, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   S.squad.forEach(s=>B.units.push(makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot)));
   ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
-  fxPreload(); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); }
+  fxPreload(); bgImg(i); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); }
   $("battle").classList.remove("hidden");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
@@ -977,10 +977,10 @@ function startBattle(i){
 }
 /* ---------- 2.5D arena: fighters stand in formation on the floor ----------
    col 0 = front line (nearest the enemy), row 0 = furthest back (top of screen) */
-const FORM_WIDE={x:[40,29,18], y:[59,72,86], s:[.8,.9,1], skew:[3.5,0,-3.5], hz:.44, kH:620, kW:1180};
+const FORM_WIDE={x:[40,29,18], ex:[36.5,26.5,16.5], y:[59,72,86], s:[.8,.9,1], skew:[3.5,0,-3.5], hz:.44, kH:620, kW:1180};
 // phones: camera pulled in — rows use more of the height, sides closer, fighters bigger
-const FORM_HUD={x:[42.5,32,21.5], y:[51,64,77], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:470, kW:1040};
-const FORM_TIGHT={x:[42.5,32,21.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
+const FORM_HUD={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[51,64,77], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:470, kW:1040};
+const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
 let FORM=FORM_WIDE;
 const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
@@ -1007,7 +1007,7 @@ function figureHTML(u){
 function buildField(){
   const st=$("stage"); st.innerHTML="";
   B.units.forEach(u=>{
-    let x=FORM.x[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
+    let x=(u.side==="e"&&FORM.ex?FORM.ex:FORM.x)[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
     const sc=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
     const el=document.createElement("div"); el.className="unit "+u.side; el.id=u.uid;
     u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
@@ -1031,9 +1031,23 @@ function layoutStage(){
 }
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
+/* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
+const BATTLE_BG={};
+const BGIMG={};
+function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
+  if(!im){ im=BGIMG[d.src]=new Image(); im.decoding="async"; im.onload=()=>{ if(B&&B.mi===i) drawArena(); }; im.src=d.src; }
+  return im.complete&&im.naturalWidth?im:null; }
 function drawArena(){
   const c=$("arena"), f=$("field"), dpr=Math.min(2,devicePixelRatio||1), W=f.clientWidth, H=f.clientHeight;
   c.width=W*dpr; c.height=H*dpr; const x=c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0);
+  const bi=B&&bgImg(B.mi);
+  if(bi){ // fill the screen, keeping the painting's horizon on the field's horizon
+    const iw=bi.naturalWidth, ih=bi.naturalHeight, k=Math.max(W/iw,H/ih), dw=iw*k, dh=ih*k, hz=H*FORM.hz;
+    const dy=Math.min(0,Math.max(H-dh, hz-(BATTLE_BG[B.mi].hz||.31)*dh));
+    x.drawImage(bi,(W-dw)/2,dy,dw,dh);
+    const t=x.createLinearGradient(0,0,0,H); t.addColorStop(0,"rgba(0,0,0,.45)"); t.addColorStop(.16,"rgba(0,0,0,0)"); t.addColorStop(.8,"rgba(0,0,0,0)"); t.addColorStop(1,"rgba(0,0,0,.5)");
+    x.fillStyle=t; x.fillRect(0,0,W,H);   // keeps the HUD readable over any painting
+    return; }
   let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const hz=H*FORM.hz;
   // back wall: stone courses
@@ -1128,7 +1142,7 @@ const spriteOf=u=>u.d.rig&&window.SPRITES&&SPRITES[u.d.rig];
 function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeight}; }
 function placeUnit(u){
   const {W,H}=fieldSize(), k=fieldK();
-  let x=FORM.x[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
+  let x=(u.side==="e"&&FORM.ex?FORM.ex:FORM.x)[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
   const s=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
   u.home={x:x/100*W, y:FORM.y[u.row]/100*H, S:k*s}; u.dir=u.side==="p"?1:-1;
   const el=$(u.uid); if(el){ el.style.left=u.home.x+"px"; el.style.top=u.home.y+"px"; }
