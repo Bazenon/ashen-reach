@@ -1392,6 +1392,33 @@ html{background:#08090e}body{background:transparent!important}
 /* Blood Oath x3: visor glow (own element: iOS Safari won't repaint filters on the breathing picture) */
 .unit .fig>.visor{position:absolute;pointer-events:none;opacity:0;transition:opacity .5s;animation:visorBreathe 3.2s ease-in-out infinite;animation-delay:var(--d,0s);z-index:2}
 .unit .fig>.visor canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;animation:visorPulse 1.3s ease-in-out infinite alternate}
+/* skill names: one line, never over the icon art */
+#battle.hud #moves .move .mn{white-space:nowrap;max-width:none;width:max-content}
+/* long-press info card */
+#tip{width:min(420px,72vw);max-height:calc(100% - 96px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;top:max(44px,calc(44px * var(--uz,1)))}
+#tip.show{pointer-events:auto}
+#tip p{margin:2px 0 0}
+#tip .tt{color:var(--dim);font-size:12px;font-weight:normal}
+#tip .tst{margin:4px 0 2px;color:#cfd6e4}
+#tip .tsec{margin-top:8px;padding-top:6px;border-top:1px solid #ffffff14}
+#tip .po{color:#ff9a4a}
+#tip .gv{font-style:normal;color:#ffd46a;font-size:11px}
+#tip .tmv{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
+#tip .tmv .mi{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#05070b;box-shadow:0 0 0 1px #ffffff22;font-size:18px;color:#fff}
+#tip .tmv .mi .mart{width:32px;height:32px}#tip .tmv .mi svg{width:20px;height:20px}
+#tip .tmv b{color:var(--ink)}
+#tip .tag{font-size:10px;padding:0 5px}
+#tip .tpv{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+#tip .tpv img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 4px #000)}
+#tip .tpv .ti{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb46a,#b8401a)}
+#tip .tpv h3{margin:0}
+#tip .tk{font:700 10px/1 var(--hf,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#ffcf9a}
+#tip .tg{display:flex;align-items:center;gap:8px;margin-top:8px;font:700 10px/1 var(--hf,sans-serif);letter-spacing:.08em;color:#ffcf9a}
+#tip .tg i{flex:1;height:6px;border-radius:3px;background:#05070b;box-shadow:0 0 0 1px #ffffff22;overflow:hidden}
+#tip .tg i b{display:block;height:100%;background:linear-gradient(90deg,#ff7a2a,#ffd46a)}
+#tip .tg em{font-style:normal;color:#fff}
+#tip .tclose{margin-top:8px;text-align:center;font-size:10px;letter-spacing:.08em;color:#ffffff66}
+#battle.hud #hero .bust,#battle.hud #hero .pv{pointer-events:auto;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .unit.oath3 .fig>.visor{opacity:1}
 .unit.trail .fig>.visor{display:none}
 @keyframes visorBreathe{50%{transform:translateY(calc(var(--vb) * -1))}}
@@ -2286,9 +2313,9 @@ const PASSIVES={
     gauge(u){ return {v:u.pv.od?100:u.pv.heat,max:100,on:!!u.pv.od,label:u.pv.od?`OVERDRIVE · ${u.pv.od}`:"HEAT"}; }
   },
   predator:{ name:"Predator", icon:"fire", art:"art/icons/dracnis_predator.webp",
-    desc:"Instinct fills when Dracnis hits a foe that is Burning, Staggered, Airborne or Knocked Down (+25; other hits +10) and when he lands a chase (+20). Landing a chase also makes his dive ready again. At 100 he evolves into Dracnis Apex.",
+    desc:"Instinct fills when Dracnis hits a foe that is Burning, Staggered, Airborne or Knocked Down (+35; other hits +15) and when he lands a chase (+20). Landing a chase also makes his dive ready again. At 100 he evolves into Dracnis Apex.",
     init(u){ u.pv={ins:0,evo:0}; },
-    onHit(u,t){ instinct(u, comboed(t)?25:10); },
+    onHit(u,t){ instinct(u, comboed(t)?35:15); },
     onChase(u){ instinct(u,20); let r=false; for(const k of ["Drake Dive","Cinderfall Dive"]) if(u.cds[k]>0){ u.cds[k]=0; r=true; } if(r) float(u,"DIVE READY","note"); },
     dmg(u,t){ return u.pv.evo&&comboed(t)?1.2:1; },
     gauge(u){ return {v:u.pv.evo?100:u.pv.ins,max:100,on:!!u.pv.evo,label:u.pv.evo?"APEX":"INSTINCT"}; }
@@ -3071,19 +3098,40 @@ function renderSquadBar(){
      return `<button class="sq ${u.lead?"lead":""} ${u===B.cur?"now":""} ${!u.alive?"ko":""} ${ready?"ready":""} ${fire?"fire":""}" data-uid="${u.uid}" style="${bg}">${u.d.img?"":u.name[0]}<i class="hpb"><b class="${pct<30?"low":pct<60?"mid":""}" style="width:${pct}%"></b></i></button>`; }).join("")+`</div>`;
   el.querySelectorAll(".sq").forEach(b=>{ const u=B.units.find(x=>x.uid===b.dataset.uid);
     b.onclick=()=>{ if(b.classList.contains("fire")){ const ult=u.d.moves.find(m=>m.kind==="ult"); pickMove(u,ult); } else showDetail(u); };
-    holdable(b,()=>{ showDetail(u); return true; }); });
+    holdable(b,()=>unitCard(u)); });
 }
 /* ---- press and hold for details ---- */
 function holdable(el,fn){
   let t=null;
-  el.addEventListener("pointerdown",e=>{ el._held=false; clearTimeout(t); t=setTimeout(()=>{ if(fn()!==false){ el._held=true; showTip(); } },430); });
-  const end=()=>{ clearTimeout(t); hideTip(); };
+  el.addEventListener("pointerdown",e=>{ el._held=false; clearTimeout(t); t=setTimeout(()=>{ const r=fn(); if(r!==false){ el._held=true; showTip(typeof r==="string"?r:null); } },430); });
+  const end=()=>{ clearTimeout(t); };
   el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end); el.addEventListener("pointerleave",end);
   el.addEventListener("contextmenu",e=>e.preventDefault());
   el.addEventListener("click",e=>{ if(el._held){ el._held=false; e.stopImmediatePropagation(); e.preventDefault(); } },true);
 }
-function showTip(){ const t=$("tip"); t.innerHTML=$("detail").innerHTML; t.classList.add("show"); }
+function showTip(html){ const t=$("tip"); t.innerHTML=(html??$("detail").innerHTML)+`<div class="tclose">Tap anywhere to close</div>`; t.scrollTop=0; t.classList.add("show"); TIP.at=performance.now(); }
 function hideTip(){ $("tip").classList.remove("show"); }
+// the info card stays up for reading; the next tap outside it closes it (and does nothing else)
+const TIP={at:0,eat:false};
+document.addEventListener("pointerdown",e=>{ const t=$("tip"); if(!t||!t.classList.contains("show")) return; if(t.contains(e.target)) return;
+  if(performance.now()-TIP.at<250) return; hideTip(); TIP.eat=true; e.stopPropagation(); e.preventDefault(); },true);
+document.addEventListener("click",e=>{ if(TIP.eat){ TIP.eat=false; e.stopPropagation(); e.preventDefault(); return; }
+  const t=$("tip"); if(t&&t.classList.contains("show")&&t.contains(e.target)&&performance.now()-TIP.at>250) hideTip(); },true);
+document.addEventListener("pointerup",()=>{ setTimeout(()=>{ TIP.eat=false; },400); },true);
+/* ---- long-press info cards ---- */
+const tipEsc=s=>String(s??"");
+function passiveCard(u){ const p=PV(u); if(!p) return false; const g=p.gauge?pvCall(u,"gauge"):null, E=u.d.evo;
+  return `<div class="tpv">${p.art?`<img src="${p.art}" alt="">`:`<span class="ti">${svgI(p.icon)}</span>`}<div><div class="tk">Passive</div><h3>${p.name}</h3></div></div>
+   <p>${p.desc}</p>${g?`<div class="tg"><span>${g.label}</span><i><b style="width:${g.v/g.max*100}%"></b></i><em>${g.on?"ACTIVE":g.v+" / "+g.max}</em></div>`:""}
+   ${E?`<div class="tsec"><b>${u.pv&&u.pv.evo?"Evolved":"At 100 Instinct"} → ${E.name}</b><p>${E.desc}</p></div>`:""}`; }
+function unitCard(u){ const d=u.d, p=PV(u), E=d.evo, mvKind=m=>m.kind==="ult"?`ULT · ${m.cost} ${WORLD.energyName}`:m.kind==="skill"?`SKILL${m.cd?` · ${m.cd} turn CD`:""}`:"BASIC";
+  return `<h3>${u.name} <span class="tt">Lv ${u.lvl} · ${d.title||""}</span></h3>${elChip(u.el)}${d.minion?`<span class="tag">MINION</span>`:""}
+   <div class="tst">HP ${Math.max(0,Math.round(u.hp))}/${u.maxhp} · ATK ${u.atk} · DEF ${u.def} · SPD ${u.spd}</div>
+   ${p?`<div class="tsec"><b class="po">Passive · ${p.name}</b>${p.gauge?` <em class="gv">${pvCall(u,"gauge").label} ${pvCall(u,"gauge").on?"ON":pvCall(u,"gauge").v}</em>`:""}<p>${p.desc}</p></div>`:""}
+   ${E&&!(u.pv&&u.pv.evo)?`<div class="tsec"><b class="po">Evolves → ${E.name}</b><p>${E.desc}</p></div>`:""}
+   ${u.lead?`<div class="tsec"><b style="color:var(--gold)">${CROWN} Leader · ${auraFor(u.id).name}</b><p>${auraFor(u.id).desc}</p></div>`:""}
+   <div class="tsec">${d.moves.map(m=>`<div class="tmv"><span class="mi">${moveIconSvg(m)}</span><div><b>${m.name}</b> <span class="tag">${mvKind(m)}</span>${m.power?` <span class="tag">PWR ${Math.round(m.power*100)}</span>`:""}<p>${m.desc||""}</p></div></div>`).join("")}</div>
+   ${d.chase?`<div class="tsec"><b style="color:var(--gold)">Chase · ${d.chase.name}</b><p>On ${WORLD.comboStates[d.chase.on]} → ${WORLD.comboStates[d.chase.applies]}</p></div>`:""}`; }
 /* ---- camera push-in ---- */
 function camSet(z,fx,fy,dur){
   const c=$("cam"); if(!c) return; const {W,H}=fieldSize();
@@ -3168,7 +3216,7 @@ function updAll(){
   const uz=+getComputedStyle($("battle")).getPropertyValue("--uz")||1, fit=Math.max(3,Math.min(7,Math.floor((innerHeight/uz-180)/38)+1));
   const up=B.order.filter(u=>u.alive&&(!u.acted||u===B.cur)).slice(0,fit);
   $("vt").innerHTML = up.map((u,i)=>{ const d=u.d, e=EL[d.el]; return `<div class="mini ${u.side} ${u===B.cur?"now":""}" data-uid="${u.uid}" title="${u.name}" style="--ec:${e.color};${d.img?`background-image:url('${d.img}')`:``}">${d.img?"":`<span class="lt">${d.name[0]}</span>`}${u===B.cur?"":`<b>${i}</b>`}</div>`; }).join("");
-  $("vt").querySelectorAll(".mini").forEach(n=>{ const x=B.units.find(q=>q.uid===n.dataset.uid); if(x) n.onclick=e=>{ e.stopPropagation(); clickUnit(x); }; });   // turn bar = another way to pick a target
+  $("vt").querySelectorAll(".mini").forEach(n=>{ const x=B.units.find(q=>q.uid===n.dataset.uid); if(x){ n.onclick=e=>{ e.stopPropagation(); clickUnit(x); }; holdable(n,()=>unitCard(x)); } });   // turn bar = another way to pick a target
   $("timeline").innerHTML = B.order.map(u=>{ const d=u.d; const e=EL[d.el]; return `<div class="mini ${u.side} ${u===B.cur?"now":""} ${(!u.alive||u.acted)?"gone":""}" title="${u.name}" style="${d.img?`background-image:url('${d.img}')`:`background:${e.color}`}">${d.img?"":d.name[0]}</div>`; }).join("");
 }
 /* ---- battle HUD: chips, enemy leader bar, hero card, spirit gauge ---- */
@@ -3195,7 +3243,8 @@ function renderHUD(){
   const H=(B.heroU&&B.heroU.alive)?B.heroU:B.units.find(u=>u.side==="p"&&u.alive); const hc=$("hero");
   if(H){
     if(hc._u!==H){ hc._u=H; const st=bustStyle(H,true), e=EL[H.el]; $("battle").style.setProperty("--hc",e.color);
-      hc.innerHTML=`<div class="bust ${st.ph?"ph":""}" style="${st.css}">${st.txt}</div><div class="info"><div class="nm">${elSvg(H.el)}${H.name}</div><div class="bar"><b></b><span class="hpn"></span></div>${PV(H)?`<div class="pv" title="${PV(H).desc}"><span class="pi ${PV(H).art?"art":""}">${PV(H).art?`<img src="${PV(H).art}" alt="">`:svgI(PV(H).icon)}</span><span class="pb"><span class="pl"></span><span class="pt2"><i></i></span></span></div>`:""}</div>`; }
+      hc.innerHTML=`<div class="bust ${st.ph?"ph":""}" style="${st.css}">${st.txt}</div><div class="info"><div class="nm">${elSvg(H.el)}${H.name}</div><div class="bar"><b></b><span class="hpn"></span></div>${PV(H)?`<div class="pv" title="${PV(H).desc}"><span class="pi ${PV(H).art?"art":""}">${PV(H).art?`<img src="${PV(H).art}" alt="">`:svgI(PV(H).icon)}</span><span class="pb"><span class="pl"></span><span class="pt2"><i></i></span></span></div>`:""}</div>`;
+      const bu=hc.querySelector(".bust"), pv=hc.querySelector(".pv"); if(bu) holdable(bu,()=>unitCard(hc._u)); if(pv) holdable(pv,()=>passiveCard(hc._u)); }
     const pct=Math.max(0,H.hp/H.maxhp*100); hc.querySelector(".hpn").textContent=`${Math.max(0,Math.round(H.hp))}/${H.maxhp}`;
     const b=hc.querySelector(".bar b"); b.style.width=pct+"%"; b.className=pct<30?"low":pct<60?"mid":"";
     const pvEl=hc.querySelector(".pv"); if(pvEl){ const g=pvCall(H,"gauge"); pvEl.classList.toggle("on",g.on); pvEl.querySelector(".pl").textContent=`${PV(H).name} · ${g.label} ${g.on?"":g.v}`; pvEl.querySelector(".pt2 i").style.width=(g.v/g.max*100)+"%"; }
@@ -3474,7 +3523,11 @@ function renderMoves(u){
     b.onclick=()=>pickMove(u,m);
     holdable(b,()=>{ showMove(u,m); return true; });
   });
+  fitMoveNames();
 }
+// keep every skill name on one line under its icon: shrink long names instead of wrapping them over the art
+function fitMoveNames(){ document.querySelectorAll("#battle.hud #moves .move .mn").forEach(n=>{ n.style.fontSize=""; const b=n.closest(".move"), room=b.offsetWidth+12;
+  let f=parseFloat(getComputedStyle(n).fontSize); while(n.offsetWidth>room&&f>8){ f-=.5; n.style.fontSize=f+"px"; } }); }
 function pickMove(u,m){
   if(!B.pending) return;
   if(!needsTarget(m)){ finishChoice({m,t:null}); return; }
