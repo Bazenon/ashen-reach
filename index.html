@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ashen Reach">
+<meta name="apple-mobile-web-app-title" content="Crownfall">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-<title>Ashen Reach — Squad Battler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Rajdhani:wght@600;700&family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<title>Crownfall</title>
 <style>
 :root{
   --bg:#0f1218; --panel:#171c26; --panel2:#1e2532; --line:#2c3547; --ink:#e9e4d8; --dim:#9aa3b5;
@@ -69,7 +69,7 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .fcard.insquad::after{content:"IN SQUAD";position:absolute;top:10px;right:10px;font-size:10px;color:var(--gold);letter-spacing:.1em}
 .fhead{display:flex;gap:10px;align-items:center}
 .fcard.lead{border-color:#e0b45a;box-shadow:0 0 0 1px #e0b45a66,0 0 18px #e0b45a22}
-.fcard.lead.insquad::after{content:"👑 LEADER"}
+.fcard.lead.insquad::after{content:"LEADER"}
 .fcard.minion .portrait{border-radius:50%}
 .leadbox{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#2a2112,#141822);border:1px solid #a87d2c;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:13px;max-width:760px}
 .leadbox .crown{font-size:26px}.leadbox .lt{color:var(--gold);font-weight:bold;letter-spacing:.06em}
@@ -77,7 +77,7 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .fslot.lead .portrait{box-shadow:0 0 0 2px #e0b45a,0 0 14px #e0b45a88}
 .unit .lv .crown{font-size:1.05em;margin-right:1px;filter:drop-shadow(0 1px 1px #000)}
 #squadBar .sq.lead{border-color:#e0b45a}
-#squadBar .sq.lead::before{content:"👑";position:absolute;top:-9px;left:-5px;font-size:13px;filter:drop-shadow(0 1px 1px #000)}
+#squadBar .sq.lead::before{content:"";width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f2c55c' stroke='%23000' stroke-width='1' d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;top:-9px;left:-5px;font-size:13px;filter:drop-shadow(0 1px 1px #000)}
 .portrait{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;font-family:Georgia,serif;font-size:24px;font-weight:bold;color:#fff;text-shadow:0 2px 3px #0009;border:2px solid #0007;background-size:cover;background-position:center;flex-shrink:0}
 .fname{font-weight:bold;font-size:15px}
 .ftitle{color:var(--dim);font-size:12px}
@@ -684,6 +684,671 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 }
 .sts .bf{filter:hue-rotate(195deg) saturate(1.6) brightness(1.15)}
 </style>
+
+<style id="menuSkin">
+/* ================= Crownfall menu skin ================= */
+:root{--glass:rgba(13,16,24,.74);--glass2:rgba(30,36,50,.62);--edge:rgba(224,180,90,.32);--edge2:rgba(255,255,255,.09)}
+html,body{background:#07090d}
+body{background:none}
+#hubBg{position:fixed;inset:0;z-index:-1;background:#07090d center/cover no-repeat}
+#hubBg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 28% 45%,rgba(7,9,13,.25),rgba(7,9,13,.9) 72%),linear-gradient(rgba(7,9,13,.75),rgba(7,9,13,.35) 30%,rgba(7,9,13,.92))}
+.cr{width:1em;height:1em;fill:#f2c55c;vertical-align:-.12em;filter:drop-shadow(0 1px 1px #000a)}
+#topbar{background:linear-gradient(rgba(7,9,13,.96),rgba(7,9,13,.7));border-bottom:1px solid var(--edge);box-shadow:0 1px 0 #0008;backdrop-filter:blur(6px);position:relative;z-index:5}
+#topbar .logo{display:flex;align-items:center;gap:8px;font-family:Cinzel,Georgia,serif;font-weight:800;font-size:24px;letter-spacing:.2em;text-transform:uppercase}
+#topbar .logo span{background:linear-gradient(#fff4cf,#e9bf62 50%,#9b6f22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 4px #000)}
+#topbar .logo .cr{width:24px;height:24px}
+.res{background:var(--glass);border:1px solid var(--edge2);font-family:Rajdhani,sans-serif;font-weight:700;font-size:15px;letter-spacing:.03em;color:#eee}
+#nav{width:206px;background:linear-gradient(90deg,rgba(7,9,13,.9),rgba(7,9,13,.55));border-right:1px solid var(--edge2);backdrop-filter:blur(6px);padding:18px 12px;gap:4px}
+#nav button{position:relative;display:flex;align-items:center;gap:12px;background:transparent;border:1px solid transparent;color:#bfb8a8;font-family:Rajdhani,sans-serif;font-weight:700;font-size:17px;letter-spacing:.1em;text-transform:uppercase;padding:11px 14px;border-radius:10px;transition:background .15s,color .15s}
+#nav button .ic{width:22px;height:22px;display:grid;place-items:center;flex-shrink:0}
+#nav button .ic svg,.quick .ic svg{width:100%;height:100%}
+#nav button:hover{background:#ffffff0b;color:#fff;border-color:transparent}
+#nav button.on{background:linear-gradient(90deg,rgba(224,180,90,.24),rgba(224,180,90,.03));border-color:var(--edge);color:#ffe2a0}
+#nav button.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:2px;background:#f2c55c;box-shadow:0 0 10px #f2c55c}
+#nav .foot{font-family:Rajdhani,sans-serif;letter-spacing:.04em}
+#main{padding:26px 32px}
+#main h2{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:#f1d38a;margin:0 0 18px;display:flex;align-items:center;gap:16px;text-shadow:0 2px 6px #000}
+#main h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--edge),transparent)}
+#main h3{font-family:Cinzel,Georgia,serif;color:#f1d38a;letter-spacing:.08em}
+#main>p,#main>div>p{color:#b9b3a6}
+.card{background:var(--glass);border:1px solid var(--edge2);backdrop-filter:blur(8px);border-radius:14px}
+.btn{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:15px;border-radius:10px;background:linear-gradient(#f6da8e,#cf9b40 55%,#9a6c22);border:1px solid #ffe3a3;box-shadow:inset 0 1px 0 #fff9,0 4px 14px #0009;color:#241805;padding:10px 20px}
+.btn.ghost{background:var(--glass2);border:1px solid var(--edge2);color:#e6e0d2;box-shadow:none}
+.btn.ghost:hover:not(:disabled){border-color:var(--edge);color:#ffe2a0}
+.btn.sm{padding:7px 14px;font-size:13px}
+.btn.big{padding:14px 30px;font-size:18px}
+.tag{background:rgba(7,9,13,.6);border-color:var(--edge2);font-family:Rajdhani,sans-serif;font-weight:700;font-size:12px;letter-spacing:.03em}
+.tag.gold{color:#ffe2a0;border-color:var(--edge)}
+
+/* home */
+.home{display:grid;grid-template-columns:minmax(320px,1fr) minmax(340px,1fr);gap:22px;min-height:calc(100vh - 116px)}
+.lead-stage{position:relative;border-radius:20px;overflow:hidden;min-height:470px;border:1px solid var(--edge2);
+  background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--ec) 42%,transparent),transparent 58%),linear-gradient(rgba(7,9,13,.15),rgba(7,9,13,.55));box-shadow:inset 0 0 60px #000a}
+.lead-stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.018) 46px 47px);pointer-events:none}
+.lead-floor{position:absolute;left:50%;bottom:118px;width:72%;height:54px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ec) 60%,transparent),transparent);filter:blur(4px)}
+.lead-floor::after{content:"";position:absolute;inset:6px 8%;border:2px solid color-mix(in srgb,var(--ec) 70%,#fff 10%);border-radius:50%;opacity:.55}
+.lead-art{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);height:calc(100% - 160px);max-width:92%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 26px #000c)}
+.lead-art.medal{width:min(240px,60%);aspect-ratio:1;height:auto;bottom:170px}
+.medal{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--ec),#0d0f15 78%);border:2px solid #ffffff22;box-shadow:inset 0 0 30px #000a,0 10px 30px #000a;font-family:Cinzel,serif;font-weight:800;color:#fff;text-shadow:0 3px 8px #000}
+.lead-art.medal span{font-size:110px}
+.lead-plate{position:absolute;left:0;right:0;bottom:0;padding:18px 22px 20px;background:linear-gradient(rgba(7,9,13,0),rgba(7,9,13,.94) 30%)}
+.lead-tag{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#f2c55c;font-size:13px;display:flex;align-items:center;gap:6px}
+.lead-tag .cr{width:18px;height:18px}
+.lead-name{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:40px;letter-spacing:.06em;line-height:1.05;color:#fff;text-shadow:0 3px 10px #000}
+.lead-sub{color:#c9c2b2;margin:4px 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lead-aura{display:flex;flex-direction:column;gap:2px;background:rgba(224,180,90,.08);border:1px solid var(--edge);border-left:3px solid #f2c55c;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;color:#d8d1c1}
+.lead-aura b{font-family:Rajdhani,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffe2a0;font-size:15px}
+.home-side{display:flex;flex-direction:column;gap:16px}
+.next{position:relative;border-radius:18px;overflow:hidden;padding:26px 24px 22px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;border:1px solid var(--edge);
+  background:linear-gradient(rgba(7,9,13,.15),rgba(7,9,13,.92) 78%),var(--bg,#151a24) center/cover;box-shadow:0 10px 30px #0008}
+.next .ch,.mission .ch{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#f2c55c;font-size:13px}
+.next .nm{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:30px;color:#fff;letter-spacing:.04em;text-shadow:0 3px 8px #000}
+.next .ds{color:#cfc8b8}
+.next .rw{margin:6px 0 12px}
+.next .btn{align-self:flex-start}
+.panel{background:var(--glass);border:1px solid var(--edge2);border-radius:16px;padding:14px 16px;backdrop-filter:blur(8px)}
+.ph{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#f2c55c;font-size:13px;display:flex;justify-content:space-between;margin-bottom:10px}
+.ph span{color:#9aa3b5}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tm{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:8px 4px;border-radius:12px;border:1px solid transparent}
+.tm:hover{background:#ffffff08;border-color:var(--edge2)}
+.tm .portrait{width:64px;height:64px;border-radius:14px;border:2px solid #ffffff1f;box-shadow:0 4px 12px #0009}
+.tm.lead .portrait{border-color:#f2c55c;box-shadow:0 0 0 1px #f2c55c66,0 0 16px #f2c55c55}
+.tm .crown{position:absolute;top:-4px;left:50%;transform:translateX(-50%)}.tm .crown .cr{width:20px;height:20px}
+.tm span{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.04em;font-size:14px;color:#eee;text-align:center;line-height:1.1}
+.tm em{font-style:normal;font-size:11px;color:#9aa3b5}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--edge2);color:#d9d2c2;font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px;backdrop-filter:blur(8px)}
+.quick button:hover{border-color:var(--edge);color:#ffe2a0;background:linear-gradient(rgba(224,180,90,.14),rgba(224,180,90,.02))}
+.quick .ic{width:28px;height:28px;color:#f2c55c}
+
+/* missions */
+.missions{gap:12px}
+.mission{position:relative;overflow:hidden;min-height:110px;border-radius:16px;border:1px solid var(--edge2);padding:16px 20px;
+  background:linear-gradient(90deg,rgba(7,9,13,.95) 30%,rgba(7,9,13,.7) 62%,rgba(7,9,13,.35)),var(--bg,#151a24) center 60%/cover;box-shadow:0 6px 18px #0007;transition:border-color .15s,transform .15s}
+.mission:not(.locked):hover{border-color:var(--edge);transform:translateY(-1px)}
+.mission.locked{opacity:1;filter:grayscale(.9) brightness(.55)}
+.mission.done{border-color:rgba(111,208,138,.3)}
+.mission .ok{color:#6fd08a;letter-spacing:.1em}
+.mission .nm{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:21px;letter-spacing:.03em;color:#fff;text-shadow:0 2px 6px #000}
+.mission .ds{color:#c4bdad}
+.mission .mini{width:34px;height:34px;border:2px solid #000a;box-shadow:0 2px 6px #000a}
+.mission .btn{min-width:96px}
+
+/* roster + formation cards */
+.roster{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.fcard{display:grid;grid-template-columns:112px 1fr;gap:0;padding:0;overflow:hidden;border-radius:16px;background:var(--glass);border:1px solid var(--edge2);backdrop-filter:blur(8px);transition:border-color .15s,transform .15s}
+.fcard:hover{border-color:var(--edge)}
+.fcard.sel{border-color:#f2c55c;box-shadow:0 0 0 2px #f2c55c66}
+.fcard.lead{border-color:rgba(242,197,92,.6);box-shadow:0 0 22px rgba(242,197,92,.14)}
+.fart{position:relative;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--ec) 55%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--ec) 18%,#0b0d13),#0b0d13);border-right:1px solid var(--edge2);display:flex;align-items:flex-end;justify-content:center;min-height:150px;overflow:hidden}
+.fart::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--ec);box-shadow:0 0 12px var(--ec)}
+.fimg{width:100%;height:100%;max-height:220px;object-fit:contain;object-position:50% 100%;padding:10px 6px 0;filter:drop-shadow(0 6px 10px #000b)}
+.fimg.medal{width:72px;height:72px;padding:0;margin:auto;font-size:34px}
+.fcard.minion .fimg.medal{width:58px;height:58px;font-size:26px}
+.fbody{padding:12px 14px;min-width:0}
+.fname{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:18px;letter-spacing:.04em}
+.flv{font-family:Rajdhani,sans-serif;color:#9aa3b5;font-size:13px;letter-spacing:.06em}
+.ftitle{color:#a8a192;font-size:12px;margin-bottom:4px}
+.stats{gap:5px;margin:10px 0 6px}
+.stats div{background:rgba(7,9,13,.6);border:1px solid var(--edge2);border-radius:8px;padding:4px 2px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;color:#9aa3b5}
+.stats b{font-size:15px;color:#f2d58f;letter-spacing:.02em}
+.xpbar{height:4px;background:rgba(7,9,13,.7);border-radius:3px}
+.xpbar i{background:linear-gradient(90deg,#5aa0e0,#a8d4ff)}
+.fcard.insquad::after{top:10px;right:12px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11px;letter-spacing:.16em;color:#ffe2a0;background:rgba(224,180,90,.14);border:1px solid var(--edge);padding:2px 7px;border-radius:6px}
+.leadbox{background:linear-gradient(90deg,rgba(224,180,90,.16),rgba(13,16,24,.7));border-color:var(--edge);border-radius:14px;backdrop-filter:blur(8px)}
+.leadbox .crown .cr{width:30px;height:30px}
+.leadbox .lt{font-family:Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.formation{background:linear-gradient(rgba(13,16,24,.8),rgba(13,16,24,.6));border:1px solid var(--edge2);border-radius:16px;backdrop-filter:blur(8px);padding:14px}
+.fslot{border:1px solid var(--edge2);border-radius:14px;background:radial-gradient(ellipse at 50% 85%,rgba(255,255,255,.05),transparent 70%),rgba(7,9,13,.45);color:#6f7789;font-family:Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.fslot:hover{border-color:var(--edge)}
+.fslot.filled{border-color:var(--edge2)}
+.fslot .portrait{border-radius:12px}
+.fslot .lbl{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.04em;background:rgba(7,9,13,.82);bottom:0;border-radius:0 0 13px 13px}
+.fslot .crown .cr{width:22px;height:22px}
+.colhdr{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.2em;color:#f2c55c}
+
+/* phones held upright */
+@media (max-width:760px){
+  #topbar .logo{font-size:16px;letter-spacing:.14em}#topbar .logo .cr{width:18px;height:18px}
+  #nav{width:auto;padding:4px 4px max(4px,env(safe-area-inset-bottom));background:rgba(7,9,13,.96);border-top:1px solid var(--edge);border-right:0;backdrop-filter:blur(8px)}
+  #topbar{gap:5px}.res{font-size:13px;padding:4px 7px}
+  #acctBtn{flex-shrink:0;width:34px;height:28px;padding:0 0 0 8px;overflow:hidden;white-space:nowrap;display:block;text-align:left}
+  #topbar .logo{letter-spacing:.1em}
+  #nav button{flex-direction:column;gap:3px;font-size:10px;letter-spacing:.08em;padding:6px 2px}
+  #nav button .ic{width:22px;height:22px}
+  #nav button.on{background:linear-gradient(rgba(224,180,90,.2),rgba(224,180,90,.02))}
+  #nav button.on::before{left:25%;right:25%;top:-5px;bottom:auto;width:auto;height:2px}
+  #main{padding:14px 12px 86px}
+  #main h2{font-size:20px}
+  .home{grid-template-columns:1fr;min-height:0}
+  .lead-stage{min-height:420px}
+  .lead-name{font-size:32px}
+  .next{min-height:190px}.next .nm{font-size:24px}
+  .tm .portrait{width:54px;height:54px}
+  .roster{grid-template-columns:1fr}
+  .fcard{grid-template-columns:96px 1fr}
+}
+/* short screens (phone sideways) */
+@media (max-height:520px) and (min-width:761px){
+  #topbar{padding:6px 14px}#topbar .logo{font-size:18px}
+  #hub{height:calc(100% - 44px)}
+  #nav{width:156px;padding:10px 8px}
+  #nav button{font-size:14px;padding:8px 10px;gap:9px}
+  #nav button .ic{width:19px;height:19px}
+  #nav button.on::before{left:-8px}
+  #main{padding:14px 18px}
+  #main h2{font-size:20px;margin-bottom:12px}
+  .home{grid-template-columns:minmax(240px,.9fr) 1fr;gap:14px;min-height:calc(100vh - 74px)}
+  .lead-stage{min-height:0}
+  .lead-art{bottom:96px;height:calc(100% - 112px)}
+  .lead-floor{bottom:86px;height:36px}
+  .lead-plate{padding:10px 14px 12px}
+  .lead-name{font-size:24px}.lead-sub{margin:2px 0 4px}
+  .lead-aura{display:none}
+  .home-side{gap:10px}
+  .next{min-height:0;padding:14px 16px;flex:1}
+  .next .nm{font-size:20px}.next .ds{display:none}.next .rw{margin:4px 0 8px}
+  .btn.big{padding:9px 20px;font-size:15px}
+  .panel{padding:8px 12px}.ph{margin-bottom:4px}
+  .tm{padding:2px}.tm .portrait{width:42px;height:42px;border-radius:10px}.tm span{font-size:12px}.tm em{display:none}
+  .quick{display:none}
+  .roster{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+}
+
+/* roster: list of banners, hero on a floor ring, details */
+.rost{display:grid;grid-template-columns:minmax(300px,1fr) minmax(240px,.95fr) minmax(270px,350px);gap:18px;height:calc(100vh - 170px);min-height:440px}
+.rdet{overflow:auto;background:var(--glass);border:1px solid var(--edge2);border-radius:18px;padding:16px 18px;backdrop-filter:blur(8px)}
+.rd-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rd-top .cr{width:13px;height:13px}
+.rd-name{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:34px;line-height:1.05;color:#fff;margin-top:8px;letter-spacing:.04em;text-shadow:0 3px 10px #000}
+.rd-title{color:#b9b2a2;letter-spacing:.04em}
+.rd-lv{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-family:Rajdhani,sans-serif;font-weight:700;color:#9aa3b5;letter-spacing:.08em}
+.rd-lv b{color:#f2d58f;font-size:20px}.rd-lv .xpbar{flex:1;margin:0}.rd-lv span{font-size:12px}
+.rd-sec{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#f2c55c;font-size:12px;margin:14px 0 4px;display:flex;align-items:center;gap:10px}
+.rd-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--edge),transparent)}
+.rmv{display:flex;gap:11px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #ffffff0a}
+.rmv-ic{width:42px;height:42px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--ec) 75%,#fff 8%),#0d0f15 82%);border:1px solid #ffffff2e;box-shadow:inset 0 0 10px #000a,0 2px 6px #0008;color:#fff}
+.rmv-ic .mart{width:36px;height:36px}.rmv-ic svg{width:22px;height:22px}.rmv-ic .cr{width:22px;height:22px}
+.rmv.ult .rmv-ic,.rmv.lead .rmv-ic{border-color:#f2c55c;box-shadow:0 0 10px #f2c55c55,inset 0 0 10px #000a}
+.rmv-n{font-family:Rajdhani,sans-serif;font-weight:700;font-size:16px;letter-spacing:.03em;color:#fff}
+.rmv-n .tag{font-size:10px;vertical-align:2px}
+.rmv-d{font-size:12.5px;color:#b9b3a6;line-height:1.4}
+.rdet .btn{width:100%;margin-top:14px}
+.rshow{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 82%,color-mix(in srgb,var(--ec) 38%,transparent),transparent 62%)}
+.rs-floor{position:absolute;left:50%;bottom:5%;width:88%;aspect-ratio:3.2/1;transform:translateX(-50%);border-radius:50%;border:2px solid color-mix(in srgb,var(--ec) 75%,#fff 15%);box-shadow:0 0 28px color-mix(in srgb,var(--ec) 55%,transparent),inset 0 0 26px color-mix(in srgb,var(--ec) 45%,transparent);animation:rsPulse 3.2s ease-in-out infinite}
+.rs-floor::before,.rs-floor::after{content:"";position:absolute;border-radius:50%;border:1px dashed color-mix(in srgb,var(--ec) 70%,#fff 25%);opacity:.55}
+.rs-floor::before{inset:18% 14%}.rs-floor::after{inset:-22% -9%;border-style:solid;opacity:.18}
+@keyframes rsPulse{50%{box-shadow:0 0 40px color-mix(in srgb,var(--ec) 70%,transparent),inset 0 0 34px color-mix(in srgb,var(--ec) 55%,transparent)}}
+.rs-art{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);height:86%;max-width:104%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 16px 24px #000c)}
+.rs-art.medal{height:auto;width:min(210px,70%);aspect-ratio:1;bottom:28%}.rs-art.medal span{font-size:92px}
+.rlist{overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 12px 12px 16px;scrollbar-width:thin}
+.rban{position:relative;flex-shrink:0;height:80px;border:0;padding:0;border-radius:12px;transform:skewX(-9deg);overflow:hidden;color:#fff;text-align:left;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 62%,#0b0d13),color-mix(in srgb,var(--ec) 22%,#0b0d13) 55%,#0b0d13);box-shadow:inset 0 0 0 1px #ffffff1c,0 4px 12px #0009;transition:transform .15s,box-shadow .15s}
+.rban::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ec);box-shadow:0 0 12px var(--ec);z-index:2}
+.rban:hover:not(.lk){transform:skewX(-9deg) translateX(-5px)}
+.rban.on{box-shadow:inset 0 0 0 2px #f2c55c,0 0 20px #f2c55c55}
+.rban.mn{height:62px}
+.rban.lk{filter:grayscale(1) brightness(.5);cursor:default}
+.rb-art{position:absolute;right:-14px;top:0;bottom:0;width:60%;overflow:hidden;transform:skewX(9deg);-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.rb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 4%;transform:scale(1.45);transform-origin:50% 0}
+.rb-img.medal{inset:auto;right:34px;top:50%;width:50px;height:50px;transform:translateY(-50%);font-size:23px}
+.rban.mn .rb-img.medal{width:40px;height:40px;font-size:18px}
+.rb-txt{position:absolute;left:18px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:1px;z-index:2;transform:skewX(9deg)}
+.rb-ic{display:flex;gap:5px;align-items:center;height:18px}.rb-ic svg{width:17px;height:17px}.rb-ic .cr{width:17px;height:17px}
+.rb-txt b{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:17px;letter-spacing:.03em;text-shadow:0 2px 4px #000}
+.rban.mn .rb-txt b{font-size:14px}
+.rb-txt em{font-style:normal;font-family:Rajdhani,sans-serif;font-weight:700;font-size:13px;color:#f2d58f;letter-spacing:.06em;text-shadow:0 1px 2px #000}
+.rb-in{position:absolute;right:14px;top:6px;z-index:3;transform:skewX(9deg);font-family:Rajdhani,sans-serif;font-weight:700;font-size:10px;letter-spacing:.14em;background:rgba(7,9,13,.75);border:1px solid var(--edge);color:#ffe2a0;padding:1px 6px;border-radius:5px}
+.rb-sel{position:absolute;right:14px;bottom:6px;z-index:3;transform:skewX(9deg);font-family:Rajdhani,sans-serif;font-weight:700;font-size:12px;letter-spacing:.06em;color:#9df08f;text-shadow:0 1px 3px #000}
+@media (max-width:760px){
+  .rost{grid-template-columns:1fr;height:auto;min-height:0;gap:12px}
+  .rshow{order:1;height:320px}
+  .rlist{order:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:4px 10px 8px}
+  .rban{width:210px}.rban.mn{height:80px;width:180px}
+  .rdet{order:3}
+  .rd-name{font-size:28px}
+}
+@media (max-height:520px) and (min-width:761px){
+  .rost{grid-template-columns:minmax(220px,1fr) minmax(150px,.75fr) 210px;height:calc(100vh - 118px);min-height:0;gap:10px}
+  .rdet{padding:10px 12px}
+  .rd-name{font-size:24px;margin-top:4px}
+  .rmv-ic{width:34px;height:34px}.rmv-ic .mart{width:29px;height:29px}
+  .rban{height:58px}.rban.mn{height:48px}
+  .rb-txt b{font-size:14px}.rb-txt em{font-size:11px}
+  .rb-in{font-size:8px;top:4px}.rb-sel{font-size:10px;bottom:3px}
+}
+</style>
+
+<style id="comicSkin">
+/* ================= Comic-strike theme (menus) ================= */
+:root{--y:#ffd51f;--y2:#ffb800;--k0:#08090e;--pan:rgba(14,16,26,.92);--pan2:rgba(24,27,42,.92);--wl:rgba(255,255,255,.14);
+  --cut:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+  --para:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+  --H:"Bebas Neue",Impact,"Arial Narrow",sans-serif;--U:"Barlow Condensed","Arial Narrow",sans-serif;
+  --dots:radial-gradient(rgba(255,255,255,.075) 1.1px,transparent 1.5px)}
+html,body{background:var(--k0);font-family:var(--U);font-weight:600;font-size:15px}
+#hubBg{filter:saturate(1.1) contrast(1.05)}
+#hubBg::after{background:
+  linear-gradient(115deg,transparent 0 58%,rgba(255,213,31,.07) 58% 63%,transparent 63% 66%,rgba(255,213,31,.05) 66% 68%,transparent 68%),
+  var(--dots) 0 0/7px 7px,
+  linear-gradient(90deg,rgba(8,9,14,.94),rgba(8,9,14,.72) 50%,rgba(8,9,14,.9))}
+.cr{fill:var(--y)}
+/* type */
+#topbar .logo,#main h2,#main h3,.lead-name,.next .nm,.mission .nm,.fname,.rd-name,.rb-txt b,.leadbox .lt{font-family:var(--H);font-weight:400;font-style:italic;letter-spacing:.03em}
+.res,#nav button,.btn,.tag,.ph,.lead-tag,.lead-sub,.lead-aura b,.next .ch,.mission .ch,.tm span,.quick button,.stats div,.flv,.colhdr,.fslot,.fslot .lbl,.rd-sec,.rd-lv,.rmv-n,.rb-txt em,.rb-in,.rb-sel,.fcard.insquad::after,#nav .foot,.mvlist b{font-family:var(--U);font-style:italic;font-weight:800}
+/* top bar */
+#topbar{background:linear-gradient(rgba(8,9,14,.98),rgba(8,9,14,.9));border-bottom:3px solid var(--y);box-shadow:0 3px 0 #000}
+#topbar .logo{font-size:34px;letter-spacing:.06em;gap:10px}
+#topbar .logo span{background:none;color:var(--y);-webkit-text-stroke:0;text-shadow:3px 3px 0 #000,-1px -1px 0 #000;filter:none}
+#topbar .logo .cr{width:28px;height:28px;filter:drop-shadow(2px 2px 0 #000)}
+.res{background:#000;border:0;border-radius:0;clip-path:var(--para);padding:5px 16px;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.res b{color:var(--y)}
+/* side menu */
+#nav{background:linear-gradient(90deg,rgba(8,9,14,.97),rgba(8,9,14,.8));border-right:2px solid #000;box-shadow:2px 0 0 rgba(255,255,255,.05)}
+#nav button{border-radius:0;clip-path:var(--para);font-size:21px;letter-spacing:.04em;color:#e8e8ee;padding:9px 18px;border:0}
+#nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+#nav button.on{background:var(--y);color:#000;border:0}
+#nav button.on::before{display:none}
+#nav button.on .ic{color:#000}
+/* panels */
+.card,.panel,.rdet,.formation,.leadbox{border-radius:0;border:0;clip-path:var(--cut);background:var(--dots) 0 0/7px 7px,linear-gradient(160deg,var(--pan2),var(--pan));box-shadow:inset 0 0 0 1px var(--wl);backdrop-filter:none}
+#main h2{font-size:44px;color:#fff;letter-spacing:.04em;text-shadow:3px 3px 0 #000;margin-bottom:14px}
+#main h2::before{content:"";width:12px;height:34px;background:var(--y);transform:skewX(-14deg);box-shadow:3px 3px 0 #000;order:-1}
+#main h2::after{height:3px;background:linear-gradient(90deg,var(--y) 0 60px,rgba(255,255,255,.14) 60px,transparent)}
+#main h3{color:var(--y)}
+/* buttons + tags */
+.btn{border-radius:0;clip-path:var(--para);border:0;background:var(--y);color:#000;box-shadow:none;font-size:18px;letter-spacing:.04em;padding:10px 26px}
+.btn:hover:not(:disabled){background:#fff;filter:none}
+.btn.ghost{background:#000;color:#fff;border:0}
+.btn.ghost:hover:not(:disabled){background:var(--y);color:#000}
+.btn.big{font-size:24px;padding:12px 38px}
+.btn.sm{font-size:15px;padding:6px 18px}
+.tag{border-radius:0;clip-path:var(--para);border:0;background:#000;color:#fff;padding:2px 10px;font-size:13px}
+.tag.gold{background:var(--y);color:#000}
+.tag.gold .cr{fill:#000}
+/* home */
+.lead-stage{border-radius:0;border:0;clip-path:var(--cut);box-shadow:none;
+  background:var(--dots) 0 0/7px 7px,
+  linear-gradient(115deg,transparent 0 20%,color-mix(in srgb,var(--ec) 45%,transparent) 20% 46%,transparent 46% 50%,color-mix(in srgb,var(--ec) 28%,transparent) 50% 56%,transparent 56%),
+  radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--ec) 35%,transparent),transparent 65%),
+  linear-gradient(#141726,#08090e)}
+.lead-stage::before{background:linear-gradient(90deg,var(--y) 0 6px,transparent 6px);opacity:1}
+.lead-floor{filter:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--ec) 55%,transparent),transparent)}
+.lead-floor::after{border-width:3px;opacity:.8}
+.lead-plate{background:linear-gradient(rgba(8,9,14,0),rgba(8,9,14,.96) 34%)}
+.lead-tag{color:#000;background:var(--y);clip-path:var(--para);display:inline-flex;padding:2px 14px;font-size:15px;letter-spacing:.14em}
+.lead-tag .cr{fill:#000}
+.lead-name{font-size:72px;line-height:.9;letter-spacing:.02em;text-shadow:4px 4px 0 #000;margin-top:6px}
+.lead-sub{color:#d6d6de;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.lead-aura{border-radius:0;border:0;border-left:5px solid var(--y);background:rgba(0,0,0,.65);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);font-family:var(--U);font-size:15px;font-weight:600;color:#e6e6ec}
+.lead-aura b{color:var(--y);font-size:19px;letter-spacing:.04em}
+.next{border-radius:0;border:0;clip-path:var(--cut);box-shadow:inset 0 0 0 1px var(--wl);background:linear-gradient(rgba(8,9,14,.05),rgba(8,9,14,.94) 76%),var(--bg,#151a24) center/cover}
+.next::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--y)}
+.next .ch,.mission .ch{display:inline-block;align-self:flex-start;background:#000;color:var(--y);padding:2px 12px;clip-path:var(--para);font-size:15px;letter-spacing:.12em}
+.next .nm{font-size:50px;line-height:.95;text-shadow:3px 3px 0 #000}
+.next .ds,.mission .ds{font-family:var(--U);font-size:16px;color:#dcdce4}
+.ph{color:var(--y);font-size:17px;letter-spacing:.1em}
+.tm{border-radius:0}
+.tm .portrait{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border:0;box-shadow:none}
+.tm.lead .portrait{box-shadow:inset 0 0 0 3px var(--y)}
+.tm span{font-size:17px;text-transform:uppercase}
+.quick button{border-radius:0;border:0;clip-path:var(--cut);background:var(--dots) 0 0/7px 7px,linear-gradient(160deg,var(--pan2),var(--pan));box-shadow:inset 0 0 0 1px var(--wl);font-size:19px;letter-spacing:.06em;color:#fff;backdrop-filter:none}
+.quick button:hover{background:var(--y);color:#000}
+.quick button:hover .ic{color:#000}
+.quick .ic{color:var(--y)}
+/* missions */
+.mission{border-radius:0;border:0;clip-path:var(--cut);box-shadow:inset 0 0 0 1px var(--wl);background:linear-gradient(90deg,rgba(8,9,14,.97) 32%,rgba(8,9,14,.72) 62%,rgba(8,9,14,.25)),var(--bg,#151a24) center 60%/cover}
+.mission::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:rgba(255,255,255,.25)}
+.mission:not(.locked):hover{transform:translateX(4px)}
+.mission:not(.locked):hover::before{background:var(--y)}
+.mission.done::before{background:#5fe08a}
+.mission .nm{font-size:32px;line-height:1;text-shadow:3px 3px 0 #000}
+.mission .ok{color:#5fe08a}
+.mission .mini{border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);border:0}
+/* roster */
+.rd-name{font-size:62px;line-height:.9;text-shadow:3px 3px 0 #000;margin-top:8px}
+.rd-title{font-family:var(--U);font-size:17px;text-transform:uppercase;letter-spacing:.06em;color:#c9c9d2}
+.rd-lv b{color:var(--y);font-size:24px}
+.rd-sec{color:var(--y);font-size:16px;letter-spacing:.16em}
+.rd-sec::after{height:2px;background:linear-gradient(90deg,var(--y) 0 30px,rgba(255,255,255,.12) 30px,transparent)}
+.rmv-ic{border-radius:0;clip-path:polygon(25% 0,100% 0,75% 100%,0 100%);width:48px;border:0;box-shadow:none;background:linear-gradient(160deg,color-mix(in srgb,var(--ec) 80%,#fff 5%),#0d0f15 90%)}
+.rmv.ult .rmv-ic,.rmv.lead .rmv-ic{box-shadow:none;background:linear-gradient(160deg,var(--y),#6b5200 95%)}
+.rmv.lead .rmv-ic .cr{fill:#000}
+.rmv-n{font-size:19px;letter-spacing:.02em;text-transform:uppercase}
+.rmv-d{font-family:var(--U);font-size:15px;font-weight:600;color:#c4c4ce}
+.stats div{border-radius:0;border:0;clip-path:var(--para);background:#000;font-size:13px;color:#a6a6b2}
+.stats b{color:var(--y);font-size:19px}
+.xpbar{border-radius:0;background:#000;height:5px}
+.xpbar i{background:var(--y)}
+.rshow{border-radius:0;background:var(--dots) 0 0/7px 7px,linear-gradient(115deg,transparent 0 30%,color-mix(in srgb,var(--ec) 30%,transparent) 30% 52%,transparent 52%),radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--ec) 36%,transparent),transparent 62%)}
+.rs-floor{border-width:3px}
+.rban{border-radius:0;transform:skewX(-12deg);background:var(--dots) 0 0/6px 6px,linear-gradient(90deg,color-mix(in srgb,var(--ec) 70%,#08090e),color-mix(in srgb,var(--ec) 25%,#08090e) 55%,#08090e);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),4px 4px 0 #000}
+.rban:hover:not(.lk){transform:skewX(-12deg) translateX(-6px)}
+.rban.on{box-shadow:inset 0 0 0 3px var(--y),4px 4px 0 #000}
+.rban::before{width:7px}
+.rban.on::before{background:var(--y);box-shadow:none}
+.rb-art,.rb-txt,.rb-in,.rb-sel{transform:skewX(12deg)}
+.rb-txt b{font-size:26px;line-height:.95;text-shadow:2px 2px 0 #000}
+.rban.mn .rb-txt b{font-size:21px}
+.rb-txt em{font-size:15px;color:var(--y)}
+.rb-in{border-radius:0;border:0;clip-path:var(--para);background:#000;color:#fff;font-size:12px;padding:1px 10px}
+.rb-sel{color:var(--y);font-size:14px}
+.rb-img.medal,.rs-art.medal,.lead-art.medal,.fimg.medal{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;box-shadow:none;background:var(--dots) 0 0/6px 6px,radial-gradient(circle at 50% 40%,var(--ec),#0d0f15 75%);font-family:var(--H);font-style:italic;font-weight:400}
+/* roster cards (Formation) */
+.fcard{border-radius:0;border:0;clip-path:var(--cut);background:var(--dots) 0 0/7px 7px,linear-gradient(160deg,var(--pan2),var(--pan));box-shadow:inset 0 0 0 1px var(--wl);backdrop-filter:none}
+.fcard.sel{box-shadow:inset 0 0 0 3px var(--y)}
+.fcard.lead{box-shadow:inset 0 0 0 2px var(--y)}
+.fart{border-right:0;background:var(--dots) 0 0/6px 6px,linear-gradient(115deg,color-mix(in srgb,var(--ec) 60%,#0b0d13),#0b0d13)}
+.fart::after{height:5px;box-shadow:none}
+.fname{font-size:30px;line-height:1}
+.fcard.insquad::after{border-radius:0;border:0;clip-path:var(--para);background:var(--y);color:#000;font-size:12px;padding:2px 10px}
+.fslot{border-radius:0;border:0;clip-path:var(--cut);box-shadow:inset 0 0 0 1px var(--wl);background:var(--dots) 0 0/6px 6px,rgba(8,9,14,.6);font-size:14px}
+.fslot:hover{box-shadow:inset 0 0 0 2px var(--y)}
+.fslot .portrait{border-radius:0}
+.fslot.lead .portrait{box-shadow:inset 0 0 0 3px var(--y)}
+.fslot .lbl{border-radius:0;font-size:13px;text-transform:uppercase}
+.colhdr{color:var(--y);font-size:14px}
+.leadbox{border-left:6px solid var(--y)}
+.leadbox .lt{color:var(--y);font-size:24px;letter-spacing:.04em}
+.mvlist{font-family:var(--U);font-size:14px;font-weight:600}
+@media (max-width:760px){
+  #topbar .logo{font-size:24px}
+  #nav{background:rgba(8,9,14,.98);border-top:3px solid var(--y)}
+  #nav button{clip-path:none;font-size:13px}
+  #nav button.on{background:var(--y)}
+  #main h2{font-size:32px}
+  .lead-name{font-size:52px}.next .nm{font-size:36px}.rd-name{font-size:46px}
+  .res{padding:3px 8px 3px 10px;font-size:13px}
+  #topbar .logo{font-size:20px;gap:5px}#topbar .logo .cr{width:20px;height:20px}
+}
+@media (max-height:520px) and (min-width:761px){
+  #topbar .logo{font-size:26px}
+  #nav button{font-size:17px;padding:7px 14px}
+  #main h2{font-size:30px}
+  .lead-name{font-size:42px}.next .nm{font-size:30px}.rd-name{font-size:38px}
+  .rb-txt b{font-size:19px}.rban.mn .rb-txt b{font-size:16px}.rb-txt em{font-size:12px}
+  .mission .nm{font-size:26px}
+  .rb-img.medal{width:32px;height:32px;top:64%;font-size:16px}
+}
+</style>
+
+<style id="floodSkin">
+/* ================= Hero-flood theme: the screen takes the colour of the hero on show ================= */
+:root{--hc:#d9553a}
+html{background:#08090e}body{background:transparent!important}
+.lead-name{display:block;width:max-content;max-width:100%;margin-left:6px}
+#hubBg{filter:none}
+#hubBg::after{background:
+  linear-gradient(104deg,color-mix(in srgb,color-mix(in srgb,var(--hc) 74%,#12081c) 90%,transparent) 0 50%,color-mix(in srgb,var(--hc) 40%,#101119) 50% 50.6%,rgba(16,17,25,.94) 50.6%),
+  var(--dots) 0 0/7px 7px;
+  background-blend-mode:normal;transition:background .3s}
+#hubBg::before{content:"";position:absolute;inset:0;z-index:1;background:var(--dots) 0 0/7px 7px;opacity:.6;pointer-events:none}
+#topbar{background:rgba(10,10,16,.82);border-bottom:3px solid var(--y)}
+#nav{background:linear-gradient(90deg,rgba(10,10,16,.86),rgba(10,10,16,.55));border-right:0;box-shadow:none}
+.home,.rost{position:relative;isolation:isolate}
+.home{overflow:hidden}
+.bigname{position:absolute;inset:-10% -20%;z-index:-1;display:flex;flex-direction:column;justify-content:center;gap:0;pointer-events:none;overflow:hidden;transform:rotate(-6deg)}
+.bigname span{font-family:var(--H);font-style:italic;font-size:clamp(140px,22vw,300px);line-height:.82;white-space:nowrap;color:rgba(255,255,255,.07);letter-spacing:.02em}
+.bigname span+span{margin-left:-30%;-webkit-text-stroke:2px rgba(255,255,255,.08);color:transparent}
+/* hero stages lose their box: the hero stands on the flood */
+.lead-stage,.rshow{clip-path:none;background:none;box-shadow:none;overflow:visible}
+.lead-stage::before{display:none}
+.splat{position:absolute;left:50%;top:44%;width:92%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-10deg);background:color-mix(in srgb,var(--ec) 70%,#fff 12%);clip-path:polygon(95.9% 50.0%,80.5% 58.1%,90.3% 73.3%,70.2% 71.0%,69.6% 88.7%,54.9% 80.6%,43.7% 89.5%,35.0% 79.5%,21.0% 80.1%,20.4% 67.1%,7.4% 61.3%,18.9% 50.0%,5.3% 38.2%,16.4% 30.6%,20.7% 19.6%,36.4% 23.2%,43.2% 7.4%,55.9% 13.1%,69.7% 11.1%,72.8% 26.4%,91.9% 25.7%,79.3% 42.3%);z-index:0}
+.splat.s2{background:rgba(8,6,14,.55);clip-path:polygon(99.2% 50.0%,81.5% 60.3%,84.4% 76.0%,65.7% 74.5%,58.0% 90.6%,43.1% 85.3%,27.5% 85.1%,21.7% 71.4%,5.1% 64.7%,15.5% 50.0%,5.6% 35.4%,26.4% 32.2%,27.8% 15.4%,44.4% 21.2%,58.3% 7.4%,67.6% 22.6%,85.1% 23.5%,84.8% 38.6%);transform:translate(-44%,-46%) rotate(12deg) scale(1.06)}
+.rshow .splat{top:46%;width:104%}
+.lead-art,.rs-art{z-index:1;filter:drop-shadow(10px 10px 0 rgba(0,0,0,.35)) drop-shadow(0 14px 24px rgba(0,0,0,.6))}
+.lead-floor,.rs-floor{z-index:1}
+.lead-plate{z-index:2;background:none;padding-bottom:6px}
+.lead-name,.rd-name{display:inline-block;padding:2px 26px 0 18px;color:color-mix(in srgb,var(--ec) 45%,#fff);border:2px solid rgba(255,255,255,.55);transform:skewX(-12deg);background:rgba(10,10,16,.55);text-shadow:4px 4px 0 rgba(0,0,0,.6)}
+.lead-name{font-size:84px}
+.lead-sub{text-shadow:0 2px 3px #000}
+.lead-aura{background:rgba(10,10,16,.72)}
+/* panels go glassy-dark over the colour */
+.card,.panel,.rdet,.formation,.leadbox,.quick button,.fcard{background:linear-gradient(160deg,rgba(18,18,28,.78),rgba(10,10,16,.86));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+.next{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 0 transparent}
+.rdet{background:linear-gradient(160deg,rgba(14,14,22,.8),rgba(8,8,14,.9))}
+.rd-name{font-size:56px;margin:8px 0 4px}
+.btn.big{box-shadow:0 0 22px rgba(255,213,31,.55)}
+.rban{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),4px 4px 0 rgba(0,0,0,.5)}
+.lead-name{display:block;width:max-content;max-width:100%;margin:4px 0 0 6px}
+@media (max-width:760px){
+  .lead-name{font-size:56px}.rd-name{font-size:42px}
+  .bigname span{font-size:150px}
+}
+@media (max-height:520px) and (min-width:761px){
+  .lead-name{font-size:44px;padding:0 18px 0 12px}.rd-name{font-size:34px;padding:0 16px 0 10px}
+  .bigname span{font-size:170px}
+}
+</style>
+
+<style id="everySkin">
+/* ================= Hero-flood theme on every page + battle ================= */
+/* see-through flood: the mission painting shows faintly behind */
+#hubBg::after{z-index:2;background:
+  linear-gradient(104deg,color-mix(in srgb,color-mix(in srgb,var(--hc) 72%,#140a20) 80%,transparent) 0 50%,color-mix(in srgb,var(--hc) 45%,#101119) 50% 50.5%,rgba(14,15,24,.9) 50.5%),
+  var(--dots) 0 0/7px 7px}
+#hubBg>.bigname{position:absolute;z-index:3;inset:-15% -25%}
+#hubBg>.bigname span{color:rgba(255,255,255,.075);font-size:clamp(150px,24vw,330px)}
+.bigname span+span{-webkit-text-stroke:2px rgba(255,255,255,.09)}
+/* header plate */
+#main h2{display:flex;width:max-content;max-width:100%;padding:4px 70px 4px 18px;margin-left:-4px;
+  background:linear-gradient(90deg,rgba(10,10,16,.85),rgba(10,10,16,.55) 60%,transparent);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+#main h2::after{display:none}
+#main h2::before{height:30px}
+/* fading strips (lists) */
+.mission{clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px);box-shadow:none;
+  background:linear-gradient(90deg,rgba(10,10,16,.92) 0,rgba(10,10,16,.7) 45%,rgba(10,10,16,.15) 85%,transparent),var(--bg,#151a24) center 60%/cover}
+.mission::after{content:"";position:absolute;left:0;right:30%;top:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.45),transparent)}
+.mission .mini{filter:none}
+.fcard,.card,.panel,.leadbox,.formation{clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px);box-shadow:none;backdrop-filter:blur(4px);
+  background:linear-gradient(100deg,rgba(10,10,16,.88),rgba(10,10,16,.72) 60%,rgba(10,10,16,.4))}
+.fcard::before,.card::before,.panel::before{content:"";position:absolute;left:14px;right:35%;top:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.4),transparent);pointer-events:none}
+.card,.panel,.fcard{position:relative}
+.fcard.sel{box-shadow:inset 0 0 0 2px #fff}
+.fcard.lead{box-shadow:inset 3px 0 0 var(--y)}
+.rdet{clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px);background:linear-gradient(100deg,rgba(10,10,16,.9),rgba(10,10,16,.75))}
+/* formation slots like the hero strip */
+.fslot{clip-path:none;background:rgba(10,10,16,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.fslot:not(.filled){color:rgba(255,255,255,.35)}
+.fslot.filled .portrait{filter:none}
+.fslot:hover{box-shadow:inset 0 0 0 2px #fff}
+.fslot.lead{box-shadow:inset 0 0 0 2px var(--y)}
+/* team strip on home */
+.tm .portrait{clip-path:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.tm.lead .portrait{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--y)}
+/* key buttons glow like PLAY */
+.btn:not(.ghost):not(.sm){box-shadow:0 0 18px rgba(255,213,31,.45)}
+.btn:not(.ghost){outline:2px solid rgba(255,255,255,.75);outline-offset:-5px}
+/* overlays */
+#overlay .box,#acct .box{border-radius:0;border:0;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+  background:var(--dots) 0 0/7px 7px,linear-gradient(104deg,color-mix(in srgb,var(--hc) 55%,#140a20) 0 40%,rgba(14,15,24,.97) 40%);box-shadow:none}
+#overlay h2,#acct h2{font-family:var(--H);font-style:italic;font-weight:400;font-size:56px;letter-spacing:.03em;color:#fff;text-shadow:4px 4px 0 rgba(0,0,0,.6)}
+#overlay .rw{font-family:var(--U);font-weight:700;font-size:17px}
+#overlay .rw b{color:var(--y)}
+
+/* ================= battle HUD ================= */
+@media (orientation:landscape){
+  #battle{--hc:#d9553a}
+  #battle.hud{--hf:"Barlow Condensed","Arial Narrow",sans-serif;--df:"Bebas Neue",Impact,sans-serif;--rim:#ffd51f;--rim2:#ffd51f}
+  /* top buttons: slanted plates */
+  #battle.hud .tbtn{width:44px;height:36px;border-radius:0;border:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+    background:rgba(10,10,16,.82);box-shadow:none;color:#fff;font:800 italic 13px/1 var(--hf)}
+  #battle.hud .tbtn small{font:800 italic 8px/1 var(--hf);letter-spacing:.08em;opacity:.8}
+  #battle.hud .tbtn:hover{background:rgba(40,40,56,.92);box-shadow:none}
+  #battle.hud .tbtn.on{background:var(--y);color:#000;box-shadow:none}
+  #battle.hud #fleeBtn{color:#ff9d8c}
+  /* chips */
+  #chips span{border-radius:0;border:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);background:rgba(10,10,16,.85);box-shadow:none;padding:0 14px 0 12px;
+    font:800 italic 13px/1 var(--hf);letter-spacing:.06em;text-transform:uppercase;color:#e8e8ee}
+  #chips span .si{color:var(--y)}
+  #chips span.g{background:linear-gradient(90deg,#b8402c,#6a1a12)}#chips span.g .si{color:#fff}
+  /* turn order: square tiles */
+  #battle.hud #vt::before{background:linear-gradient(rgba(255,255,255,.5),transparent)}
+  #battle.hud #vt .mini{border-radius:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 0 2px rgba(0,0,0,.6);filter:saturate(.7) brightness(.85)}
+  #battle.hud #vt .mini.e{box-shadow:inset 0 -3px 0 #e0625d,inset 0 0 0 1px rgba(255,255,255,.35),0 0 0 2px rgba(0,0,0,.6)}
+  #battle.hud #vt .mini.p{box-shadow:inset 0 -3px 0 #4f8fdf,inset 0 0 0 1px rgba(255,255,255,.35),0 0 0 2px rgba(0,0,0,.6)}
+  #battle.hud #vt .mini.now{filter:none;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #000,0 0 14px rgba(255,255,255,.5)}
+  #battle.hud #vt .mini.now::after{border-left-color:var(--y);filter:none}
+  #battle.hud #vt .mini .lt{font:400 italic 17px/1 var(--df)}
+  #battle.hud #vt .mini b{border-radius:0;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);font:800 italic 11px/16px var(--hf);padding:0 5px;box-shadow:none}
+  /* enemy leader bar */
+  #battle.hud #bossBar::before{content:"";position:absolute;z-index:-1;left:-30px;right:20px;top:-6px;bottom:-4px;background:linear-gradient(90deg,transparent,rgba(10,10,16,.8) 18%,rgba(10,10,16,.8) 80%,transparent);transform:skewX(-14deg)}
+  #bossBar .bt{font:400 italic 21px/1 var(--df);letter-spacing:.04em;text-shadow:2px 2px 0 #000}
+  #bossBar .bt .lv{font:800 italic 13px/1 var(--hf);color:var(--y)}
+  #bossBar .bar{border-radius:0;box-shadow:0 0 0 1.5px #000,0 0 0 2.5px rgba(255,255,255,.35)}
+  #bossBar .bar s{background:#fff}
+  #bossBar .bs .ic{border-radius:0;clip-path:polygon(25% 0,100% 0,75% 100%,0 100%);width:26px;box-shadow:none}
+  #bossBar .bs .ic.u{background:linear-gradient(160deg,var(--y),#6b5200);box-shadow:none}
+  #bossBar .bs .sp i,#spirit .orbs i{border-radius:0;transform:skewX(-14deg)}
+  #bossBar .pt{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none;outline:2px solid #e0625d;outline-offset:-4px;font:400 italic 26px var(--df)}
+  /* hero card: colour slash behind, like the menus */
+  #battle.hud #hero::before{display:none}
+  #hero .nm{font:400 italic 26px/1 var(--df);letter-spacing:.03em;text-shadow:3px 3px 0 rgba(0,0,0,.6);margin-bottom:6px}
+  #hero .bar{border-radius:0;transform:skewX(-14deg);box-shadow:0 0 0 1.5px #000,0 0 0 2.5px rgba(255,255,255,.4)}
+  #hero .bar b{border-radius:0}
+  #hero .hpn{font:800 italic 12px/1 var(--hf);transform:skewX(14deg)}
+  #hero .bust.ph{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:none;font:400 italic 30px var(--df)}
+  #hero .pv .pl{font:800 italic 11px/1 var(--hf);color:#fff}
+  #hero .pv .pt2{border-radius:0;transform:skewX(-14deg)}
+  #hero .pv .pt2 i{background:linear-gradient(90deg,var(--y),#fff6c0)}
+  /* spirit */
+  #spirit .g{background:linear-gradient(90deg,transparent,rgba(10,10,16,.85) 18%,rgba(10,10,16,.85) 82%,transparent)}
+  #spirit .g::before,#spirit .g::after{background:linear-gradient(90deg,transparent,rgba(255,213,31,.8),transparent)}
+  #spirit .lab{font:800 italic 13px/1 var(--hf);letter-spacing:.16em;color:var(--y)}
+  #spirit .orbs i{width:10px;height:14px;background:rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px rgba(255,213,31,.45)}
+  #spirit .orbs i.full{background:linear-gradient(var(--y),#ffb000);box-shadow:0 0 8px rgba(255,213,31,.8);animation:none}
+  #spirit .cnt{font:800 italic 14px/1 var(--hf)}
+  /* skills: slanted tiles */
+  #battle.hud #moves{gap:10px}
+  #battle.hud .move,#battle.hud .move.s-basic,#battle.hud .move.s-k1,#battle.hud .move.s-k2,#battle.hud .move.s-k3{width:58px;height:58px;border-radius:0;transform:skewX(-10deg);
+    background:linear-gradient(160deg,color-mix(in srgb,var(--ec) 60%,#10111a),#0a0a10 90%) !important;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 0 0 2px rgba(0,0,0,.6),4px 4px 0 rgba(0,0,0,.45) !important}
+  #battle.hud .move::before{border-radius:0;background:linear-gradient(170deg,rgba(255,255,255,.22),transparent 45%)}
+  #battle.hud .move .ico,#battle.hud .move .cd{transform:skewX(10deg)}
+  #battle.hud .move .txt{transform:translateX(-50%) skewX(10deg)}
+  #battle.hud .move:hover:not(:disabled){transform:skewX(-10deg) translateY(-3px)}
+  #battle.hud .move.picked{box-shadow:inset 0 0 0 2.5px #fff,0 0 0 2px var(--y),0 0 18px rgba(255,213,31,.7) !important}
+  #battle.hud .move .cd{border-radius:0;font:400 italic 26px/1 var(--df)}
+  #battle.hud .move .cd::after{font:800 italic 8px/1 var(--hf)}
+  #battle.hud .move .mn{border-radius:0;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);font:800 italic 11px/1.3 var(--hf);letter-spacing:.03em;text-transform:uppercase;background:rgba(10,10,16,.92);box-shadow:none;padding:1px 9px}
+  /* ultimate: big yellow tile that fills from the bottom with Spirit */
+  #battle.hud .move.s-ult{width:76px;height:76px;border-radius:0;transform:skewX(-10deg);
+    background:linear-gradient(to top,var(--y) calc(var(--fill)*100%),rgba(255,255,255,.16) 0) !important;
+    box-shadow:0 0 0 2px #000,0 0 calc(var(--fill)*22px) rgba(255,213,31,.8),5px 5px 0 rgba(0,0,0,.45) !important}
+  #battle.hud .move.s-ult .upt{inset:5px;border-radius:0;box-shadow:inset 0 -14px 18px rgba(0,0,0,.6);transform:skewX(10deg) scale(1.06);font:400 italic 32px var(--df)}
+  #battle.hud .move.s-ult:hover:not(:disabled){transform:skewX(-10deg) translateY(-3px)}
+  #battle.hud .move.s-ult .ico:has(.mart),#battle.hud .move.s-ult .ico{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#0a0a10;box-shadow:none}
+  /* name tags over fighters */
+  #battle.hud .unit .uname .lv em{border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%);font:800 italic 11px/14px var(--hf)}
+  #battle.hud .unit .hp{border-radius:0;transform:skewX(-14deg)}
+  #comboBanner,#announce{font-family:var(--H)!important;font-style:italic;letter-spacing:.04em}
+  #battle.hud .move .mn{text-transform:none;font-size:12px;max-width:none;white-space:nowrap}
+  #battle.hud #moves{margin-right:26px;gap:14px}
+  #battle.hud .move .mn{font-size:11px;line-height:1;padding:2px 6px;white-space:normal;width:max-content;max-width:72px;text-align:center;clip-path:none}
+  #battle.hud .move.s-ult .mn{max-width:96px}
+  #battle.hud #bossBar{left:40%}
+  #battle.hud #spirit{left:43%}
+}
+@media (orientation:landscape) and (max-width:900px){
+  #battle.hud #spirit{left:45%}
+  #battle.hud #spirit .lab{display:none}
+  #battle.hud #spirit .g{padding:4px 16px}
+  #battle.hud .tbtn{width:40px}
+}
+</style>
+
+<style id="fmSkin">
+/* ================= Formation: team stage ================= */
+.fm{display:grid;grid-template-columns:1fr minmax(260px,330px);gap:16px;height:calc(100vh - 170px);min-height:440px}
+.fm-stage{position:relative;min-height:0;display:flex;flex-direction:column}
+.fm-lead{position:relative;z-index:30;display:flex;gap:10px;align-items:flex-start;max-width:440px;padding:8px 40px 8px 12px;
+  background:linear-gradient(90deg,rgba(10,10,16,.88),rgba(10,10,16,.6) 70%,transparent);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);border-left:4px solid var(--y)}
+.fm-lc .cr{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(255,213,31,.6))}
+.fm-lead small{display:block;font:800 italic 13px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;color:var(--y)}
+.fm-lead b{display:block;font:400 italic 24px/1.05 var(--H);letter-spacing:.03em;color:#fff;margin-top:3px}
+.fm-lead p{margin:3px 0 0;font:600 13px/1.3 var(--U);color:#d4d4dc}
+.fm-count{position:absolute;z-index:30;right:6px;top:4px;font:400 italic 46px/1 var(--H);color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.fm-count small{font-size:24px;color:rgba(255,255,255,.6)}
+.fm-floor{position:relative;flex:1;min-height:200px;width:100%;container-type:size}
+.fm-iso{position:absolute;left:50%;top:50%;width:min(100cqw,170cqh);aspect-ratio:640/380;transform:translate(-50%,-50%);container-type:size}
+.fm-tile{position:absolute;width:calc(25% * var(--k));height:calc(19% * var(--k));transform:translate(-50%,-50%);cursor:pointer;
+  clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04));transition:background .15s}
+.fm-tile::before{content:"";position:absolute;inset:3px 6px;clip-path:inherit;background:linear-gradient(135deg,rgba(14,14,22,.85),rgba(14,14,22,.6))}
+.fm-tile:hover{background:rgba(255,255,255,.7)}
+.fm-tile.full{background:linear-gradient(135deg,color-mix(in srgb,var(--ec) 30%,rgba(255,255,255,.5)),rgba(255,255,255,.12))}
+.fm-tile.open{background:rgba(255,255,255,.55);animation:fmPulse 1s ease-in-out infinite alternate}
+@keyframes fmPulse{to{background:rgba(255,213,31,.85)}}
+.fm-tile i{position:absolute;inset:0;display:grid;place-items:center;font:400 34px/1 var(--H);color:#fff;font-style:normal}
+.fm-tile.lead{background:var(--y);filter:drop-shadow(0 0 14px rgba(255,213,31,.8))}
+.fm-tile.lead::before{background:radial-gradient(closest-side,rgba(255,213,31,.35),rgba(14,14,22,.8))}
+.fm-tile.on{background:#fff}
+.fm-ld{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);z-index:1;display:flex;align-items:center;gap:4px;font:800 italic 12px/1 var(--U);letter-spacing:.1em;text-transform:uppercase;color:var(--y)}
+.fm-ld .cr{width:14px;height:14px}
+.fm-fig{position:absolute;width:0;height:0;cursor:pointer}
+.fm-fig img{position:absolute;left:50%;bottom:-2cqh;height:calc(52cqh * var(--k));transform:translateX(-50%);filter:drop-shadow(6px 6px 0 rgba(0,0,0,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.6));pointer-events:auto;transition:transform .15s}
+.fm-fig:hover img,.fm-fig.on img{transform:translateX(-50%) translateY(-6px)}
+.fm-fig.on img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.fm-fig .medal{position:absolute;left:50%;bottom:3cqh;width:calc(20cqh * var(--k));height:calc(20cqh * var(--k));transform:translateX(-50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);display:grid;place-items:center;
+  background:var(--dots) 0 0/6px 6px,radial-gradient(circle at 50% 40%,var(--ec),#0d0f15 78%);font:400 italic calc(11cqh * var(--k))/1 var(--H);color:#fff}
+.fm-fig.on .medal{outline:3px solid #fff}
+.fm-plate{position:absolute;left:50%;top:calc(4cqh * var(--k));transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;padding:3px 14px 3px 10px;
+  background:rgba(10,10,16,.88);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);border-bottom:2px solid var(--ec)}
+.fm-plate b{font:400 italic 17px/1 var(--H);letter-spacing:.03em;color:#fff}
+.fm-plate em{font:800 italic 12px/1 var(--U);color:var(--y);font-style:italic}
+.fm-plate .elb{width:15px;height:15px}
+.fm-dir{position:absolute;right:2%;bottom:3%;display:flex;align-items:center;gap:8px;font:800 italic 12px/1 var(--U);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+.fm-dir i{width:60px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.2),var(--y));position:relative}
+.fm-dir i::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:7px solid var(--y);border-right:0}
+.fm-foot{position:relative;z-index:30;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.fm-cp small{display:block;font:800 italic 14px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;color:var(--y)}
+.fm-cp b{font:400 italic 54px/1 var(--H);color:#fff;letter-spacing:.02em;text-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.fm-hint{flex:1;min-width:200px;padding:8px 26px 8px 12px;margin-bottom:6px;background:linear-gradient(90deg,rgba(10,10,16,.85),rgba(10,10,16,.4));clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  font:600 14px/1.3 var(--U);color:#d8d8e0}
+.fm-hint b{color:var(--y)}
+.fm-foot .btn{margin-bottom:6px}
+.fm .rlist{min-height:0}
+@media (max-width:760px){
+  .fm-floor{flex:none;height:66vw}
+  .fm{grid-template-columns:1fr;height:auto;min-height:0}
+  .fm-plate b{font-size:13px}.fm-plate em{font-size:10px}.fm-plate{padding:2px 10px 2px 7px;top:6px}
+  .fm-ld{font-size:9px}
+  .fm-lead{max-width:none}.fm-lead p{font-size:12px}
+  .fm-count{font-size:34px;top:auto;bottom:0}
+  .fm-cp b{font-size:40px}
+  .fm .rlist{order:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:4px 10px 8px}
+  .fm .rban{width:200px}
+}
+@media (max-height:520px) and (min-width:761px){
+  .fm{grid-template-columns:1fr 210px;height:calc(100vh - 118px);min-height:0;gap:10px}
+  .fm-top .fm-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .fm-floor{flex:none;min-height:0;height:calc(100vh - 190px)}
+  .fm-foot{flex-wrap:nowrap}.fm-lead{min-width:0;padding:3px 24px 3px 8px}.fm-lead b{font-size:15px}.fm-lead small{font-size:10px}
+  .fm-lead{padding:4px 30px 4px 10px}.fm-lead b{font-size:17px}.fm-lead p{display:none}.fm-lc .cr{width:22px;height:22px}
+  .fm-count{font-size:32px}
+  .fm-plate{top:4px;padding:2px 9px 2px 7px}.fm-plate b{font-size:12px}.fm-plate em{font-size:10px}
+  .fm-ld{font-size:8px}.fm-dir{display:none}
+  .fm-cp b{font-size:32px}.fm-cp small{font-size:11px}
+  .fm-hint{font-size:12px;padding:5px 18px 5px 10px;margin-bottom:3px}
+  .fm-foot{gap:10px}.fm-foot .btn{padding:6px 16px;font-size:14px;margin-bottom:3px}
+}
+
+.fm-top{position:relative;z-index:30;display:flex;align-items:flex-start;gap:10px}
+.fm-top .fm-hint{flex:0 1 auto;margin:0}
+.fm-count{position:static;margin-left:auto}
+.fm-foot{align-items:stretch}
+.fm-cp{align-self:flex-end}
+.fm-lead{flex:1;min-width:240px;max-width:none;align-self:flex-end}
+.fm-lead p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fm-foot .btn{align-self:flex-end}
+.fm-fig img{height:calc(66cqh * var(--k))}
+.fm-tile{width:calc(29% * var(--k));height:calc(22% * var(--k))}
+.fm-iso{width:min(100cqw,140cqh)}
+.fm-iso{width:min(100cqw,150cqh)}
+@media (max-height:520px) and (min-width:761px){ .fm-top .fm-hint{font-size:11px}.fm-count{font-size:26px} .fm-lead p{display:none} }
+@media (max-width:760px){ .fm-count{font-size:30px} }
+.fm-tile.swap{animation:fmPulse 1s ease-in-out infinite alternate}
+</style>
 </head>
 <body>
 
@@ -696,7 +1361,7 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 ================================================================= -->
 <script>
 const WORLD = {
-  title: "Ashen Reach",
+  title: "Crownfall",
   tagline: "The old empire burned. Five elemental bloodlines fight over its ashes — and your squad stands between them.",
   lore: [
     "PLACEHOLDER LORE — replace with your own world's history.",
@@ -847,6 +1512,7 @@ const MINIONS=["ember_drone","iron_sentry","storm_squire"];
 const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS], squad:[{id:"torch",slot:3},{id:"thorne",slot:4},{id:"kael",slot:1},{id:"mira",slot:7}], gold:200 };
 </script>
 
+<div id="hubBg"></div>
 <div id="topbar">
   <div class="logo" id="logo"></div>
   <div class="spacer"></div>
@@ -858,11 +1524,11 @@ const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS
 
 <div id="hub">
   <div id="nav">
-    <button data-tab="home" class="on"><span class="ic">🏯</span> Home</button>
-    <button data-tab="missions"><span class="ic">📜</span> Missions</button>
-    <button data-tab="squad"><span class="ic">🧭</span> Formation</button>
-    <button data-tab="roster"><span class="ic">👥</span> Roster</button>
-    <button data-tab="codex"><span class="ic">📖</span> Codex</button>
+    <button data-tab="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V10l2-1V5h2.5v2.5L12 6l3.5 1.5V5H18v4l2 1v11z"/><path d="M10 21v-5h4v5"/></svg></span> Home</button>
+    <button data-tab="missions"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l11 11M3 5l2-2M13.5 16.5l3-3 3 3-3 3zM19 3L8 14M21 5l-2-2M10.5 16.5l-3-3-3 3 3 3z"/></svg></span> Missions</button>
+    <button data-tab="squad"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></span> Formation</button>
+    <button data-tab="roster"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg></span> Roster</button>
+    <button data-tab="codex"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h8"/></svg></span> Codex</button>
     <div class="foot">Progress saves automatically.<button class="btn ghost" id="resetBtn">Reset save</button></div>
   </div>
   <div id="main"></div>
@@ -1009,6 +1675,13 @@ const scale = lvl => 1 + 0.1*(lvl-1);
 const $ = id => document.getElementById(id);
 const EL = WORLD.elements;
 
+const NAVIC={}; addEventListener("DOMContentLoaded",()=>{});
+const CROWN='<svg class="cr" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+function bigName(n){ const t=(n+" ").toUpperCase().repeat(4); return `<div class="bigname" aria-hidden="true"><span>${t}</span><span>${t}</span></div>`; }
+function heroArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[d.rig]; return sp?sp.poses.base.src:(d.stand||null); }
+function artHTML(id,cls){ const d=UNITS[id], a=heroArt(id), e=EL[d.el];
+  return a?`<img class="${cls}" src="${a}" alt="">`:`<div class="${cls} medal" style="--ec:${e.color}"><span>${d.name[0]}</span></div>`; }
+function hubBg(){ const el=$("hubBg"); if(!el) return; const i=Math.min(S.cleared,MISSIONS.length-1), b=BATTLE_BG[i]||BATTLE_BG[5]; if(b&&el._src!==b.src){ el._src=b.src; el.style.backgroundImage=`url('${b.src}')`; } }
 function portraitHTML(def, cls="portrait"){
   const e = EL[def.el];
   const bg = def.img ? `background-image:url('${def.img}')` : `background:radial-gradient(circle at 30% 25%,${e.color}, #111 120%)`;
@@ -1020,11 +1693,11 @@ function statsOf(def,lvl){ const k=scale(lvl); return {hp:Math.round(def.hp*k), 
 /* ======================= HUB ======================= */
 let tab="home", selFighter=null;
 function refreshTop(){
-  $("logo").textContent = WORLD.title;
+  $("logo").innerHTML = CROWN+`<span>${WORLD.title}</span>`; hubBg();
   $("pgold").textContent = S.gold;
   $("pprog").textContent = `${S.cleared}/${MISSIONS.length}`;
   $("plv").textContent = 1 + S.cleared;
-  document.title = WORLD.title + " — Squad Battler";
+  document.title = WORLD.title;
 }
 document.querySelectorAll("#nav button[data-tab]").forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; selFighter=null; renderHub(); });
 $("resetBtn").onclick=()=>{ if(confirm("Erase all progress?")){ S=fresh(); save(); renderHub(); } };
@@ -1033,6 +1706,11 @@ function renderHub(){
   refreshTop();
   document.querySelectorAll("#nav button[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
   const m=$("main");
+  if(tab==="roster"&&(!selFighter||!S.owned[selFighter])) selFighter=S.leader&&S.owned[S.leader]?S.leader:Object.keys(S.owned)[0];
+  const fl=(tab==="roster"&&selFighter&&UNITS[selFighter])?UNITS[selFighter]:(S.leader&&UNITS[S.leader]);
+  document.documentElement.style.setProperty("--hc", fl?EL[fl.el].color:"#e0b45a");
+  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Missions",squad:"Formation",codex:"Codex"};
+  const hb=$("hubBg"); if(hb&&hb._t!==TT[tab]){ hb._t=TT[tab]; hb.innerHTML=bigName(TT[tab]); }
   if(tab==="home") m.innerHTML = homeHTML();
   if(tab==="missions") m.innerHTML = `<h2>Missions</h2><div class="missions">${MISSIONS.map(missionHTML).join("")}</div>`;
   if(tab==="squad") m.innerHTML = squadHTML();
@@ -1041,29 +1719,60 @@ function renderHub(){
   bindHub();
 }
 function homeHTML(){
-  const next = MISSIONS[Math.min(S.cleared, MISSIONS.length-1)];
-  const done = S.cleared>=MISSIONS.length;
-  return `<div class="banner"><h1>${WORLD.title}</h1><p>${WORLD.tagline}</p>
-    <button class="btn" data-start="${Math.min(S.cleared,MISSIONS.length-1)}">${done?"Replay final mission":"▶ Continue: "+next.name}</button></div>
-    <div class="grid2">
-      <div class="card"><h3>Your Formation</h3>${formationHTML(false)}<div class="colhdr"><span>BACK</span><span>MID</span><span>FRONT →</span></div></div>
-      <div class="card"><h3>How combat works</h3><div class="mvlist" style="font-size:13px">
+  if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
+  const ni=Math.min(S.cleared, MISSIONS.length-1), next=MISSIONS[ni], done=S.cleared>=MISSIONS.length, bg=BATTLE_BG[ni];
+  const L=S.leader&&UNITS[S.leader], A=L&&auraFor(S.leader), e=L&&EL[L.el];
+  const team=[...S.squad].sort((a,b)=>(b.id===S.leader)-(a.id===S.leader)).map(q=>{ const d=UNITS[q.id];
+    return `<div class="tm ${q.id===S.leader?"lead":""}" data-go="squad">${portraitHTML(d)}${q.id===S.leader?`<b class="crown">${CROWN}</b>`:""}<span>${d.name}</span><em>Lv ${S.owned[q.id].lvl}</em></div>`; }).join("");
+  return `<div class="home">
+    <div class="lead-stage" style="--ec:${e?e.color:"#e0b45a"}">
+      <i class="splat s2"></i><i class="splat"></i>
+      <div class="lead-floor"></div>
+      ${L?artHTML(S.leader,"lead-art"):""}
+      <div class="lead-plate">
+        <div class="lead-tag">${CROWN} Leader</div>
+        <div class="lead-name">${L?L.name:"No Leader"}</div>
+        ${L?`<div class="lead-sub">${L.title} ${elChip(L.el)} <span class="tag">Lv ${S.owned[S.leader].lvl}</span></div>
+        <div class="lead-aura"><b>${A.name}</b><span>${A.desc}</span></div>`:`<div class="lead-sub">Pick a Leader in Formation.</div>`}
+        <button class="btn ghost sm" data-go="squad">Change Leader</button>
+      </div>
+    </div>
+    <div class="home-side">
+      <div class="next" style="${bg?`--bg:url('${bg.src}')`:""}">
+        <div class="ch">${next.chapter} · Mission ${ni+1}${done?" · Cleared":""}</div>
+        <div class="nm">${next.name}</div>
+        <div class="ds">${next.desc}</div>
+        <div class="rw"><span class="tag">💰 ${next.gold}</span><span class="tag">✨ ${next.xp} XP</span>${next.recruit&&!done?`<span class="tag gold">Recruit: ${UNITS[next.recruit].name}</span>`:""}</div>
+        <button class="btn big" data-start="${ni}">${done?"Replay final mission":"▶ Continue"}</button>
+      </div>
+      <div class="panel"><div class="ph">Your Team <span>${S.squad.length}/4</span></div><div class="team">${team}</div></div>
+      <div class="quick">
+        <button data-go="missions"><span class="ic">${NAVIC.missions}</span>Missions</button>
+        <button data-go="squad"><span class="ic">${NAVIC.squad}</span>Formation</button>
+        <button data-go="roster"><span class="ic">${NAVIC.roster}</span>Roster</button>
+      </div>
+    </div>
+  </div>`;
+}
+function howToHTML(){
+  return `<div class="card howto"><h3>How combat works</h3><div class="mvlist" style="font-size:13px">
         <p>• Fighters act in <b>speed order</b>. On your fighter's turn, <b>pick one of 4 moves</b>, then pick a target.</p>
+        <p>• Your team is 4 heroes or minions. One hero is the <b>Leader</b>: their aura powers up the whole team until they fall.</p>
         <p>• <b>Melee</b> moves can only reach the front-most enemy in each row. <b>Ranged</b> moves hit anywhere.</p>
         <p>• Every action builds <b>${WORLD.energyName}</b>. Ultimates spend it.</p>
         <p>• Moves can leave foes <b>AIRBORNE</b>, <b>KNOCKED DOWN</b> or <b>STAGGERED</b>. Allies whose <b>Chase</b> matches that state follow up automatically, which can chain into a combo.</p>
         <p>• Elements: ${Object.values(EL).map(e=>`${e.icon}${e.name} beats ${EL[e.beats].name}`).join(" · ")}</p>
-        <p>• Toggle <b>AUTO</b> in battle for semi-auto play.</p></div></div>
-    </div>`;
+        <p>• Toggle <b>AUTO</b> in battle for semi-auto play.</p></div></div>`;
 }
 function missionHTML(ms,i){
   const locked=i>S.cleared, done=i<S.cleared;
   const foes=ms.enemies.map(f=>portraitHTML(UNITS[f.u],"mini")).join("");
-  return `<div class="mission ${locked?"locked":""} ${done?"done":""}">
-    <div class="info"><div class="ch">${ms.chapter} · Mission ${i+1}${done?" · ✔ Cleared":""}</div><div class="nm">${ms.name}</div><div class="ds">${ms.desc}</div>
+  const bg=BATTLE_BG[i];
+  return `<div class="mission ${locked?"locked":""} ${done?"done":""}" style="${bg?`--bg:url('${bg.src}')`:""}">
+    <div class="info"><div class="ch">${ms.chapter} · Mission ${i+1}${done?` <span class="ok">✔ Cleared</span>`:""}</div><div class="nm">${ms.name}</div><div class="ds">${ms.desc}</div>
     <div style="margin-top:6px"><span class="tag">💰 ${ms.gold}</span><span class="tag">✨ ${ms.xp} XP</span>${ms.recruit&&!done?`<span class="tag" style="color:var(--gold)">Recruit: ${UNITS[ms.recruit].name}</span>`:""}<span class="tag">Enemy Lv ${Math.max(...ms.enemies.map(e=>e.lvl))}</span></div></div>
     <div class="foes">${foes}</div>
-    <button class="btn" data-start="${i}" ${locked?"disabled":""}>${locked?"🔒":"Fight"}</button></div>`;
+    <button class="btn" data-start="${i}" ${locked?"disabled":""}>${locked?"Locked":done?"Replay":"Fight"}</button></div>`;
 }
 function formationHTML(edit){
   let h=`<div class="formation">`;
@@ -1071,58 +1780,110 @@ function formationHTML(edit){
   for(let r=0;r<3;r++) for(let dc=0;dc<3;dc++){
     const col=2-dc, slot=r*3+col;
     const f=S.squad.find(s=>s.slot===slot);
-    if(f){ const d=UNITS[f.id], ld=f.id===S.leader; h+=`<div class="fslot filled ${ld?"lead":""}" data-slot="${slot}">${portraitHTML(d)}${ld?`<b class="crown">👑</b>`:""}<div class="lbl">${d.name} · Lv${S.owned[f.id].lvl}</div></div>`; }
+    if(f){ const d=UNITS[f.id], ld=f.id===S.leader; h+=`<div class="fslot filled ${ld?"lead":""}" data-slot="${slot}">${portraitHTML(d)}${ld?`<b class="crown">${CROWN}</b>`:""}<div class="lbl">${d.name} · Lv${S.owned[f.id].lvl}</div></div>`; }
     else h+=`<div class="fslot" data-slot="${slot}">${edit?"empty":""}</div>`;
   }
   return h+`</div>`;
 }
+function teamPower(){ return S.squad.reduce((t,q)=>{ const st=statsOf(UNITS[q.id],S.owned[q.id].lvl); return t+Math.round(st.hp/5+st.atk*3+st.def*2+st.spd*2); },0); }
 function squadHTML(){
-  const owned=Object.keys(S.owned);
-  return `<h2>Formation</h2><p style="color:var(--dim)">Pick a hero or minion below, then click a slot to place them (team of 4). Click a placed fighter with nothing selected to remove them. Front-line fighters take melee hits first.</p>
-  ${leaderBox()}
-  <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
-    <div>${formationHTML(true)}<div class="colhdr"><span>BACK</span><span>MID</span><span>FRONT →</span></div>
-    <p style="color:var(--dim);font-size:12px">${S.squad.length}/4 deployed</p></div>
-    <div class="roster" style="flex:1">${owned.map(id=>fighterCard(id,false)).join("")}</div>
+  const ids=Object.keys(S.owned).sort((a,b)=>(S.squad.some(q=>q.id===b)-S.squad.some(q=>q.id===a))||(!!UNITS[a].minion-!!UNITS[b].minion)||(S.owned[b].lvl-S.owned[a].lvl));
+  const L=S.leader&&UNITS[S.leader], A=L&&auraFor(S.leader), sel=selFighter&&UNITS[selFighter], selIn=sel&&S.squad.some(q=>q.id===selFighter), full=S.squad.length>=4, swapOnly=sel&&!selIn&&full;
+  const pos=slot=>{ const col=slot%3, r=Math.floor(slot/3), a=2-col, k=.84+r*.08; return {x:50+(a-1)*31*k-(r-1)*6, y:27+r*26, z:10+r*3+a, k}; };
+  let tiles="", figs="";
+  for(let slot=0;slot<9;slot++){
+    const P=pos(slot), f=S.squad.find(q=>q.slot===slot), ld=f&&f.id===S.leader, on=f&&f.id===selFighter;
+    tiles+=`<div class="fm-tile ${f?"full":""} ${ld?"lead":""} ${on?"on":""} ${sel&&!f&&!swapOnly?"open":""} ${swapOnly&&f?"swap":""}" data-slot="${slot}" style="left:${P.x}%;top:${P.y}%;--k:${P.k}">${ld?`<span class="fm-ld">${CROWN} Leader</span>`:""}${!f&&sel&&!swapOnly?"<i>+</i>":""}</div>`;
+    if(f){ const d=UNITS[f.id], a=heroArt(f.id);
+      figs+=`<div class="fm-fig ${on?"on":""}" data-slot="${slot}" style="left:${P.x}%;top:${P.y}%;z-index:${P.z+1};--k:${P.k};--ec:${EL[d.el].color}">
+        ${a?`<img src="${a}" alt="">`:`<div class="medal"><span>${d.name[0]}</span></div>`}
+        <div class="fm-plate">${elSvg(d.el)}<b>${d.name}</b><em>Lv ${S.owned[f.id].lvl}</em></div></div>`; }
+  }
+  const ban=k=>{ const u=UNITS[k], ow=S.owned[k], insq=S.squad.some(q=>q.id===k);
+    return `<button class="rban ${k===selFighter?"on":""} ${u.minion?"mn":""}" data-f="${k}" style="--ec:${EL[u.el].color}">
+      <span class="rb-art">${artHTML(k,"rb-img")}</span>
+      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em>Lv ${ow.lvl}${u.minion?" · Minion":""}</em></span>
+      ${insq?`<span class="rb-in">IN TEAM</span>`:""}${k===selFighter?`<span class="rb-sel">✔ Selected</span>`:""}</button>`; };
+  const canLead=sel&&!sel.minion&&selFighter!==S.leader&&S.squad.some(q=>q.id===selFighter);
+  const hint=swapOnly?`Team is full. Tap a placed fighter to swap <b>${sel.name}</b> in.`:sel?`Tap a tile to ${selIn?"move":"place"} <b>${sel.name}</b>. Tap them again in the list to cancel.`:`Pick a fighter on the right, then tap a tile. Tap a placed fighter to remove them.`;
+  return `<h2>Formation</h2><div class="fm" style="--ec:${L?EL[L.el].color:"#ffd51f"}">
+   <div class="fm-stage">
+     <div class="fm-top"><div class="fm-hint">${hint}</div><div class="fm-count">${S.squad.length}<small>/4</small></div></div>
+     <div class="fm-floor"><div class="fm-iso">${tiles}${figs}</div><div class="fm-dir"><span>Back</span><i></i><span>Front</span></div></div>
+     <div class="fm-foot">
+       <div class="fm-cp"><small>⚔ Team Power</small><b>${teamPower().toLocaleString()}</b></div>
+       ${L?`<div class="fm-lead"><span class="fm-lc">${CROWN}</span><div><small>Leader · ${L.name}</small><b>${A.name}</b><p>${A.desc} ${EL[L.el].name} minions get +20% HP.</p></div></div>`:`<div class="fm-lead"><span class="fm-lc">${CROWN}</span><div><small>No Leader</small><p>Place a hero, select them, then press Make Leader.</p></div></div>`}
+       ${canLead?`<button class="btn" data-lead="${selFighter}">${CROWN} Make Leader</button>`:""}
+     </div>
+   </div>
+   <div class="rlist">${ids.map(ban).join("")}</div>
   </div>`;
 }
-function leaderBox(){ const id=S.leader; if(!id||!UNITS[id]) return `<div class="leadbox">👑 No Leader — place a hero and press <b>Make Leader</b>.</div>`;
+function leaderBox(){ const id=S.leader; if(!id||!UNITS[id]) return `<div class="leadbox">${CROWN} No Leader — place a hero and press <b>Make Leader</b>.</div>`;
   const A=auraFor(id), d=UNITS[id];
-  return `<div class="leadbox"><b class="crown">👑</b><div><div class="lt">Leader · ${d.name}</div><div><b>${A.name}</b> — ${A.desc} Minions of the ${EL[d.el].name} element get +20% HP. If the Leader falls, the aura fades.</div></div></div>`; }
+  return `<div class="leadbox"><b class="crown">${CROWN}</b><div><div class="lt">Leader · ${d.name}</div><div><b>${A.name}</b> — ${A.desc} Minions of the ${EL[d.el].name} element get +20% HP. If the Leader falls, the aura fades.</div></div></div>`; }
 function fighterCard(id, full){
   const d=UNITS[id], o=S.owned[id], st=statsOf(d,o.lvl);
   const insq=S.squad.some(s=>s.id===id);
   const cost=o.lvl*60;
   const ld=S.leader===id, mn=!!d.minion, A=!mn&&auraFor(id);
-  return `<div class="fcard ${selFighter===id?"sel":""} ${insq?"insquad":""} ${ld?"lead":""} ${mn?"minion":""}" data-f="${id}">
-    <div class="fhead">${portraitHTML(d)}<div><div class="fname">${d.name} <span style="color:var(--dim);font-size:12px">Lv ${o.lvl}</span></div><div class="ftitle">${d.title}</div>${elChip(d.el)}</div></div>
+  return `<div class="fcard ${selFighter===id?"sel":""} ${insq?"insquad":""} ${ld?"lead":""} ${mn?"minion":""}" data-f="${id}" style="--ec:${EL[d.el].color}">
+    <div class="fart">${artHTML(id,"fimg")}</div><div class="fbody">
+    <div class="fhead"><div><div class="fname">${d.name} <span class="flv">Lv ${o.lvl}</span></div><div class="ftitle">${d.title}</div>${elChip(d.el)}</div></div>
     <div class="stats"><div>HP<b>${st.hp}</b></div><div>ATK<b>${st.atk}</b></div><div>DEF<b>${st.def}</b></div><div>SPD<b>${st.spd}</b></div></div>
     <div class="xpbar"><i style="width:${Math.min(100,o.xp/xpNeed(o.lvl)*100)}%"></i></div>
-    ${A?`<div class="mvlist" style="margin-top:6px"><b style="color:var(--gold)">👑 Leader aura · ${A.name}</b> — ${A.desc}</div>`:`<div class="mvlist" style="margin-top:6px;color:var(--gold)">Minion · can't lead</div>`}
-    ${!full&&insq&&!mn&&!ld?`<button class="btn ghost" style="margin-top:8px;width:100%" data-lead="${id}">👑 Make Leader</button>`:""}
+    ${A?`<div class="mvlist" style="margin-top:6px"><b style="color:var(--gold)">${CROWN} Leader aura · ${A.name}</b> — ${A.desc}</div>`:`<div class="mvlist" style="margin-top:6px;color:var(--gold)">Minion · can't lead</div>`}
+    ${!full&&insq&&!mn&&!ld?`<button class="btn ghost" style="margin-top:8px;width:100%" data-lead="${id}">${CROWN} Make Leader</button>`:""}
     ${full?`<div class="mvlist" style="margin-top:8px">${d.moves.map(m=>`<div><b>${m.name}</b> <span class="tag">${m.kind==="ult"?"ULT "+m.cost+" "+WORLD.energyName:m.kind}</span>— ${m.desc}</div>`).join("")}
       ${d.passive?`<div style="margin-top:4px"><b style="color:#ff9a4a">Passive · ${PASSIVES[d.passive].name}</b> — ${PASSIVES[d.passive].desc}</div>`:""}
       ${d.chase?`<div style="margin-top:4px"><b style="color:var(--gold)">Chase · ${d.chase.name}</b> — follows up on ${WORLD.comboStates[d.chase.on]}, leaves foe ${WORLD.comboStates[d.chase.applies]}.</div>`:""}</div>
       <button class="btn ghost" style="margin-top:8px;width:100%" data-train="${id}" ${S.gold<cost?"disabled":""}>Train to Lv ${o.lvl+1} — 💰 ${cost}</button>`:""}
-  </div>`;
+  </div></div>`;
 }
 function rosterHTML(){
-  const locked=Object.keys(UNITS).filter(id=>!UNITS[id].enemy && !S.owned[id]);
-  return `<h2>Roster</h2><div class="roster">${Object.keys(S.owned).map(id=>fighterCard(id,true)).join("")}</div>
-   ${locked.length?`<h3 style="margin-top:24px;color:var(--dim)">Not yet recruited</h3><div class="roster">${locked.map(id=>{const d=UNITS[id];const m=MISSIONS.findIndex(x=>x.recruit===id);return `<div class="fcard" style="opacity:.5"><div class="fhead">${portraitHTML(d)}<div><div class="fname">${d.name}</div><div class="ftitle">${d.title}</div>${elChip(d.el)}</div></div><p class="mvlist">Joins after Mission ${m+1}.</p></div>`}).join("")}</div>`:""}`;
+  const ids=Object.keys(S.owned).sort((a,b)=>(!!UNITS[a].minion-!!UNITS[b].minion)||((b===S.leader)-(a===S.leader))||(S.owned[b].lvl-S.owned[a].lvl));
+  if(!selFighter||!S.owned[selFighter]) selFighter=S.leader&&S.owned[S.leader]?S.leader:ids[0];
+  const id=selFighter, d=UNITS[id], o=S.owned[id], st=statsOf(d,o.lvl), e=EL[d.el], cost=o.lvl*60;
+  const insq=S.squad.some(q=>q.id===id), mn=!!d.minion, A=!mn&&auraFor(id), P=d.passive&&PASSIVES[d.passive];
+  const locked=Object.keys(UNITS).filter(k=>!UNITS[k].enemy&&!S.owned[k]);
+  const ban=k=>{ const u=UNITS[k], ow=S.owned[k], lk=!ow, mi=lk?MISSIONS.findIndex(x=>x.recruit===k):-1;
+    return `<button class="rban ${k===id?"on":""} ${lk?"lk":""} ${u.minion?"mn":""}" ${lk?"disabled":`data-pick="${k}"`} style="--ec:${EL[u.el].color}">
+      <span class="rb-art">${artHTML(k,"rb-img")}</span>
+      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em>${lk?(mi>=0?`Joins after mission ${mi+1}`:"Not recruited"):`Lv ${ow.lvl}${u.minion?" · Minion":""}`}</em></span>
+      ${S.squad.some(q=>q.id===k)?`<span class="rb-in">IN TEAM</span>`:""}${k===id?`<span class="rb-sel">✔ Selected</span>`:""}</button>`; };
+  const mv=m=>`<div class="rmv ${m.kind}"><span class="rmv-ic">${moveIconSvg(m)}</span><div><div class="rmv-n">${m.name} <span class="tag">${m.kind==="ult"?"Ult · "+m.cost+" "+WORLD.energyName:m.kind==="basic"?"Basic":"Skill"+(m.cd?" · CD "+m.cd:"")}</span></div><div class="rmv-d">${m.desc}</div></div></div>`;
+  return `<h2>Roster</h2><div class="rost" style="--ec:${e.color}">
+   <div class="rdet">
+     <div class="rd-top">${elChip(d.el)}${id===S.leader?`<span class="tag gold">${CROWN} Leader</span>`:""}${insq?`<span class="tag">In team</span>`:""}${mn?`<span class="tag">Minion</span>`:""}</div>
+     <div class="rd-name">${d.name}</div><div class="rd-title">${d.title}</div>
+     <div class="rd-lv">Lv <b>${o.lvl}</b><div class="xpbar"><i style="width:${Math.min(100,o.xp/xpNeed(o.lvl)*100)}%"></i></div><span>${o.xp}/${xpNeed(o.lvl)} XP</span></div>
+     <div class="stats"><div>HP<b>${st.hp}</b></div><div>ATK<b>${st.atk}</b></div><div>DEF<b>${st.def}</b></div><div>SPD<b>${st.spd}</b></div></div>
+     <div class="rd-sec">Skills</div>${d.moves.map(mv).join("")}
+     ${P?`<div class="rd-sec">Passive</div><div class="rmv pv"><span class="rmv-ic">${P.art?`<img class="mart" src="${P.art}" alt="">`:svgI("fire")}</span><div><div class="rmv-n">${P.name}</div><div class="rmv-d">${P.desc}</div></div></div>`:""}
+     ${A?`<div class="rd-sec">Leader aura</div><div class="rmv lead"><span class="rmv-ic">${CROWN}</span><div><div class="rmv-n">${A.name}</div><div class="rmv-d">${A.desc}</div></div></div>`:`<div class="rd-sec">Minion</div><div class="rmv-d">Can't lead. Gets +20% HP when it shares the Leader's element.</div>`}
+     ${d.chase?`<div class="rd-sec">Chase</div><div class="rmv-d"><b>${d.chase.name}</b> — follows up on ${WORLD.comboStates[d.chase.on]}, leaves the foe ${WORLD.comboStates[d.chase.applies]}.</div>`:""}
+     <button class="btn" data-train="${id}" ${S.gold<cost?"disabled":""}>Train to Lv ${o.lvl+1} — 💰 ${cost}</button>
+   </div>
+   <div class="rshow"><i class="splat s2"></i><i class="splat"></i><div class="rs-floor"></div>${artHTML(id,"rs-art")}</div>
+   <div class="rlist">${ids.map(ban).join("")}${locked.map(ban).join("")}</div>
+  </div>`;
 }
 function codexHTML(){
-  return `<h2>Codex — ${WORLD.title}</h2><div class="card" style="max-width:760px;line-height:1.6">${WORLD.lore.map(p=>`<p>${p}</p>`).join("")}</div>
+  return `<h2>Codex</h2>${howToHTML()}<div class="card" style="max-width:760px;line-height:1.6;margin-top:16px">${WORLD.lore.map(p=>`<p>${p}</p>`).join("")}</div>
   <h3 style="margin-top:22px">Element Wheel</h3><div class="elrow">${Object.values(EL).map(e=>`<div class="elchip" style="background:${e.color}">${e.icon} ${e.name} › beats ${EL[e.beats].name}</div>`).join("")}</div>
   <h3 style="margin-top:22px">Combo States</h3><div class="mvlist" style="font-size:13px">${Object.entries(WORLD.comboStates).map(([k,v])=>`<div><b>${v}</b> — fighters whose Chase reacts to this state follow up: ${Object.keys(S.owned).filter(id=>UNITS[id].chase&&UNITS[id].chase.on===k).map(id=>UNITS[id].name).join(", ")||"none in your roster yet"}</div>`).join("")}</div>`;
 }
 function bindHub(){
+  if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ const l=document.querySelector(".rlist"), y=l?[l.scrollTop,l.scrollLeft]:[0,0]; selFighter=b.dataset.pick; renderHub(); const n=document.querySelector(".rlist"); if(n){ n.scrollTop=y[0]; n.scrollLeft=y[1]; } });
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ tab=b.dataset.go; selFighter=null; renderHub(); $("main").scrollTop=0; });
   document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull(); startBattle(+b.dataset.start); });
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=e=>{e.stopPropagation(); const id=b.dataset.train,o=S.owned[id],c=o.lvl*60; if(S.gold>=c){S.gold-=c;o.lvl++;o.xp=0;save();renderHub();}});
   document.querySelectorAll("[data-lead]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.leader=b.dataset.lead; save(); renderHub(); });
   if(tab==="squad"){
-    document.querySelectorAll(".fcard[data-f]").forEach(c=>c.onclick=()=>{ selFighter = selFighter===c.dataset.f?null:c.dataset.f; renderHub(); });
-    document.querySelectorAll(".fslot").forEach(s=>s.onclick=()=>{
+    const keepList=fn=>{ const l=document.querySelector(".rlist"), y=l?[l.scrollTop,l.scrollLeft]:[0,0]; fn(); const n=document.querySelector(".rlist"); if(n){ n.scrollTop=y[0]; n.scrollLeft=y[1]; } };
+    document.querySelectorAll("[data-f]").forEach(c=>c.onclick=()=>keepList(()=>{ selFighter = selFighter===c.dataset.f?null:c.dataset.f; renderHub(); }));
+    document.querySelectorAll("[data-slot]").forEach(s=>s.onclick=()=>keepList(()=>{
       const slot=+s.dataset.slot, occ=S.squad.find(x=>x.slot===slot);
       if(selFighter){
         const cur=S.squad.find(x=>x.id===selFighter);
@@ -1131,7 +1892,7 @@ function bindHub(){
         selFighter=null;
       } else if(occ){ if(S.squad.length<=1){alert("You need at least one fighter.");return;} S.squad=S.squad.filter(x=>x!==occ); }
       fixLeader(S); save(); renderHub();
-    });
+    }));
   }
 }
 
@@ -1296,7 +2057,7 @@ function buildField(){
     u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
     el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${u.z}`;
     el.innerHTML=`<div class="ring"></div><div class="fig" style="--d:-${(Math.random()*3).toFixed(2)}s">${figureHTML(u)}</div>`+
-      `<div class="reticle"></div><div class="ntag"><div class="uname">${u.name} <span class="lv">${u.lead?`<b class="crown">👑</b>`:""}${elSvg(u.el)}<em>${u.lvl}</em></span></div><div class="hp"><i></i><s></s></div>${PV(u)&&PV(u).gauge?`<div class="pvg"><i></i></div>`:""}<div class="hptext"></div></div><div class="sts"></div>`;
+      `<div class="reticle"></div><div class="ntag"><div class="uname">${u.name} <span class="lv">${u.lead?`<b class="crown">${CROWN}</b>`:""}${elSvg(u.el)}<em>${u.lvl}</em></span></div><div class="hp"><i></i><s></s></div>${PV(u)&&PV(u).gauge?`<div class="pvg"><i></i></div>`:""}<div class="hptext"></div></div><div class="sts"></div>`;
     el.onclick=()=>clickUnit(u);
     holdable(el,()=>{ showDetail(u); return true; });
     el.onmouseenter=()=>{ if(!B.picked) showDetail(u); };
@@ -1899,7 +2660,7 @@ function renderHUD(){
   // the hero whose turn it is (or was last)
   const H=(B.heroU&&B.heroU.alive)?B.heroU:B.units.find(u=>u.side==="p"&&u.alive); const hc=$("hero");
   if(H){
-    if(hc._u!==H){ hc._u=H; const st=bustStyle(H,true), e=EL[H.el];
+    if(hc._u!==H){ hc._u=H; const st=bustStyle(H,true), e=EL[H.el]; $("battle").style.setProperty("--hc",e.color);
       hc.innerHTML=`<div class="bust ${st.ph?"ph":""}" style="${st.css}">${st.txt}</div><div class="info"><div class="nm">${elSvg(H.el)}${H.name}</div><div class="bar"><b></b><span class="hpn"></span></div>${PV(H)?`<div class="pv" title="${PV(H).desc}"><span class="pi ${PV(H).art?"art":""}">${PV(H).art?`<img src="${PV(H).art}" alt="">`:svgI(PV(H).icon)}</span><span class="pb"><span class="pl"></span><span class="pt2"><i></i></span></span></div>`:""}</div>`; }
     const pct=Math.max(0,H.hp/H.maxhp*100); hc.querySelector(".hpn").textContent=`${Math.max(0,Math.round(H.hp))}/${H.maxhp}`;
     const b=hc.querySelector(".bar b"); b.style.width=pct+"%"; b.className=pct<30?"low":pct<60?"mid":"";
@@ -2223,7 +2984,7 @@ function showDetail(u){
   $("detail").innerHTML=`<h3>${u.name} <span style="color:var(--dim);font-size:12px">Lv ${u.lvl} · ${d.title}</span></h3>${elChip(u.el)}
    <div>HP ${u.hp}/${u.maxhp} · ATK ${u.atk} · DEF ${u.def} · SPD ${u.spd}</div>
    ${PV(u)?`<div style="margin-top:4px"><b style="color:#ff9a4a">Passive · ${PV(u).name}:</b> ${PV(u).desc}${PV(u).gauge?` <b>(${pvCall(u,"gauge").label} ${pvCall(u,"gauge").v})</b>`:""}</div>`:""}
-   ${u.lead?`<div style="margin-top:4px"><b style="color:var(--gold)">👑 Leader · ${auraFor(u.id).name}:</b> ${auraFor(u.id).desc}</div>`:""}${u.cmd?`<div style="margin-top:4px;color:var(--gold)">Commanded: +20% HP from the Leader.</div>`:""}
+   ${u.lead?`<div style="margin-top:4px"><b style="color:var(--gold)">${CROWN} Leader · ${auraFor(u.id).name}:</b> ${auraFor(u.id).desc}</div>`:""}${u.cmd?`<div style="margin-top:4px;color:var(--gold)">Commanded: +20% HP from the Leader.</div>`:""}
    ${d.chase?`<div style="margin-top:4px"><b style="color:var(--gold)">Chase:</b> ${d.chase.name} — on ${WORLD.comboStates[d.chase.on]} → ${WORLD.comboStates[d.chase.applies]}</div>`:`<div style="margin-top:4px">No chase.</div>`}
    ${B&&B.pending&&B.pending.u===u?`<div class="hint">Your turn — pick a move (keys 1–4).</div>`:""}`;
 }
