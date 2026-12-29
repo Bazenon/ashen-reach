@@ -1765,7 +1765,7 @@ async function cutArt(src){ if(CUT_ART[src]) return CUT_ART[src];
   const i=new Image(); i.src=src; try{ await Promise.race([i.decode(),wait(400)]); }catch(e){} return CUT_ART[src]=i; }
 /* per-fighter banner backgrounds: image, and where the eye sits in it (fractions) */
 const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.34], pos:[.30,.40]},
-  torch_od:{src:"art/cutin/torch_od_close.webp", w:1800, h:880, eye:[.439,.42], pos:[.5,.42]} };
+  torch_od:{src:"art/cutin/torch_od_close.webp", w:1800, h:880, eye:[.439,.42], pos:[.5,.62]} };
 async function cutIn(u,m){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
   let art;
