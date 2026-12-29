@@ -1397,6 +1397,194 @@ html{background:#08090e}body{background:transparent!important}
 @keyframes visorBreathe{50%{transform:translateY(calc(var(--vb) * -1))}}
 @keyframes visorPulse{from{opacity:.6}to{opacity:1}}
 </style>
+<style>
+/* ===================== refreshed menus (r2) ===================== */
+.r2{--pur:#5b3fd1;--mut:#a7a3c2}
+.r2-home,.r2-fm,.r2-ros{grid-template-columns:minmax(0,1fr);min-width:0}.r2>*{min-width:0}
+.r2-hd{display:flex;align-items:flex-end;gap:10px;margin:2px 0 12px;position:relative;z-index:2}
+.r2-bar{width:9px;height:40px;background:var(--y);transform:skewX(-12deg);box-shadow:5px 0 0 #5b3fd1;flex:none}
+.r2-ttl{font:400 50px/.82 var(--H);letter-spacing:.01em;color:#fff;transform:skewX(-10deg);transform-origin:left bottom;text-shadow:3px 3px 0 #000;text-transform:uppercase;white-space:nowrap}
+.r2-ttl em{font-style:normal;color:var(--y)}
+.r2-ct{margin-left:auto;font:400 38px/.85 var(--H);transform:skewX(-10deg);color:#fff;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.r2-ct small{font-size:22px;color:#a7a3c2}
+.r2-chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 10px;background:#000;color:#fff;font:800 italic 12px/1 var(--U);letter-spacing:.06em;text-transform:uppercase;clip-path:var(--para);white-space:nowrap}
+.r2-chip.y{color:var(--y)}.r2-chip .cr{width:13px;height:13px;fill:var(--y)}
+.r2-tagy{display:inline-flex;align-items:center;gap:5px;background:var(--y);color:#000;font:800 italic 13px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;padding:4px 12px 3px;clip-path:var(--para)}
+.r2-tagy .cr{width:14px;height:14px;fill:#000;filter:none}
+.r2-card{position:relative;background:rgba(10,9,20,.9);border-left:4px solid var(--y);box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+.r2-ico{width:44px;height:44px;flex:none;display:grid;place-items:center;background:var(--y);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.r2-ico .cr{width:26px;height:26px;fill:#000;filter:none}
+.r2 small{font:800 italic 11px/1.2 var(--U);letter-spacing:.14em;color:var(--y);text-transform:uppercase}
+.r2-cta{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 26px;border:0;background:var(--y);color:#000;font:400 28px/1 var(--H);letter-spacing:.04em;
+  transform:skewX(-12deg);box-shadow:5px 5px 0 #5b3fd1;cursor:pointer;white-space:nowrap}
+.r2-cta>span{display:flex;align-items:center;gap:6px;transform:skewX(12deg)}
+.r2-cta .cr{width:18px;height:18px;fill:#000;filter:none}
+.r2-cta:hover{background:#ffe866}.r2-cta:active{transform:skewX(-12deg) translate(3px,3px);box-shadow:2px 2px 0 #5b3fd1}
+.r2-cta:disabled{background:#4a4760;color:#aaa;box-shadow:5px 5px 0 #000;cursor:default}
+.r2-cta.sm{height:40px;padding:0 18px;font-size:21px}
+.r2-cta.wide{width:calc(100% - 10px);margin:10px 0 2px 4px}
+.r2-meta{display:flex;gap:6px;flex-wrap:wrap}
+.r2-stars{color:var(--y);letter-spacing:-.5px;font-size:11px;font-style:normal;text-shadow:0 0 5px rgba(255,170,0,.8),1px 1px 0 #000}
+
+/* ---------- HOME ---------- */
+.r2-home{display:grid;gap:14px}
+.r2-lead{position:relative;height:410px;overflow:hidden;margin:-14px -12px 0}
+.r2-slab{position:absolute;left:-30px;right:-30px;top:34px;bottom:60px;transform:skewY(-7deg);box-shadow:0 8px 0 var(--y);
+  background:linear-gradient(115deg,color-mix(in srgb,var(--ec) 88%,#fff),color-mix(in srgb,var(--ec) 70%,#000) 55%,color-mix(in srgb,var(--ec) 30%,#05040c))}
+.r2-slab::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 3px,transparent 3px 14px)}
+.r2-lead-art{position:absolute;right:-6px;bottom:52px;height:360px;max-width:none;filter:drop-shadow(-8px 8px 0 rgba(0,0,0,.35));pointer-events:none}
+.r2-lead-art.medal{width:190px;height:190px;right:30px;bottom:120px;font-size:90px}
+.r2-info{position:absolute;left:14px;bottom:74px;z-index:2;max-width:70%}
+.r2-nm{font:400 74px/.8 var(--H);transform:skewX(-10deg);transform-origin:left;margin:6px 0 8px;text-shadow:4px 4px 0 rgba(0,0,0,.4);color:#fff;text-transform:uppercase;white-space:nowrap}
+.r2-swap{position:absolute;right:14px;top:58px;z-index:2;width:44px;height:44px;padding:0;background:#000;border:2px solid var(--y);color:var(--y);font-size:20px;transform:skewX(-12deg);cursor:pointer}
+.r2-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.r2-skill{display:flex;gap:10px;padding:10px 12px;margin-top:-34px;z-index:3}
+.r2-skill b,.r2-ldr b{display:block;font:400 22px/1 var(--H);letter-spacing:.04em;margin:2px 0 3px;color:#fff;text-transform:uppercase}
+.r2-skill p,.r2-ldr p{margin:0;font:600 13px/1.3 var(--U);color:#d3cfe6}
+.r2-mis{position:relative;overflow:hidden;background:#000 var(--bg,none) center/cover;padding:12px 14px 14px;box-shadow:6px 6px 0 rgba(0,0,0,.45);min-height:150px}
+.r2-mis::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,10,20,.96) 38%,rgba(11,10,20,.3))}
+.r2-mis>*{position:relative}
+.r2-mis b{display:block;font:400 34px/.9 var(--H);transform:skewX(-8deg);transform-origin:left;color:#fff;margin:4px 0 4px;text-transform:uppercase}
+.r2-mis p{margin:0 0 10px;font:600 13px/1.3 var(--U);color:#cfcbe4;max-width:60%}
+.r2-rw{display:flex;gap:6px;flex-wrap:wrap;max-width:58%}
+.r2-mis .r2-cta{position:absolute;right:16px;bottom:16px}
+.r2-team{padding:10px 12px 12px;cursor:pointer}
+.r2-rowh{display:flex;justify-content:space-between;align-items:baseline}
+.r2-rowh b{font:400 24px/1 var(--H);color:#fff}.r2-rowh b span{color:#a7a3c2;font-size:16px}
+.r2-tm{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.r2-tmi{min-width:0;text-align:center}
+.r2-face{position:relative;display:block;height:58px;overflow:hidden;background:linear-gradient(180deg,var(--ec),#120f24);transform:skewX(-10deg);border-bottom:3px solid var(--ec)}
+.r2-face img{position:absolute;left:50%;top:-4%;height:330%;max-width:none;transform:translateX(-50%) skewX(10deg)}
+.r2-face.pf img{top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:skewX(10deg) scale(1.25)}
+.r2-face.lt b,.bf.lt b{position:absolute;inset:0;display:grid;place-items:center;font:400 34px var(--H);color:rgba(255,255,255,.55);transform:skewX(10deg)}
+.r2-tmi.ld .r2-face{box-shadow:inset 0 0 0 2px var(--y)}
+.r2-tmi .nm{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;font:400 17px/1 var(--H);letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r2-tmi .nm .cr{width:13px;height:13px;flex:none}
+.r2-tmi em{font:800 italic 11px var(--U);color:#a7a3c2}
+
+/* ---------- FORMATION ---------- */
+.r2-fm{display:grid;gap:14px}
+.r2-hint{padding:7px 12px;background:rgba(0,0,0,.55);border-left:3px solid var(--y);font:600 14px/1.25 var(--U);color:#e2def2}
+.r2-hint b{color:var(--y)}
+.r2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 11px;margin-top:10px;padding:0 6px}
+.r2-colh{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:11px;font:800 italic 12px var(--U);letter-spacing:.2em;color:#a7a3c2;text-align:center;text-transform:uppercase}
+.r2-colh .fr{color:var(--y)}
+.r2-cell{position:relative;height:108px;padding:0;border:1.5px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.04);transform:skewX(-10deg);overflow:hidden;cursor:pointer;color:#fff}
+.r2-cell.front{background:rgba(255,213,31,.06)}
+.r2-cell.f{border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--ec) 85%,#fff 5%),#120f24 92%);box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.r2-cell img{position:absolute;left:50%;top:-6px;height:190%;max-width:none;transform:translateX(-50%) skewX(10deg);pointer-events:none}
+.r2-cell .lt{position:absolute;inset:0 0 20px;display:grid;place-items:center;font:400 54px var(--H);color:rgba(255,255,255,.35);transform:skewX(10deg)}
+.r2-cell .nm{position:absolute;left:-10px;right:-10px;bottom:0;padding:4px 16px 3px;background:rgba(0,0,0,.84);display:flex;justify-content:space-between;align-items:baseline;gap:4px;font:400 17px/1 var(--H);letter-spacing:.04em;white-space:nowrap}
+.r2-cell .nm small{font-size:11px;letter-spacing:.06em}
+.r2-cell .ldt{position:absolute;left:4px;top:4px;display:flex;align-items:center;gap:3px;background:var(--y);color:#000;font:800 italic 10px/1 var(--U);letter-spacing:.1em;padding:3px 6px;transform:skewX(10deg);text-transform:uppercase}
+.r2-cell .ldt .cr{width:11px;height:11px;fill:#000;filter:none}
+.r2-cell .pl{position:absolute;inset:0;display:grid;place-items:center;font:400 32px var(--H);color:rgba(255,255,255,.18);transform:skewX(10deg)}
+.r2-cell.open{border:2px solid var(--y);background:rgba(255,213,31,.14)}.r2-cell.open .pl{color:var(--y)}
+.r2-cell.on{box-shadow:inset 0 0 0 3px var(--y),0 0 14px rgba(255,213,31,.5)}
+.r2-cell.swap{box-shadow:inset 0 0 0 3px #ff5a6a}
+.r2-cell:hover{filter:brightness(1.12)}
+.r2-pw{display:flex;align-items:center;gap:10px}
+.r2-pw b{font:400 40px/1 var(--H);transform:skewX(-10deg);color:#fff;text-shadow:2px 2px 0 #000}
+.r2-syn{margin-left:auto;display:flex;gap:5px}
+.r2-syn>span{width:28px;height:28px;display:grid;place-items:center;background:#000;border-bottom:3px solid var(--c);transform:skewX(-12deg);color:#fff}
+.r2-syn .elb{transform:skewX(12deg)}.r2-syn svg{width:15px;height:15px}
+.r2-ldr{display:flex;gap:10px;padding:10px 12px;margin-top:10px;align-items:flex-start;flex-wrap:wrap}
+.r2-ldr .tx{flex:1;min-width:0}
+.r2-ldr .r2-cta{margin:4px 0 2px 54px}
+.r2-fm .r2-pick{order:0}
+/* fighter picker list */
+.r2 .r2-pick{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:10px;padding:4px 4px 10px 10px}
+.r2 .r2-pick .rban{width:200px;height:64px;flex:none}.r2 .r2-pick .rban.mn{height:64px;width:180px}
+
+/* ---------- ROSTER (hero select) ---------- */
+.r2-ros{display:grid;gap:12px}
+.r2-stage{position:relative;height:340px;overflow:hidden}
+.r2-arch{position:absolute;left:50%;top:8px;bottom:-2px;width:min(84%,430px);transform:translateX(-50%);border-radius:50% 50% 0 0/34% 34% 0 0;
+  border:2px solid rgba(255,213,31,.6);border-bottom:0;box-shadow:0 0 0 7px rgba(91,63,209,.22),0 0 0 9px rgba(91,63,209,.45),inset 0 0 50px color-mix(in srgb,var(--ec) 45%,transparent);
+  background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--ec) 50%,transparent),rgba(10,8,24,.5) 72%)}
+.r2-arch::before{content:"";position:absolute;inset:18px -26px 0;border-radius:inherit;border:1px solid rgba(255,255,255,.14);border-bottom:0}
+.r2-floor{position:absolute;left:50%;bottom:6px;width:60%;height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--ec) 70%,#fff 10%),transparent 70%);opacity:.7}
+.r2-st-art{position:absolute;left:50%;bottom:0;height:95%;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));pointer-events:none}
+.r2-st-art.medal{width:200px;height:200px;bottom:60px;font-size:96px}
+.r2-st-tag{position:absolute;left:10px;bottom:12px;z-index:2;text-align:left}
+.r2-st-nm{font:400 46px/.85 var(--H);color:#fff;transform:skewX(-10deg);transform-origin:left;text-shadow:3px 3px 0 #000;text-transform:uppercase}
+.r2-st-sub{font:800 italic 13px var(--U);letter-spacing:.1em;color:var(--y);text-transform:uppercase;text-shadow:1px 1px 0 #000;margin:2px 0}
+.r2-st-tag .r2-stars{font-size:15px}
+.r2 .r2-blist{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:10px;padding:4px 4px 10px 12px}
+.r2-ban{position:relative;flex:none;width:228px;height:66px;padding:0;border:0;cursor:pointer;color:#fff;text-align:left;transform:skewX(-12deg);overflow:hidden;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 78%,#0a0918),color-mix(in srgb,var(--ec) 36%,#0a0918) 58%,#0a0918);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),4px 4px 0 rgba(0,0,0,.5);transition:transform .15s}
+.r2-ban.on{box-shadow:inset 0 0 0 3px var(--y),0 0 18px rgba(255,213,31,.55),4px 4px 0 rgba(0,0,0,.5)}
+.r2-ban.lk{filter:grayscale(1) brightness(.5);cursor:default}
+.r2-ban .bf{position:absolute;right:-10px;top:0;bottom:0;width:48%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
+.r2-ban .bf img{position:absolute;left:50%;top:-5%;height:330%;max-width:none;transform:translateX(-50%) skewX(12deg)}
+.r2-ban .bf.pf img{top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:skewX(12deg) scale(1.15)}
+.r2-ban .bt{position:absolute;left:14px;top:6px;bottom:6px;right:34%;display:flex;flex-direction:column;justify-content:space-between;transform:skewX(12deg);z-index:2}
+.r2-ban .bi{display:flex;gap:5px;align-items:center;min-width:0}
+.r2-ban .bi .elb svg,.r2-ban .bi .cr{width:15px;height:15px;flex:none}
+.r2-ban .bn{font:400 23px/1 var(--H);letter-spacing:.03em;text-shadow:2px 2px 0 #000;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r2-ban .bl{display:flex;align-items:center;gap:6px;font:800 italic 14px/1 var(--U);color:var(--y);text-shadow:1px 1px 0 #000;white-space:nowrap}
+.r2-ban.lk .bl{font-size:11px;color:#ddd}
+.r2-ban .bin{position:absolute;right:10px;top:5px;transform:skewX(12deg);z-index:3;background:#000;color:var(--y);font:800 italic 9px/1 var(--U);letter-spacing:.12em;padding:2px 6px}
+.r2-det{min-width:0;padding:12px 14px;background:rgba(10,9,20,.88);border-left:4px solid var(--y);box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+.r2-det .rd-lv{margin:10px 0 8px}
+.r2-det .stats{margin-bottom:4px}
+
+/* ---------- laptop / tablet: side-by-side ---------- */
+@media (min-width:761px){
+  .r2-ttl{font-size:56px}
+  .r2-home{grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);align-items:stretch;min-height:calc(100vh - 150px)}
+  .r2-lead{margin:0;height:auto;min-height:440px}
+  .r2-slab{top:6%;bottom:13%}
+  .r2-lead-art{height:84%;bottom:9%;right:2%}
+  .r2-info{bottom:16%}
+  .r2-skill{margin-top:0}
+  .r2-side{justify-content:center}
+  .r2-fm{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main pick" "foot pick";align-items:start}
+  .r2-fm-main{grid-area:main}.r2-fm-foot{grid-area:foot}
+  .r2 .r2-pick{grid-area:pick;flex-direction:column;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 170px);padding:4px 8px 10px 14px}
+  .r2 .r2-pick .rban,.r2 .r2-pick .rban.mn{width:auto;height:70px}
+  .r2-cell{height:clamp(96px,15vh,150px)}
+  .r2-ros{grid-template-columns:250px minmax(0,1fr) 340px;height:calc(100vh - 170px);min-height:420px}
+  .r2 .r2-blist{flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:4px 8px 10px 14px}
+  .r2-ban{width:auto;min-height:66px}
+  .r2-ban.on{transform:skewX(-12deg) translateX(8px)}
+  .r2-stage{height:auto}
+  .r2-det{overflow-y:auto}
+}
+/* ---------- phones held sideways: short screens ---------- */
+@media (max-height:520px) and (min-width:761px){
+  .r2-hd{margin-bottom:6px}.r2-bar{height:28px}.r2-ttl{font-size:36px}.r2-ct{font-size:28px}.r2-ct small{font-size:16px}
+  .r2-home{min-height:0;height:calc(100vh - 92px);gap:10px;grid-template-columns:minmax(0,1fr) minmax(280px,1fr)}
+  .r2-lead{min-height:0}
+  .r2-nm{font-size:50px}
+  .r2-side{overflow-y:auto;gap:10px;justify-content:flex-start;padding:0 8px 8px 0}
+  .r2-skill p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .r2-mis{min-height:118px;padding:9px 12px}.r2-mis b{font-size:28px}.r2-mis p{display:none}
+  .r2-mis .r2-cta{height:42px;font-size:24px;right:12px;bottom:12px}
+  .r2-face{height:42px}
+  .r2-fm{grid-template-columns:minmax(0,1fr) 220px;gap:8px 12px}
+  .r2-hint{font-size:12px;line-height:1.2;padding:4px 10px}
+  .r2-grid{gap:6px 9px;margin-top:6px}
+  .r2-cell{height:62px}.r2-cell img{height:240%}.r2-cell .nm{font-size:14px;padding:2px 14px}
+  .r2 .r2-pick{max-height:calc(100vh - 110px)}
+  .r2 .r2-pick .rban,.r2 .r2-pick .rban.mn{height:54px}
+  .r2-pw b{font-size:30px}.r2-ldr{margin-top:6px;padding:7px 10px}.r2-ldr p{display:none}.r2-ldr .r2-ico{width:34px;height:34px}
+  .r2-ros{grid-template-columns:200px minmax(0,1fr) 270px;height:calc(100vh - 110px);min-height:0}
+  .r2-ban{min-height:52px;height:52px}.r2-ban .bn{font-size:19px}.r2-ban .bl{font-size:12px}
+  .r2-st-nm{font-size:34px}
+  .r2-det{padding:9px 11px}
+}
+/* ---------- phones held upright ---------- */
+@media (max-width:760px){
+  .r2-hd{margin-top:0}
+  .r2-ttl{font-size:46px}
+  .r2-fm-foot{order:3}
+  .r2-cell{height:100px}
+  .r2-ros .r2-stage{order:0}.r2-ros .r2-blist{order:1}.r2-ros .r2-det{order:2}
+  .r2-lead-art{height:340px}
+}
+</style>
+
 </head>
 <body>
 
@@ -1763,45 +1951,40 @@ function renderHub(){
   const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Missions",squad:"Formation",codex:"Codex"};
   const hb=$("hubBg"); if(hb&&hb._t!==TT[tab]){ hb._t=TT[tab]; hb.innerHTML=bigName(TT[tab]); }
   if(tab==="home") m.innerHTML = homeHTML();
-  if(tab==="missions") m.innerHTML = `<h2>Missions</h2><div class="missions">${MISSIONS.map(missionHTML).join("")}</div>`;
+  if(tab==="missions") m.innerHTML = r2hd("Missions",`${S.cleared}<small>/${MISSIONS.length}</small>`)+`<div class="missions">${MISSIONS.map(missionHTML).join("")}</div>`;
   if(tab==="squad") m.innerHTML = squadHTML();
   if(tab==="roster") m.innerHTML = rosterHTML();
   if(tab==="codex") m.innerHTML = codexHTML() + `<p style="margin-top:24px"><button class="btn ghost" id="mobileReset" onclick="$('resetBtn').click()">Reset save</button></p>`;
   bindHub();
 }
+/* ---- refreshed menus: shared pieces ---- */
+function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
+  return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
+function r2face(id,cls){ const d=UNITS[id], a=d.img||heroArt(id);
+  return a?`<span class="${cls} ${d.img?"pf":""}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
+const r2stars=id=>`<span class="r2-stars">${"★".repeat(UNITS[id].minion?3:5)}</span>`;
 function homeHTML(){
   if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
   const ni=Math.min(S.cleared, MISSIONS.length-1), next=MISSIONS[ni], done=S.cleared>=MISSIONS.length, bg=BATTLE_BG[ni];
   const L=S.leader&&UNITS[S.leader], A=L&&auraFor(S.leader), e=L&&EL[L.el];
   const team=[...S.squad].sort((a,b)=>(b.id===S.leader)-(a.id===S.leader)).map(q=>{ const d=UNITS[q.id];
-    return `<div class="tm ${q.id===S.leader?"lead":""}" data-go="squad">${portraitHTML(d)}${q.id===S.leader?`<b class="crown">${CROWN}</b>`:""}<span>${d.name}</span><em>Lv ${S.owned[q.id].lvl}</em></div>`; }).join("");
-  return `<div class="home">
-    <div class="lead-stage" style="--ec:${e?e.color:"#e0b45a"}">
-      <i class="splat s2"></i><i class="splat"></i>
-      <div class="lead-floor"></div>
-      ${L?artHTML(S.leader,"lead-art"):""}
-      <div class="lead-plate">
-        <div class="lead-tag">${CROWN} Leader</div>
-        <div class="lead-name">${L?L.name:"No Leader"}</div>
-        ${L?`<div class="lead-sub">${L.title} ${elChip(L.el)} <span class="tag">Lv ${S.owned[S.leader].lvl}</span></div>
-        <div class="lead-aura"><b>${A.name}</b><span>${A.desc}</span></div>`:`<div class="lead-sub">Pick a Leader in Formation.</div>`}
-        <button class="btn ghost sm" data-go="squad">Change Leader</button>
+    return `<div class="r2-tmi ${q.id===S.leader?"ld":""}" style="--ec:${EL[d.el].color}">${r2face(q.id,"r2-face")}<span class="nm">${q.id===S.leader?CROWN:""}${d.name}</span><em>Lv ${S.owned[q.id].lvl}</em></div>`; }).join("");
+  return `<div class="r2 r2-home" style="--ec:${e?e.color:"#e0b45a"}">
+    <section class="r2-lead">
+      <div class="r2-slab"></div>
+      ${L?artHTML(S.leader,"r2-lead-art"):""}
+      <button class="r2-swap" data-go="squad" title="Change leader" aria-label="Change leader">⇄</button>
+      <div class="r2-info"><span class="r2-tagy">${CROWN} Leader</span><div class="r2-nm">${L?L.name:"No Leader"}</div>
+        ${L?`<div class="r2-meta"><span class="r2-chip">${L.title}</span><span class="r2-chip" style="background:${e.color}">${e.icon} ${e.name}</span><span class="r2-chip y">Lv ${S.owned[S.leader].lvl}</span></div>`:`<div class="r2-meta"><span class="r2-chip">Pick a Leader in Formation</span></div>`}</div>
+    </section>
+    <div class="r2-side">
+      ${L?`<div class="r2-card r2-skill"><span class="r2-ico">${CROWN}</span><div><small>Leader skill</small><b>${A.name}</b><p>${A.desc}</p></div></div>`:""}
+      <div class="r2-mis" style="${bg?`--bg:url('${bg.src}')`:""}">
+        <small>${next.chapter} · Mission ${ni+1}${done?" · Cleared":""}</small><b>${next.name}</b><p>${next.desc}</p>
+        <div class="r2-rw"><span class="r2-chip">💰 ${next.gold}</span><span class="r2-chip">✨ ${next.xp} XP</span>${next.recruit&&!done?`<span class="r2-chip y">Recruit: ${UNITS[next.recruit].name}</span>`:""}</div>
+        <button class="r2-cta" data-start="${ni}"><span>${done?"↻ Replay":"▶ Play"}</span></button>
       </div>
-    </div>
-    <div class="home-side">
-      <div class="next" style="${bg?`--bg:url('${bg.src}')`:""}">
-        <div class="ch">${next.chapter} · Mission ${ni+1}${done?" · Cleared":""}</div>
-        <div class="nm">${next.name}</div>
-        <div class="ds">${next.desc}</div>
-        <div class="rw"><span class="tag">💰 ${next.gold}</span><span class="tag">✨ ${next.xp} XP</span>${next.recruit&&!done?`<span class="tag gold">Recruit: ${UNITS[next.recruit].name}</span>`:""}</div>
-        <button class="btn big" data-start="${ni}">${done?"Replay final mission":"▶ Continue"}</button>
-      </div>
-      <div class="panel"><div class="ph">Your Team <span>${S.squad.length}/4</span></div><div class="team">${team}</div></div>
-      <div class="quick">
-        <button data-go="missions"><span class="ic">${NAVIC.missions}</span>Missions</button>
-        <button data-go="squad"><span class="ic">${NAVIC.squad}</span>Formation</button>
-        <button data-go="roster"><span class="ic">${NAVIC.roster}</span>Roster</button>
-      </div>
+      <div class="r2-card r2-team" data-go="squad"><div class="r2-rowh"><small>Your team</small><b>${S.squad.length}<span>/4</span></b></div><div class="r2-tm">${team}</div></div>
     </div>
   </div>`;
 }
@@ -1840,15 +2023,13 @@ function teamPower(){ return S.squad.reduce((t,q)=>{ const st=statsOf(UNITS[q.id
 function squadHTML(){
   const ids=Object.keys(S.owned).sort((a,b)=>(S.squad.some(q=>q.id===b)-S.squad.some(q=>q.id===a))||(!!UNITS[a].minion-!!UNITS[b].minion)||(S.owned[b].lvl-S.owned[a].lvl));
   const L=S.leader&&UNITS[S.leader], A=L&&auraFor(S.leader), sel=selFighter&&UNITS[selFighter], selIn=sel&&S.squad.some(q=>q.id===selFighter), full=S.squad.length>=4, swapOnly=sel&&!selIn&&full;
-  const pos=slot=>{ const col=slot%3, r=Math.floor(slot/3), a=2-col, k=.84+r*.08; return {x:50+(a-1)*31*k-(r-1)*6, y:27+r*26, z:10+r*3+a, k}; };
-  let tiles="", figs="";
-  for(let slot=0;slot<9;slot++){
-    const P=pos(slot), f=S.squad.find(q=>q.slot===slot), ld=f&&f.id===S.leader, on=f&&f.id===selFighter;
-    tiles+=`<div class="fm-tile ${f?"full":""} ${ld?"lead":""} ${on?"on":""} ${sel&&!f&&!swapOnly?"open":""} ${swapOnly&&f?"swap":""}" data-slot="${slot}" style="left:${P.x}%;top:${P.y}%;--k:${P.k}">${ld?`<span class="fm-ld">${CROWN} Leader</span>`:""}${!f&&sel&&!swapOnly?"<i>+</i>":""}</div>`;
+  let cells="";
+  for(let r=0;r<3;r++) for(let dc=0;dc<3;dc++){
+    const col=2-dc, slot=r*3+col, f=S.squad.find(q=>q.slot===slot), ld=f&&f.id===S.leader, on=f&&f.id===selFighter;
+    const cls=`r2-cell ${col===0?"front":""} ${f?"f":""} ${ld?"ld":""} ${on?"on":""} ${sel&&!f&&!swapOnly?"open":""} ${swapOnly&&f?"swap":""}`;
     if(f){ const d=UNITS[f.id], a=heroArt(f.id);
-      figs+=`<div class="fm-fig ${on?"on":""}" data-slot="${slot}" style="left:${P.x}%;top:${P.y}%;z-index:${P.z+1};--k:${P.k};--ec:${EL[d.el].color}">
-        ${a?`<img src="${a}" alt="">`:`<div class="medal"><span>${d.name[0]}</span></div>`}
-        <div class="fm-plate">${elSvg(d.el)}<b>${d.name}</b><em>Lv ${S.owned[f.id].lvl}</em></div></div>`; }
+      cells+=`<button class="${cls}" data-slot="${slot}" style="--ec:${EL[d.el].color}">${a?`<img src="${a}" alt="">`:`<span class="lt">${d.name[0]}</span>`}${ld?`<span class="ldt">${CROWN} Lead</span>`:""}<span class="nm">${d.name}<small>Lv ${S.owned[f.id].lvl}</small></span></button>`; }
+    else cells+=`<button class="${cls}" data-slot="${slot}" aria-label="Empty slot"><span class="pl">+</span></button>`;
   }
   const ban=k=>{ const u=UNITS[k], ow=S.owned[k], insq=S.squad.some(q=>q.id===k);
     return `<button class="rban ${k===selFighter?"on":""} ${u.minion?"mn":""}" data-f="${k}" style="--ec:${EL[u.el].color}">
@@ -1856,18 +2037,19 @@ function squadHTML(){
       <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em>Lv ${ow.lvl}${u.minion?" · Minion":""}</em></span>
       ${insq?`<span class="rb-in">IN TEAM</span>`:""}${k===selFighter?`<span class="rb-sel">✔ Selected</span>`:""}</button>`; };
   const canLead=sel&&!sel.minion&&selFighter!==S.leader&&S.squad.some(q=>q.id===selFighter);
-  const hint=swapOnly?`Team is full. Tap a placed fighter to swap <b>${sel.name}</b> in.`:sel?`Tap a tile to ${selIn?"move":"place"} <b>${sel.name}</b>. Tap them again in the list to cancel.`:`Pick a fighter on the right, then tap a tile. Tap a placed fighter to remove them.`;
-  return `<h2>Formation</h2><div class="fm" style="--ec:${L?EL[L.el].color:"#ffd51f"}">
-   <div class="fm-stage">
-     <div class="fm-top"><div class="fm-hint">${hint}</div><div class="fm-count">${S.squad.length}<small>/4</small></div></div>
-     <div class="fm-floor"><div class="fm-iso">${tiles}${figs}</div><div class="fm-dir"><span>Back</span><i></i><span>Front</span></div></div>
-     <div class="fm-foot">
-       <div class="fm-cp"><small>⚔ Team Power</small><b>${teamPower().toLocaleString()}</b></div>
-       ${L?`<div class="fm-lead"><span class="fm-lc">${CROWN}</span><div><small>Leader · ${L.name}</small><b>${A.name}</b><p>${A.desc} ${EL[L.el].name} minions get +20% HP.</p></div></div>`:`<div class="fm-lead"><span class="fm-lc">${CROWN}</span><div><small>No Leader</small><p>Place a hero, select them, then press Make Leader.</p></div></div>`}
-       ${canLead?`<button class="btn" data-lead="${selFighter}">${CROWN} Make Leader</button>`:""}
-     </div>
+  const hint=swapOnly?`Team is full. Tap a placed fighter to swap <b>${sel.name}</b> in.`:sel?`Tap a slot to ${selIn?"move":"place"} <b>${sel.name}</b>. Tap them again in the list to cancel.`:`Pick a fighter from the list, then tap a slot. Tap a placed fighter to remove them.`;
+  const syn=S.squad.map(q=>UNITS[q.id].el).map(el=>`<span style="--c:${EL[el].color}">${elSvg(el)}</span>`).join("");
+  return `${r2hd("Formation",`${S.squad.length}<small>/4</small>`)}<div class="r2 r2-fm" style="--ec:${L?EL[L.el].color:"#ffd51f"}">
+   <div class="r2-fm-main">
+     <div class="r2-hint">${hint}</div>
+     <div class="r2-grid"><div class="r2-colh"><span>Back</span><span>Mid</span><span class="fr">Front ▸</span></div>${cells}</div>
    </div>
-   <div class="rlist">${ids.map(ban).join("")}</div>
+   <div class="rlist r2-pick">${ids.map(ban).join("")}</div>
+   <div class="r2-fm-foot">
+     <div class="r2-pw"><small>⚔ Team power</small><b>${teamPower().toLocaleString()}</b><div class="r2-syn">${syn}</div></div>
+     <div class="r2-card r2-ldr"><span class="r2-ico">${CROWN}</span><div class="tx">${L?`<small>Leader · ${L.name}</small><b>${A.name}</b><p>${A.desc} ${EL[L.el].name} minions get +20% HP.</p>`:`<small>No Leader</small><p>Place a hero, select them, then press Make Leader.</p>`}</div>
+       ${canLead?`<button class="r2-cta sm" data-lead="${selFighter}"><span>${CROWN} Make ${sel.name} Leader</span></button>`:""}</div>
+   </div>
   </div>`;
 }
 function leaderBox(){ const id=S.leader; if(!id||!UNITS[id]) return `<div class="leadbox">${CROWN} No Leader — place a hero and press <b>Make Leader</b>.</div>`;
@@ -1898,29 +2080,31 @@ function rosterHTML(){
   const insq=S.squad.some(q=>q.id===id), mn=!!d.minion, A=!mn&&auraFor(id), P=d.passive&&PASSIVES[d.passive];
   const locked=Object.keys(UNITS).filter(k=>!UNITS[k].enemy&&!S.owned[k]);
   const ban=k=>{ const u=UNITS[k], ow=S.owned[k], lk=!ow, mi=lk?MISSIONS.findIndex(x=>x.recruit===k):-1;
-    return `<button class="rban ${k===id?"on":""} ${lk?"lk":""} ${u.minion?"mn":""}" ${lk?"disabled":`data-pick="${k}"`} style="--ec:${EL[u.el].color}">
-      <span class="rb-art">${artHTML(k,"rb-img")}</span>
-      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em>${lk?(mi>=0?`Joins after mission ${mi+1}`:"Not recruited"):`Lv ${ow.lvl}${u.minion?" · Minion":""}`}</em></span>
-      ${S.squad.some(q=>q.id===k)?`<span class="rb-in">IN TEAM</span>`:""}${k===id?`<span class="rb-sel">✔ Selected</span>`:""}</button>`; };
+    return `<button class="r2-ban ${k===id?"on":""} ${lk?"lk":""} ${u.minion?"mn":""}" ${lk?"disabled":`data-pick="${k}"`} style="--ec:${EL[u.el].color}">
+      ${r2face(k,"bf")}
+      <span class="bt"><span class="bi">${elSvg(u.el)}${k===S.leader?CROWN:""}<span class="bn">${u.name}</span></span>
+        <span class="bl">${lk?(mi>=0?`Joins after mission ${mi+1}`:"Not recruited"):`Lv.${ow.lvl}`} ${lk?"":r2stars(k)}</span></span>
+      ${S.squad.some(q=>q.id===k)?`<span class="bin">${k===S.leader?"LEADER":"IN TEAM"}</span>`:""}</button>`; };
   const mv=m=>`<div class="rmv ${m.kind}"><span class="rmv-ic">${moveIconSvg(m)}</span><div><div class="rmv-n">${m.name} <span class="tag">${m.kind==="ult"?"Ult · "+m.cost+" "+WORLD.energyName:m.kind==="basic"?"Basic":"Skill"+(m.cd?" · CD "+m.cd:"")}</span></div><div class="rmv-d">${m.desc}</div></div></div>`;
-  return `<h2>Roster</h2><div class="rost" style="--ec:${e.color}">
-   <div class="rdet">
-     <div class="rd-top">${elChip(d.el)}${id===S.leader?`<span class="tag gold">${CROWN} Leader</span>`:""}${insq?`<span class="tag">In team</span>`:""}${mn?`<span class="tag">Minion</span>`:""}</div>
-     <div class="rd-name">${d.name}</div><div class="rd-title">${d.title}</div>
+  const nOwned=Object.keys(S.owned).length;
+  return `${r2hd("Roster",`${nOwned}<small> heroes</small>`)}<div class="r2 r2-ros" style="--ec:${e.color}">
+   <div class="rlist r2-blist">${ids.map(ban).join("")}${locked.map(ban).join("")}</div>
+   <div class="r2-stage"><div class="r2-arch"></div><div class="r2-floor"></div>${artHTML(id,"r2-st-art")}
+     <div class="r2-st-tag"><div class="r2-st-nm">${d.name}</div><div class="r2-st-sub">${d.title}</div>${r2stars(id)}</div></div>
+   <div class="r2-det">
+     <div class="r2-meta"><span class="r2-chip" style="background:${e.color}">${e.icon} ${e.name}</span>${id===S.leader?`<span class="r2-chip y">${CROWN} Leader</span>`:""}${insq?`<span class="r2-chip">In team</span>`:""}${mn?`<span class="r2-chip">Minion</span>`:""}</div>
      <div class="rd-lv">Lv <b>${o.lvl}</b><div class="xpbar"><i style="width:${Math.min(100,o.xp/xpNeed(o.lvl)*100)}%"></i></div><span>${o.xp}/${xpNeed(o.lvl)} XP</span></div>
      <div class="stats"><div>HP<b>${st.hp}</b></div><div>ATK<b>${st.atk}</b></div><div>DEF<b>${st.def}</b></div><div>SPD<b>${st.spd}</b></div></div>
+     <button class="r2-cta sm wide" data-train="${id}" ${S.gold<cost?"disabled":""}><span>Train to Lv ${o.lvl+1} · 💰 ${cost}</span></button>
      <div class="rd-sec">Skills</div>${d.moves.map(mv).join("")}
      ${P?`<div class="rd-sec">Passive</div><div class="rmv pv"><span class="rmv-ic">${P.art?`<img class="mart" src="${P.art}" alt="">`:svgI("fire")}</span><div><div class="rmv-n">${P.name}</div><div class="rmv-d">${P.desc}</div></div></div>`:""}
      ${A?`<div class="rd-sec">Leader aura</div><div class="rmv lead"><span class="rmv-ic">${CROWN}</span><div><div class="rmv-n">${A.name}</div><div class="rmv-d">${A.desc}</div></div></div>`:`<div class="rd-sec">Minion</div><div class="rmv-d">Can't lead. Gets +20% HP when it shares the Leader's element.</div>`}
      ${d.chase?`<div class="rd-sec">Chase</div><div class="rmv-d"><b>${d.chase.name}</b> — follows up on ${WORLD.comboStates[d.chase.on]}, leaves the foe ${WORLD.comboStates[d.chase.applies]}.</div>`:""}
-     <button class="btn" data-train="${id}" ${S.gold<cost?"disabled":""}>Train to Lv ${o.lvl+1} — 💰 ${cost}</button>
    </div>
-   <div class="rshow"><i class="splat s2"></i><i class="splat"></i><div class="rs-floor"></div>${artHTML(id,"rs-art")}</div>
-   <div class="rlist">${ids.map(ban).join("")}${locked.map(ban).join("")}</div>
   </div>`;
 }
 function codexHTML(){
-  return `<h2>Codex</h2>${howToHTML()}<div class="card" style="max-width:760px;line-height:1.6;margin-top:16px">${WORLD.lore.map(p=>`<p>${p}</p>`).join("")}</div>
+  return `${r2hd("Codex")}${howToHTML()}<div class="card" style="max-width:760px;line-height:1.6;margin-top:16px">${WORLD.lore.map(p=>`<p>${p}</p>`).join("")}</div>
   <h3 style="margin-top:22px">Element Wheel</h3><div class="elrow">${Object.values(EL).map(e=>`<div class="elchip" style="background:${e.color}">${e.icon} ${e.name} › beats ${EL[e.beats].name}</div>`).join("")}</div>
   <h3 style="margin-top:22px">Combo States</h3><div class="mvlist" style="font-size:13px">${Object.entries(WORLD.comboStates).map(([k,v])=>`<div><b>${v}</b> — fighters whose Chase reacts to this state follow up: ${Object.keys(S.owned).filter(id=>UNITS[id].chase&&UNITS[id].chase.on===k).map(id=>UNITS[id].name).join(", ")||"none in your roster yet"}</div>`).join("")}</div>`;
 }
