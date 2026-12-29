@@ -672,6 +672,7 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
   #hero .pv .pi.art{width:28px;height:28px;background:radial-gradient(circle,#2a120a,#0c0604);margin:-4px 0}
   #hero .pv .pi.art img{width:26px;height:26px;object-fit:contain}
 }
+.sts .bf{filter:hue-rotate(195deg) saturate(1.6) brightness(1.15)}
 </style>
 </head>
 <body>
@@ -724,7 +725,9 @@ const UNITS = {
       {name:"Flashfire Fist", kind:"basic", art:"art/icons/torch_flashfire_fist.webp", anim:"punch", power:1.05, range:"melee", area:"single", combo:"launch", desc:"Rushes in, punches, then an uppercut that launches the target."},
       {name:"Inferno Burst", kind:"skill", anim:"burst", art:"art/icons/torch_inferno_burst.webp", power:1.3, cd:2, range:"ranged", area:"single", status:{type:"burn",turns:2,chance:1}, desc:"A fireball that burns for 2 turns."},
       {name:"Ember Guard", kind:"skill", anim:"guard", art:"art/icons/torch_ember_guard.webp", shield:2.0, cd:3, area:"self", desc:"Wraps himself in a flame shield."},
-      {name:"Prominence Burn", kind:"ult", art:"art/icons/torch_prominence_burn.webp", anim:"ult", power:2.8, cost:5, range:"ranged", area:"row", combo:"knockdown", desc:"Ultimate. A triple flame beam that hits a whole row and knocks them down. Spends all Heat: +0.8% damage per Heat."},
+      {name:"Prominence Burn", kind:"ult", art:"art/icons/torch_prominence_burn.webp", anim:"ult", power:2.8, cost:5, range:"ranged", area:"row", combo:"knockdown",
+        odForm:{name:"Blue Sun Rupture", kind:"ult", art:"art/icons/torch_blue_sun_rupture.webp", anim:"bsr", power:2.4, cost:4, range:"ranged", area:"all", status:{type:"burn",turns:3,chance:1}, desc:"Ultimate · Overdrive only. Torch forces his reactor past its limit and hurls a blue sun into the enemy lines. Hits all enemies and sets every target on Blue Flame. Spends all Heat (+0.8% damage per Heat) and ends Overdrive."},
+        desc:"Ultimate. A triple flame beam that hits a whole row and knocks them down. Spends all Heat: +0.8% damage per Heat."},
     ],
     chase:{on:"stagger", name:"Rising Uppercut", power:0.8, applies:"launch"}, passive:"reactor" },
   kael:  { name:"Kael", title:"Ember Duelist", el:"fire", hp:1150, atk:132, def:55, spd:112,
@@ -881,6 +884,7 @@ const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:
 <div id="overlay" class="hidden"><div class="box" id="ovBox"></div></div>
 
 <script src="art/torch.js"></script>
+<script src="art/torch_od.js"></script>
 <script>
 /* ======================= SAVE / STATE ======================= */
 const SAVE_KEY = "squadbattler_save_v1";
@@ -1116,28 +1120,51 @@ let B=null, uidc=0;
 const PASSIVES={
   reactor:{ name:"Reactor Heat", icon:"fire", art:"art/icons/torch_reactor_heat.webp",
     desc:"Builds Heat in combat: Flashfire Fist +30, Inferno Burst +25, Ember Guard +15, a chase +15, hitting a burning foe +10, getting hit +10. "+
-         "At 100 Heat he enters OVERDRIVE for 2 turns: +35% damage, every hit sets the target burning, shields +50%. "+
-         "Prominence Burn spends all Heat for +0.8% damage per point, and ends Overdrive at full power.",
+         "At 100 Heat he enters OVERDRIVE for 2 turns: his cape ignites, +25% speed, +35% damage, every hit sets Blue Flame (double burn damage, 3 turns), shields +50%, "+
+         "and Prominence Burn becomes Blue Sun Rupture. Ultimates spend all Heat for +0.8% damage per point; Blue Sun Rupture ends Overdrive.",
     init(u){ u.pv={heat:0,od:0}; },
     dmg(u,t,m){ let k=u.pv.od?1.35:1; if(m&&m.kind==="ult") k*=1+(u.pv.od?100:u.pv.heat)*0.008; return k; },
     shield(u){ return u.pv.od?1.5:1; },
-    onHit(u,t,m){ if(t.st.burn) u.pv._b=1; if(u.pv.od&&t.alive&&!(m&&m.status&&m.status.type==="burn")){ t.st.burn=Math.max(t.st.burn||0,2); } },
+    onHit(u,t,m){ if(t.st.burn) u.pv._b=1; if(u.pv.od&&t.alive){ t.st.burn=Math.max(t.st.burn||0,3); t.st.blue=1; } },
     after(u,m){
-      if(m.kind==="ult"){ const spent=u.pv.od?100:u.pv.heat; if(spent) log(`${u.name} vents ${spent} Heat into ${m.name}!`,"c"); u.pv.heat=0; if(u.pv.od){ u.pv.od=0; float(u,"VENTED","note"); } u.pv._b=0; return; }
+      if(m.kind==="ult"){ const spent=u.pv.od?100:u.pv.heat; if(spent) log(`${u.name} vents ${spent} Heat into ${m.name}!`,"c"); u.pv.heat=0; if(u.pv.od){ u.pv.od=0; float(u,"VENTED","note"); odEnd(u,false); } u.pv._b=0; return; }
       const g={basic:30}[m.kind] ?? (m.shield?15:25); heatUp(u,g+(u.pv._b?10:0)); u.pv._b=0; },
     onChase(u){ heatUp(u,15); },
     struck(u){ heatUp(u,10); },
-    endTurn(u){ if(u.pv.fresh){ u.pv.fresh=false; return; } if(u.pv.od && --u.pv.od===0){ u.pv.heat=0; float(u,"COOLDOWN","note"); log(`${u.name}'s reactor cools down.`); } },
+    endTurn(u){ if(u.pv.fresh){ u.pv.fresh=false; return; } if(u.pv.od && --u.pv.od===0){ u.pv.heat=0; float(u,"COOLDOWN","note"); log(`${u.name}'s reactor cools down.`); odEnd(u,true); } },
     gauge(u){ return {v:u.pv.od?100:u.pv.heat,max:100,on:!!u.pv.od,label:u.pv.od?`OVERDRIVE · ${u.pv.od}`:"HEAT"}; }
   }
 };
 function heatUp(u,n){ if(!u.alive||u.pv.od) return; u.pv.heat=Math.min(100,u.pv.heat+n);
-  if(u.pv.heat>=100){ u.pv.od=2; u.pv.fresh=B.cur===u; float(u,"OVERDRIVE!","crit"); log(`🔥 ${u.name} hits 100 Heat — OVERDRIVE!`,"c"); } }
+  if(u.pv.heat>=100){ u.pv.od=2; u.pv.fresh=B.cur===u; float(u,"OVERDRIVE!","crit"); log(`🔥 ${u.name} hits 100 Heat — OVERDRIVE!`,"c"); odStart(u); } }
+/* ---- Overdrive form: rules swap at once, the look swaps with a flash (in) or a burnout (out) ---- */
+const BLUE=["90,170,255","215,238,255"];
+function odStart(u){
+  u.pv.spd0=u.spd; u.spd=Math.round(u.spd*1.25); u.d.moves=u.d.moves.map(m=>m.odForm||m);
+  if(!(u.d.rig&&SPRITES[u.d.rig+"_od"])) return;
+  u.pv.form=true; formSwap(u,true);
+  if(!u._anim || /hit/.test(u._anim.name)) playAnim(u,"odIn");
+}
+function odEnd(u,anim){
+  if(u.pv.spd0){ u.spd=u.pv.spd0; u.pv.spd0=0; } u.d.moves=UNITS[u.id].moves.slice();
+  if(!u.pv.form) return;
+  const back=()=>{ if(!u.pv.form) return; u.pv.form=false; formSwap(u,false); };
+  if(anim && u.alive && !u._anim) playAnim(u,"odOut").then(back); else setTimeout(back,520/(B?B.speed:1));
+}
+function formSwap(u,on){
+  const el=$(u.uid); if(!el||!B) return;
+  const [cx,cy]=anchorPt(u,"chest"), S=u.home.S;
+  if(on){ sparks(cx,cy,BLUE[0],46,{speed:340,grav:0,size:16,jit:30*S}); ring(cx,u.home.y,BLUE[0],170*S,true); FX.flash=.55; FX.flashCol=BLUE[1]; shakeField(12); }
+  else { sparks(cx,cy,"175,175,185",26,{angle:-Math.PI/2,spread:1.1,speed:120,grav:-90,size:22,jit:50*S}); }
+  if(!u._anim||!on){ u.poseName=null; applyXf(u,0,0,0,0); setPose(u,idlePose(u)); }
+  else u.poseName=null;
+  const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u);
+}
 const PV=u=>u&&u.d.passive?PASSIVES[u.d.passive]:null;
 function pvCall(u,hook,...a){ const p=PV(u); return p&&p[hook]?p[hook](u,...a):undefined; }
 
 function makeUnit(id,lvl,side,slot){
-  const d=UNITS[id], st=statsOf(d,lvl);
+  const d={...UNITS[id]}, st=statsOf(d,lvl);
   return {uid:"u"+(uidc++), id, d, name:d.name, el:d.el, lvl, side, slot, row:Math.floor(slot/3), col:slot%3,
     maxhp:st.hp, hp:st.hp, atk:st.atk, def:st.def, spd:st.spd, cds:{}, st:{}, shield:0, combo:null, alive:true, pv:{}};
 }
@@ -1173,7 +1200,7 @@ function startBattle(i){
   S.squad.forEach(s=>B.units.push(makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot)));
   ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
   B.units.forEach(x=>pvCall(x,"init"));
-  fxPreload(); bgImg(i); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); x.d.moves.forEach(m=>m.art&&cutArt(m.art)); if(PV(x)&&PV(x).art) cutArt(PV(x).art); }
+  fxPreload(); bgImg(i); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); const od=x.d.rig&&window.SPRITES&&SPRITES[x.d.rig+"_od"]; if(od){ Object.values(od.poses).forEach(q=>cutArt(q.src)); ["art/od/sun.webp","art/od/explode.webp",CUT_BG.torch_od.src].forEach(cutArt); } x.d.moves.forEach(m=>m.art&&cutArt(m.art)); if(PV(x)&&PV(x).art) cutArt(PV(x).art); }
   $("battle").classList.remove("hidden");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
@@ -1335,6 +1362,11 @@ const RIG_ACTS={
   guard:{ dur:1.0, poses:[[0,"base"],[.12,"guard"],[.86,"base"]], ch:{ sq:[[0,0],[.25,-.07],[.5,.02],[1,0]], dy:[[0,0],[.25,8],[.6,4],[1,0]] }, ev:[[.3,"support"]] },
   ult:{ dur:2.3, poses:[[0,"base"],[.03,"charge"],[.21,"jump"],[.29,"beam"],[.84,"settle"],[.95,"base"]], ch:{
       sq:[[0,0],[.18,-.12],[.22,.1],[.3,-.1],[.35,0]], dy:[[0,0],[.18,14],[.23,-150],[.28,-70],[.3,0]] }, ev:[[.04,"charge"],[.33,"fire"]] },
+  bsr:{ dur:2.7, hold:true, poses:[[0,"base"],[.03,"ignite"],[.24,"raise"],[.6,"hurl"],[.86,"burnout"]], ch:{
+      sq:[[0,0],[.04,-.1],[.2,-.12],[.25,.08],[.32,0],[.6,-.06],[.63,.06],[.7,0]], dy:[[0,0],[.2,12],[.26,-70],[.55,-85],[.62,0],[1,0]],
+      dx:[[0,0],[.58,6],[.62,-40],[.8,-20],[.88,0]], rot:[[0,0],[.6,.04],[.63,-.06],[.8,0]] }, ev:[[.05,"charge"],[.27,"sunform"],[.62,"fire"]] },
+  odIn:{ dur:1.05, poses:[[0,"ignite"],[.72,"base"]], ch:{ sq:[[0,0],[.08,-.11],[.22,.08],[.4,0]], dy:[[0,0],[.08,12],[.22,-34],[.42,0]] } },
+  odOut:{ dur:1.0, hold:true, poses:[[0,"burnout"]], ch:{ sq:[[0,0],[.1,-.09],[.25,.03],[.4,0]] } },
   chase:{ dur:1.0, trail:1, poses:[[0,"run"],[.3,"smearU"],[.33,"upper"],[.6,"recover"],[.85,"base"]], ch:{
       move:[[0,0],[.3,1],[.62,1],[.92,0]], dy:[[0,0],[.3,10],[.37,-105],[.47,-80],[.62,0]], sq:[[0,0],[.29,-.08],[.34,.09],[.45,0]] }, ev:[[.35,"impact"]] },
   hit:{ dur:.55, poses:[[0,"flinch"],[.7,"base"]], ch:GEN_ACTS.hit.ch },
@@ -1343,7 +1375,7 @@ const RIG_ACTS={
   win:{ dur:1.2, hold:true, poses:[[0,"base"],[.15,"victory"]], ch:GEN_ACTS.win.ch },
 };
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
-const spriteOf=u=>u.d.rig&&window.SPRITES&&SPRITES[u.d.rig];
+const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&SPRITES[u.d.rig+"_od"])||SPRITES[u.d.rig]);
 
 /* ---- geometry: field pixels ---- */
 function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeight}; }
@@ -1379,7 +1411,7 @@ const FLAMES={ torch:{
     recover:{src:"art/flames/torch_recover.webp",n:10,fps:14,pad:50},
 } };
 function setFlames(u,el,p,name,K){
-  const F=(FLAMES[u.id]||{})[name]; let f=el.querySelector(".fig .flm");
+  const F=(u.pv&&u.pv.form)?null:(FLAMES[u.id]||{})[name]; let f=el.querySelector(".fig .flm");
   if(!F){ if(f) f.remove(); return; }
   if(!f){ f=document.createElement("div"); f.className="flm"; el.querySelector(".fig").appendChild(f); }
   const P=F.pad*K, img=el.querySelector(".fig img.pose");
@@ -1419,7 +1451,7 @@ function ghost(u,img){
   const g=img.cloneNode(); g.className="ghost"; g.style.filter=`brightness(1.6) sepia(1) saturate(5) hue-rotate(${u.side==="p"?-20:220}deg)`;
   img.parentNode.insertBefore(g,img); g.animate([{opacity:.55},{opacity:0}],{duration:240/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
 }
-const idlePose=u=> !u.alive ? "kneelR" : (u.hp/u.maxhp<.35 ? "hurt" : "base");
+const idlePose=u=> !u.alive ? "kneelR" : (u.hp/u.maxhp<.35 && !(u.pv&&u.pv.form) ? "hurt" : "base");
 
 /* ---- one clock for every animation; freezes briefly on hits ---- */
 const ANIMS=new Set(); let fieldRAF=0, fieldLast=0;
@@ -1438,7 +1470,7 @@ function playAnim(u,name,ctx={}){
     const el=$(u.uid); if(el && !/hit|ko/.test(name)) el.style.zIndex=90; ensureLoop(); });
 }
 function stepAnim(a,dt){
-  const {u,A}=a, prev=a.t/A.dur; a.t+=dt; const k=Math.min(1,a.t/A.dur);
+  const {u,A}=a, prev=a.t/A.dur; a.t+=dt*(u.pv&&u.pv.form&&!/hit|ko|win|od|bsr/.test(a.name)?1.2:1); const k=Math.min(1,a.t/A.dur);
   for(const [eu,ev] of (A.ev||[])) if(prev<eu && k>=eu && !a.fired.has(eu)){ a.fired.add(eu); a.ctx.on && a.ctx.on(ev,a); }
   if(A.poses){ let n=A.poses[0][1]; for(const [pu,nm] of A.poses) if(k>=pu) n=nm; if(n==="base") n=idlePose(u); setPose(u,n); }
   const ch=A.ch||{}, v=n=>ch[n]?kf2(k,ch[n]):0, K=drawK(u);
@@ -1609,7 +1641,7 @@ function spotFor(u,t){
 }
 /* hits: {on(i,frac,final,heavy)}  — i = index into targets */
 async function animateMove(u,m,t,targets,rolls,cb){
-  const name=animOf(u,m), heavy=m.kind==="ult", basic=m.kind==="basic", col=(ELFX[u.el]||ELFX.fire), el=u.el, S=u.home.S, side=u.side==="p"?1:-1;
+  const name=animOf(u,m), heavy=m.kind==="ult", basic=m.kind==="basic", blue=name==="bsr"||!!(u.pv&&u.pv.form), col=blue?BLUE:(ELFX[u.el]||ELFX.fire), el=blue?"water":u.el, S=u.home.S, side=u.side==="p"?1:-1;
   const foes=targets.map((x,i)=>i).filter(i=>rolls[i]);
   const primary=targets.includes(t)&&t.side!==u.side?t:(foes.length?targets[foes[0]]:null);
   const A=(spriteOf(u)&&RIG_ACTS[name])||GEN_ACTS[name];
@@ -1634,9 +1666,11 @@ async function animateMove(u,m,t,targets,rolls,cb){
       if(ev==="impact") strike(multi?.67:1, !multi);
       else if(ev==="chase") strike(1,true);
       else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.5; sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
+      else if(ev==="sunform") sunForm(u,a);
       else if(ev==="fire"){
         const from=anchorPt(u,"fist");
         if(!foes.length) return;
+        if(name==="bsr"){ sunThrow(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); return; }
         if(heavy && u.d.rig){                                  // Torch: a flame beam to each target
           foes.forEach((i,k)=>{ a.pend++; const x=targets[i], c=anchorPt(x,"chest");
             const dx=c[0]-from[0], dy=c[1]-from[1], L=Math.hypot(dx,dy), ext=10*x.home.S;
@@ -1657,6 +1691,27 @@ async function animateMove(u,m,t,targets,rolls,cb){
       }
     }});
   FX.dimT=0; camReset();
+}
+/* Blue Sun Rupture: the sun forms over his hands, then flies into the enemy lines and bursts over all of them */
+function odImg(u,src,x,y,w){ const host=$(u.uid).parentNode, i=new Image(); i.src=src; i.className="fxi";
+  i.style.cssText=`position:absolute;left:${x-w/2}px;top:${y-w/2}px;width:${w}px;height:${w}px;z-index:150;pointer-events:none;`; host.appendChild(i); return i; }
+function sunForm(u,a){ const sp=spriteOf(u), p=sp&&sp.poses.raise, [x,y]=anchorPt(u,"fist"), w=((p&&p.sunW)||400)*drawK(u)*1.1, s=B.speed;
+  const i=odImg(u,"art/od/sun.webp",x,y,w); a.sun={i,x,y,w};
+  i.animate([{transform:"scale(.2) rotate(0deg)",opacity:0},{transform:"scale(1.1) rotate(50deg)",opacity:1,offset:.35},{transform:"scale(1) rotate(140deg)",opacity:1}],{duration:950/s,fill:"forwards",easing:"cubic-bezier(.2,.8,.3,1)"});
+  sparks(x,y,BLUE[0],30,{speed:220,grav:0,size:14,jit:w*.3}); FX.dimT=.6; }
+function sunThrow(u,a,foes,land){
+  const s=B.speed, S=u.home.S, pts=foes.map(x=>anchorPt(x,"chest")), cx=pts.reduce((t,p)=>t+p[0],0)/pts.length, cy=pts.reduce((t,p)=>t+p[1],0)/pts.length;
+  let sun=a.sun; if(!sun){ const [x,y]=anchorPt(u,"fist"); sun={i:odImg(u,"art/od/sun.webp",x,y,300*S),x,y,w:300*S}; }
+  sun.i.getAnimations().forEach(k=>k.cancel());
+  a.pend+=foes.length;
+  const dx=cx-sun.x, dy=cy-sun.y, fly=sun.i.animate([{transform:"translate(0,0) scale(1) rotate(140deg)"},{transform:`translate(${dx}px,${dy}px) scale(.75) rotate(420deg)`}],{duration:420/s,fill:"forwards",easing:"cubic-bezier(.5,0,.9,.6)"});
+  let tt=0; const tr=setInterval(()=>{ tt+=30; const k=Math.min(1,tt*s/420); sparks(sun.x+dx*k*k,sun.y+dy*k*k,BLUE[0],4,{speed:90,grav:0,size:12}); if(k>=1) clearInterval(tr); },30);
+  fly.finished.catch(()=>{}).then(()=>{ clearInterval(tr); sun.i.remove(); if(!B) return;
+    const W=fieldSize().W*.5, ex=odImg(u,"art/od/explode.webp",cx,cy,W); ex.style.filter="drop-shadow(0 0 18px rgba(90,170,255,.9))";
+    ex.animate([{transform:"scale(.15) rotate(0deg)",opacity:1},{transform:"scale(1.05) rotate(25deg)",opacity:1,offset:.45},{transform:"scale(1.25) rotate(40deg)",opacity:0}],{duration:900/s,fill:"forwards",easing:"cubic-bezier(.15,.8,.3,1)"}).finished.catch(()=>{}).then(()=>ex.remove());
+    FX.flash=.35; FX.flashCol=BLUE[1]; FX.stop=Math.max(FX.stop,.2); shakeField(26);
+    ring(cx,cy,BLUE[0],W*.5,true); sparks(cx,cy,BLUE[0],70,{speed:520,grav:120,size:18,jit:W*.15});
+    foes.forEach((x,k)=>setTimeout(()=>land(x,true),(60+k*55)/s)); });
 }
 function hitReact(att,x,heavy){
   const el=$(x.uid); if(el){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),140/(B?B.speed:1)); }
@@ -1709,9 +1764,10 @@ const CUT_ART={};
 async function cutArt(src){ if(CUT_ART[src]) return CUT_ART[src];
   const i=new Image(); i.src=src; try{ await Promise.race([i.decode(),wait(400)]); }catch(e){} return CUT_ART[src]=i; }
 /* per-fighter banner backgrounds: image, and where the eye sits in it (fractions) */
-const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.34], pos:[.30,.40]} };
+const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.34], pos:[.30,.40]},
+  torch_od:{src:"art/cutin/torch_od_close.webp", w:1800, h:880, eye:[.439,.42], pos:[.5,.42]} };
 async function cutIn(u,m){
-  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=CUT_BG[u.id];
+  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
   let art;
   if(sprite){ const img=(await cutArt((sprite.poses.charge||sprite.poses.base).src)).cloneNode(); img.alt=""; art=img; }
   else { art=document.createElement("div"); art.className="ph"; art.style.background=`radial-gradient(circle at 40% 30%,${e.color},#000 80%)`; art.textContent=u.name[0]; }
@@ -1755,7 +1811,7 @@ function updUnit(u){
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
   const icons={burn:"🔥",stun:"💫",weaken:"🔻"};
-  el.querySelector(".sts").innerHTML=Object.entries(u.st).map(([k,v])=>`<span title="${k} ${v}">${icons[k]}${v}</span>`).join("");
+  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${v}</span>`).join("");
   let cb=el.querySelector(".combo");
   if(u.combo){ if(!cb){cb=document.createElement("div");cb.className="combo";el.appendChild(cb);} cb.textContent=WORLD.comboStates[u.combo]; } else if(cb) cb.remove();
   if(!u.alive && !u._ko){ u._ko=true; koAnim(u); }
@@ -1832,7 +1888,7 @@ async function takeTurn(u){
   const myB=B;
   B.cur=u; updAll();
   // start-of-turn effects
-  if(u.st.burn){ const d=Math.round(u.maxhp*0.06); hurt(u,d); float(u,"-"+d+" 🔥","eff"); log(`${u.name} burns for ${d}.`, u.side); u.st.burn--; if(!u.st.burn) delete u.st.burn; updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
+  if(u.st.burn){ const bl=!!u.st.blue, d=Math.round(u.maxhp*0.06*(bl?2:1)); hurt(u,d); float(u,"-"+d+(bl?" 💙":" 🔥"),"eff"); log(`${u.name} ${bl?"is seared by Blue Flame":"burns"} for ${d}.`, u.side); u.st.burn--; if(!u.st.burn){ delete u.st.burn; delete u.st.blue; } updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
   if(u.st.stun){ delete u.st.stun; float(u,"STUNNED","note"); log(`${u.name} is stunned and loses the turn.`, u.side); await wait(700); endTurn(u); return; }
   let act;
   if(u.side==="p" && !B.auto) act = await playerChoose(u);
