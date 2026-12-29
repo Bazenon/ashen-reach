@@ -303,22 +303,39 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 #arena{z-index:0}
 .ci{position:absolute;inset:0;z-index:85;pointer-events:none;visibility:hidden;overflow:hidden}
 .ci.on{visibility:visible}
-.ci .dim{position:absolute;inset:0;background:#000;opacity:0;will-change:opacity}
+.ci .dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#000a,#000e);opacity:0;will-change:opacity}
 .ci .skew{position:absolute;left:-15%;right:-15%;top:28%;height:44%;transform:skewY(-7deg)}
 .ci.r .skew{transform:skewY(7deg)}
 .ci .band{position:absolute;inset:0;transform:translate3d(-110%,0,0);will-change:transform;overflow:hidden;
   background:linear-gradient(90deg,#000 0%,color-mix(in srgb,var(--ec) 55%,#000) 40%,var(--ec) 70%,#fff8 100%);box-shadow:0 0 0 3px #000,0 0 34px color-mix(in srgb,var(--ec) 60%,#0000)}
+.ci .band.pic{background:#000;box-shadow:0 0 0 2px #000,0 0 40px #ff5a1a66}
+.ci .band.pic::before,.ci .band.pic::after{content:"";position:absolute;left:0;right:0;height:2px;z-index:5;background:linear-gradient(90deg,#ffb34700,#ffd58a 30%,#fff3d0 50%,#ffd58a 70%,#ffb34700);box-shadow:0 0 10px #ff9a3a}
+.ci .band.pic::before{top:0}.ci .band.pic::after{bottom:0}
+.ci .bg{position:absolute;top:-16%;bottom:-16%;left:12%;right:-14%;transform:skewY(7deg)}
+.ci.r .bg{transform:skewY(-7deg)}
+.ci .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 40%;will-change:transform}
+.ci .shade{position:absolute;inset:0;background:
+  linear-gradient(90deg,#000 0%,#000c 12%,#0000 34%,#0000 62%,#000b 84%,#000e 100%),
+  linear-gradient(180deg,#0008,#0000 22%,#0000 78%,#0009)}
+.ci .glint{position:absolute;width:0;height:0;will-change:transform,opacity;opacity:0}
+.ci .glint i{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%}
+.ci .glint i:nth-child(1){width:46px;height:46px;background:radial-gradient(circle,#fff 0,#bff4ff 18%,#39c6ff55 45%,#39c6ff00 70%)}
+.ci .glint i:nth-child(2){width:260px;height:3px;border-radius:3px;background:linear-gradient(90deg,#9ee8ff00,#e9fbff,#9ee8ff00)}
+.ci .glint i:nth-child(3){width:3px;height:120px;border-radius:3px;background:linear-gradient(180deg,#9ee8ff00,#e9fbff,#9ee8ff00)}
+.ci .shine{position:absolute;top:-20%;bottom:-20%;left:0;width:22%;background:linear-gradient(100deg,#fff0 0,#fff0 30%,#fff5 50%,#fff0 70%,#fff0);mix-blend-mode:screen;transform:translate3d(-150%,0,0);will-change:transform}
 .ci .lines{position:absolute;top:0;bottom:0;left:0;width:200%;background:repeating-linear-gradient(90deg,#fff0 0 38px,#fff2 38px 40px);will-change:transform}
-.ci .art{position:absolute;left:14%;top:-30%;height:170%;transform:skewY(7deg)}
+.ci .art{position:absolute;left:14%;top:-44%;height:188%;transform:skewY(7deg);z-index:6}
 .ci.r .art{left:auto;right:14%;transform:skewY(-7deg) scaleX(-1)}
 .ci .art>*{height:100%;will-change:transform,opacity}
-.ci .art img{filter:drop-shadow(0 0 10px #000)}
+.ci .art img{filter:drop-shadow(0 0 14px #000) drop-shadow(0 0 22px #ff6a1a88)}
 .ci .art .ph{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:bold 90px Georgia,serif;color:#fff;text-shadow:0 4px 12px #000}
-.ci .txt{position:absolute;right:16%;top:50%;transform:translateY(-50%) skewY(7deg);text-align:right;font-family:Georgia,serif;text-shadow:0 3px 0 #000,0 0 18px #000}
+.ci .txt{position:absolute;right:16%;top:50%;transform:translateY(-50%) skewY(7deg);text-align:right;font-family:Georgia,serif;text-shadow:0 3px 0 #000,0 0 18px #000;z-index:4}
+.ci .band.pic .txt{top:auto;bottom:10%;transform:skewY(7deg)}
 .ci.r .txt{right:auto;left:16%;text-align:left;transform:translateY(-50%) skewY(-7deg)}
 .ci .txt>div{will-change:transform,opacity}
 .ci .who{font-size:clamp(14px,2.4vw,22px);color:#fff;letter-spacing:.2em;text-transform:uppercase}
 .ci .mv{font-size:clamp(28px,6vw,60px);color:#ffe9a8;font-weight:bold;letter-spacing:.04em}
+.ci .band.pic .mv{background:linear-gradient(180deg,#fff8dc,#ffd36b 55%,#ff9a2e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 14px #ff6a1a)}
 #gnd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #turnArrow{position:absolute;z-index:3;pointer-events:none;width:0;height:0;display:none}
 #turnArrow i{position:absolute;left:-9px;bottom:0;width:18px;height:21px;background:linear-gradient(#fff4c4,#ffc94d 45%,#c8871c);clip-path:polygon(0 0,100% 0,100% 38%,50% 100%,0 38%);filter:drop-shadow(0 0 6px #ffc94d) drop-shadow(0 2px 2px #0009);animation:bob .9s ease-in-out infinite}
@@ -861,7 +878,7 @@ function startBattle(i){
   B={mi:i, ms, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   S.squad.forEach(s=>B.units.push(makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot)));
   ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
-  fxPreload();
+  fxPreload(); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); }
   $("battle").classList.remove("hidden");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
@@ -1340,24 +1357,41 @@ function camReset(){ camSet(1,0,0,.45/(B?B.speed:1)); }
 const CUT_ART={};
 async function cutArt(src){ if(CUT_ART[src]) return CUT_ART[src];
   const i=new Image(); i.src=src; try{ await Promise.race([i.decode(),wait(400)]); }catch(e){} return CUT_ART[src]=i; }
+/* per-fighter banner backgrounds: image, and where the eye sits in it (fractions) */
+const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.34], pos:[.30,.40]} };
 async function cutIn(u,m){
-  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1;
+  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=CUT_BG[u.id];
   let art;
   if(sprite){ const img=(await cutArt((sprite.poses.charge||sprite.poses.base).src)).cloneNode(); img.alt=""; art=img; }
   else { art=document.createElement("div"); art.className="ph"; art.style.background=`radial-gradient(circle at 40% 30%,${e.color},#000 80%)`; art.textContent=u.name[0]; }
+  const bgImg=BG ? (await cutArt(BG.src)).cloneNode() : null;
   el.className="ci "+(L>0?"l":"r"); el.style.setProperty("--ec",e.color);
-  el.innerHTML=`<div class="dim"></div><div class="skew"><div class="band"><div class="lines"></div><div class="art"></div><div class="txt"><div class="who">${u.name}</div><div class="mv">${m.name}</div></div></div></div>`;
+  el.innerHTML=`<div class="dim"></div><div class="skew"><div class="band${BG?" pic":""}">${BG?`<div class="bg"><div class="glint"><i></i><i></i><i></i></div></div><div class="shade"></div><div class="shine"></div>`:`<div class="lines"></div>`}<div class="txt"><div class="who">${u.name}</div><div class="mv">${m.name}</div></div></div><div class="art"></div></div>`;
   el.querySelector(".art").appendChild(art);
-  const T=1150/sp, IN=300/sp, OUT=240/sp, hold=(T-OUT)/T, inK=IN/T;
   const q=s=>el.querySelector(s), out="cubic-bezier(.16,1,.3,1)";
-  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // let it lay out before moving
-  el.classList.add("on");
+  if(BG){ q(".bg").prepend(bgImg); }
+  el.classList.add("on"); el.style.opacity="0";
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // lay out before moving
+  { // keep the drawing big but never wider than ~36% of the screen, centred on the band
+    const bh=q(".skew").offsetHeight, W=el.offsetWidth, asp=art.naturalWidth?art.naturalWidth/art.naturalHeight:1, h=Math.min(bh*1.88,W*.36/asp), A=q(".art");
+    A.style.height=h+"px"; A.style.top=((bh-h)/2)+"px"; }
+  let eye=null;
+  if(BG){ const box=q(".bg"), bw=box.offsetWidth, bh=box.offsetHeight, k=Math.max(bw/BG.w,bh/BG.h), w=BG.w*k, h=BG.h*k;
+    eye=[(bw-w)*BG.pos[0]+BG.eye[0]*w, (bh-h)*BG.pos[1]+BG.eye[1]*h];
+    const g=q(".glint"); g.style.left=eye[0]+"px"; g.style.top=eye[1]+"px"; bgImg.style.transformOrigin=`${eye[0]}px ${eye[1]}px`; }
+  el.style.opacity="";
+  const T=(BG?1350:1150)/sp, IN=320/sp, OUT=240/sp, hold=(T-OUT)/T, inK=IN/T;
   const run=[
-    q(".dim").animate([{opacity:0},{opacity:.55,offset:inK*.6},{opacity:.55,offset:hold},{opacity:0}],{duration:T,fill:"forwards"}),
+    q(".dim").animate([{opacity:0},{opacity:BG?.7:.55,offset:inK*.6},{opacity:BG?.7:.55,offset:hold},{opacity:0}],{duration:T,fill:"forwards"}),
     q(".band").animate([{transform:`translate3d(${-110*L}%,0,0)`,easing:out},{transform:"translate3d(0,0,0)",offset:inK},{transform:`translate3d(${1.5*L}%,0,0)`,offset:hold,easing:"cubic-bezier(.6,0,.85,.25)"},{transform:`translate3d(${110*L}%,0,0)`}],{duration:T,fill:"forwards"}),
-    q(".lines").animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(${-25*L}%,0,0)`}],{duration:T,fill:"forwards"}),
-    art.animate([{transform:"translate3d(-50px,0,0)",opacity:0,easing:out},{transform:"translate3d(0,0,0)",opacity:1,offset:inK*1.2},{transform:"translate3d(26px,0,0)",opacity:1}],{duration:T,fill:"forwards"}),
+    // charge-up drawing: comes in from the far left on its own, a beat after the band, with a little overshoot
+    art.animate([{transform:"translate3d(-140%,0,0)",opacity:0},{transform:"translate3d(-140%,0,0)",opacity:0,offset:inK*.35,easing:"cubic-bezier(.2,1.25,.35,1)"},{transform:"translate3d(0,0,0)",opacity:1,offset:inK*1.45,easing:"linear"},{transform:"translate3d(22px,0,0)",opacity:1,offset:hold,easing:"cubic-bezier(.6,0,.85,.25)"},{transform:"translate3d(-160%,0,0)",opacity:0}],{duration:T,fill:"forwards"}),
     ...[...q(".txt").children].map((d,i)=>d.animate([{transform:`translate3d(${90*L}px,0,0)`,opacity:0,easing:out},{transform:`translate3d(${90*L}px,0,0)`,opacity:0,offset:inK*(.5+i*.25)},{transform:"translate3d(0,0,0)",opacity:1,offset:inK*(1.35+i*.25),easing:"linear"},{transform:`translate3d(${-18*L}px,0,0)`,opacity:1}],{duration:T,fill:"forwards"}))];
+  if(BG){
+    run.push(bgImg.animate([{transform:"scale(1.16)",easing:"cubic-bezier(.2,.7,.3,1)"},{transform:"scale(1.04)"}],{duration:T,fill:"forwards"}));
+    run.push(q(".shine").animate([{transform:"translate3d(-150%,0,0)"},{transform:"translate3d(-150%,0,0)",offset:inK*1.1,easing:"cubic-bezier(.45,0,.3,1)"},{transform:"translate3d(560%,0,0)",offset:Math.min(.92,inK*1.1+.42)},{transform:"translate3d(560%,0,0)"}],{duration:T,fill:"forwards"}));
+    run.push(q(".glint").animate([{opacity:0,transform:"scale(.2) rotate(0deg)"},{opacity:0,transform:"scale(.2) rotate(0deg)",offset:inK*1.05,easing:"cubic-bezier(.2,1.4,.4,1)"},{opacity:1,transform:"scale(1.15) rotate(8deg)",offset:inK*1.6},{opacity:.75,transform:"scale(.85) rotate(14deg)",offset:hold},{opacity:0,transform:"scale(.6) rotate(18deg)"}],{duration:T,fill:"forwards"}));
+  } else run.push(q(".lines").animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(${-25*L}%,0,0)`}],{duration:T,fill:"forwards"}));
   await run[1].finished.catch(()=>{});
   el.className="ci"; el.innerHTML="";
 }
