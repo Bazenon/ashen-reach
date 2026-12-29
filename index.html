@@ -68,6 +68,16 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .fcard.sel{border-color:var(--gold);box-shadow:0 0 0 2px #e0b45a55}
 .fcard.insquad::after{content:"IN SQUAD";position:absolute;top:10px;right:10px;font-size:10px;color:var(--gold);letter-spacing:.1em}
 .fhead{display:flex;gap:10px;align-items:center}
+.fcard.lead{border-color:#e0b45a;box-shadow:0 0 0 1px #e0b45a66,0 0 18px #e0b45a22}
+.fcard.lead.insquad::after{content:"👑 LEADER"}
+.fcard.minion .portrait{border-radius:50%}
+.leadbox{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#2a2112,#141822);border:1px solid #a87d2c;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:13px;max-width:760px}
+.leadbox .crown{font-size:26px}.leadbox .lt{color:var(--gold);font-weight:bold;letter-spacing:.06em}
+.fslot .crown{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:20px;filter:drop-shadow(0 2px 2px #000)}
+.fslot.lead .portrait{box-shadow:0 0 0 2px #e0b45a,0 0 14px #e0b45a88}
+.unit .lv .crown{font-size:1.05em;margin-right:1px;filter:drop-shadow(0 1px 1px #000)}
+#squadBar .sq.lead{border-color:#e0b45a}
+#squadBar .sq.lead::before{content:"👑";position:absolute;top:-9px;left:-5px;font-size:13px;filter:drop-shadow(0 1px 1px #000)}
 .portrait{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;font-family:Georgia,serif;font-size:24px;font-weight:bold;color:#fff;text-shadow:0 2px 3px #0009;border:2px solid #0007;background-size:cover;background-position:center;flex-shrink:0}
 .fname{font-weight:bold;font-size:15px}
 .ftitle{color:var(--dim);font-size:12px}
@@ -779,6 +789,17 @@ const UNITS = {
     ],
     chase:{on:"stagger", name:"Flare Kick", power:0.7, applies:"launch"} },
 
+  // ----- minions: cheaper units that fill out a squad (2 moves, no ultimate) -----
+  ember_drone:{ name:"Ember Drone", title:"Minion · Construct", el:"fire", minion:true, hp:700, atk:92, def:40, spd:100,
+    moves:[ {name:"Spark Shot", kind:"basic", power:0.9, range:"ranged", area:"single", desc:"A small fire bolt."},
+            {name:"Cinder Spray", kind:"skill", power:0.8, cd:3, range:"ranged", area:"row", status:{type:"burn",turns:2,chance:.6}, desc:"Sprays a row with embers. 60% chance to burn."} ] },
+  iron_sentry:{ name:"Iron Sentry", title:"Minion · Guard", el:"earth", minion:true, hp:1100, atk:70, def:85, spd:78,
+    moves:[ {name:"Shield Ram", kind:"basic", power:0.9, range:"melee", area:"single", combo:"stagger", desc:"A shield ram that staggers."},
+            {name:"Brace", kind:"skill", shield:1.6, cd:3, area:"ally", desc:"Shields an ally."} ] },
+  storm_squire:{ name:"Storm Squire", title:"Minion · Royal Guard", el:"storm", minion:true, hp:800, atk:100, def:50, spd:112,
+    moves:[ {name:"Spear Thrust", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick spear thrust."},
+            {name:"Static Lunge", kind:"skill", power:1.15, cd:2, range:"melee", area:"single", combo:"stagger", desc:"A charged lunge that staggers."} ] },
+
   // ----- enemies -----
   wolf:  { name:"Ash Wolf", title:"Feral", el:"wind", hp:700, atk:95, def:35, spd:115, enemy:true,
     moves:[ {name:"Bite", kind:"basic", power:1.0, range:"melee", area:"single", desc:""},
@@ -822,7 +843,8 @@ const MISSIONS = [
     enemies:[{u:"king",slot:4,lvl:6},{u:"brute",slot:0,lvl:6},{u:"hex",slot:8,lvl:6},{u:"drake",slot:6,lvl:6}], gold:500, xp:260 },
 ];
 
-const START = { owned:["torch","kael","mira","thorne"], squad:[{id:"torch",slot:3},{id:"thorne",slot:4},{id:"kael",slot:1},{id:"mira",slot:7}], gold:200 };
+const MINIONS=["ember_drone","iron_sentry","storm_squire"];
+const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS], squad:[{id:"torch",slot:3},{id:"thorne",slot:4},{id:"kael",slot:1},{id:"mira",slot:7}], gold:200 };
 </script>
 
 <div id="topbar">
@@ -969,15 +991,17 @@ function acctDialog(){
 let S = load();
 function fresh(){
   const owned={}; START.owned.forEach(id=>owned[id]={lvl:1,xp:0});
-  return {gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0};
+  return {gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned){ migrate(s); return s; } }catch(e){} return fresh(); }
-function migrate(s){   // older saves: give them Torch and deploy him if there's room
-  if(s.owned.torch) return;
-  s.owned.torch={lvl:1,xp:0};
-  const free=[3,0,6,4,1,7,5,2,8].find(n=>!s.squad.some(q=>q.slot===n));
-  if(s.squad.length<4 && free!=null) s.squad.push({id:"torch",slot:free});
+function migrate(s){   // older saves: give them Torch (deployed if there's room), the minions, and a Leader
+  if(!s.owned.torch){ s.owned.torch={lvl:1,xp:0};
+    const free=[3,0,6,4,1,7,5,2,8].find(n=>!s.squad.some(q=>q.slot===n));
+    if(s.squad.length<4 && free!=null) s.squad.push({id:"torch",slot:free}); }
+  MINIONS.forEach(id=>{ if(!s.owned[id]) s.owned[id]={lvl:1,xp:0}; });
+  fixLeader(s);
 }
+function fixLeader(s){ if(!s.squad.some(q=>q.id===s.leader)){ const h=s.squad.find(q=>!UNITS[q.id].minion)||s.squad[0]; s.leader=h?h.id:null; } }
 const NOSAVE=/[?&]nosave\b/.test(location.search);   // test mode: never writes progress anywhere
 function save(){ if(NOSAVE) return; try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} cloudQueue(); }
 const xpNeed = lvl => 80 + lvl*40;
@@ -1047,28 +1071,35 @@ function formationHTML(edit){
   for(let r=0;r<3;r++) for(let dc=0;dc<3;dc++){
     const col=2-dc, slot=r*3+col;
     const f=S.squad.find(s=>s.slot===slot);
-    if(f){ const d=UNITS[f.id]; h+=`<div class="fslot filled" data-slot="${slot}">${portraitHTML(d)}<div class="lbl">${d.name} · Lv${S.owned[f.id].lvl}</div></div>`; }
+    if(f){ const d=UNITS[f.id], ld=f.id===S.leader; h+=`<div class="fslot filled ${ld?"lead":""}" data-slot="${slot}">${portraitHTML(d)}${ld?`<b class="crown">👑</b>`:""}<div class="lbl">${d.name} · Lv${S.owned[f.id].lvl}</div></div>`; }
     else h+=`<div class="fslot" data-slot="${slot}">${edit?"empty":""}</div>`;
   }
   return h+`</div>`;
 }
 function squadHTML(){
   const owned=Object.keys(S.owned);
-  return `<h2>Formation</h2><p style="color:var(--dim)">Pick a fighter below, then click a slot to place them (max 4). Click a placed fighter with nothing selected to remove them. Front-line fighters take melee hits first.</p>
+  return `<h2>Formation</h2><p style="color:var(--dim)">Pick a hero or minion below, then click a slot to place them (team of 4). Click a placed fighter with nothing selected to remove them. Front-line fighters take melee hits first.</p>
+  ${leaderBox()}
   <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
     <div>${formationHTML(true)}<div class="colhdr"><span>BACK</span><span>MID</span><span>FRONT →</span></div>
     <p style="color:var(--dim);font-size:12px">${S.squad.length}/4 deployed</p></div>
     <div class="roster" style="flex:1">${owned.map(id=>fighterCard(id,false)).join("")}</div>
   </div>`;
 }
+function leaderBox(){ const id=S.leader; if(!id||!UNITS[id]) return `<div class="leadbox">👑 No Leader — place a hero and press <b>Make Leader</b>.</div>`;
+  const A=auraFor(id), d=UNITS[id];
+  return `<div class="leadbox"><b class="crown">👑</b><div><div class="lt">Leader · ${d.name}</div><div><b>${A.name}</b> — ${A.desc} Minions of the ${EL[d.el].name} element get +20% HP. If the Leader falls, the aura fades.</div></div></div>`; }
 function fighterCard(id, full){
   const d=UNITS[id], o=S.owned[id], st=statsOf(d,o.lvl);
   const insq=S.squad.some(s=>s.id===id);
   const cost=o.lvl*60;
-  return `<div class="fcard ${selFighter===id?"sel":""} ${insq?"insquad":""}" data-f="${id}">
+  const ld=S.leader===id, mn=!!d.minion, A=!mn&&auraFor(id);
+  return `<div class="fcard ${selFighter===id?"sel":""} ${insq?"insquad":""} ${ld?"lead":""} ${mn?"minion":""}" data-f="${id}">
     <div class="fhead">${portraitHTML(d)}<div><div class="fname">${d.name} <span style="color:var(--dim);font-size:12px">Lv ${o.lvl}</span></div><div class="ftitle">${d.title}</div>${elChip(d.el)}</div></div>
     <div class="stats"><div>HP<b>${st.hp}</b></div><div>ATK<b>${st.atk}</b></div><div>DEF<b>${st.def}</b></div><div>SPD<b>${st.spd}</b></div></div>
     <div class="xpbar"><i style="width:${Math.min(100,o.xp/xpNeed(o.lvl)*100)}%"></i></div>
+    ${A?`<div class="mvlist" style="margin-top:6px"><b style="color:var(--gold)">👑 Leader aura · ${A.name}</b> — ${A.desc}</div>`:`<div class="mvlist" style="margin-top:6px;color:var(--gold)">Minion · can't lead</div>`}
+    ${!full&&insq&&!mn&&!ld?`<button class="btn ghost" style="margin-top:8px;width:100%" data-lead="${id}">👑 Make Leader</button>`:""}
     ${full?`<div class="mvlist" style="margin-top:8px">${d.moves.map(m=>`<div><b>${m.name}</b> <span class="tag">${m.kind==="ult"?"ULT "+m.cost+" "+WORLD.energyName:m.kind}</span>— ${m.desc}</div>`).join("")}
       ${d.passive?`<div style="margin-top:4px"><b style="color:#ff9a4a">Passive · ${PASSIVES[d.passive].name}</b> — ${PASSIVES[d.passive].desc}</div>`:""}
       ${d.chase?`<div style="margin-top:4px"><b style="color:var(--gold)">Chase · ${d.chase.name}</b> — follows up on ${WORLD.comboStates[d.chase.on]}, leaves foe ${WORLD.comboStates[d.chase.applies]}.</div>`:""}</div>
@@ -1088,6 +1119,7 @@ function codexHTML(){
 function bindHub(){
   document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull(); startBattle(+b.dataset.start); });
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=e=>{e.stopPropagation(); const id=b.dataset.train,o=S.owned[id],c=o.lvl*60; if(S.gold>=c){S.gold-=c;o.lvl++;o.xp=0;save();renderHub();}});
+  document.querySelectorAll("[data-lead]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.leader=b.dataset.lead; save(); renderHub(); });
   if(tab==="squad"){
     document.querySelectorAll(".fcard[data-f]").forEach(c=>c.onclick=()=>{ selFighter = selFighter===c.dataset.f?null:c.dataset.f; renderHub(); });
     document.querySelectorAll(".fslot").forEach(s=>s.onclick=()=>{
@@ -1098,7 +1130,7 @@ function bindHub(){
         else { if(occ){ occ.id=selFighter; } else if(S.squad.length<4) S.squad.push({id:selFighter,slot}); else {alert("Max 4 fighters. Remove one first.");return;} }
         selFighter=null;
       } else if(occ){ if(S.squad.length<=1){alert("You need at least one fighter.");return;} S.squad=S.squad.filter(x=>x!==occ); }
-      save(); renderHub();
+      fixLeader(S); save(); renderHub();
     });
   }
 }
@@ -1160,6 +1192,20 @@ function formSwap(u,on){
   else u.poseName=null;
   const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u);
 }
+/* ======================= LEADER AURAS =======================
+   One squad member is the Leader. While they stand, their aura applies to the whole side.
+   Heroes with no entry here get the basic element banner.  Hooks: dmg(L,a) -> mult, after(L,a,m)   */
+const LEADS={
+  torch:{ name:"Stoke the Reactor", desc:"Fire allies deal +10% damage. Every attack a fire ally lands gives Torch +8 Heat.",
+    dmg(L,a){ return a.el==="fire"?1.1:1; },
+    after(L,a,m){ if(a!==L && a.el==="fire" && !isSupport(m) && L.d.passive==="reactor") heatUp(L,8); } },
+};
+const MINION_BONUS=0.2;   // minions of the Leader's element get +20% HP
+function auraFor(id){ const d=UNITS[id], e=EL[d.el];
+  return LEADS[id]||{ name:`Banner of ${e.name}`, desc:`${e.name} allies deal +10% damage.`, dmg(L,a){ return a.el===L.el?1.1:1; } }; }
+const leadOf=side=>B&&B.units.find(u=>u.side===side&&u.lead&&u.alive);
+function auraDmg(a){ const L=leadOf(a.side); const A=L&&auraFor(L.id); return A&&A.dmg?A.dmg(L,a)||1:1; }
+function auraAfter(a,m){ const L=leadOf(a.side); const A=L&&auraFor(L.id); if(A&&A.after) A.after(L,a,m); }
 const PV=u=>u&&u.d.passive?PASSIVES[u.d.passive]:null;
 function pvCall(u,hook,...a){ const p=PV(u); return p&&p[hook]?p[hook](u,...a):undefined; }
 
@@ -1197,7 +1243,10 @@ function areaTargets(u,m,t){
 function startBattle(i){
   const ms=MISSIONS[i];
   B={mi:i, ms, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
-  S.squad.forEach(s=>B.units.push(makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot)));
+  fixLeader(S); const LD=UNITS[S.leader];
+  S.squad.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===S.leader) u.lead=true;
+    if(u.d.minion && LD && u.el===LD.el){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
+    B.units.push(u); });
   ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
   B.units.forEach(x=>pvCall(x,"init"));
   fxPreload(); bgImg(i); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); const od=x.d.rig&&window.SPRITES&&SPRITES[x.d.rig+"_od"]; if(od){ Object.values(od.poses).forEach(q=>cutArt(q.src)); ["art/od/sun.webp","art/od/explode.webp",CUT_BG.torch_od.src].forEach(cutArt); } x.d.moves.forEach(m=>m.art&&cutArt(m.art)); if(PV(x)&&PV(x).art) cutArt(PV(x).art); }
@@ -1247,7 +1296,7 @@ function buildField(){
     u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
     el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${u.z}`;
     el.innerHTML=`<div class="ring"></div><div class="fig" style="--d:-${(Math.random()*3).toFixed(2)}s">${figureHTML(u)}</div>`+
-      `<div class="reticle"></div><div class="ntag"><div class="uname">${u.name} <span class="lv">${elSvg(u.el)}<em>${u.lvl}</em></span></div><div class="hp"><i></i><s></s></div>${PV(u)&&PV(u).gauge?`<div class="pvg"><i></i></div>`:""}<div class="hptext"></div></div><div class="sts"></div>`;
+      `<div class="reticle"></div><div class="ntag"><div class="uname">${u.name} <span class="lv">${u.lead?`<b class="crown">👑</b>`:""}${elSvg(u.el)}<em>${u.lvl}</em></span></div><div class="hp"><i></i><s></s></div>${PV(u)&&PV(u).gauge?`<div class="pvg"><i></i></div>`:""}<div class="hptext"></div></div><div class="sts"></div>`;
     el.onclick=()=>clickUnit(u);
     holdable(el,()=>{ showDetail(u); return true; });
     el.onmouseenter=()=>{ if(!B.picked) showDetail(u); };
@@ -1727,7 +1776,7 @@ function renderSquadBar(){
    ps.map(u=>{ const ult=u.d.moves.find(m=>m.kind==="ult"), ready=u.alive&&ult&&en>=(ult.cost||0)&&!(u.cds[ult.name]>0);
      const fire=ready && B.pending && B.pending.u===u, pct=u.hp/u.maxhp*100, e=EL[u.el];
      const bg=u.d.img?`background-image:url('${u.d.img}')`:`background:radial-gradient(circle at 30% 25%,${e.color},#111 120%)`;
-     return `<button class="sq ${u===B.cur?"now":""} ${!u.alive?"ko":""} ${ready?"ready":""} ${fire?"fire":""}" data-uid="${u.uid}" style="${bg}">${u.d.img?"":u.name[0]}<i class="hpb"><b class="${pct<30?"low":pct<60?"mid":""}" style="width:${pct}%"></b></i></button>`; }).join("")+`</div>`;
+     return `<button class="sq ${u.lead?"lead":""} ${u===B.cur?"now":""} ${!u.alive?"ko":""} ${ready?"ready":""} ${fire?"fire":""}" data-uid="${u.uid}" style="${bg}">${u.d.img?"":u.name[0]}<i class="hpb"><b class="${pct<30?"low":pct<60?"mid":""}" style="width:${pct}%"></b></i></button>`; }).join("")+`</div>`;
   el.querySelectorAll(".sq").forEach(b=>{ const u=B.units.find(x=>x.uid===b.dataset.uid);
     b.onclick=()=>{ if(b.classList.contains("fire")){ const ult=u.d.moves.find(m=>m.kind==="ult"); pickMove(u,ult); } else showDetail(u); };
     holdable(b,()=>{ showDetail(u); return true; }); });
@@ -1906,12 +1955,12 @@ function endTurn(u){
 }
 function hurt(t,d){
   if(t.shield>0){ const a=Math.min(t.shield,d); t.shield-=a; d-=a; }
-  t.hp=Math.max(0,t.hp-d); if(t.hp<=0){ t.alive=false; t.combo=null; t.st={}; t.shield=0; }
+  t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ t.alive=false; t.combo=null; t.st={}; t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
 }
 function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
   const rage=B&&B.round>6 ? 1+0.15*(B.round-6) : 1;   // sudden death: fights can't stall forever
-  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1);
+  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*auraDmg(a);
   const crit=Math.random()<0.1; if(crit) d*=1.5;
   return {d:Math.max(1,Math.round(d)),eff,crit};
 }
@@ -1981,7 +2030,7 @@ async function perform(u,m,t){
   if(m.heal||m.shield) onSupport();
   updAll();
   if(eff>1) log("It's super effective!","c"); else if(eff<1) log("It's not very effective…");
-  pvCall(u,"after",m); updAll();
+  pvCall(u,"after",m); auraAfter(u,m); updAll();
   await wait(320);
   await chain(u);
 }
@@ -2174,6 +2223,7 @@ function showDetail(u){
   $("detail").innerHTML=`<h3>${u.name} <span style="color:var(--dim);font-size:12px">Lv ${u.lvl} · ${d.title}</span></h3>${elChip(u.el)}
    <div>HP ${u.hp}/${u.maxhp} · ATK ${u.atk} · DEF ${u.def} · SPD ${u.spd}</div>
    ${PV(u)?`<div style="margin-top:4px"><b style="color:#ff9a4a">Passive · ${PV(u).name}:</b> ${PV(u).desc}${PV(u).gauge?` <b>(${pvCall(u,"gauge").label} ${pvCall(u,"gauge").v})</b>`:""}</div>`:""}
+   ${u.lead?`<div style="margin-top:4px"><b style="color:var(--gold)">👑 Leader · ${auraFor(u.id).name}:</b> ${auraFor(u.id).desc}</div>`:""}${u.cmd?`<div style="margin-top:4px;color:var(--gold)">Commanded: +20% HP from the Leader.</div>`:""}
    ${d.chase?`<div style="margin-top:4px"><b style="color:var(--gold)">Chase:</b> ${d.chase.name} — on ${WORLD.comboStates[d.chase.on]} → ${WORLD.comboStates[d.chase.applies]}</div>`:`<div style="margin-top:4px">No chase.</div>`}
    ${B&&B.pending&&B.pending.u===u?`<div class="hint">Your turn — pick a move (keys 1–4).</div>`:""}`;
 }
