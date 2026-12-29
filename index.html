@@ -1348,6 +1348,8 @@ html{background:#08090e}body{background:transparent!important}
 @media (max-height:520px) and (min-width:761px){ .fm-top .fm-hint{font-size:11px}.fm-count{font-size:26px} .fm-lead p{display:none} }
 @media (max-width:760px){ .fm-count{font-size:30px} }
 .fm-tile.swap{animation:fmPulse 1s ease-in-out infinite alternate}
+.unit .sts .sti{width:15px;height:15px;vertical-align:-3px}
+.unit.oath3 .fig img.pose{filter:drop-shadow(0 0 8px rgba(255,40,60,.9)) drop-shadow(0 0 2px rgba(255,120,120,.9))}
 </style>
 </head>
 <body>
@@ -1429,14 +1431,14 @@ const UNITS = {
       {name:"Mountain Falls", kind:"ult", power:2.6, cost:5, range:"melee", area:"column", status:{type:"stun",turns:1,chance:1}, desc:"Ultimate. Crushes a column and stuns them."},
     ],
     chase:{on:"launch", name:"Gravity Slam", power:0.9, applies:"knockdown"} },
-  vex:   { name:"Vex", title:"Stormblade", el:"storm", hp:950, atk:148, def:45, spd:128,
+  regalis:{ name:"Regalis", title:"Crimson Sovereign", el:"storm", hp:1150, atk:140, def:62, spd:112, rig:"regalis", img:"art/regalis/regalis_face.webp",
     moves:[
-      {name:"Arc Jab", kind:"basic", power:1.05, range:"melee", area:"single", desc:"Lightning-fast strike."},
-      {name:"Thunderclap", kind:"skill", power:1.4, cd:2, range:"ranged", area:"single", combo:"stagger", desc:"Shock bolt that staggers."},
-      {name:"Static Field", kind:"skill", power:0.9, cd:3, range:"ranged", area:"all", status:{type:"weaken",turns:2,chance:.5}, desc:"Hits all foes; 50% to weaken (-25% ATK)."},
-      {name:"Heaven Splitter", kind:"ult", power:3.4, cost:6, range:"ranged", area:"single", combo:"launch", desc:"Ultimate. Massive single strike that launches."},
+      {name:"Regal Cut", kind:"basic", art:"art/icons/regalis_regal_cut.webp", anim:"rcut", power:1.0, range:"melee", area:"single", status:{type:"bleed",turns:2,chance:1}, desc:"A sweeping greatsword cut. Inflicts Bleed for 2 turns: the target loses 5% max HP each time it acts."},
+      {name:"Crown's Claw", kind:"skill", art:"art/icons/regalis_crowns_claw.webp", anim:"claw", power:1.25, cd:2, range:"melee", area:"single", combo:"stagger", bleedX:2, desc:"Rips the target forward with his gauntlet. Staggers them so allies can follow up, and doubles any Bleed on them (up to x4)."},
+      {name:"Sovereign Parry", kind:"skill", art:"art/icons/regalis_sovereign_parry.webp", anim:"parry", cd:3, area:"self", parry:true, desc:"Raises his blade until his next turn. The next attack on him or the ally behind him is blocked and countered with a riposte that inflicts Bleed."},
+      {name:"Crimson Coronation", kind:"ult", art:"art/icons/regalis_crimson_coronation.webp", anim:"coronation", power:2.2, cost:5, range:"ranged", area:"all", execute:0.2, desc:"Ultimate. He leaps high and drives his sword into the ground: a crown of blades erupts under every enemy. Hits all enemies and executes any left below 20% HP."},
     ],
-    chase:{on:"launch", name:"Sky Rend", power:0.85, applies:"stagger"} },
+    chase:{on:"launch", name:"Sovereign Thrust", power:0.85, applies:"stagger"}, passive:"oath" },
   lio:   { name:"Lio", title:"Gale Archer", el:"wind", hp:1000, atk:126, def:50, spd:118,
     moves:[
       {name:"Gust Arrow", kind:"basic", power:1.0, range:"ranged", area:"single", desc:"A wind-guided arrow."},
@@ -1501,7 +1503,7 @@ const MISSIONS = [
   { chapter:"Chapter II", name:"Cult of the Static Moon", desc:"Hexcallers chant in the drowned chapel.",
     enemies:[{u:"hex",slot:1,lvl:3},{u:"hex",slot:7,lvl:3},{u:"brute",slot:3,lvl:3},{u:"wolf",slot:0,lvl:3}], gold:200, xp:110, recruit:"isra" },
   { chapter:"Chapter II", name:"Brine Coast", desc:"A drake has made its nest in the harbor.",
-    enemies:[{u:"drake",slot:4,lvl:4},{u:"wolf",slot:0,lvl:4},{u:"wolf",slot:6,lvl:4}], gold:240, xp:140, recruit:"vex" },
+    enemies:[{u:"drake",slot:4,lvl:4},{u:"wolf",slot:0,lvl:4},{u:"wolf",slot:6,lvl:4}], gold:240, xp:140, recruit:"regalis" },
   { chapter:"Chapter III", name:"The Smoldering Forge", desc:"Something ancient walks the forge halls.",
     enemies:[{u:"golem",slot:3,lvl:5},{u:"hex",slot:2,lvl:5},{u:"hex",slot:8,lvl:5},{u:"brute",slot:0,lvl:5}], gold:300, xp:180 },
   { chapter:"Chapter III", name:"The Hollow Throne", desc:"Face the Hollow King in the ruins of the capital.",
@@ -1573,6 +1575,7 @@ const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS
 
 <script src="art/torch.js"></script>
 <script src="art/torch_od.js"></script>
+<script src="art/regalis.js"></script>
 <script>
 /* ======================= SAVE / STATE ======================= */
 const SAVE_KEY = "squadbattler_save_v1";
@@ -1661,6 +1664,8 @@ function fresh(){
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned){ migrate(s); return s; } }catch(e){} return fresh(); }
 function migrate(s){   // older saves: give them Torch (deployed if there's room), the minions, and a Leader
+  if(s.owned.vex){ s.owned.regalis=s.owned.regalis||s.owned.vex; delete s.owned.vex; }   // Vex was replaced by Regalis
+  s.squad.forEach(q=>{ if(q.id==="vex") q.id="regalis"; }); if(s.leader==="vex") s.leader="regalis";
   if(!s.owned.torch){ s.owned.torch={lvl:1,xp:0};
     const free=[3,0,6,4,1,7,5,2,8].find(n=>!s.squad.some(q=>q.slot===n));
     if(s.squad.length<4 && free!=null) s.squad.push({id:"torch",slot:free}); }
@@ -1926,8 +1931,31 @@ const PASSIVES={
     struck(u){ heatUp(u,10); },
     endTurn(u){ if(u.pv.fresh){ u.pv.fresh=false; return; } if(u.pv.od && --u.pv.od===0){ u.pv.heat=0; float(u,"COOLDOWN","note"); log(`${u.name}'s reactor cools down.`); odEnd(u,true); } },
     gauge(u){ return {v:u.pv.od?100:u.pv.heat,max:100,on:!!u.pv.od,label:u.pv.od?`OVERDRIVE · ${u.pv.od}`:"HEAT"}; }
+  },
+  oath:{ name:"Blood Oath", icon:"storm", art:"art/icons/regalis_blood_oath.webp",
+    desc:"Each time an enemy he made Bleed is defeated, Regalis swears an Oath (max 3). Each Oath gives +10% damage and 5% lifesteal. At 3 Oaths his visor blazes.",
+    init(u){ u.pv={oath:0}; },
+    dmg(u){ return 1+0.1*u.pv.oath; },
+    dealt(u,t,d){ if(!u.pv.oath||!u.alive) return; const h=Math.round(d*0.05*u.pv.oath); if(h>0){ u.hp=Math.min(u.maxhp,u.hp+h); float(u,"+"+h,"heal"); updUnit(u); } },
+    kill(u,t){ if(u.pv.oath>=3) return; u.pv.oath++; float(u,`OATH ${u.pv.oath}`,"crit"); log(`🩸 ${t.name} falls bleeding. ${u.name} swears Oath ${u.pv.oath}.`,"c");
+      const el=$(u.uid); if(el) el.classList.toggle("oath3",u.pv.oath>=3); updUnit(u); },
+    gauge(u){ return {v:u.pv.oath,max:3,on:u.pv.oath>=3,label:u.pv.oath>=3?"SWORN":"OATH"}; }
   }
 };
+/* Bleed: loses 5% max HP (x its multiplier) at the start of each turn. bleedBy = who made it bleed (for Blood Oath) */
+function applyBleed(x,by,turns){ if(!x.alive) return; x.st.bleed=Math.max(x.st.bleed||0,turns); x.st.bleedK=x.st.bleedK||1; x.st.bleedBy=by.uid; float(x,"BLEED","note"); }
+function oathKill(uid,t){ const R=B&&B.units.find(x=>x.uid===uid); if(R&&R.alive) pvCall(R,"kill",t); }
+/* Sovereign Parry: Regalis guards himself and the ally right behind him (same row, one step back) */
+function parryFor(x){ return B.units.find(R=>R.alive&&R.side===x.side&&R.st.parry&&!R.st.stun&&(R===x||(R.row===x.row&&x.col===R.col+1))); }
+async function counter(R,a){
+  delete R.st.parry; updUnit(R); if(!R.alive||!a.alive||B.over) return;
+  log(`↳ ${R.name} parries and ripostes!`,"c"); const prev=B.cur; B.cur=R; updAll();
+  const mv={name:"Riposte",kind:"basic",area:"single",power:0.9,range:"melee",anim:"counter"};
+  const r=calc(R,a,mv.power,mv); let landed=false;
+  const land=()=>{ if(landed) return; landed=true; hurt(a,r.d); hitReact(R,a,false); pvCall(R,"dealt",a,r.d);
+    float(a,(r.crit?"CRIT ":"")+r.d,r.crit?"crit":r.eff>1?"eff":""); if(a.alive) applyBleed(a,R,2); else log(`${a.name} is defeated!`,"c"); updUnit(a); };
+  await animateMove(R,mv,a,[a],[r],{on:()=>land(),support:()=>{}}); land(); updAll(); await wait(220); B.cur=prev; updAll();
+}
 function heatUp(u,n){ if(!u.alive||u.pv.od) return; u.pv.heat=Math.min(100,u.pv.heat+n);
   if(u.pv.heat>=100){ u.pv.od=2; u.pv.fresh=B.cur===u; float(u,"OVERDRIVE!","crit"); log(`🔥 ${u.name} hits 100 Heat — OVERDRIVE!`,"c"); odStart(u); } }
 /* ---- Overdrive form: rules swap at once, the look swaps with a flash (in) or a burnout (out) ---- */
@@ -1961,6 +1989,10 @@ const LEADS={
     dmg(L,a){ return a.el==="fire"?1.1:1; },
     after(L,a,m){ if(a!==L && a.el==="fire" && !isSupport(m) && L.d.passive==="reactor") heatUp(L,8); } },
 };
+LEADS.regalis={ name:"Crimson Decree", desc:"Storm allies deal +10% damage. Every hit an ally lands makes the target Bleed for 1 turn, so every bleeding kill feeds his Blood Oath.",
+  dmg(L,a){ return a.el==="storm"?1.1:1; },
+  hit(L,a,x){ if(a!==L && x.alive && !x.st.bleed){ x.st.bleed=1; x.st.bleedK=1; x.st.bleedBy=L.uid; } } };
+function auraHit(a,x){ const L=leadOf(a.side); const A=L&&auraFor(L.id); if(A&&A.hit) A.hit(L,a,x); }
 const MINION_BONUS=0.2;   // minions of the Leader's element get +20% HP
 function auraFor(id){ const d=UNITS[id], e=EL[d.el];
   return LEADS[id]||{ name:`Banner of ${e.name}`, desc:`${e.name} allies deal +10% damage.`, dmg(L,a){ return a.el===L.el?1.1:1; } }; }
@@ -2183,7 +2215,22 @@ const RIG_ACTS={
   heavyhit:{ dur:1.0, poses:[[0,"kneelR"],[.8,"base"]], ch:GEN_ACTS.heavyhit.ch },
   ko:{ dur:.8, hold:true, poses:[[0,"kneelR"]], ch:{dx:[[0,0],[.2,70],[1,80]], sq:[[0,0],[.2,-.1],[.35,.03],[.5,0]]} },
   win:{ dur:1.2, hold:true, poses:[[0,"base"],[.15,"victory"]], ch:GEN_ACTS.win.ch },
+  // ---- Regalis ----
+  rcut:{ dur:1.3, trail:1, poses:[[0,"base"],[.04,"windup"],[.34,"strike"],[.7,"windup"],[.88,"base"]], ch:{
+      move:[[0,0],[.04,0],[.3,1],[.72,1],[.9,0],[1,0]], dy:[[0,0],[.06,6],[.14,-18],[.3,0]], dx:[[0,0],[.3,10],[.36,-22],[.5,0]],
+      sq:[[0,0],[.3,-.06],[.35,.06],[.45,0]], rot:[[0,0],[.3,-.04],[.36,.05],[.5,0]] }, ev:[[.37,"impact"]] },
+  claw:{ dur:1.3, trail:1, poses:[[0,"base"],[.04,"windup"],[.34,"claw"],[.7,"windup"],[.88,"base"]], ch:{
+      move:[[0,0],[.04,0],[.3,1],[.72,1],[.9,0],[1,0]], dy:[[0,0],[.06,6],[.14,-18],[.3,0]], dx:[[0,0],[.3,8],[.36,-28],[.48,14],[.6,0]],
+      sq:[[0,0],[.3,-.07],[.35,.07],[.45,0]], rot:[[0,0],[.3,-.03],[.36,.06],[.5,0]] }, ev:[[.37,"impact"]] },
+  parry:{ dur:1.0, poses:[[0,"base"],[.1,"guard"],[.86,"base"]], ch:{ sq:[[0,0],[.12,-.08],[.3,.03],[.5,0]], dx:[[0,0],[.12,12],[.4,0]] }, ev:[[.25,"support"]] },
+  counter:{ dur:1.0, trail:1, poses:[[0,"guard"],[.1,"windup"],[.3,"counter"],[.66,"windup"],[.86,"base"]], ch:{
+      move:[[0,0],[.08,0],[.28,1],[.66,1],[.86,0]], dx:[[0,0],[.28,10],[.32,-26],[.45,0]], sq:[[0,0],[.28,-.06],[.32,.06],[.4,0]] }, ev:[[.31,"impact"]] },
+  coronation:{ dur:2.8, poses:[[0,"base"],[.03,"charge"],[.24,"jump"],[.44,"plunge"],[.8,"rise"],[.95,"base"]], ch:{
+      sq:[[0,0],[.2,-.12],[.25,.1],[.32,0],[.43,0],[.45,-.14],[.52,.04],[.6,0]], dy:[[0,0],[.2,14],[.29,-950],[.38,-1050],[.44,0]],
+      dx:[[0,0],[.24,0],[.3,-60],[.44,-90],[.8,-90],[.95,0]] }, ev:[[.04,"charge"],[.45,"crown"]] },
 };
+const MELEE_ACTS=new Set(["melee","punch","chase","rcut","claw","counter"]);
+const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
 const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&SPRITES[u.d.rig+"_od"])||SPRITES[u.d.rig]);
 
@@ -2291,7 +2338,7 @@ function stepAnim(a,dt){
   if(A.trail && spriteOf(u) && CINE.on && k<.9){
     const lx=a.tx??u.off.x, ly=a.ty??u.off.y, d=Math.hypot(u.off.x-lx,u.off.y-ly), pz=a.tp!==u.poseName;
     a.tt=(a.tt||0)+dt;
-    const hot=/smear|strike|upper/.test(u.poseName||"");
+    const hot=/smear|strike|upper|claw|counter/.test(u.poseName||"");
     if(hot && (pz || (d>6*K && a.tt>.018))){ trail(u,pz?.7:.55,320); a.tx=u.off.x; a.ty=u.off.y; a.tt=0; }      // the swing itself: dense, bright, lingers
     else if(d>16*K && a.tt>.022){ trail(u,.42); a.tx=u.off.x; a.ty=u.off.y; a.tt=0; }
     a.tp=u.poseName; if(a.tx==null){ a.tx=u.off.x; a.ty=u.off.y; } }
@@ -2451,7 +2498,7 @@ function spotFor(u,t){
 }
 /* hits: {on(i,frac,final,heavy)}  — i = index into targets */
 async function animateMove(u,m,t,targets,rolls,cb){
-  const name=animOf(u,m), heavy=m.kind==="ult", basic=m.kind==="basic", blue=name==="bsr"||!!(u.pv&&u.pv.form), col=blue?BLUE:(ELFX[u.el]||ELFX.fire), el=blue?"water":u.el, S=u.home.S, side=u.side==="p"?1:-1;
+  const name=animOf(u,m), heavy=m.kind==="ult", basic=m.kind==="basic", blue=name==="bsr"||!!(u.pv&&u.pv.form), crim=u.d.rig==="regalis", col=blue?BLUE:crim?CRIMSON:(ELFX[u.el]||ELFX.fire), el=blue?"water":crim?"fire":u.el, S=u.home.S, side=u.side==="p"?1:-1;
   const foes=targets.map((x,i)=>i).filter(i=>rolls[i]);
   const primary=targets.includes(t)&&t.side!==u.side?t:(foes.length?targets[foes[0]]:null);
   const A=(spriteOf(u)&&RIG_ACTS[name])||GEN_ACTS[name];
@@ -2471,12 +2518,13 @@ async function animateMove(u,m,t,targets,rolls,cb){
   const land=(i,a,big)=>{ const x=targets[i]; pop(x,big,false); cb.on(i,1,true,heavy);
     FX.stop=Math.max(FX.stop,heavy?.14:.07); shakeField(heavy?18:8); if(heavy){ FX.flash=.5; FX.flashCol=col[1]; }
     if(a && --a.pend<=0 && a.t>=a.A.dur) endAnim(a); };
-  await playAnim(u,name,{ spot: name==="melee"||name==="punch"||name==="chase" ? spotFor(u,primary) : null,
+  await playAnim(u,name,{ spot: MELEE_ACTS.has(name) ? spotFor(u,primary) : null,
     on:(ev,a)=>{
       if(ev==="impact") strike(multi?.67:1, !multi);
       else if(ev==="chase") strike(1,true);
       else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.5; sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
+      else if(ev==="crown"){ if(foes.length) crownErupt(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
       else if(ev==="fire"){
         const from=anchorPt(u,"fist");
         if(!foes.length) return;
@@ -2522,6 +2570,18 @@ function sunThrow(u,a,foes,land){
     FX.flash=.35; FX.flashCol=BLUE[1]; FX.stop=Math.max(FX.stop,.2); shakeField(26);
     ring(cx,cy,BLUE[0],W*.5,true); sparks(cx,cy,BLUE[0],70,{speed:520,grav:120,size:18,jit:W*.15});
     foes.forEach((x,k)=>setTimeout(()=>land(x,true),(60+k*55)/s)); });
+}
+/* Crimson Coronation: a crown of blades erupts under every enemy */
+function crownErupt(u,a,foes,land){
+  const s=B.speed, host=$(u.uid).parentNode; a.pend+=foes.length;
+  FX.flash=.45; FX.flashCol=CRIMSON[1]; FX.stop=Math.max(FX.stop,.12); shakeField(24); FX.dimT=.55;
+  foes.forEach((x,k)=>setTimeout(()=>{ if(!B) return; const [fx,fy]=feet(x), S=x.home.S, w=440*S, h=w*687/900, xe=$(x.uid);
+    const i=new Image(); i.src="art/regalis/crown.webp"; i.className="fxi";
+    i.style.cssText=`position:absolute;left:${fx-w/2}px;top:${fy-h*.86}px;width:${w}px;height:${h}px;z-index:${Math.max(1,(parseInt(xe&&xe.style.zIndex)||20)-1)};pointer-events:none;transform-origin:50% 86%;filter:drop-shadow(0 0 14px rgba(255,60,70,.85))`;
+    host.appendChild(i);
+    i.animate([{transform:"scale(.6,.05)",opacity:0},{transform:"scale(1.05,1.15)",opacity:1,offset:.22},{transform:"scale(1,1)",opacity:1,offset:.7},{transform:"scale(1.04,.9)",opacity:0}],{duration:1050/s,fill:"forwards",easing:"cubic-bezier(.2,.9,.3,1)"}).finished.catch(()=>{}).then(()=>i.remove());
+    sparks(fx,fy-60*S,CRIMSON[0],22,{angle:-Math.PI/2,spread:.9,speed:420,grav:380,size:12,jit:60*S}); ring(fx,fy,CRIMSON[0],170*S,true);
+    setTimeout(()=>{ if(B) land(x,true); },320/s); },(80+k*90)/s));
 }
 function hitReact(att,x,heavy){
   const el=$(x.uid); if(el){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),140/(B?B.speed:1)); }
@@ -2575,6 +2635,7 @@ async function cutArt(src){ if(CUT_ART[src]) return CUT_ART[src];
   const i=new Image(); i.src=src; try{ await Promise.race([i.decode(),wait(400)]); }catch(e){} return CUT_ART[src]=i; }
 /* per-fighter banner backgrounds: image, and where the eye sits in it (fractions) */
 const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.34], pos:[.30,.40]},
+  regalis:{src:"art/cutin/regalis_close.webp", w:1800, h:1012, eye:[.525,.58], pos:[.5,.55]},
   torch_od:{src:"art/cutin/torch_od_close.webp", w:1800, h:880, eye:[.439,.42], pos:[.5,.66]} };
 async function cutIn(u,m){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
@@ -2620,8 +2681,8 @@ function updUnit(u){
   el.querySelector(".hp s").style.width=Math.min(100,u.shield/u.maxhp*100)+"%";
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
-  const icons={burn:"🔥",stun:"💫",weaken:"🔻"};
-  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${v}</span>`).join("");
+  const icons={burn:"🔥",stun:"💫",weaken:"🔻",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',parry:"⚔️"};
+  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
   let cb=el.querySelector(".combo");
   if(u.combo){ if(!cb){cb=document.createElement("div");cb.className="combo";el.appendChild(cb);} cb.textContent=WORLD.comboStates[u.combo]; } else if(cb) cb.remove();
   if(!u.alive && !u._ko){ u._ko=true; koAnim(u); }
@@ -2698,6 +2759,10 @@ async function takeTurn(u){
   const myB=B;
   B.cur=u; updAll();
   // start-of-turn effects
+  if(u.st.parry){ delete u.st.parry; updUnit(u); }
+  if(u.st.bleed){ const d=Math.round(u.maxhp*0.05*(u.st.bleedK||1)); hurt(u,d); float(u,"-"+d+" 🩸","eff"); log(`${u.name} bleeds for ${d}.`, u.side);
+    if(u.alive){ u.st.bleed--; if(!u.st.bleed){ delete u.st.bleed; delete u.st.bleedK; delete u.st.bleedBy; } }
+    updUnit(u); await wait(420); if(!u.alive){ log(`${u.name} bleeds out!`,"c"); return; } }
   if(u.st.burn){ const bl=!!u.st.blue, d=Math.round(u.maxhp*0.06*(bl?2:1)); hurt(u,d); float(u,"-"+d+(bl?" 💙":" 🔥"),"eff"); log(`${u.name} ${bl?"is seared by Blue Flame":"burns"} for ${d}.`, u.side); u.st.burn--; if(!u.st.burn){ delete u.st.burn; delete u.st.blue; } updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
   if(u.st.stun){ delete u.st.stun; float(u,"STUNNED","note"); log(`${u.name} is stunned and loses the turn.`, u.side); await wait(700); endTurn(u); return; }
   let act;
@@ -2716,7 +2781,7 @@ function endTurn(u){
 }
 function hurt(t,d){
   if(t.shield>0){ const a=Math.min(t.shield,d); t.shield-=a; d-=a; }
-  t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ t.alive=false; t.combo=null; t.st={}; t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
+  t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ const by=t.st.bleed&&t.st.bleedBy; if(by) setTimeout(()=>oathKill(by,t),0); t.alive=false; t.combo=null; t.st={}; t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
 }
 function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
@@ -2765,30 +2830,37 @@ async function perform(u,m,t){
   updAll();
   const targets=areaTargets(u,m,t).filter(x=>x&&x.alive);
   const rolls=targets.map(x=> x.side!==u.side && m.power ? calc(u,x,m.power,m) : null);
+  let parrier=null; const parriedT=[];
+  targets.forEach((x,i)=>{ if(!rolls[i]) return; const P=parryFor(x); if(P){ rolls[i]=null; parrier=parrier||P; parriedT.push(x); } });
   let eff=1; const dealt=new Map();
   const onHit=(i,frac,final,heavy)=>{
     const x=targets[i], r=rolls[i]; if(!r||!x.alive) return;
     const done=dealt.get(x)||0, part=final ? r.d-done : Math.round(r.d*frac); if(part<=0) return;
-    dealt.set(x,done+part); hurt(x,part); hitReact(u,x,heavy);
+    dealt.set(x,done+part); hurt(x,part); hitReact(u,x,heavy); pvCall(u,"dealt",x,part);
     if(!done){ pvCall(u,"onHit",x,m); if(x.alive) pvCall(x,"struck",u); }
     if(r.eff>1) eff=1.5; else if(r.eff<1 && eff===1) eff=0.75;
     float(x,(r.crit&&!done?"CRIT ":"")+part, r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":"");
     if(!x.alive) log(`${x.name} is defeated!`,"c");
+    else if(final && m.execute && x.hp/x.maxhp<m.execute){ hurt(x,x.hp+x.shield); float(x,"EXECUTED","crit"); log(`${x.name} is executed!`,"c"); }
     else if(final){
       if(m.combo) x.combo=m.combo;
-      if(m.status && Math.random()<m.status.chance){ x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); float(x,m.status.type.toUpperCase(),"note"); }
+      if(m.status && Math.random()<m.status.chance){ if(m.status.type==="bleed") applyBleed(x,u,m.status.turns); else { x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); float(x,m.status.type.toUpperCase(),"note"); } }
+      if(m.bleedX && x.st.bleed){ x.st.bleedK=Math.min(4,(x.st.bleedK||1)*m.bleedX); x.st.bleed=Math.max(x.st.bleed,2); float(x,"BLEED x"+x.st.bleedK,"crit"); }
+      auraHit(u,x);
     }
     updUnit(x);
   };
   let supported=false;
   const onSupport=()=>{ if(supported) return; supported=true;
     if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ const h=Math.round(u.atk*m.heal*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
+    if(m.parry){ u.st.parry=1; float(u,"PARRY STANCE","shield"); log(`${u.name} raises his blade.`,u.side); }
     if(m.shield){ for(const a of targets){ const s=Math.round(u.atk*m.shield*(pvCall(u,"shield",m)||1)); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
     updAll(); };
   if(cine){ await cinematic(u,m,t,targets,rolls); if(B.over) return; targets.forEach((x,i)=>onHit(i,1,true,true)); await wait(450); }
   else { await animateMove(u,m,t,targets,rolls,{on:onHit,support:onSupport}); if(B.over) return; }
   targets.forEach((x,i)=>{ if(rolls[i] && x.alive && (dealt.get(x)||0)<rolls[i].d) onHit(i,1,true,ult); });
-  if(m.heal||m.shield) onSupport();
+  if(m.heal||m.shield||m.parry) onSupport();
+  if(parrier){ parriedT.forEach(x=>float(x,"PARRIED","note")); await counter(parrier,u); if(B.over) return; }
   updAll();
   if(eff>1) log("It's super effective!","c"); else if(eff<1) log("It's not very effective…");
   pvCall(u,"after",m); auraAfter(u,m); updAll();
@@ -2814,7 +2886,7 @@ async function chain(attacker){
     B.cur=al; updAll();
     log(`↳ ${al.name} chases with ${ch.name}!`,"c");
     const r=calc(al,tg,ch.power); let landed=false;
-    const land=()=>{ if(landed) return; landed=true; hurt(tg,r.d); hitReact(al,tg,false); pvCall(al,"onChase"); if(tg.alive) pvCall(tg,"struck",al);
+    const land=()=>{ if(landed) return; landed=true; hurt(tg,r.d); hitReact(al,tg,false); pvCall(al,"dealt",tg,r.d); pvCall(al,"onChase"); if(tg.alive) pvCall(tg,"struck",al);
       float(tg,(r.crit?"CRIT ":"")+r.d, r.crit?"crit":r.eff>1?"eff":"");
       if(!tg.alive) log(`${tg.name} is defeated!`,"c"); else if(ch.applies) tg.combo=ch.applies; updUnit(tg); };
     const mv={kind:"basic", area:"single", power:ch.power, range:(spriteOf(al)||al.d.moves[0].range==="melee")?"melee":"ranged", anim:spriteOf(al)?"chase":null};
@@ -2843,6 +2915,9 @@ function aiChoose(u){
     if(m.heal||m.shield) s += hurtA.length ? 2.5 + hurtA.length*0.5 : (m.power?0:0.1);
     if(m.combo && hasChaser(m.combo)) s+=0.5;
     if(m.status) s+=0.3;
+    if(m.parry) s+=0.9+Math.random()*0.3;
+    if(m.bleedX && foesOf(u).some(f=>f.st.bleed)) s+=0.6;
+    if(m.execute) s+=foesOf(u).filter(f=>f.hp/f.maxhp<0.3).length*0.4;
     if(m.kind==="ult") s+=0.6;
     s+=Math.random()*0.35;
     if(s>bs){bs=s;best=m;}
