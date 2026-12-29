@@ -1533,6 +1533,13 @@ html{background:#08090e}body{background:transparent!important}
 .r2-floor{position:absolute;left:50%;bottom:6px;width:60%;height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--ec) 70%,#fff 10%),transparent 70%);opacity:.7}
 .r2-st-art{position:absolute;left:50%;bottom:0;height:95%;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));pointer-events:none}
 .r2-st-art.medal{width:200px;height:200px;bottom:60px;font-size:96px}
+.r2-form{position:absolute;right:12px;top:14px;z-index:3;border:0;padding:7px 14px;cursor:pointer;transform:skewX(-12deg);background:var(--y,#ffd51f);color:#111;font:800 italic 13px/1 var(--U,sans-serif);letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 #000,0 0 14px rgba(255,213,31,.45)}
+.r2-form span{display:inline-block;transform:skewX(12deg)}
+.r2-form:active{translate:1px 1px;box-shadow:2px 2px 0 #000}
+.r2-stage.alt .r2-form{background:#fff}
+.r2-stage.alt .r2-arch{box-shadow:0 0 0 7px rgba(255,110,30,.3),0 0 0 9px rgba(255,140,40,.6),0 0 40px rgba(255,120,30,.55),inset 0 0 60px rgba(255,110,30,.6)}
+.r2-stage.flash .r2-st-art{animation:formIn .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes formIn{0%{filter:brightness(3) drop-shadow(0 0 30px #ffb040);scale:.94}100%{filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));scale:1}}
 .r2-st-tag{position:absolute;left:10px;bottom:12px;z-index:2;text-align:left}
 .r2-st-nm{font:400 46px/.85 var(--H);color:#fff;transform:skewX(-10deg);transform-origin:left;text-shadow:3px 3px 0 #000;text-transform:uppercase}
 .r2-st-sub{font:800 italic 13px var(--U);letter-spacing:.1em;color:var(--y);text-transform:uppercase;text-shadow:1px 1px 0 #000;margin:2px 0}
@@ -2035,6 +2042,17 @@ const NAVIC={}; addEventListener("DOMContentLoaded",()=>{});
 const CROWN='<svg class="cr" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
 function bigName(n){ const t=(n+" ").toUpperCase().repeat(4); return `<div class="bigname" aria-hidden="true"><span>${t}</span><span>${t}</span></div>`; }
 function heroArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[d.rig]; return sp?sp.poses.base.src:(d.stand||null); }
+// a hero's other look, shown from the roster: a minion's evolution, Torch's Overdrive
+function altForm(id){ const d=UNITS[id]; if(!d) return null;
+  if(d.evo&&d.evo.stand) return {btn:"Show "+(d.evo.name.split(" ").pop()), back:"Show Base", src:d.evo.stand, name:d.evo.name, sub:"Evolved form"};
+  const od=d.rig&&window.SPRITES&&SPRITES[d.rig+"_od"]; if(od&&od.poses&&od.poses.base) return {btn:"Show Overdrive", back:"Show Base", src:od.poses.base.src, name:d.name, sub:"Overdrive form"};
+  return null; }
+function toggleForm(btn,id){ const st=btn.closest(".r2-stage"), d=UNITS[id], f=altForm(id), im=st.querySelector(".r2-st-art"); if(!f||!im) return;
+  const on=!st.classList.contains("alt"); if(!im._base) im._base=im.src;
+  st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
+  st.classList.toggle("alt",on); im.src=on?f.src:im._base;
+  st.querySelector(".r2-st-nm").textContent=on?f.name:d.name; st.querySelector(".r2-st-sub").textContent=on?f.sub:d.title;
+  btn.querySelector("span").textContent=on?f.back:f.btn; }
 function artHTML(id,cls){ const d=UNITS[id], a=heroArt(id), e=EL[d.el];
   return a?`<img class="${cls}" src="${a}" alt="">`:`<div class="${cls} medal" style="--ec:${e.color}"><span>${d.name[0]}</span></div>`; }
 function hubBg(){ const el=$("hubBg"); if(!el) return; const i=Math.min(S.cleared,MISSIONS.length-1), b=BATTLE_BG[i]||BATTLE_BG[5]; if(b&&el._src!==b.src){ el._src=b.src; el.style.backgroundImage=`url('${b.src}')`; } }
@@ -2221,7 +2239,8 @@ function rosterHTML(){
   return `${r2hd("Roster",`${nOwned}<small> heroes</small>`)}<div class="r2 r2-ros" style="--ec:${e.color}">
    <div class="rlist r2-blist">${ids.map(ban).join("")}${locked.map(ban).join("")}</div>
    <div class="r2-stage"><div class="r2-arch"></div><div class="r2-floor"></div>${artHTML(id,"r2-st-art")}
-     <div class="r2-st-tag"><div class="r2-st-nm">${d.name}</div><div class="r2-st-sub">${d.title}</div>${r2stars(id)}</div></div>
+     <div class="r2-st-tag"><div class="r2-st-nm">${d.name}</div><div class="r2-st-sub">${d.title}</div>${r2stars(id)}</div>
+     ${altForm(id)?`<button class="r2-form" onclick="toggleForm(this,'${id}')"><span>${altForm(id).btn}</span></button>`:""}</div>
    <div class="r2-det">
      <div class="r2-meta"><span class="r2-chip" style="background:${e.color}">${e.icon} ${e.name}</span>${id===S.leader?`<span class="r2-chip y">${CROWN} Leader</span>`:""}${insq?`<span class="r2-chip">In team</span>`:""}${mn?`<span class="r2-chip">Minion</span>`:""}</div>
      <div class="rd-lv">Lv <b>${o.lvl}</b><div class="xpbar"><i style="width:${Math.min(100,o.xp/xpNeed(o.lvl)*100)}%"></i></div><span>${o.xp}/${xpNeed(o.lvl)} XP</span></div>
