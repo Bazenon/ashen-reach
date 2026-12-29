@@ -299,8 +299,8 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 #arena{z-index:0}
 #gnd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #turnArrow{position:absolute;z-index:3;pointer-events:none;width:0;height:0;display:none}
-#turnArrow i{position:absolute;left:-13px;bottom:0;width:26px;height:30px;background:linear-gradient(#fff4c4,#ffc94d 45%,#c8871c);clip-path:polygon(0 0,100% 0,100% 38%,50% 100%,0 38%);filter:drop-shadow(0 0 6px #ffc94d) drop-shadow(0 2px 2px #0009);animation:bob .9s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-9px)}}
+#turnArrow i{position:absolute;left:-9px;bottom:0;width:18px;height:21px;background:linear-gradient(#fff4c4,#ffc94d 45%,#c8871c);clip-path:polygon(0 0,100% 0,100% 38%,50% 100%,0 38%);filter:drop-shadow(0 0 6px #ffc94d) drop-shadow(0 2px 2px #0009);animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
 .unit .reticle{display:none}
 .unit.tgt .ring{opacity:0}
 @keyframes spin{to{rotate:360deg}}
@@ -1140,7 +1140,7 @@ function placeArrow(){
   const a=$("turnArrow"); if(!a) return; const u=B&&B.pending&&B.pending.u;
   if(!u||!u.alive||!u.home){ a.style.display="none"; return; }
   const [hx,hy]=anchorPt(u,"head"); a.style.display="block";
-  a.style.left=hx+"px"; a.style.top=(hy-(spriteOf(u)?30:6)*u.home.S)+"px";
+  a.style.left=hx+"px"; a.style.top=(hy-(spriteOf(u)?30:6)*u.home.S-12)+"px";
 }
 
 /* ---- what each move looks like ---- */
