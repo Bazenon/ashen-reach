@@ -1529,6 +1529,13 @@ html{background:#08090e}body{background:transparent!important}
 .r2-det .rd-lv{margin:10px 0 8px}
 .r2-det .stats{margin-bottom:4px}
 
+/* ---------- evolved minions in battle ---------- */
+.unit.evo .fig>img{filter:drop-shadow(0 0 4px #ffb03a) drop-shadow(0 0 12px #ff5a1a) saturate(1.15);animation:evoGlow 1.4s ease-in-out infinite alternate}
+@keyframes evoGlow{from{filter:drop-shadow(0 0 3px #ffb03a) drop-shadow(0 0 8px #ff5a1a) saturate(1.1)}to{filter:drop-shadow(0 0 6px #ffd27a) drop-shadow(0 0 18px #ff4a0a) saturate(1.25)}}
+.unit.evoflash .fig{animation:evoPop 1.2s ease-out}
+@keyframes evoPop{0%{transform:scale(1);filter:brightness(1)}15%{transform:scale(1.18);filter:brightness(3) sepia(1) saturate(4) hue-rotate(-15deg)}45%{transform:scale(.96);filter:brightness(1.5)}100%{transform:scale(1);filter:none}}
+.unit.evo .uname{color:#ffcf6a}
+.rmv.evo .rmv-ic{font-size:20px;display:grid;place-items:center}
 /* ---------- MISSIONS ---------- */
 .r2-mlist{display:flex;flex-direction:column;gap:12px;max-width:1100px}
 .r2-chh{display:flex;align-items:center;gap:10px;margin:6px 0 -2px}
@@ -1769,6 +1776,20 @@ const UNITS = {
     moves:[ {name:"Spear Thrust", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick spear thrust."},
             {name:"Static Lunge", kind:"skill", power:1.15, cd:2, range:"melee", area:"single", combo:"stagger", desc:"A charged lunge that staggers."} ] },
 
+  /* Evolving minion. evo: the form it takes when its Instinct gauge fills (see EVOLUTION below).
+     swap: moves that change into a signature move once evolved. */
+  dracnis:{ name:"Dracnis", title:"Minion · Drake Frame", el:"fire", minion:true, hp:980, atk:120, def:52, spd:118,
+    stand:"art/dracnis/dracnis.webp", img:"art/dracnis/dracnis_face.webp", figK:1.2, face:{x:.41,y:.245,k:.17}, passive:"predator",
+    moves:[ {name:"Rending Talons", kind:"basic", power:0.95, range:"melee", area:"single", combo:"stagger", desc:"A double claw swipe that Staggers."},
+            {name:"Drake Dive", kind:"skill", power:1.2, cd:2, range:"ranged", area:"single", combo:"knockdown", desc:"Takes to the air and dives onto any enemy, even the back row. Knocks them down."},
+            {name:"Scorch Tail", kind:"skill", power:0.8, cd:3, range:"melee", area:"row", status:{type:"burn",turns:2,chance:1}, desc:"A blazing tail sweep across a whole row. Sets them Burning for 2 turns."} ],
+    chase:{on:"launch", name:"Skyrend Talon", power:0.75, applies:"knockdown"},
+    /* evo.stand / evo.img: optional evolved full-body art and portrait; without them the base art gets the evolved glow */
+    evo:{ name:"Dracnis Apex", stat:0.15, heal:0.2, spirit:1,
+      desc:"ATK, DEF and SPD +15%, heals 20% HP, gives the team +1 Spirit, and deals +20% damage to foes that are Burning, Staggered, Airborne or Knocked Down. Drake Dive becomes Cinderfall Dive.",
+      swap:{ "Drake Dive":{name:"Cinderfall Dive", kind:"skill", power:1.35, cd:2, range:"ranged", area:"splash", combo:"knockdown", status:{type:"burn",turns:2,chance:1},
+        desc:"Signature · Apex only. A flaming dive onto any enemy that hits the target and everyone next to it, Knocks them down and sets them Burning."} } } },
+
   // ----- enemies -----
   wolf:  { name:"Ash Wolf", title:"Feral", el:"wind", hp:700, atk:95, def:35, spd:115, enemy:true,
     moves:[ {name:"Bite", kind:"basic", power:1.0, range:"melee", area:"single", desc:""},
@@ -1812,7 +1833,7 @@ const MISSIONS = [
     enemies:[{u:"king",slot:4,lvl:6},{u:"brute",slot:0,lvl:6},{u:"hex",slot:8,lvl:6},{u:"drake",slot:6,lvl:6}], gold:500, xp:260 },
 ];
 
-const MINIONS=["ember_drone","iron_sentry","storm_squire"];
+const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis"];
 const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS], squad:[{id:"torch",slot:3},{id:"thorne",slot:4},{id:"kael",slot:1},{id:"mira",slot:7}], gold:200 };
 </script>
 
@@ -2029,7 +2050,7 @@ function renderHub(){
 function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
   return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
 function faceVars(id){ const d=UNITS[id], p=d.rig&&window.SPRITES&&SPRITES[d.rig]&&SPRITES[d.rig].poses.base, an=p&&p.an;
-  const hx=an&&an.head?an.head[0]/p.w:.5, hy=an&&an.head?an.head[1]/p.h:.12, k=an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
+  const F=d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
   return `--fh:${(52/k).toFixed(0)}%;--hx:${(hx*100).toFixed(1)}%;--hy:${(hy*100).toFixed(1)}%`; }
 function r2face(id,cls){ const d=UNITS[id], full=heroArt(id), a=full||d.img;
   return a?`<span class="${cls} ${full?"":"pf"}" style="${faceVars(id)}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
@@ -2179,8 +2200,8 @@ function rosterHTML(){
      <div class="stats"><div>HP<b>${st.hp}</b></div><div>ATK<b>${st.atk}</b></div><div>DEF<b>${st.def}</b></div><div>SPD<b>${st.spd}</b></div></div>
      <button class="r2-cta sm wide" data-train="${id}" ${S.gold<cost?"disabled":""}><span>Train to Lv ${o.lvl+1} · 💰 ${cost}</span></button>
      <div class="rd-sec">Skills</div>${d.moves.map(mv).join("")}
-     ${P?`<div class="rd-sec">Passive</div><div class="rmv pv"><span class="rmv-ic">${P.art?`<img class="mart" src="${P.art}" alt="">`:svgI("fire")}</span><div><div class="rmv-n">${P.name}</div><div class="rmv-d">${P.desc}</div></div></div>`:""}
-     ${A?`<div class="rd-sec">Leader aura</div><div class="rmv lead"><span class="rmv-ic">${CROWN}</span><div><div class="rmv-n">${A.name}</div><div class="rmv-d">${A.desc}</div></div></div>`:`<div class="rd-sec">Minion</div><div class="rmv-d">Can't lead. Gets +20% HP when it shares the Leader's element.</div>`}
+     ${P?`<div class="rd-sec">${mn&&d.evo?"Instinct":"Passive"}</div><div class="rmv pv"><span class="rmv-ic">${P.art?`<img class="mart" src="${P.art}" alt="">`:svgI("fire")}</span><div><div class="rmv-n">${P.name}</div><div class="rmv-d">${P.desc}</div></div></div>`:""}
+     ${A?`<div class="rd-sec">Leader aura</div><div class="rmv lead"><span class="rmv-ic">${CROWN}</span><div><div class="rmv-n">${A.name}</div><div class="rmv-d">${A.desc}</div></div></div>`:`${d.evo?`<div class="rd-sec">Evolution</div><div class="rmv evo"><span class="rmv-ic">🧬</span><div><div class="rmv-n">${d.evo.name}</div><div class="rmv-d">${d.evo.desc}</div></div></div>${Object.values(d.evo.swap||{}).map(mv).join("")}`:""}<div class="rd-sec">Minion</div><div class="rmv-d">Can't lead. Gets +20% HP when it shares the Leader's element.</div>`}
      ${d.chase?`<div class="rd-sec">Chase</div><div class="rmv-d"><b>${d.chase.name}</b> — follows up on ${WORLD.comboStates[d.chase.on]}, leaves the foe ${WORLD.comboStates[d.chase.applies]}.</div>`:""}
    </div>
   </div>`;
@@ -2192,6 +2213,7 @@ function codexHTML(){
     ["⚔","Melee & ranged","<b>Melee</b> moves only reach the front-most enemy in each row. <b>Ranged</b> moves hit anyone."],
     ["✦",en,`Every action builds <b>${en}</b>. Ultimates spend it.`],
     ["↯","Combos","Moves can leave foes <b>AIRBORNE</b>, <b>KNOCKED DOWN</b> or <b>STAGGERED</b>. Allies whose <b>Chase</b> matches follow up, and chases can chain."],
+    ["🧬","Minions evolve","Minions don't use ultimates. Each has an <b>Instinct</b> gauge that fills its own way. When it's full, the minion <b>evolves</b> for the rest of the battle: stronger stats, a heal, +1 Spirit for the team and a <b>signature move</b>."],
     ["▶","Auto","Toggle <b>AUTO</b> in battle for semi-auto play."]];
   const chasers=k=>Object.keys(S.owned).filter(id=>UNITS[id].chase&&UNITS[id].chase.on===k);
   return `${r2hd("Codex")}<div class="r2 r2-cx">
@@ -2262,6 +2284,14 @@ const PASSIVES={
     endTurn(u){ if(u.pv.fresh){ u.pv.fresh=false; return; } if(u.pv.od && --u.pv.od===0){ u.pv.heat=0; float(u,"COOLDOWN","note"); log(`${u.name}'s reactor cools down.`); odEnd(u,true); } },
     gauge(u){ return {v:u.pv.od?100:u.pv.heat,max:100,on:!!u.pv.od,label:u.pv.od?`OVERDRIVE · ${u.pv.od}`:"HEAT"}; }
   },
+  predator:{ name:"Predator", icon:"fire",
+    desc:"Instinct fills when Dracnis hits a foe that is Burning, Staggered, Airborne or Knocked Down (+25; other hits +10) and when he lands a chase (+20). Landing a chase also makes his dive ready again. At 100 he evolves into Dracnis Apex.",
+    init(u){ u.pv={ins:0,evo:0}; },
+    onHit(u,t){ instinct(u, comboed(t)?25:10); },
+    onChase(u){ instinct(u,20); let r=false; for(const k of ["Drake Dive","Cinderfall Dive"]) if(u.cds[k]>0){ u.cds[k]=0; r=true; } if(r) float(u,"DIVE READY","note"); },
+    dmg(u,t){ return u.pv.evo&&comboed(t)?1.2:1; },
+    gauge(u){ return {v:u.pv.evo?100:u.pv.ins,max:100,on:!!u.pv.evo,label:u.pv.evo?"APEX":"INSTINCT"}; }
+  },
   oath:{ name:"Blood Oath", icon:"storm", art:"art/icons/regalis_blood_oath.webp",
     desc:"Each time an enemy he made Bleed is defeated, Regalis swears an Oath (max 3). Each Oath gives +10% damage and 5% lifesteal. At 3 Oaths his visor blazes.",
     init(u){ u.pv={oath:0}; },
@@ -2272,6 +2302,25 @@ const PASSIVES={
     gauge(u){ return {v:u.pv.oath,max:3,on:u.pv.oath>=3,label:u.pv.oath>=3?"SWORN":"OATH"}; }
   }
 };
+/* ======================= EVOLUTION: minions' own mechanic =======================
+   A minion with evo:{...} has an Instinct gauge (0-100). Its passive decides what fills it, by calling instinct(u,n).
+   At 100 it evolves for the rest of the battle: new name, stats up, heal, +Spirit for the team, and its swap moves upgrade.
+   To give a new minion an evolution: write its passive (fill rules) and an evo:{name,stat,heal,spirit,desc,swap}. */
+function instinct(u,n){ if(!u.alive||!u.d.evo||u.pv.evo) return; u.pv.ins=Math.min(100,(u.pv.ins||0)+n); if(u.pv.ins>=100) evolve(u); }
+function evolve(u){ const E=u.d.evo; if(!E||u.pv.evo) return; u.pv.evo=1; u.pv.ins=100;
+  const k=1+(E.stat??0.15); u.atk=Math.round(u.atk*k); u.def=Math.round(u.def*k); u.spd=Math.round(u.spd*k);
+  const h=Math.round(u.maxhp*(E.heal??0.2)); u.hp=Math.min(u.maxhp,u.hp+h);
+  if(E.swap) u.d.moves=u.d.moves.map(m=>E.swap[m.name]||m);
+  const sp=E.spirit??1; if(sp) B.energy[u.side]=Math.min(WORLD.energyMax,B.energy[u.side]+sp);
+  const was=u.name; u.name=E.name;
+  if(E.img) u.d.img=E.img; if(E.stand){ u.d.stand=E.stand; const fi=$(u.uid)&&$(u.uid).querySelector(".fig>img:not(.pose)"); if(fi) fi.src=E.stand; }
+  const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300);
+    const n=el.querySelector(".uname"); if(n&&n.firstChild&&n.firstChild.nodeType===3) n.firstChild.textContent=u.name+" "; }
+  float(u,"EVOLVED!","crit"); if(h) setTimeout(()=>float(u,"+"+h,"heal"),250);
+  log(`🧬 ${was} evolves into <b>${u.name}</b>!${sp?` +${sp} ${WORLD.energyName}.`:""}`,"c");
+  const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
+const comboed=t=>!!(t&&(t.combo||t.st.burn||t.st.stun));
+
 /* Bleed: loses 5% max HP (x its multiplier) at the start of each turn. bleedBy = who made it bleed (for Blood Oath) */
 function applyBleed(x,by,turns){ if(!x.alive) return; x.st.bleed=Math.max(x.st.bleed||0,turns); x.st.bleedK=x.st.bleedK||1; x.st.bleedBy=by.uid; float(x,"BLEED","note"); }
 function oathKill(uid,t){ const R=B&&B.units.find(x=>x.uid===uid); if(R&&R.alive) pvCall(R,"kill",t); }
@@ -2341,7 +2390,7 @@ const foesOf = u => B.units.filter(x=>x.side!==u.side && x.alive);
 const alliesOf = u => B.units.filter(x=>x.side===u.side && x.alive);
 const wait = ms => new Promise(r=>setTimeout(r, ms/B.speed));
 function effMult(a,t){ if(EL[a].beats===t) return 1.5; if(EL[t].beats===a) return 0.75; return 1; }
-const needsTarget = m => ["single","row","column","ally"].includes(m.area);
+const needsTarget = m => ["single","row","column","ally","splash"].includes(m.area);
 const isSupport = m => ["ally","allies","self"].includes(m.area);
 function usable(u,m){ return !(u.cds[m.name]>0) && (m.cost||0) <= B.energy[u.side]; }
 function frontline(foes){ const r=[]; for(let row=0;row<3;row++){ const inRow=foes.filter(f=>f.row===row).sort((a,b)=>a.col-b.col); if(inRow[0]) r.push(inRow[0]); } return r; }
@@ -2355,6 +2404,7 @@ function areaTargets(u,m,t){
     case "single": return [t];
     case "row": return f.filter(x=>x.row===t.row);
     case "column": return f.filter(x=>x.col===t.col);
+    case "splash": return f.filter(x=>Math.abs(x.row-t.row)+Math.abs(x.col-t.col)<=1);   // target + the foes next to it
     case "all": return f;
     case "ally": return [t];
     case "allies": return alliesOf(u);
@@ -2397,7 +2447,7 @@ const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
   const d=u.d;
   if(spriteOf(u)) return `<img class="pose" alt="">`;
-  if(d.stand) return `<img src="${d.stand}" alt="">`;
+  if(d.stand) return `<img src="${d.stand}" alt=""${d.figK?` style="height:${d.figK*100}%"`:""}>`;   // figK: size for art with wide poses
   const c=EL[u.el].color, g="g"+u.uid, eye=u.side==="e"?"#ff4a3a":"#bfe8ff";
   const grad=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14161d"/></linearGradient></defs>`;
   if(BEASTS.has(u.id)) return `<svg viewBox="0 0 160 200">${grad}
@@ -3312,7 +3362,7 @@ function aiChoose(u){
     if(!usable(u,m)) continue;
     if(validTargets(u,m).length===0 && needsTarget(m)) continue;
     let s=m.power||0;
-    if(["row","column"].includes(m.area)) s*=1.5;
+    if(["row","column","splash"].includes(m.area)) s*=1.5;
     if(m.area==="all") s*=Math.min(2.5, foesOf(u).length*0.7);
     if(m.heal||m.shield) s += hurtA.length ? 2.5 + hurtA.length*0.5 : (m.power?0:0.1);
     if(m.combo && hasChaser(m.combo)) s+=0.5;
