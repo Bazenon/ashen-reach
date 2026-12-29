@@ -135,7 +135,7 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .unit.trail .fig{transition:none}
 .unit.trail .fig img{animation:none!important;filter:brightness(1.35) sepia(1) saturate(4.5) hue-rotate(-18deg) drop-shadow(0 0 9px #ff7a1a)!important}
 .unit.trail.e .fig img{filter:brightness(1.35) sepia(1) saturate(4.5) hue-rotate(200deg) drop-shadow(0 0 9px #7aa8ff)!important}
-.unit.flash .fig>*{filter:brightness(2.6) saturate(.35)!important}
+
 #stage{z-index:1}
 #fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .unit .fig>*{height:100%;width:auto;animation:breathe 3.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 100%;filter:drop-shadow(0 6px 6px #0008)}
@@ -1354,6 +1354,7 @@ html{background:#08090e}body{background:transparent!important}
 @media (max-height:500px), (max-width:600px){
   #battle.hud #bossBar{width:200px;grid-template-columns:1fr 32px;left:min(50%,calc(100% - 330px))}   /* centred, but never under the AUTO/speed buttons */
   #battle.hud #bTop{gap:4px}
+  #battle.hud #bossBar{display:none!important}   /* phones: no enemy HP banner at the top; each enemy keeps its own bar */
   #battle.hud .tbtn{width:30px;height:26px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
   #battle.hud .tbtn .si{font-size:12px}
   #battle.hud .tbtn small{font-size:6px;margin-top:1px}
@@ -1366,6 +1367,8 @@ html{background:#08090e}body{background:transparent!important}
   #battle.hud #bossBar .bar{height:7px;margin-right:-6px}
   #battle.hud #bossBar .pt{grid-row:1/3;width:32px;height:32px;font-size:16px;outline-width:1.5px;outline-offset:-3px}
 }
+/* upright phone formation: leave headroom so back-row fighters don't cover the hint */
+@media (max-width:760px){ .fm-floor{margin-top:12vw} }
 </style>
 </head>
 <body>
@@ -2072,6 +2075,9 @@ function startBattle(i){
 const FORM_WIDE={x:[40,29,18], ex:[36.5,26.5,16.5], y:[59,72,86], s:[.8,.9,1], skew:[3.5,0,-3.5], hz:.44, kH:620, kW:1180};
 // phones: camera pulled in — rows use more of the height, sides closer, fighters bigger
 const FORM_HUD={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[51,64,77], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:470, kW:1040};
+/* sideways phones: bigger fighters, columns pushed out toward the screen edges */
+const FORM_PHONE={x:[45,32,19], ex:[41,28.5,16], y:[55,66.5,78], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:420, kW:900};
+const PHONEQ=matchMedia("(orientation:landscape) and (max-height:500px)");
 const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
 let FORM=FORM_WIDE;
 const BEASTS=new Set(["wolf","drake"]);
@@ -2114,7 +2120,7 @@ function buildField(){
   layoutStage();
 }
 const HUDQ=matchMedia("(orientation:landscape)");
-function fieldK(){ const f=$("field"); $("battle").classList.toggle("hud",HUDQ.matches); $("battle").style.setProperty("--uz",HUDQ.matches?Math.max(1,Math.min(1.6,innerHeight/400)).toFixed(3):1); FORM=HUDQ.matches?FORM_HUD:SMALL.matches?FORM_TIGHT:FORM_WIDE; return Math.min(f.clientHeight/FORM.kH, f.clientWidth/FORM.kW); }
+function fieldK(){ const f=$("field"); $("battle").classList.toggle("hud",HUDQ.matches); $("battle").style.setProperty("--uz",HUDQ.matches?Math.max(1,Math.min(1.6,innerHeight/400)).toFixed(3):1); FORM=HUDQ.matches?(PHONEQ.matches?FORM_PHONE:FORM_HUD):SMALL.matches?FORM_TIGHT:FORM_WIDE; return Math.min(f.clientHeight/FORM.kH, f.clientWidth/FORM.kW); }
 function layoutStage(){
   const f=$("field"); if(!f.clientHeight) return;
   $("stage").style.setProperty("--k",fieldK().toFixed(3));
@@ -2600,7 +2606,7 @@ function crownErupt(u,a,foes,land){
     setTimeout(()=>{ if(B) land(x,true); },320/s); },(80+k*90)/s));
 }
 function hitReact(att,x,heavy){
-  const el=$(x.uid); if(el){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),140/(B?B.speed:1)); }
+  const el=$(x.uid), fg=el&&el.querySelector(".fig"); if(fg&&fg.animate){ fg.animate([{filter:"brightness(2.4) saturate(.4)"},{filter:"brightness(1)"}],{duration:160/(B?B.speed:1),easing:"ease-out"}); }   /* one-shot on the un-animated frame: iOS Safari left the old class-filter stuck white */
   if(x.alive) playAnim(x, heavy?"heavyhit":"hit");
 }
 function koAnim(u){ const el=$(u.uid); if(!el) return; playAnim(u,"ko"); }
