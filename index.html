@@ -296,9 +296,9 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 
 /* ===== camera ===== */
 #cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
-.unit.tgt .ring{border-color:#ff5a5a!important;box-shadow:0 0 18px #ff5a5acc,inset 0 0 10px #ff5a5a88}
 .unit .reticle{display:none}
-.unit.tgt .reticle{display:block;position:absolute;left:50%;bottom:-38px;width:140px;height:140px;margin-left:-70px;pointer-events:none;transform:scaleY(.3);transform-origin:50% 50%}
+.unit.tgt .ring{opacity:0}
+.unit.tgt .reticle{display:block;position:absolute;left:50%;bottom:-69px;width:140px;height:140px;margin-left:-70px;pointer-events:none;transform:scaleY(.3);transform-origin:50% 50%;z-index:-1}
 .unit .reticle::before,.unit .reticle::after{content:"";position:absolute;inset:0;border-radius:50%}
 /* dashed ring lying on the floor, turning slowly */
 .unit .reticle::before{background:conic-gradient(#ff6a5a 0 16%,#0000 0 25%,#ff6a5a 0 41%,#0000 0 50%,#ff6a5a 0 66%,#0000 0 75%,#ff6a5a 0 91%,#0000 0);
