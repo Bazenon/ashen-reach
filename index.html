@@ -1027,7 +1027,7 @@ const RIG_ACTS={
   ult:{ dur:2.3, poses:[[0,"base"],[.03,"charge"],[.21,"jump"],[.29,"beam"],[.84,"settle"],[.95,"base"]], ch:{
       sq:[[0,0],[.18,-.12],[.22,.1],[.3,-.1],[.35,0]], dy:[[0,0],[.18,14],[.23,-150],[.28,-70],[.3,0]] }, ev:[[.04,"charge"],[.33,"fire"]] },
   chase:{ dur:1.0, trail:1, poses:[[0,"run"],[.3,"smearU"],[.33,"upper"],[.6,"recover"],[.85,"base"]], ch:{
-      move:[[0,0],[.3,1],[.62,1],[.92,0]], dy:[[0,0],[.33,0],[.42,-50],[.6,0]], sq:[[0,0],[.3,-.05],[.34,.07],[.45,0]] }, ev:[[.35,"impact"]] },
+      move:[[0,0],[.3,1],[.62,1],[.92,0]], dy:[[0,0],[.3,10],[.37,-105],[.47,-80],[.62,0]], sq:[[0,0],[.29,-.08],[.34,.09],[.45,0]] }, ev:[[.35,"impact"]] },
   hit:{ dur:.55, poses:[[0,"flinch"],[.7,"base"]], ch:GEN_ACTS.hit.ch },
   heavyhit:{ dur:1.0, poses:[[0,"kneelR"],[.8,"base"]], ch:GEN_ACTS.heavyhit.ch },
   ko:{ dur:.8, hold:true, poses:[[0,"kneelR"]], ch:{dx:[[0,0],[.2,70],[1,80]], sq:[[0,0],[.2,-.1],[.35,.03],[.5,0]]} },
@@ -1074,14 +1074,14 @@ function setPose(u,name){
   u.poseName=name;
 }
 /* afterimage: a copy of the fighter left behind in the air, fading out, while he dashes and swings */
-function trail(u,alpha=.5){
+function trail(u,alpha=.5,ms=200){
   const el=$(u.uid); if(!el||!el.parentNode) return;
   const g=el.cloneNode(true); g.removeAttribute("id"); g.classList.add("trail"); g.classList.remove("tgt","act","flash","sel");
   for(const c of [...g.children]) if(!c.classList.contains("fig")) c.remove();
   g.querySelectorAll(".fig>*:not(img.pose)").forEach(n=>n.remove());
   g.style.zIndex=(parseInt(el.style.zIndex)||10)-1;
   el.parentNode.insertBefore(g,el);
-  g.animate([{opacity:alpha},{opacity:0}],{duration:200/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
+  g.animate([{opacity:alpha},{opacity:0}],{duration:ms/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
 }
 function ghost(u,img){
   const g=img.cloneNode(); g.className="ghost"; g.style.filter=`brightness(1.6) sepia(1) saturate(5) hue-rotate(${u.side==="p"?-20:220}deg)`;
@@ -1117,7 +1117,9 @@ function stepAnim(a,dt){
   if(A.trail && spriteOf(u) && CINE.on && k<.9){
     const lx=a.tx??u.off.x, ly=a.ty??u.off.y, d=Math.hypot(u.off.x-lx,u.off.y-ly), pz=a.tp!==u.poseName;
     a.tt=(a.tt||0)+dt;
-    if((d>16*K && a.tt>.022) || (pz && /smear|strike|upper/.test(u.poseName||""))){ trail(u,pz?.6:.42); a.tx=u.off.x; a.ty=u.off.y; a.tt=0; }
+    const hot=/smear|strike|upper/.test(u.poseName||"");
+    if(hot && (pz || (d>6*K && a.tt>.018))){ trail(u,pz?.7:.55,320); a.tx=u.off.x; a.ty=u.off.y; a.tt=0; }      // the swing itself: dense, bright, lingers
+    else if(d>16*K && a.tt>.022){ trail(u,.42); a.tx=u.off.x; a.ty=u.off.y; a.tt=0; }
     a.tp=u.poseName; if(a.tx==null){ a.tx=u.off.x; a.ty=u.off.y; } }
   if(k>=1 && a.pend<=0) endAnim(a);
 }
