@@ -858,7 +858,7 @@ function startBattle(i){
   B={mi:i, ms, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   S.squad.forEach(s=>B.units.push(makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot)));
   ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
-  if(B.units.some(x=>x.d.rig)) cineInit();
+  fxPreload();
   $("battle").classList.remove("hidden");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
@@ -1004,8 +1004,8 @@ const RIG_ACTS={
       sq:[[0,0],[.06,-.05],[.38,-.09],[.42,.07],[.5,0]], dx:[[0,0],[.06,6],[.4,20],[.42,-28],[.7,-12],[1,0]],
       rot:[[0,0],[.38,.05],[.43,-.06],[.75,-.03],[1,0]] }, ev:[[.425,"fire"]] },
   guard:{ dur:1.0, poses:[[0,"base"],[.12,"guard"],[.86,"base"]], ch:{ sq:[[0,0],[.25,-.07],[.5,.02],[1,0]], dy:[[0,0],[.25,8],[.6,4],[1,0]] }, ev:[[.3,"support"]] },
-  ult:{ dur:1.6, poses:[[0,"base"],[.04,"charge"],[.3,"jump"],[.42,"beam"],[.8,"settle"],[.94,"base"]], ch:{
-      sq:[[0,0],[.26,-.12],[.32,.1],[.43,-.1],[.5,0]], dy:[[0,0],[.26,14],[.33,-150],[.4,-70],[.43,0]] }, ev:[[.06,"charge"],[.5,"fire"]] },
+  ult:{ dur:2.3, poses:[[0,"base"],[.03,"charge"],[.21,"jump"],[.29,"beam"],[.84,"settle"],[.95,"base"]], ch:{
+      sq:[[0,0],[.18,-.12],[.22,.1],[.3,-.1],[.35,0]], dy:[[0,0],[.18,14],[.23,-150],[.28,-70],[.3,0]] }, ev:[[.04,"charge"],[.33,"fire"]] },
   chase:{ dur:1.0, poses:[[0,"run"],[.3,"smearU"],[.33,"upper"],[.6,"recover"],[.85,"base"]], ch:{
       move:[[0,0],[.3,1],[.62,1],[.92,0]], dy:[[0,0],[.33,0],[.42,-50],[.6,0]], sq:[[0,0],[.3,-.05],[.34,.07],[.45,0]] }, ev:[[.35,"impact"]] },
   hit:{ dur:.55, poses:[[0,"flinch"],[.7,"base"]], ch:GEN_ACTS.hit.ch },
@@ -1101,7 +1101,7 @@ function endAnim(a,interrupted){
 }
 
 /* ---- effects layer: particles, projectiles, rings, streaks, flash, shake ---- */
-const FX={parts:[],projs:[],rings:[],streaks:[],flash:0,flashCol:"255,255,255",shake:0,stop:0,dim:0,dimT:0,spr:{}};
+const FX={sprs:[],beams:[],parts:[],projs:[],rings:[],streaks:[],flash:0,flashCol:"255,255,255",shake:0,stop:0,dim:0,dimT:0,spr:{}};
 function glowSprite(col){ if(FX.spr[col]) return FX.spr[col];
   const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(.25,`rgba(${col},.9)`); g.addColorStop(.6,`rgba(${col},.35)`); g.addColorStop(1,`rgba(${col},0)`);
@@ -1111,15 +1111,41 @@ function sparks(x,y,col,n,o={}){ for(let i=0;i<n;i++){ const a=(o.angle??-Math.P
 function ring(x,y,col,r,heavy){ FX.rings.push({x,y,col,r,life:0,max:heavy?.5:.32,w:heavy?10:6}); }
 function streakBurst(x,y,r,col){ for(let i=0;i<12;i++){ const a=Math.random()*6.283; FX.streaks.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,a,len:r*(.6+Math.random()*.7),w:2+Math.random()*4,life:0,max:.16,col}); } }
 function shakeField(m){ FX.shake=Math.max(FX.shake,m); }
-function projectile(from,to,col,size,onArrive,dur=.32){ FX.projs.push({sx:from[0],sy:from[1],tx:to[0],ty:to[1],x:from[0],y:from[1],t:0,dur,col,size,onArrive}); }
+function projectile(from,to,col,size,onArrive,dur=.32,o){ const p={sx:from[0],sy:from[1],tx:to[0],ty:to[1],x:from[0],y:from[1],px:from[0],py:from[1],t:0,dur,col,size,onArrive,arc:o&&o.arc!=null?o.arc:30}; FX.projs.push(p);
+  if(o&&o.ball){ const goingLeft=to[0]<from[0];
+    p.spr=fxs("fireball",o.el,p.x,p.y,o.ball,{loop:true,flip:goingLeft,follow:()=>{ const a=Math.atan2(p.y-p.py,p.x-p.px); return [p.x,p.y,goingLeft?a-Math.PI:a]; }}); } }
+/* ---- drawn effects: frame strips from your drawings (art/fx), one row of frames per effect ---- */
+const FXMETA={"burst": {"n": 6, "fw": 266, "fh": 293, "els": ["water", "storm", "wind", "earth"], "ax": 0.5, "ay": 0.5, "fps": 18}, "spark": {"n": 5, "fw": 280, "fh": 263, "els": ["water", "storm", "wind", "earth"], "ax": 0.5, "ay": 0.5, "fps": 22}, "slash": {"n": 6, "fw": 266, "fh": 419, "els": ["water", "storm", "wind", "earth"], "ax": 0.5, "ay": 0.5, "fps": 20}, "fireball": {"n": 6, "fw": 199, "fh": 120, "els": ["water", "storm", "wind", "earth"], "ax": 0.78, "ay": 0.5, "fps": 16}, "beam_start": {"n": 6, "fw": 283, "fh": 308, "els": [], "ax": 0.19, "ay": 0.52, "fps": 16}, "beam_body": {"n": 4, "fw": 425, "fh": 264, "els": [], "ax": 0.5, "ay": 0.5, "fps": 14, "tx": 24, "tw": 396}, "beam_impact": {"n": 6, "fw": 283, "fh": 366, "els": [], "ax": 0.5, "ay": 0.52, "fps": 15}};
+const FXIMG={};
+function fxImg(name,el){ const M=FXMETA[name]; const k=M.els.includes(el)?name+"_"+el:name;
+  if(!FXIMG[k]){ const i=new Image(); i.decoding="async"; i.src="art/fx/"+k+".webp"; FXIMG[k]=i; } return FXIMG[k]; }
+function fxPreload(){ const els=new Set(B.units.map(u=>u.el));
+  for(const n of ["burst","spark","slash","fireball"]) for(const e of els) fxImg(n,e);
+  if(B.units.some(u=>u.d.rig)) for(const n of ["beam_start","beam_body","beam_impact"]) fxImg(n,"fire"); }
+function fxs(name,el,x,y,w,o={}){ const M=FXMETA[name];
+  const sp=Object.assign({img:fxImg(name,el),M,x,y,w,t:-(o.delay||0),fps:M.fps,rot:0,flip:false,loop:false,alpha:1},o); FX.sprs.push(sp); return sp; }
+function fxKill(sp){ const i=FX.sprs.indexOf(sp); if(i>=0) FX.sprs.splice(i,1); }
+function drawStrip(x,sp,f,X,Y,rot){ const M=sp.M, h=sp.w*M.fh/M.fw;
+  x.save(); x.translate(X,Y); if(rot) x.rotate(rot); if(sp.flip) x.scale(-1,1); x.globalAlpha=sp.alpha;
+  x.drawImage(sp.img,f*M.fw,0,M.fw,M.fh,-M.ax*sp.w,-M.ay*h,sp.w,h); x.restore(); }
+/* a flame beam from Torch's fist: start flare, a growing body of looping frames, impact at the far end */
+function fireBeam(from,to,S,h,onReach,delay=0){
+  const dx=to[0]-from[0], dy=to[1]-from[1];
+  FX.beams.push({x:from[0],y:from[1],rot:Math.atan2(dy,dx),L:Math.hypot(dx,dy),S,h,t:-delay,dur:1.05,hit:false,onReach,
+    st:fxImg("beam_start","fire"),bd:fxImg("beam_body","fire")}); }
 function stepFX(dt){
   if(FX.stop>0) dt*=.15;
   for(let i=FX.parts.length-1;i>=0;i--){ const p=FX.parts[i]; p.life+=dt; if(p.life>=p.max){ FX.parts.splice(i,1); continue; } p.vy+=p.grav*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.97; }
   for(let i=FX.projs.length-1;i>=0;i--){ const p=FX.projs[i]; p.t+=dt/p.dur; const u=Math.min(1,p.t);
-    p.x=p.sx+(p.tx-p.sx)*u; p.y=p.sy+(p.ty-p.sy)*u-Math.sin(u*Math.PI)*30;
-    sparks(p.x,p.y,p.col,2,{speed:40,life:.3,size:p.size*.7,grav:0,jit:p.size*.4});
-    if(u>=1){ FX.projs.splice(i,1); p.onArrive&&p.onArrive(); } }
+    p.px=p.x; p.py=p.y; p.x=p.sx+(p.tx-p.sx)*u; p.y=p.sy+(p.ty-p.sy)*u-Math.sin(u*Math.PI)*p.arc;
+    if(!p.spr) sparks(p.x,p.y,p.col,2,{speed:40,life:.3,size:p.size*.7,grav:0,jit:p.size*.4});
+    else if(Math.random()<.5) sparks(p.x,p.y,p.col,1,{speed:50,life:.35,size:p.size*.35,grav:-40,jit:p.size*.5});
+    if(u>=1){ FX.projs.splice(i,1); if(p.spr) fxKill(p.spr); p.onArrive&&p.onArrive(); } }
   for(let i=FX.rings.length-1;i>=0;i--){ const r=FX.rings[i]; r.life+=dt; if(r.life>=r.max) FX.rings.splice(i,1); }
+  for(let i=FX.sprs.length-1;i>=0;i--){ const sp=FX.sprs[i]; sp.t+=dt; if(!sp.loop && sp.t*sp.fps>=sp.M.n) FX.sprs.splice(i,1); }
+  for(let i=FX.beams.length-1;i>=0;i--){ const b=FX.beams[i]; b.t+=dt;
+    if(!b.hit && b.t>0 && beamFront(b)>=b.L-1){ b.hit=true; b.onReach&&b.onReach(); }
+    if(b.t>=b.dur){ if(!b.hit){ b.hit=true; b.onReach&&b.onReach(); } FX.beams.splice(i,1); } }
   for(let i=FX.streaks.length-1;i>=0;i--){ const s=FX.streaks[i]; s.life+=dt; if(s.life>=s.max) FX.streaks.splice(i,1); }
   FX.flash=Math.max(0,FX.flash-dt*3.5); FX.shake=Math.max(0,FX.shake-dt*60); FX.dim+=(FX.dimT-FX.dim)*Math.min(1,dt*6);
 }
@@ -1135,10 +1161,27 @@ function drawFX(){
   for(const s of FX.streaks){ const k=s.life/s.max, L=s.len*(.6+k*.6), x0=s.x+Math.cos(s.a)*L*k*.5, y0=s.y+Math.sin(s.a)*L*k*.5;
     x.strokeStyle=`rgba(${s.col},${.9*(1-k)})`; x.lineWidth=s.w*(1-k*.6); x.lineCap="round"; x.beginPath(); x.moveTo(x0,y0); x.lineTo(x0+Math.cos(s.a)*L,y0+Math.sin(s.a)*L); x.stroke(); }
   for(const p of FX.parts){ const k=p.life/p.max, s=p.size*(1-k*.5); x.globalAlpha=1-k; x.drawImage(glowSprite(p.col),p.x-s,p.y-s,s*2,s*2); }
-  for(const p of FX.projs){ const s=p.size*1.6; x.globalAlpha=1; x.drawImage(glowSprite(p.col),p.x-s,p.y-s,s*2,s*2); }
+  for(const p of FX.projs){ if(p.spr) continue; const s=p.size*1.6; x.globalAlpha=1; x.drawImage(glowSprite(p.col),p.x-s,p.y-s,s*2,s*2); }
+  for(const b of FX.beams) drawBeam(x,b);
+  for(const sp of FX.sprs){ if(sp.t<0||!sp.img.naturalWidth) continue;
+    let X=sp.x,Y=sp.y,rot=sp.rot; if(sp.follow){ const f=sp.follow(); X=f[0]; Y=f[1]; if(f[2]!=null) rot=f[2]; }
+    const f=sp.loop?Math.floor(sp.t*sp.fps)%sp.M.n:Math.min(sp.M.n-1,Math.floor(sp.t*sp.fps)); drawStrip(x,sp,f,X,Y,rot); }
   x.globalAlpha=1; x.globalCompositeOperation="source-over";
   if(FX.flash>0){ x.fillStyle=`rgba(${FX.flashCol},${FX.flash*.5})`; x.fillRect(-20,-20,W+40,H+40); }
 }
+function beamFront(b){ const stW=b.h*1.55, base=stW*.62; return base+Math.max(0,(b.t-.14)/.16)*(b.L); }
+function drawBeam(x,b){ if(b.t<0) return; const Ms=FXMETA.beam_start, Mb=FXMETA.beam_body;
+  const fade=b.t>b.dur-.18?Math.max(0,(b.dur-b.t)/.18):1;
+  x.save(); x.translate(b.x,b.y); x.rotate(b.rot); x.globalAlpha=fade;
+  // body: looping frames tiled from the start flare out to the far end
+  const stW=b.h*1.55, base=stW*.62, front=Math.min(b.L+b.h*.3,beamFront(b));
+  if(b.bd.naturalWidth && front>base){ const tw=b.h*Mb.tw/Mb.fh, f=Math.floor(b.t*Mb.fps)%Mb.n;
+    for(let d=base-8;d<front;d+=tw-6){ const w=Math.min(tw,front-d+6), sw=Mb.tw*(w/tw);
+      x.drawImage(b.bd,f*Mb.fw+Mb.tx,0,sw,Mb.fh,d,-b.h/2,w,b.h); } }
+  // start flare at the fist
+  if(b.st.naturalWidth){ const k=Math.floor(b.t*Ms.fps), f=k<Ms.n?k:Ms.n-2+(k%2), h=stW*Ms.fh/Ms.fw;
+    x.drawImage(b.st,f*Ms.fw,0,Ms.fw,Ms.fh,-Ms.ax*stW,-Ms.ay*h,stW,h); }
+  x.restore(); }
 function sizeFX(){ const {W,H}=fieldSize(), dpr=Math.min(2,devicePixelRatio||1); for(const id of ["fxc","gnd"]){ const c=$(id); if(c){ c.width=W*dpr; c.height=H*dpr; } } }
 /* target marker: a dashed ring painted on the floor around the target's feet, turning slowly */
 function drawGround(now){
@@ -1178,33 +1221,47 @@ function spotFor(u,t){
 }
 /* hits: {on(i,frac,final,heavy)}  — i = index into targets */
 async function animateMove(u,m,t,targets,rolls,cb){
-  const name=animOf(u,m), heavy=m.kind==="ult", col=(ELFX[u.el]||ELFX.fire);
+  const name=animOf(u,m), heavy=m.kind==="ult", basic=m.kind==="basic", col=(ELFX[u.el]||ELFX.fire), el=u.el, S=u.home.S, side=u.side==="p"?1:-1;
   const foes=targets.map((x,i)=>i).filter(i=>rolls[i]);
   const primary=targets.includes(t)&&t.side!==u.side?t:(foes.length?targets[foes[0]]:null);
   const A=(spriteOf(u)&&RIG_ACTS[name])||GEN_ACTS[name];
   const multi=(A.ev||[]).filter(e=>e[1]==="impact"||e[1]==="chase").length>1;
+  const melee=name==="melee"||name==="punch"||name==="chase"||m.range==="melee";
   camFocus(u,primary||targets[0],heavy,name);
-  if(heavy && !spriteOf(u)) await playAnim(u,"charge",{on:()=>{ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.45; sparks(cx,cy,col[0],50,{speed:300,grav:0,size:22}); ring(cx,u.home.y,col[0],140*u.home.S,true); }});
+  if(heavy && !spriteOf(u)) await playAnim(u,"charge",{on:()=>{ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.45; sparks(cx,cy,col[0],40,{speed:300,grav:0,size:18}); ring(cx,u.home.y,col[0],140*S,true); }});
+  const pop=(x,big,slash)=>{ const [hx,hy]=anchorPt(x,"chest"), XS=x.home.S;
+    if(slash) fxs("slash",el,hx-side*10*XS,hy,(big?230:165)*XS,{flip:side<0,rot:(Math.random()-.5)*.5});
+    if(big) fxs("burst",el,hx,hy,250*XS,{delay:slash?.04:0}); else if(basic) fxs("spark",el,hx,hy,130*XS,{delay:slash?.03:0}); else fxs("burst",el,hx,hy,175*XS,{delay:slash?.04:0});
+    sparks(hx,hy,col[0],big?16:8,{speed:big?380:280,size:big?12:9,grav:240});
+    if(big) ring(hx,x.home.y,col[0],170*XS,true); };
   const strike=(frac,final)=>{
-    for(const i of foes){ const x=targets[i]; const [hx,hy]=anchorPt(x,"chest");
-      sparks(hx,hy,col[0],heavy?46:28,{speed:heavy?420:320,size:heavy?24:18,grav:200}); sparks(hx,hy,col[1],10,{speed:180,size:12,grav:0});
-      ring(hx,x.home.y,col[0],(heavy?170:110)*x.home.S,heavy); streakBurst(hx,hy,(heavy?160:110)*x.home.S,col[1]);
-      cb.on(i,frac,final,heavy); }
-    FX.stop=Math.max(FX.stop, heavy?.16:.08); shakeField(heavy?20:9); if(heavy){ FX.flash=.7; FX.flashCol=col[1]; }
+    for(const i of foes){ const x=targets[i]; pop(x,heavy,melee); cb.on(i,frac,final,heavy); }
+    FX.stop=Math.max(FX.stop, heavy?.16:.08); shakeField(heavy?20:9); if(heavy){ FX.flash=.6; FX.flashCol=col[1]; }
   };
+  const land=(i,a,big)=>{ const x=targets[i]; pop(x,big,false); cb.on(i,1,true,heavy);
+    FX.stop=Math.max(FX.stop,heavy?.14:.07); shakeField(heavy?18:8); if(heavy){ FX.flash=.5; FX.flashCol=col[1]; }
+    if(a && --a.pend<=0 && a.t>=a.A.dur) endAnim(a); };
   await playAnim(u,name,{ spot: name==="melee"||name==="punch"||name==="chase" ? spotFor(u,primary) : null,
     on:(ev,a)=>{
       if(ev==="impact") strike(multi?.67:1, !multi);
       else if(ev==="chase") strike(1,true);
+      else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.5; sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="fire"){
         const from=anchorPt(u,"fist");
         if(!foes.length) return;
-        for(const i of foes){ const x=targets[i]; a.pend++;
-          projectile(from,anchorPt(x,"chest"),col[0],heavy?26:18,()=>{ const [hx,hy]=anchorPt(x,"chest");
-            sparks(hx,hy,col[0],heavy?46:30,{speed:heavy?420:300,size:heavy?24:18}); ring(hx,x.home.y,col[0],(heavy?170:110)*x.home.S,heavy);
-            streakBurst(hx,hy,110*x.home.S,col[1]); cb.on(i,1,true,heavy); FX.stop=Math.max(FX.stop,heavy?.14:.07); shakeField(heavy?18:8);
-            if(heavy){ FX.flash=.6; FX.flashCol=col[1]; }
-            if(--a.pend<=0 && a.t>=a.A.dur) endAnim(a); }, heavy?.38:.3); }
+        if(heavy && u.d.rig){                                  // Torch: a flame beam to each target
+          foes.forEach((i,k)=>{ a.pend++; const x=targets[i], c=anchorPt(x,"chest");
+            const dx=c[0]-from[0], dy=c[1]-from[1], L=Math.hypot(dx,dy), ext=40*x.home.S;
+            fireBeam(from,[c[0]+dx/L*ext,c[1]+dy/L*ext],S,(foes.length>1?95:120)*S,()=>{
+              fxs("beam_impact","fire",c[0],c[1],270*x.home.S,{rot:Math.atan2(dy,dx)}); land(i,a,false); },k*.07); });
+          shakeField(10);
+        } else if(heavy && m.area==="all"){                    // rain of fireballs from above
+          foes.forEach((i,k)=>{ a.pend++; const x=targets[i], c=anchorPt(x,"chest");
+            setTimeout(()=>projectile([c[0]-side*60*x.home.S,c[1]-260*x.home.S],c,col[0],22,()=>land(i,a,true),.28,{ball:120*x.home.S,el,arc:0}),k*110/B.speed); });
+        } else {
+          for(const i of foes){ const x=targets[i]; a.pend++;
+            projectile(from,anchorPt(x,"chest"),col[0],heavy?26:18,()=>land(i,a,heavy),heavy?.38:.3,{ball:(heavy?170:basic?85:110)*S,el}); }
+        }
       }
       else if(ev==="support"){
         for(const x of targets){ const [cx,cy]=anchorPt(x,"chest"); const sc=m.heal?["120,255,160","220,255,230"]:["140,200,255","230,245,255"];
@@ -1356,7 +1413,7 @@ function cineInit(){
 }
 addEventListener("message",e=>{ const m=e.data||{}; if(m.evt==="ready") CINE.ready=true; if(m.evt==="done"&&m.id===CINE.id) cineEnd(); });
 function cineEnd(){ if(!CINE.res) return; const r=CINE.res; CINE.res=null; CINE.el.classList.remove("show"); setTimeout(r,180); }
-const cineCan=(u,m)=>CINE.on && CINE.ready && u.d.rig && m.anim && m.kind==="ult";
+const cineCan=()=>false;   // ultimates play on the field now (with the cut-in banner)
 function cinematic(u,m,t,targets,rolls){
   let i=targets.findIndex(x=>x===t && x.side!==u.side); if(i<0) i=targets.findIndex(x=>x.side!==u.side);
   const tg=i>=0?targets[i]:null, r=i>=0?rolls[i]:null;
