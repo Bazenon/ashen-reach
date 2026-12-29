@@ -298,10 +298,14 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 #cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .unit.tgt .ring{border-color:#ff5a5a!important;box-shadow:0 0 18px #ff5a5acc,inset 0 0 10px #ff5a5a88}
 .unit .reticle{display:none}
-.unit.tgt .reticle{display:block;position:absolute;left:50%;bottom:-20px;width:150px;height:44px;transform:translateX(-50%);pointer-events:none;
-  background:conic-gradient(from 0deg,#ff6a5a 0 12%,#0000 0 25%,#ff6a5a 0 37%,#0000 0 50%,#ff6a5a 0 62%,#0000 0 75%,#ff6a5a 0 87%,#0000 0);
-  -webkit-mask:radial-gradient(closest-side,#0000 80%,#000 82% 100%,#0000 0);mask:radial-gradient(closest-side,#0000 80%,#000 82% 100%,#0000 0);
-  border-radius:50%;animation:spin 3s linear infinite}
+.unit.tgt .reticle{display:block;position:absolute;left:50%;bottom:-38px;width:140px;height:140px;margin-left:-70px;pointer-events:none;transform:scaleY(.3);transform-origin:50% 50%}
+.unit .reticle::before,.unit .reticle::after{content:"";position:absolute;inset:0;border-radius:50%}
+/* dashed ring lying on the floor, turning slowly */
+.unit .reticle::before{background:conic-gradient(#ff6a5a 0 16%,#0000 0 25%,#ff6a5a 0 41%,#0000 0 50%,#ff6a5a 0 66%,#0000 0 75%,#ff6a5a 0 91%,#0000 0);
+  -webkit-mask:radial-gradient(closest-side,#0000 82%,#000 84% 97%,#0000 99%);mask:radial-gradient(closest-side,#0000 82%,#000 84% 97%,#0000 99%);
+  filter:drop-shadow(0 0 6px #ff5a5a);animation:spin 6s linear infinite}
+/* soft red glow on the ground */
+.unit .reticle::after{inset:14%;background:radial-gradient(closest-side,#ff5a5a40,#ff5a5a00)}
 @keyframes spin{to{rotate:360deg}}
 #squadBar{display:none}
 #tip{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:90;width:min(340px,80vw);background:#0d1016f2;border:1px solid var(--gold2);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--dim);line-height:1.5;box-shadow:0 6px 24px #000c;opacity:0;pointer-events:none;transition:opacity .12s}
