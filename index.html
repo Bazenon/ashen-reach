@@ -2449,7 +2449,9 @@ function evolve(u){ const E=u.d.evo; if(!E||u.pv.evo) return; u.pv.evo=1; u.pv.i
   const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
 const comboed=t=>!!(t&&(t.combo||t.st.burn||t.st.stun));
 /* drawn evolution sequence (Kindrix): cut-in, then charge → transform → burst → reveal */
-async function evoPending(){ if(!B) return; for(const x of B.units) if(x._evoFx){ if(x.alive) await evoShow(x); else { x._evoFx=0; x._evoHold=0; if(x._evoNew){ x.name=x._evoNew.name; if(x._evoNew.img) x.d.img=x._evoNew.img; x._evoNew=null; } } } }
+async function evoPending(){ if(!B) return;
+  for(const x of B.units) if(x._odFx){ if(x.alive&&x.pv.form) await odShow(x); else { x._odFx=0; x._odHold=0; } }
+  for(const x of B.units) if(x._evoFx){ if(x.alive) await evoShow(x); else { x._evoFx=0; x._evoHold=0; if(x._evoNew){ x.name=x._evoNew.name; if(x._evoNew.img) x.d.img=x._evoNew.img; x._evoNew=null; } } } }
 async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.evo;
   if(CINE.on) await cutIn(u,{name:"EVOLUTION"},{art:sp.poses.evoR.src,bg:u.id+"_evo",who:E.name}); else await announce(`🧬 ${E.name} 🧬`);
   if(B!==myB) return;
@@ -2469,6 +2471,22 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
       const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
       float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } });
   FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
+/* Torch -> OVERDRIVE: grips the reactor, it ignites, a blue burst and a ring of blue fire, fist raised */
+async function odShow(u){ u._odFx=0; const myB=B, S=u.home.S, el=$(u.uid), P=SPRITES[u.d.rig].poses, Q=SPRITES[u.d.rig+"_od"].poses;
+  for(const k of ["odT1","odT2","odR"]) if(!Q[k]) Q[k]=P[k];   // the reveal pose plays after the look has switched to the Overdrive rig
+  if(CINE.on) await cutIn(u,{name:"OVERDRIVE"},{art:"art/od/torch_odR.webp",who:u.name}); else await announce("🔥 OVERDRIVE 🔥");
+  if(B!==myB) return;
+  const fg=el&&el.querySelector(".fig"), FH=fg?fg.getBoundingClientRect().height:250*S, z=(parseInt(el&&el.style.zIndex)||20), s=()=>B.speed;
+  await playAnim(u,"odT",{ on:ev=>{ const [cx,cy]=anchorPt(u,"chest"), [fx,fy]=feet(u);
+    if(ev==="grip"){ FX.dimT=.3; sparks(cx,cy,"255,120,40",26,{speed:200,grav:-120,size:12,jit:60*S}); ring(cx,fy,"255,120,40",130*S,true); shakeField(6); }
+    else if(ev==="core"){ FX.flash=.4; FX.flashCol="200,230,255"; shakeField(12); sparks(cx,cy,BLUE[0],34,{speed:360,grav:0,size:13}); sparks(cx,cy,"255,150,60",18,{speed:300,grav:0,size:10}); }
+    else if(ev==="burst"){ u._odHold=0;
+      const w=FH*1.7, b=odImg(u,"art/od/od_burst.webp",cx,cy,w); b.style.mixBlendMode="screen";
+      b.animate([{transform:"scale(.2) rotate(0deg)",opacity:1},{transform:"scale(1.1) rotate(20deg)",opacity:1,offset:.35},{transform:"scale(1.45) rotate(35deg)",opacity:0}],{duration:850/s(),easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>b.remove();
+      const rw=FH*1.6, r=odImg(u,"art/od/od_ring.webp",fx,fy,rw); r.style.height=(rw*423/900)+"px"; r.style.top=(fy-rw*423/900/2)+"px"; r.style.zIndex=Math.max(1,z-1); r.style.mixBlendMode="screen";
+      r.animate([{transform:"scale(.15)",opacity:0},{transform:"scale(1)",opacity:1,offset:.25},{transform:"scale(1.15)",opacity:1,offset:.7},{transform:"scale(1.35)",opacity:0}],{duration:1300/s(),easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>r.remove();
+      FX.dimT=.15; formSwap(u,true); setPose(u,"odR"); float(u,"OVERDRIVE!","crit"); } } });
+  FX.dimT=0; if(B!==myB) return; u._odHold=0; u.poseName=null; setPose(u,idlePose(u)); const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
 /* Dracnis -> Dracnis Apex: a fire pillar engulfs him, he turns gold in the flames, the old armour blasts off, Apex lands */
 function dracEvo(u,FH,evoName){ const S=u.home.S, s=()=>B.speed, el=$(u.uid), z=(parseInt(el&&el.style.zIndex)||20), FIRE="255,140,40", GOLD="255,210,90";
   return playAnim(u,"devo",{ on:ev=>{ const [cx,cy]=anchorPt(u,"chest"), [fx,fy]=feet(u);
@@ -2514,13 +2532,15 @@ async function counter(R,a){
   await animateMove(R,mv,a,[a],[r],{on:()=>land(),support:()=>{}}); land(); updAll(); await wait(220); B.cur=prev; updAll();
 }
 function heatUp(u,n){ if(!u.alive||u.pv.od) return; u.pv.heat=Math.min(100,u.pv.heat+n);
-  if(u.pv.heat>=100){ u.pv.od=2; u.pv.fresh=B.cur===u; float(u,"OVERDRIVE!","crit"); log(`🔥 ${u.name} hits 100 Heat — OVERDRIVE!`,"c"); odStart(u); } }
+  if(u.pv.heat>=100){ u.pv.od=2; u.pv.fresh=B.cur===u; if(!(u.d.rig&&SPRITES[u.d.rig]&&SPRITES[u.d.rig].poses.odT1)) float(u,"OVERDRIVE!","crit"); log(`🔥 ${u.name} hits 100 Heat — OVERDRIVE!`,"c"); odStart(u); } }
 /* ---- Overdrive form: rules swap at once, the look swaps with a flash (in) or a burnout (out) ---- */
 const BLUE=["90,170,255","215,238,255"];
 function odStart(u){
   u.pv.spd0=u.spd; u.spd=Math.round(u.spd*1.25); u.d.moves=u.d.moves.map(m=>m.odForm||m);
   if(!(u.d.rig&&SPRITES[u.d.rig+"_od"])) return;
-  u.pv.form=true; formSwap(u,true);
+  u.pv.form=true;
+  if(SPRITES[u.d.rig].poses.odT1){ u._odHold=1; u._odFx=1; return; }   // the drawn transformation plays once the current action ends (odShow)
+  formSwap(u,true);
   if(!u._anim || /hit/.test(u._anim.name)) playAnim(u,"odIn");
 }
 function odEnd(u,anim){
@@ -2809,6 +2829,10 @@ const RIG_ACTS={
   coronation:{ dur:2.8, poses:[[0,"base"],[.03,"charge"],[.24,"jump"],[.44,"plunge"],[.8,"rise"],[.88,"settle"],[.97,"base"]], ch:{
       sq:[[0,0],[.2,-.12],[.25,.1],[.32,0],[.43,0],[.45,-.14],[.52,.04],[.6,0]], dy:[[0,0],[.2,14],[.29,-950],[.38,-1050],[.44,0]],
       dx:[[0,0],[.24,0],[.3,-60],[.44,-90],[.8,-90],[.95,0]] }, ev:[[.04,"charge"],[.45,"crown"]] },
+  // ---- Torch: Overdrive transformation ----
+  odT:{ dur:2.6, poses:[[0,"odT1"],[.3,"odT2"],[.52,"odR"],[.93,"base"]], ch:{
+      sq:[[0,0],[.05,-.06],[.1,.04],[.17,0],[.28,-.06],[.31,.08],[.38,0],[.5,-.08],[.53,.12],[.62,0]], dy:[[0,0],[.28,6],[.31,-14],[.38,0],[.5,8],[.53,-30],[.62,0]],
+      rot:[[0,0],[.31,-.03],[.36,.02],[.44,0]] }, ev:[[.04,"grip"],[.305,"core"],[.525,"burst"]] },
   // ---- Dracnis: fire pillar + cracking armour -> golden form in the flames -> armour bursts off -> Apex ----
   devo:{ dur:2.6, poses:[[0,"windup"],[.12,"evoT"],[.38,"evoG"],[.62,"evoR"],[.9,"base"]], ch:{
       sq:[[0,0],[.1,-.1],[.14,.06],[.22,0],[.36,-.07],[.4,.1],[.48,0],[.6,-.06],[.63,.1],[.72,0]], dy:[[0,0],[.1,10],[.14,-10],[.36,-18],[.4,-40],[.58,-50],[.62,0],[.66,8],[.72,0]],
@@ -2844,8 +2868,8 @@ const RIG_ACTS={
 const MELEE_ACTS=new Set(["melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
-const faceOf=u=>(u&&u.pv&&u.pv.form&&u.d.odImg)||u.d.img;
-const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&SPRITES[u.d.rig+"_od"])||(u.pv&&u.pv.evo&&!u._evoHold&&SPRITES[u.d.rig+"_evo"])||SPRITES[u.d.rig]);
+const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
+const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&!u._odHold&&SPRITES[u.d.rig+"_od"])||(u.pv&&u.pv.evo&&!u._evoHold&&SPRITES[u.d.rig+"_evo"])||SPRITES[u.d.rig]);
 
 /* ---- geometry: field pixels ---- */
 function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeight}; }
