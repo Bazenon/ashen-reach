@@ -1849,6 +1849,15 @@ html{background:#08090e}body{background:transparent!important}
 .sm-rlab b{font:400 24px/1 var(--H);letter-spacing:.04em;color:#fff;text-shadow:2px 2px 0 #000;text-transform:uppercase}
 .sm-rlab em{font:800 italic 12px var(--U);color:#d8d2bf;letter-spacing:.1em}
 .sm-path{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+/* Riven walking the journey path: his feet sit on the trail */
+.sm-walk{position:absolute;left:0;top:0;z-index:3;pointer-events:none;transform:translate(-50%,-100%);will-change:left,top}
+.sm-walk .wk{display:block;height:100%;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
+.sm-walk .wk img{display:block;height:100%;width:auto}
+.sm-walk.go .wk{animation:smStep .34s ease-in-out infinite alternate}
+.sm-walk:not(.go) .wk{animation:smIdle 2.4s ease-in-out infinite}
+.sm-walk::after{content:"";position:absolute;left:50%;bottom:-3px;width:70%;height:9px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);z-index:-1}
+@keyframes smStep{from{translate:0 0;rotate:-3deg}to{translate:0 -9%;rotate:3deg}}
+@keyframes smIdle{0%,100%{scale:1 1}50%{scale:1.01 .985}}
 .sm-path .pa{fill:none;stroke:rgba(255,255,255,.28);stroke-width:4;stroke-dasharray:2 12;stroke-linecap:round}
 .sm-path .pw{fill:none;stroke:var(--y);stroke-width:5;stroke-dasharray:2 11;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,213,31,.7))}
 .sm-node{position:absolute;z-index:3;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;width:120px}
@@ -2258,11 +2267,22 @@ hollowCopy("torch","torch_rival",{ name:"Torch", title:"Rival", hp:2300, atk:108
 UNITS.torch_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.55).toFixed(2); if(m.odForm&&m.odForm.power) m.odForm.power=+(m.odForm.power*.55).toFixed(2); });
 // the boss copy keeps Torch's whole kit, but his attacks are scaled down so a 4-fighter team can survive Overdrive
 UNITS.torch_hollow.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.55).toFixed(2); if(m.odForm&&m.odForm.power) m.odForm.power=+(m.odForm.power*.55).toFixed(2); });
+/* Chapter III foes: the Crimson Court's fighters before they join you, and Regalis wearing the half-made crown */
+hollowCopy("storm_squire","court_squire",{ name:"Storm Squire", title:"Court Spy", fac:null, lore:"A Crimson royal guard sent to steal crown shards for the Court." });
+hollowCopy("blood_herald","court_herald",{ name:"Blood Herald", title:"Keeper of the Causeway", fac:null, hp:900, lore:"The Court's herald. Nobody crosses to the keep without swearing in blood." });
+hollowCopy("court_duelist","court_duel",{ name:"Court Duelist", title:"Gallery Guard", fac:null, lore:"Sworn to keep the Court's oldest secret behind a locked door." });
+hollowCopy("regalis","regalis_crowned",{ name:"Regalis", title:"Boss · Crimson Coronation", boss:true, hollowing:true, fac:null, hp:3600, atk:124, def:70, spd:108,
+  lore:"Regalis, wearing a half-made crown to hold back the storm-tide. The Hollow is coming in through it." });
+UNITS.regalis_crowned.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
+Object.assign(UNITS.mirror_jex,{ retreatAt:.25, retreatTag:"INTO THE GLASS", retreatLog:"💜 Mirror Jex smiles with Jex's face and steps back into the glass." });
 /* mid-fight story beats for these fighters (called whenever one is hit) */
 function hollowStruck(x){ if(!x.alive||!B) return;
   if(x.id==="torch_hollow"&&!x._ph&&x.hp<x.maxhp*.5){ x._ph=1; x.atk=Math.round(x.atk*1.15);
     log(`💜 The Hollow King reaches into Torch's reactor core!`,"c"); float(x,"HOLLOW CORE","crit"); shakeField(16);
     const el=$(x.uid); if(el) el.classList.add("hollowed"); if(x.pv&&x.pv.heat!=null&&!x.pv.od) heatUp(x,100); }
+  if(x.id==="regalis_crowned"&&!x._ph&&x.hp<x.maxhp*.5){ x._ph=1; x.atk=Math.round(x.atk*1.15);
+    log(`💜 The half-crown burns violet. The Hollow King speaks through Regalis!`,"c"); float(x,"THE CROWN TAKES HOLD","crit"); shakeField(16);
+    const el=$(x.uid); if(el) el.classList.add("hollowed"); }
   // story foes who leave the fight instead of falling (Mirror Riven into the glass, Torch the rival yields)
   if(x.d.retreatAt&&!x._rt&&x.hp<x.maxhp*x.d.retreatAt){ x._rt=1; float(x,x.d.retreatTag||"RETREATS","crit"); log(x.d.retreatLog||`${x.name} retreats.`,"c"); hurt(x,x.hp+x.shield); updUnit(x); setTimeout(()=>{ if(B) checkEnd(); },50); } }
 const MISSIONS = [
@@ -2309,20 +2329,34 @@ const MISSIONS = [
     enemies:[{u:"echo",slot:3,lvl:9},{u:"hollow_drone",slot:1,lvl:9},{u:"hollow_drone",slot:7,lvl:9},{u:"forge_raider",slot:5,lvl:8}], gold:240, xp:130 },
   { chapter:"Chapter II", name:"Torch, Hollowing", bg:"emberhollow", desc:"The Hollow King has reached into Torch's reactor. Beat him back to himself before it takes him. Boss battle.",
     enemies:[{u:"torch_hollow",slot:3,lvl:9},{u:"dracnis_hollow",slot:1,lvl:8},{u:"kindrix_hollow",slot:7,lvl:8}], gold:340, xp:190, recruitFac:"cinderworks" },
-  /* ---- Chapter III: Storm on the Coast (to be rebuilt to 10 battles) ---- */
-  { chapter:"Chapter III", name:"Cult of the Static Moon", bg:"chapel", desc:"Hexcallers chant in the drowned chapel on the coast road.",
-    enemies:[{u:"hex",slot:5,lvl:9},{u:"hex",slot:7,lvl:9},{u:"brute",slot:3,lvl:9},{u:"wolf",slot:1,lvl:9}], gold:300, xp:170 },
-  { chapter:"Chapter III", name:"Brine Coast", bg:"coast", desc:"A drake has nested in the harbour, under the Crimson Court's banners.",
-    enemies:[{u:"drake",slot:5,lvl:10},{u:"wolf",slot:3,lvl:10},{u:"wolf",slot:7,lvl:10}], gold:340, xp:200, recruitFac:"crimson" },
-  { chapter:"Chapter III", name:"The Hollow Throne", bg:"throne", desc:"Face the Hollow King in the ruins of the capital.",
-    enemies:[{u:"king",slot:5,lvl:11},{u:"brute",slot:3,lvl:11},{u:"hex",slot:1,lvl:11},{u:"drake",slot:7,lvl:11}], gold:520, xp:280 },
+  /* ---- Chapter III: Storm on the Coast (Crimson Court). Regalis is the boss and does NOT join: he leaves with the half-crown (season plan) ---- */
+  { chapter:"Chapter III", name:"The Coast Road", bg:"coast", desc:"West of Emberfall the road drops to the sea. The fishers of the Brine Coast stand in the surf, going grey.",
+    enemies:[{u:"echo",slot:3,lvl:9},{u:"echo",slot:1,lvl:9},{u:"wolf",slot:7,lvl:9},{u:"wolf",slot:5,lvl:9}], gold:250, xp:140 },
+  { chapter:"Chapter III", name:"Cult of the Static Moon", bg:"chapel", desc:"Hexcallers chant in the drowned chapel on the coast road. They are praying to a prince.",
+    enemies:[{u:"brute",slot:3,lvl:10},{u:"hex",slot:1,lvl:9},{u:"hex",slot:7,lvl:9},{u:"echo",slot:5,lvl:9}], gold:260, xp:145 },
+  { chapter:"Chapter III", name:"Brine Coast", bg:"coast", desc:"A drake has nested in the harbour, under the Crimson Court's banners. Nobody is trying to move it.",
+    enemies:[{u:"drake",slot:3,lvl:10},{u:"wolf",slot:1,lvl:10},{u:"wolf",slot:7,lvl:10}], gold:270, xp:150 },
+  { chapter:"Chapter III", name:"Court Spies", bg:"coast", desc:"The Storm Squires who stole Torch's crown plans are waiting for a ship. Catch them before it comes.",
+    enemies:[{u:"court_squire",slot:3,lvl:10},{u:"court_squire",slot:1,lvl:10},{u:"court_squire",slot:7,lvl:10},{u:"hex",slot:5,lvl:9}], gold:280, xp:155, recruit:["storm_squire"] },
+  { chapter:"Chapter III", name:"The Drowned Market", bg:"drowned", desc:"The storm-tide floods the harbour market, and the Hollow rides in on the water.",
+    enemies:[{u:"drake",slot:3,lvl:11},{u:"echo",slot:1,lvl:10},{u:"hollow_drone",slot:7,lvl:10},{u:"echo",slot:5,lvl:10}], gold:290, xp:160 },
+  { chapter:"Chapter III", name:"The Blood Herald's Toll", bg:"keep", desc:"A Blood Herald holds the causeway to the Crimson keep. The toll to pass is a blood oath.",
+    enemies:[{u:"court_herald",slot:5,lvl:11},{u:"court_duel",slot:3,lvl:10},{u:"court_squire",slot:1,lvl:10},{u:"court_squire",slot:7,lvl:10}], gold:300, xp:165, recruit:["blood_herald"] },
+  { chapter:"Chapter III", name:"The Sealed Gallery", bg:"keep", desc:"Deep in the keep, a locked gallery of royal portraits. One face has been hidden behind a veil for three hundred years.",
+    enemies:[{u:"court_duel",slot:3,lvl:11},{u:"court_duel",slot:1,lvl:10},{u:"court_herald",slot:5,lvl:10},{u:"court_squire",slot:7,lvl:10}], gold:310, xp:170, recruit:["court_duelist"] },
+  { chapter:"Chapter III", name:"A Face in the Glass", bg:"keep", desc:"Something stepped out of the gallery's mirror to steal the half-made crown. It is wearing Jex's face.",
+    enemies:[{u:"mirror_jex",slot:3,lvl:11},{u:"echo",slot:1,lvl:11},{u:"echo",slot:7,lvl:11}], gold:320, xp:175 },
+  { chapter:"Chapter III", name:"Hold the Sea Wall", bg:"drowned", desc:"The storm-tide is breaking the harbour's sea wall. Hold it with the Court, or the whole coast goes under.",
+    enemies:[{u:"drake",slot:3,lvl:12},{u:"hollow_drone",slot:1,lvl:11},{u:"hollow_drone",slot:7,lvl:11},{u:"echo",slot:5,lvl:11}], gold:330, xp:180 },
+  { chapter:"Chapter III", name:"Regalis, Crimson Coronation", bg:"keepstorm", desc:"Regalis has put on the half-made crown to stop the storm-tide, and the Hollow is pouring in through it. Boss battle.",
+    enemies:[{u:"regalis_crowned",slot:3,lvl:12},{u:"court_squire",slot:1,lvl:11},{u:"court_squire",slot:7,lvl:11}], gold:420, xp:230 },
 ];
 
 /* Story chapters: one region of the journey map each. The battles in a chapter are the MISSIONS with that chapter name, in order. */
 const CHAPTERS={
   "Chapter I":  { title:"The Broken Seal",   color:"#c08a4a", blurb:"The Deepvault's seal has cracked and the Wardens have vanished. Riven gathers who is left, and learns what the vault was really guarding." },
   "Chapter II": { title:"Forge of Embers",    color:"#d9553a", blurb:"The shard trail leads east to Emberfall, where the Cinderworks are sure a Warden robbed them." },
-  "Chapter III":{ title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow spreads along the coast, a royal banner flies over the harbour, and the road ends at the Hollow Throne." } };
+  "Chapter III":{ title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow is swallowing the Brine Coast, the Crimson Court is gathering crown shards, and its king has a secret three hundred years old." } };
 const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","blue","agroth","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
 const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", seal_keeper:"chainbound", blue:"chainbound", agroth:"chainbound",
@@ -2405,7 +2439,10 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/kindrix.js"></script>
 <script>
 /* ======================= SAVE / STATE ======================= */
-const SAVE_KEY = "squadbattler_save_v1";
+const SAVE_KEY = "squadbattler_save_v2";
+/* SAVE_EPOCH: the full progress reset of Dec 2026 (Chapter III rebuild). Saves from before it are ignored, in this browser and on the account. */
+const SAVE_EPOCH = 2;
+try{ localStorage.removeItem("squadbattler_save_v1"); }catch(e){}
 /* ---------- accounts & cloud saves (Supabase) ----------
    Paste your project's URL and anon public key below (Project Settings → API).
    The anon key is meant to be public; never put the service_role key here.
@@ -2431,14 +2468,14 @@ async function cloudPull(){
   const {data,error}=await CLOUD.sb.from("saves").select("data").eq("user_id",CLOUD.user.id).maybeSingle();
   if(error){ CLOUD.status="Cloud save unavailable — playing on this device"; renderAcct(); return; }
   const cloud=data&&data.data;
-  if(!cloud||!cloud.owned){ await cloudPush(); return; }
+  if(!cloud||!cloud.owned||(cloud.epoch||0)<SAVE_EPOCH){ await cloudPush(); return; }   // no save, or one from before the reset: this browser's new save replaces it
   if((S.cleared||0)>(cloud.cleared||0) && !confirm(`Your account's save is at Story ${cloud.cleared}/${MISSIONS.length}, but this browser is further along (Story ${S.cleared}/${MISSIONS.length}).\n\nOK: load the account's save\nCancel: keep this browser's progress and upload it`)){ await cloudPush(); return; }
   migrate(cloud); S=cloud; if(!(typeof NOSAVE!=="undefined" && NOSAVE)) try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){}
   renderHub(); CLOUD.status="Synced"; renderAcct();
 }
 async function cloudPush(){ if(typeof NOSAVE!=="undefined" && NOSAVE) return;
   if(!CLOUD.sb||!CLOUD.user) return;
-  const {error}=await CLOUD.sb.from("saves").upsert({user_id:CLOUD.user.id, data:S, updated_at:new Date().toISOString()});
+  S.epoch=SAVE_EPOCH; const {error}=await CLOUD.sb.from("saves").upsert({user_id:CLOUD.user.id, data:S, updated_at:new Date().toISOString()});
   CLOUD.status=error?"Cloud save failed — saved on this device only":"Saved to cloud"; renderAcct();
 }
 function cloudQueue(){ if(!CLOUD.user || (typeof NOSAVE!=="undefined" && NOSAVE)) return; clearTimeout(CLOUD.timer); CLOUD.timer=setTimeout(cloudPush,1200); }
@@ -2489,7 +2526,7 @@ function fresh(){
   const owned={}; START.owned.forEach(id=>owned[id]={lvl:1,xp:0});
   return {v:6, tips:{}, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
 }
-function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned){ migrate(s); return s; } }catch(e){} return fresh(); }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned&&(s.epoch||0)>=SAVE_EPOCH){ migrate(s); return s; } }catch(e){} const f=fresh(); f.epoch=SAVE_EPOCH; return f; }
 function migrate(s){
   if(s.owned.vex){ s.owned.regalis=s.owned.regalis||s.owned.vex; delete s.owned.vex; }   // Vex was replaced by Regalis
   s.squad.forEach(q=>{ if(q.id==="vex") q.id="regalis"; }); if(s.leader==="vex") s.leader="regalis";
@@ -2521,7 +2558,7 @@ function migrate(s){
 }
 function fixLeader(s){ if(!s.squad.some(q=>q.id===s.leader)){ const h=s.squad.find(q=>!UNITS[q.id].minion)||s.squad[0]; s.leader=h?h.id:null; } }
 const NOSAVE=/[?&]nosave\b/.test(location.search);   // test mode: never writes progress anywhere
-function save(){ if(NOSAVE) return; try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} cloudQueue(); }
+function save(){ if(NOSAVE) return; S.epoch=SAVE_EPOCH; try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} cloudQueue(); }
 const xpNeed = lvl => 80 + lvl*40;
 const scale = lvl => 1 + 0.1*(lvl-1);
 const $ = id => document.getElementById(id);
@@ -2688,12 +2725,27 @@ function storyPath(){ const map=$("smMap"), svg=$("smPath"); if(!map||!svg) retu
   const seg=(a,b)=>{ const [x0,y0]=a,[x1,y1]=b; return land?` C${(x0+x1)/2},${y0} ${(x0+x1)/2},${y1} ${x1},${y1}`:` C${x0},${(y0+y1)/2} ${x1},${(y0+y1)/2} ${x1},${y1}`; };
   let all=`M${pts[0][0]},${pts[0][1]}`, won=all; pts.slice(1).forEach((p,i)=>{ all+=seg(pts[i],p); if(i+1<=S.cleared) won+=seg(pts[i],p); });
   svg.innerHTML=`<path d="${all}" class="pa"/><path d="${won}" class="pw"/>`; }
+/* Riven walks the trail from the last battle won to the next one, and waits just short of it */
+function storyWalker(){ const map=$("smMap"), svg=$("smPath"); if(!map||!svg) return; const inn=map.firstElementChild, ib=inn.getBoundingClientRect(), N=MISSIONS.length;
+  const pts=[...inn.querySelectorAll(".sm-node .sm-med")].map(m=>{ const r=m.getBoundingClientRect(); return [r.left+r.width/2-ib.left, r.top+r.height/2-ib.top]; }); if(!pts.length) return;
+  const land=storyLand(), cur=Math.min(S.cleared,N-1), prev=cur-1, mapH=map.clientHeight, H=land?Math.max(62,Math.min(128,mapH*.3)):84;
+  let a,b; if(prev>=0){ a=pts[prev]; b=pts[cur]; } else { b=pts[0]; a=land?[b[0]-170,b[1]]:[b[0],b[1]-150]; }
+  const seg=land?`M${a[0]},${a[1]} C${(a[0]+b[0])/2},${a[1]} ${(a[0]+b[0])/2},${b[1]} ${b[0]},${b[1]}`:`M${a[0]},${a[1]} C${a[0]},${(a[1]+b[1])/2} ${b[0]},${(a[1]+b[1])/2} ${b[0]},${b[1]}`;
+  const g=document.createElementNS("http://www.w3.org/2000/svg","path"); g.setAttribute("d",seg); g.setAttribute("fill","none"); svg.appendChild(g);
+  const L=g.getTotalLength(), stop=Math.max(0,L-H*.62), from=prev>=0?Math.min(stop,H*.55):0;
+  let w=inn.querySelector(".sm-walk"); if(!w){ w=document.createElement("div"); w.className="sm-walk"; w.innerHTML=`<span class="wk"><img src="${heroArt("riven")}" alt="Riven"></span>`; inn.appendChild(w); }
+  w.style.height=H+"px"; const img=w.querySelector(".wk"), look=SCENE_LOOK.riven==="l"?-1:1;
+  const place=d=>{ const q=g.getPointAtLength(d), q2=g.getPointAtLength(Math.min(L,d+2)), dx=q2.x-q.x; w.style.left=q.x+"px"; w.style.top=(q.y+H*.08)+"px"; if(Math.abs(dx)>.3) img.style.transform=`scaleX(${dx*look>0?1:-1})`; };
+  cancelAnimationFrame(window._smWk); place(from); if(stop-from<4){ w.classList.remove("go"); place(stop); return; }
+  img.style.transform=`scaleX(${(b[0]-a[0])*look>=0?1:-1})`; w.classList.add("go"); const T=Math.min(2600,Math.max(900,(stop-from)*7)), t0=performance.now();
+  const step=t=>{ const k=Math.min(1,(t-t0)/T), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; place(from+(stop-from)*e); if(k<1) window._smWk=requestAnimationFrame(step); else { w.classList.remove("go"); img.style.transform=`scaleX(${(b[0]-a[0])*look>=0?1:-1})`; } };
+  window._smWk=requestAnimationFrame(step); }
 function storyBind(){
   const pick=i=>{ storySel=i; document.querySelectorAll(".sm-node").forEach(n=>n.classList.toggle("sel",+n.dataset.node===i)); const c=$("smCard"); c.innerHTML=storyCard(i);
     c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
     c.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull(); storyStart(+b.dataset.start); }); };
   document.querySelectorAll(".sm-node").forEach(n=>n.onclick=()=>pick(+n.dataset.node));
-  requestAnimationFrame(()=>{ storyPath(); const map=$("smMap"), n=map&&map.querySelector(".sm-node.sel"); if(!n) return;
+  requestAnimationFrame(()=>{ storyPath(); storyWalker(); const map=$("smMap"), n=map&&map.querySelector(".sm-node.sel"); if(!n) return;
     const now=()=>{ const land=storyLand(), c=land?map.scrollLeft+(map.clientWidth-290)/2:window.scrollY+window.innerHeight*.35-map.getBoundingClientRect().top-window.scrollY;
       let best=null; map.querySelectorAll(".sm-reg").forEach(r=>{ const a=land?r.offsetLeft:r.offsetTop, b=a+(land?r.offsetWidth:r.offsetHeight); if(c>=a&&c<b) best=r; });
       const el=$("smNow"); if(best&&el){ const l=best.querySelector(".sm-rlab"); el.innerHTML=l.innerHTML; el.style.setProperty("--rc",getComputedStyle(best).getPropertyValue("--rc")); } };
@@ -3346,7 +3398,7 @@ function unstackTags(){
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 /* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
-const BGS={ emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+const BGS={ drowned:{src:"art/bg/bg4_coast.webp",hz:.42,filter:"saturate(.55) hue-rotate(150deg) brightness(.62)"}, keep:{src:"art/bg/bg6_throne.webp",hz:.42,filter:"hue-rotate(-20deg) saturate(1.2) brightness(.8)"}, keepstorm:{src:"art/bg/bg6_throne.webp",hz:.42,filter:"hue-rotate(-30deg) saturate(1.3) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
@@ -4693,7 +4745,9 @@ const EVO_SCENE={ jex:[
   {who:"riven", text:"Then keep it blue. Let's finish this."} ] };
 const SPEAKERS={ blue_back:{name:"???", art:"art/blue/blue_back.webp", look:"r", color:"#3f7bff"}, agroth_back:{name:"???", art:"art/agroth/agroth_back.webp", look:"r", color:"#3f7bff"}, jex_evo:{name:"Jex Ascendant", art:"art/jex/jex_evo_ring.webp", look:"r", color:"#5fb8ff"}, hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", sil:1, color:"#8f7ee0"},
   forgemother:{name:"The Forgemother", sil:1, color:"#d9553a"},
-  mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, narr:{name:""} };
+  mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, mirror_jex:{name:"Jex?", mirror:"jex", color:"#9b6bff"},
+  storm_squire:{name:"Storm Squire", sil:1, color:"#c8344a"}, blood_herald:{name:"Blood Herald", sil:1, color:"#c8344a"}, court_duelist:{name:"Court Duelist", sil:1, color:"#c8344a"},   // silhouettes until their art is drawn
+  narr:{name:""} };
 const SCENES={
   /* ================= Chapter I: The Broken Seal ================= */
   0:{ pre:[
@@ -4974,10 +5028,109 @@ const SCENES={
       {who:"torch", side:"r", text:"Then I'm the one who gets to burn it."},
       {who:"torch", side:"r", text:"The Cinderworks ride with you, Warden. All the way to his throne."},
       {text:"END OF CHAPTER II · FORGE OF EMBERS"} ] },
+  /* ================= Chapter III: Storm on the Coast ================= */
+  20:{ pre:[
+      {text:"West of Emberfall the road drops to the sea. The shard dust drifts ahead of the team, toward a coast already going grey."},
+      {who:"torch", side:"r", text:"The night you broke into my archive, someone else broke in too. Court spies. They took the crown plans."},
+      {who:"riven", text:"The Crimson Court? What does a royal house want with plans for a crown?"},
+      {who:"torch", side:"r", text:"Same thing anyone wants with a crown, Warden. To wear it."},
+      {text:"Below the cliffs, the fishers of the Brine Coast stand waist-deep in the surf, staring at nothing."} ],
+    post:[
+      {who:"jex", side:"r", text:"They're hollowing slower than the village did. Like the sea is pulling it out of them a little at a time."},
+      {who:"riven", text:"Then we still have time to get ahead of it. Keep moving."} ] },
+  21:{ pre:[
+      {text:"A chapel stands half-sunk in the tide. Inside, Hexcallers chant to the rhythm of the waves."},
+      {who:"jex", side:"r", text:"Listen to the words. They're not praying to the Hollow King."},
+      {who:"riven", text:"Then who?"},
+      {who:"jex", side:"r", text:"\"The prince who will return.\" Over and over."} ],
+    post:[
+      {text:"On the altar: a crimson banner, three centuries old, stitched with a name someone tried to cut out."},
+      {who:"torch", side:"r", text:"That's a Crimson royal seal. What's a royal banner doing in a Hollow chapel?"},
+      {who:"riven", text:"I don't know. But the Court has a lot of explaining to do."} ] },
+  22:{ pre:[
+      {text:"The harbour is full of Crimson Court ships flying the royal banner. And in the middle of it all, a drake has built its nest."},
+      {who:"torch", side:"r", text:"The Court's soldiers are right there on the docks. Why isn't anyone killing that thing?"},
+      {who:"riven", text:"Because someone told them not to."} ],
+    post:[
+      {text:"Inside the nest, under the drake's eggs, a crown shard glows."},
+      {who:"jex", side:"r", text:"It was guarding the shard. Someone put it here to keep it safe."},
+      {who:"riven", text:"The Court is collecting them. Just like the Hollow King."} ] },
+  23:{ pre:[
+      {text:"On the far pier, three Storm Squires wait with a sealed case for a ship that has not come yet."},
+      {who:"torch", side:"r", text:"That's my forge's seal on that case. Those are my plans."},
+      {who:"storm_squire", side:"r", text:"By order of the Crown, stand aside. This belongs to Regalis now."},
+      {who:"riven", text:"Nothing that builds a crown belongs to anyone. Put it down."} ],
+    post:[
+      {who:"storm_squire", side:"r", text:"Too late. The plans went ahead on the morning boat. You only caught the empty case."},
+      {who:"torch", side:"r", text:"Then I'll take the next boat and burn the whole keep down."},
+      {who:"riven", text:"No. We need to know what Regalis is building first."},
+      {who:"storm_squire", side:"r", text:"...My lord is building a crown to stop the tide. If you want to see the coast survive, I'll take you to him."},
+      {text:"The Storm Squire joins you. The Court is not all of one mind."} ] },
+  24:{ pre:[
+      {text:"The storm-tide comes in at midday, black and silent. It does not stop at the harbour wall."},
+      {who:"jex", side:"r", text:"Riven, the water's grey. The Hollow is riding in on it."},
+      {who:"riven", text:"Get the market clear. Everyone off the docks!"} ],
+    post:[
+      {text:"The tide pulls back, leaving the market drowned and the people on the rooftops."},
+      {who:"storm_squire", side:"r", text:"Every day it comes in higher. Regalis says his crown will hold it back."},
+      {who:"riven", text:"A crown made from the same shards the Hollow King wants? That's not a wall. That's a door."} ] },
+  25:{ pre:[
+      {text:"A stone causeway runs out to the Crimson keep. A Blood Herald stands in the middle of it, alone."},
+      {who:"blood_herald", side:"r", text:"No one crosses to the keep unsworn. The toll is a drop of blood and an oath to the Crown."},
+      {who:"riven", text:"I already swore an oath once. It got everyone I know killed."},
+      {who:"blood_herald", side:"r", text:"Then you'll pay in a different way."} ],
+    post:[
+      {who:"blood_herald", side:"r", text:"You fight like you're the last of something."},
+      {who:"riven", text:"I am."},
+      {who:"blood_herald", side:"r", text:"So is my king, if this tide keeps rising. I'll cross with you. Someone should be watching him when he puts that crown on."},
+      {text:"The Blood Herald joins you."} ] },
+  26:{ pre:[
+      {text:"Deep inside the keep is a gallery of royal portraits: every Crimson king and queen for five hundred years. At the end, one frame hangs under a black veil."},
+      {who:"court_duelist", side:"r", text:"No one sees that portrait. Not the Court, not the guards, not even the king without the Herald present."},
+      {who:"torch", side:"r", text:"Then I guess we'll have to see it the rude way."} ],
+    post:[
+      {text:"The veil falls. A young prince in crimson storm-plate looks out of the frame. His eyes have been painted over in violet."},
+      {who:"court_duelist", side:"r", text:"Prince Vael Ardent. The first-born of the Crimson line. He made the crown to save this coast from a storm, three hundred years ago."},
+      {who:"riven", text:"Vael Ardent... the Hollow King was a Crimson prince."},
+      {who:"court_duelist", side:"r", text:"And the Court has lit a candle under his portrait every night since. Not as a monster. As a martyr."},
+      {who:"court_duelist", side:"r", text:"I'm done guarding his secret. If you're going to stop him, I'm coming."},
+      {text:"The Court Duelist joins you."} ] },
+  27:{ pre:[
+      {text:"A scream from the crown vault. The great mirror on the wall is cracked, and something has climbed out of it."},
+      {who:"mirror_jex", side:"r", text:"Hello, Jex. You were going to steal this crown for him anyway. I'm only saving you the walk."},
+      {who:"jex", text:"That's not true."},
+      {who:"mirror_jex", side:"r", text:"Isn't it? Ask the whisper."} ],
+    post:[
+      {text:"The Mirror slides back into the glass with the half-made crown still on its pedestal. It did not take the crown. It only smiled."},
+      {who:"riven", text:"Jex. What whisper?"},
+      {who:"jex", side:"r", text:"...Nothing. It's nothing. It's still blue, Riven. Look. Still blue."},
+      {text:"For half a second, his eyes are not."} ] },
+  28:{ pre:[
+      {text:"The bells of the keep ring all at once. The storm-tide is coming, and this time it is twice the height of the sea wall."},
+      {who:"storm_squire", side:"r", text:"The Court's soldiers are holding the wall, but they won't last. Regalis has gone up to the tower with the crown."},
+      {who:"riven", text:"Hold the wall first. Then we stop him."} ],
+    post:[
+      {text:"The wall holds, barely. Above the keep, red lightning splits the sky."},
+      {who:"blood_herald", side:"r", text:"He's put it on. Gods help him, he's put it on."} ] },
+  29:{ pre:[
+      {text:"On top of the tower, the storm-tide stands up out of the sea like a wall of glass. Regalis stands in front of it, wearing the half-made crown."},
+      {who:"regalis", side:"r", text:"Three hundred years my house kept his name in the dark. Tonight I end it. With his own crown."},
+      {who:"riven", text:"Regalis, take it off! That crown is how he gets in!"},
+      {who:"regalis", side:"r", text:"Then let him come in. I will be waiting."},
+      {who:"hollow", side:"r", text:"Hello, cousin. Look how well it fits you."} ],
+    post:[
+      {text:"The violet breaks out of the crown in a shower of sparks. The storm-tide falls back into the sea. For the first time in days, the coast is quiet."},
+      {who:"regalis", side:"r", text:"He spoke to me in my own blood's voice. He called me family."},
+      {who:"riven", text:"Then you know what that crown is. Give it to us. We'll seal it away."},
+      {who:"regalis", side:"r", text:"Your Wardens are gone and your vault is open, Riven. I'll keep it."},
+      {who:"torch", text:"That crown is made from my forge's plans."},
+      {who:"regalis", side:"r", text:"And it saved my coast tonight. Come find me when you have a better plan than 'hope.'"},
+      {text:"By morning, the Crimson banners are gone from the harbour. So is Regalis. So is the crown."},
+      {text:"END OF CHAPTER III · STORM ON THE COAST"} ] },
 };
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r" };
+const SCENE_LOOK={ riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
