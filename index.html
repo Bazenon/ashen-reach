@@ -2864,8 +2864,8 @@ const RIG_ACTS={
   ko:{ dur:.8, hold:true, poses:[[0,"kneelR"]], ch:{dx:[[0,0],[.2,70],[1,80]], sq:[[0,0],[.2,-.1],[.35,.03],[.5,0]]} },
   win:{ dur:1.2, hold:true, poses:[[0,"base"],[.15,"victory"]], ch:GEN_ACTS.win.ch },
   // ---- Riven ----
-  tether:{ dur:1.55, poses:[[0,"base"],[.04,"lasso"],[.24,"throw"],[.42,"pull"],[.8,"settle"],[.94,"base"]], ch:{
-      dx:[[0,0],[.04,-6],[.24,18],[.42,-12],[.62,-22],[.8,0]], sq:[[0,0],[.04,-.05],[.24,.05],[.42,-.04],[.6,0]], rot:[[0,0],[.04,-.03],[.24,.05],[.42,-.04],[.62,0]] }, ev:[[.26,"chain"]] },
+  tether:{ dur:1.3, poses:[[0,"base"],[.05,"lasso"],[.29,"throw"],[.5,"pull"]], ch:{
+      dx:[[0,0],[.05,-6],[.29,18],[.5,-12],[.7,-18],[1,-10]], sq:[[0,0],[.05,-.05],[.29,.05],[.5,-.04],[.7,0]], rot:[[0,0],[.05,-.03],[.29,.05],[.5,-.04],[.72,-.02]] }, ev:[[.31,"chain"]] },
   rampart:{ dur:1.2, poses:[[0,"base"],[.06,"plant"],[.34,"shield"],[.9,"base"]], ch:{ sq:[[0,0],[.06,-.06],[.2,-.09],[.3,.05],[.45,0]], dy:[[0,0],[.06,-14],[.2,10],[.3,0]] }, ev:[[.26,"rshield"],[.34,"support"]] },
   verdict:{ dur:2.3, poses:[[0,"base"],[.04,"charge"],[.46,"release"],[.6,"after"],[.86,"settle"],[.96,"base"]], ch:{
       dx:[[0,0],[.04,-8],[.4,-34],[.46,26],[.6,14],[.85,0]], sq:[[0,0],[.06,-.06],[.4,-.11],[.46,.09],[.55,0]], rot:[[0,0],[.04,-.03],[.4,-.06],[.46,.05],[.6,0]] },
@@ -3019,17 +3019,21 @@ function setPose(u,name){
   const sp=spriteOf(u); if(!sp) return;
   if(!sp.poses[name]) name="base";
   if(u.alive&&u.st&&u.st.rampart&&sp.poses.shield&&sp.poses.shield!==sp.poses.base&&/^(flinch|kneelR|hurt|base)$/.test(name)) name="shield";   // behind Rampart he takes hits on the shield
+  if(u.alive&&u.hold&&!(u.st&&u.st.rampart)&&sp.poses.pull&&/^(flinch|hurt|base)$/.test(name)) name="pull";   // still hauling on the chain
   const el=$(u.uid); if(!el) return; const img=el.querySelector(".fig img.pose"); if(!img) return;
   if(u.poseName===name && img.dataset.k===String(u.home.S)) return;
   const attacking=u._anim && !/hit|ko|win/.test(u._anim.name) && !/base|recover|settle/.test(name);
-  if(u.poseName && u.poseName!==name && attacking) ghost(u,img);
+  const blend=sp.blend && u.poseName && u.poseName!==name && img.naturalWidth && !(sp.poses[u.poseName]&&sp.poses[u.poseName].src===sp.poses[name].src);
+  if(u.poseName && u.poseName!==name && attacking && !blend) ghost(u,img);
+  let old=null; if(blend){ el.querySelectorAll(".fig img.pblend").forEach(o=>o.remove()); old=img.cloneNode(); old.classList.add("pblend"); old.removeAttribute("id"); img.after(old); }   // cross-fade: the old drawing melts into the new one
   const p=sp.poses[name], K=200/sp.ref*p.scale, fl=u.dir*(p.facing||1);
   img.src=p.src; img.style.width=p.w*K+"px"; img.style.height=p.h*K+"px";
   img.style.left=(75-p.pivot[0]*K)+"px"; img.style.top=(200-p.pivot[1]*K)+"px";
   img.style.transformOrigin=`${p.pivot[0]*K}px ${p.pivot[1]*K}px`; img.style.scale=fl<0?"-1 1":"1 1";
   img.dataset.k=String(u.home.S);
   setFlames(u,el,p,name,K); setVisor(el,img,p,K,fl);
-  if(u.poseName && u.poseName!==name){ u.popT=0; u.popAmt=attacking?.07:.045; }
+  if(old){ const d=(attacking?95:170)/(B?B.speed:1); old.animate([{opacity:1},{opacity:0}],{duration:d,easing:"ease-in",fill:"forwards"}).onfinish=()=>old.remove(); img.animate([{opacity:.35},{opacity:1}],{duration:d,easing:"ease-out"}); }
+  if(u.poseName && u.poseName!==name){ u.popT=0; u.popAmt=(attacking?.07:.045)*(sp.blend?.45:1); }
   u.poseName=name;
 }
 /* afterimage: a copy of the fighter left behind in the air, fading out, while he dashes and swings */
@@ -3060,7 +3064,7 @@ function ghost(u,img){
   const g=tintCanvas(img,u.side); if(!g) return; g.className="ghost"; g.style.cssText=img.style.cssText;
   img.parentNode.insertBefore(g,img); g.animate([{opacity:.55},{opacity:0}],{duration:240/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
 }
-const idlePose=u=> !u.alive ? "kneelR" : (u.st&&(u.st.parry||u.st.rampart)&&spriteOf(u)&&spriteOf(u).poses.shield) ? "shield" : (u.pv&&u.pv.unb&&spriteOf(u)&&spriteOf(u).poses.unbroken) ? "unbroken" : (u.hp/u.maxhp<.35 && !(u.pv&&u.pv.form) ? ((spriteOf(u)||{}).lowIdle||"hurt") : "base");
+const idlePose=u=> !u.alive ? "kneelR" : (u.st&&(u.st.parry||u.st.rampart)&&spriteOf(u)&&spriteOf(u).poses.shield) ? "shield" : (u.hold&&spriteOf(u)&&spriteOf(u).poses.pull) ? "pull" : (u.pv&&u.pv.unb&&spriteOf(u)&&spriteOf(u).poses.unbroken) ? "unbroken" : (u.hp/u.maxhp<.35 && !(u.pv&&u.pv.form) ? ((spriteOf(u)||{}).lowIdle||"hurt") : "base");
 
 /* ---- one clock for every animation; freezes briefly on hits ---- */
 const ANIMS=new Set(); let fieldRAF=0, fieldLast=0;
@@ -3069,7 +3073,7 @@ function fieldLoop(now){
   const dt=Math.min(.05,(now-fieldLast)/1000); fieldLast=now; const sp=B?B.speed:1;
   if(FX.stop>0) FX.stop-=dt; else for(const a of [...ANIMS]) stepAnim(a,dt*sp);
   for(const u of (B?B.units:[])) if(u.popT!=null && u.popT<.6 && !u._anim){ u.popT+=dt*sp; applyXf(u,0,0,0,0); }
-  stepFX(dt*sp); drawFX(); drawGround(now); placeArrow();
+  tetherTick(dt*sp); stepFX(dt*sp); drawFX(); drawGround(now); placeArrow();
   fieldRAF = $("battle").classList.contains("hidden") ? 0 : requestAnimationFrame(fieldLoop);
 }
 function actOf(u,name){ const sp=spriteOf(u); return (sp&&(RIG_ACTS[name+"@"+u.d.rig]||RIG_ACTS[name]))||GEN_ACTS[name]; }   // a hero can have its own version of a shared act ("rcut@riven")
@@ -3283,7 +3287,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="slam"){ strike(1,true); const [fx,fy]=feet(u); ring(fx,fy,col[0],(m.area==="splash"?230:160)*S,true); sparks(fx,fy-30*S,col[0],m.area==="splash"?40:22,{angle:-Math.PI/2,spread:2.2,speed:420,grav:420,size:13,jit:50*S}); shakeField(m.area==="splash"?22:14); if(m.area==="splash"){ FX.flash=.3; FX.flashCol=col[1]; } }
       else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
-      else if(ev==="chain"){ for(const i of foes){ a.pend++; chainFx(u,targets[i],()=>land(i,a,false)); } }
+      else if(ev==="chain"){ for(const i of foes){ a.pend++; chainFx(u,targets[i],()=>land(i,a,false),!!m.taunt); } }
       else if(ev==="rshield") rampartFx(u);
       else if(ev==="vcharge") verdictCharge(u,a);
       else if(ev==="wave"){ if(foes.length) sonicWave(u,a,foes.map(i=>targets[i]),x=>land(targets.indexOf(x),a,true)); }
@@ -3333,7 +3337,7 @@ function rampartFx(u){ if(u._rsh) return; const host=$(u.uid)&&$(u.uid).parentNo
 function rampartOff(u){ const i=u._rsh; u._rsh=null; if(!i) return; const s=B?B.speed:1; const [fx,fy]=feet(u);
   if(i.drawn){ sparks(fx,fy-80*u.home.S,"220,160,70",10,{speed:160,grav:300,size:8}); if(!u._anim&&spriteOf(u)){ u.poseName=null; setPose(u,idlePose(u)); } return; }
   i.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.6,.4) translateY(30%)"}],{duration:360/s,fill:"forwards"}).onfinish=()=>i.remove(); sparks(fx,fy-80*u.home.S,"220,160,70",10,{speed:160,grav:300,size:8}); }
-function chainFx(u,x,done){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done(); return; } const s=B.speed, [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(x,"chest"), L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax), th=Math.max(10,16*u.home.S);
+function chainFx(u,x,done,keep){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done(); return; } const s=B.speed, [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(x,"chest"), L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax), th=Math.max(10,16*u.home.S);
   const c=document.createElement("div"); c.className="fxi";
   c.style.cssText=`position:absolute;left:${ax}px;top:${ay-th/2}px;width:${L}px;height:${th}px;z-index:150;pointer-events:none;transform-origin:0 50%;transform:rotate(${ang}rad) scaleX(0);
     background:radial-gradient(ellipse ${th*1.05}px ${th*.46}px at ${th*.55}px 50%,transparent 46%,#e8ecf2 50%,#8d949e 72%,transparent 76%) 0 0/${th*1.1}px 100% repeat-x;filter:drop-shadow(0 0 3px rgba(0,0,0,.8));`;
@@ -3341,7 +3345,26 @@ function chainFx(u,x,done){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){
   host.appendChild(c);
   const out=c.animate([{transform:`rotate(${ang}rad) scaleX(0)`},{transform:`rotate(${ang}rad) scaleX(1)`}],{duration:240/s,easing:"cubic-bezier(.3,.9,.4,1)",fill:"forwards"});
   out.onfinish=()=>{ sparks(bx,by,"230,235,245",14,{speed:300,grav:200,size:9}); done();
+    if(keep&&x.alive&&u.alive){ c.remove(); holdChain(u,x); return; }
     c.animate([{transform:`rotate(${ang}rad) scaleX(1)`},{transform:`rotate(${ang}rad) scaleX(1.02)`,offset:.25},{transform:`rotate(${ang}rad) scaleX(0)`}],{duration:420/s,easing:"cubic-bezier(.6,0,.4,1)",fill:"forwards"}).onfinish=()=>c.remove(); }; }
+/* Iron Tether: after the throw Riven keeps hold of the chain. It stays fixed from his fist to the enemy and follows both,
+   until the enemy's attack has resolved, his own next turn starts, or either goes down. */
+function holdChain(u,t){ releaseHold(u,true); const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const th=Math.max(10,16*u.home.S);
+  const c=document.createElement("div"); c.className="fxi tether";
+  c.style.cssText=`position:absolute;left:0;top:0;height:${th}px;z-index:150;pointer-events:none;transform-origin:0 50%;
+    background:radial-gradient(ellipse ${th*1.05}px ${th*.46}px at ${th*.55}px 50%,transparent 46%,#e8ecf2 50%,#8d949e 72%,transparent 76%) 0 0/${th*1.1}px 100% repeat-x;filter:drop-shadow(0 0 3px rgba(0,0,0,.8));`;
+  const hk=document.createElement("div"); hk.style.cssText=`position:absolute;right:${-th*.6}px;top:${-th*.55}px;width:${th*2.1}px;height:${th*2.1}px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0,#e05a68 45%,rgba(224,90,104,0) 70%);`; c.appendChild(hk);
+  host.appendChild(c); u.hold={t,c,th,ph:0}; tetherTick(0);
+  if(!u._anim&&spriteOf(u)){ u.poseName=null; setPose(u,idlePose(u)); } }
+function tetherTick(dt){ if(!B) return; for(const u of B.units){ const h=u.hold; if(!h) continue;
+    if(B.over||!u.alive||!h.t.alive||!h.c.isConnected){ releaseHold(u); continue; }
+    const [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(h.t,"chest"), L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax);
+    h.ph=(h.ph+dt*3)%6.283; const sag=1+Math.sin(h.ph)*.012;   // the chain strains a little
+    h.c.style.left=ax+"px"; h.c.style.top=(ay-h.th/2)+"px"; h.c.style.width=L+"px"; h.c.style.transform=`rotate(${ang}rad) scaleY(${sag})`; } }
+function releaseHold(u,quiet){ const h=u&&u.hold; if(!h) return; u.hold=null; const c=h.c, s=B?B.speed:1;
+  if(c.isConnected){ const tf=c.style.transform; if(!quiet){ const [bx,by]=anchorPt(h.t,"chest"); sparks(bx,by,"230,235,245",10,{speed:220,grav:260,size:8}); }
+    c.animate([{transform:tf,opacity:1},{transform:tf+" scaleX(0)",opacity:.7}],{duration:(quiet?120:300)/s,easing:"cubic-bezier(.6,0,.4,1)",fill:"forwards"}).onfinish=()=>c.remove(); }
+  if(u.alive&&!u._anim&&spriteOf(u)){ u.poseName=null; setPose(u,idlePose(u)); } }
 function verdictCharge(u,a){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const s=B.speed, K=drawK(u), [sx,sy]=anchorPt(u,"sword"), w=900*K;
   const g=document.createElement("div"); g.className="fxi";
   g.style.cssText=`position:absolute;left:${sx-w/2}px;top:${sy-w/2}px;width:${w}px;height:${w}px;z-index:139;pointer-events:none;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,240,200,.95) 0,rgba(255,150,90,.55) 22%,rgba(220,160,70,.25) 45%,transparent 68%);`;
@@ -3531,7 +3554,7 @@ function updUnit(u){
   const el=$(u.uid); if(!el) return;
   if(u.pv&&u.pv.oath!=null) el.classList.toggle("oath3",u.pv.oath>=3);
   if(u.pv&&u.pv.grit!=null) el.classList.toggle("unbroken",!!u.pv.unb&&u.alive);
-  if(u.pv&&u.pv.grit!=null&&!u._anim&&spriteOf(u)&&u.alive){ const ip=idlePose(u); if(u.poseName!==ip&&/^(base|unbroken|shield|wounded)$/.test(u.poseName||"base")){ u.poseName=null; setPose(u,ip); } }   // Riven: stance follows Unbroken / Rampart
+  if(u.pv&&u.pv.grit!=null&&!u._anim&&spriteOf(u)&&u.alive){ const ip=idlePose(u); if(u.poseName!==ip&&/^(base|unbroken|shield|wounded|pull)$/.test(u.poseName||"base")){ u.poseName=null; setPose(u,ip); } }   // Riven: stance follows Unbroken / Rampart
   const pct=u.hp/u.maxhp*100;
   const bar=el.querySelector(".hp i"); bar.style.width=pct+"%"; bar.className = pct<30?"low":pct<60?"mid":"";
   el.querySelector(".hp s").style.width=Math.min(100,u.shield/u.maxhp*100)+"%";
@@ -3627,6 +3650,7 @@ async function runBattle(){
   }
 }
 async function takeTurn(u){
+  if(u.hold) releaseHold(u);   // Riven lets go of the chain when he acts again
   const myB=B;
   B.cur=u; updAll();
   if(u.st.rampart){ delete u.st.rampart; rampartOff(u); updUnit(u); }
@@ -3645,6 +3669,7 @@ async function takeTurn(u){
   endTurn(u);
 }
 function endTurn(u){
+  if(B) B.units.forEach(R=>{ if(R.hold&&R.hold.t===u) releaseHold(R); });   // the tethered enemy's attack has resolved
   pvCall(u,"endTurn");
   for(const k in u.cds){ if(u.cds[k]>0) u.cds[k]--; }
   if(u.st.weaken){ u.st.weaken--; if(!u.st.weaken) delete u.st.weaken; }

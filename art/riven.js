@@ -24,5 +24,5 @@
  };
  const al={"smear": "cleave", "strike": "cleave", "smearU": "cleave", "upper": "cleave", "smearP": "cleave", "guard": "shield", "cast": "plant", "jump": "leap", "flinch": "hurt", "kneelR": "wounded", "recover": "settle"};
  for(const k in al) p[k]=p[al[k]];
- SPRITES.riven={ref:957,poses:p,lowIdle:"wounded"};
+ SPRITES.riven={ref:957,poses:p,lowIdle:"wounded",blend:1};
 })();
