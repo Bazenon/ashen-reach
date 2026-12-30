@@ -1411,6 +1411,8 @@ html{background:#08090e}body{background:transparent!important}
 @media (max-width:760px){ .fm-count{font-size:30px} }
 .fm-tile.swap{animation:fmPulse 1s ease-in-out infinite alternate}
 .unit .sts .sti{width:15px;height:15px;vertical-align:-3px}
+/* status effects sit in a row just above the name tag (inside it, so they scale and move with it) */
+.unit .ntag .sts{position:absolute;top:auto;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;flex-direction:row;flex-wrap:nowrap;gap:3px;scale:none;white-space:nowrap;justify-content:center}
 
 /* phones: enemy leader bar compact (name, thin HP bar, small portrait) */
 @media (max-height:500px), (max-width:600px){
@@ -3295,7 +3297,7 @@ function buildField(){
     u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
     el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${u.z}`;
     el.innerHTML=`<div class="ring"></div><div class="fig" style="--d:-${(Math.random()*3).toFixed(2)}s">${figureHTML(u)}</div>`+
-      `<div class="reticle"></div><div class="ntag"><div class="uname">${u.name} <span class="lv">${u.lead?`<b class="crown">${CROWN}</b>`:""}${elSvg(u.el)}<em>${u.lvl}</em></span></div><div class="hp"><i></i><s></s></div>${PV(u)&&PV(u).gauge?`<div class="pvg"><i></i></div>`:""}<div class="hptext"></div></div><div class="sts"></div>`;
+      `<div class="reticle"></div><div class="ntag"><div class="uname">${u.name} <span class="lv">${u.lead?`<b class="crown">${CROWN}</b>`:""}${elSvg(u.el)}<em>${u.lvl}</em></span></div><div class="hp"><i></i><s></s></div>${PV(u)&&PV(u).gauge?`<div class="pvg"><i></i></div>`:""}<div class="hptext"></div><div class="sts"></div></div>`;
     el.onclick=()=>clickUnit(u);
     holdable(el,()=>{ showDetail(u); return true; });
     el.onmouseenter=()=>{ if(!B.picked) showDetail(u); };
@@ -3845,6 +3847,10 @@ function placeArrow(){
   a.classList.toggle("foe",u.side==="e");
   const [hx,hy]=anchorPt(u,"head"); a.style.display="block";
   a.style.left=hx+"px"; a.style.top=(hy-(spriteOf(u)?30:6)*u.home.S-12)+"px";
+  // keep it clear of the status icons that sit above the name tag
+  const st=$(u.uid)&&$(u.uid).querySelector(".ntag .sts"), i=a.firstChild;
+  if(st&&st.children.length&&i&&i.offsetHeight){ const sr=st.getBoundingClientRect(), ir=i.getBoundingClientRect(), k=ir.height/i.offsetHeight||1, over=a.getBoundingClientRect().top-(sr.top-2);   // the arrow's base point, not the bouncing tip
+    if(over>0&&ir.right>sr.left&&ir.left<sr.right) a.style.top=(parseFloat(a.style.top)-over/k)+"px"; }
 }
 
 /* ---- what each move looks like ---- */
