@@ -698,6 +698,12 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 
 <style id="menuSkin">
 
+/* Faction Bond card */
+.r2-bond .bd{font-size:12px;margin:3px 0;color:var(--dim)} .r2-bond .bd b{color:var(--fc)} .r2-bond .bd.on{color:var(--ink)}
+.r2-bond .bd em{color:var(--fc);font-style:normal;font-weight:700}
+.r2-bond .pips{display:inline-flex;gap:2px;vertical-align:middle;margin:0 4px} .r2-bond .pips i{width:7px;height:7px;border-radius:2px;background:rgba(255,255,255,.15);transform:rotate(45deg)} .r2-bond .pips i.y{background:var(--fc)}
+.r2-bond .bh{font-size:11px;opacity:.6;margin:4px 0 0}
+.r2-fac{border-left:3px solid var(--fc)} .r2-fac small{color:var(--fc)} .r2-fac .mem{opacity:.75;font-size:12px}
 /* ================= Title / start screen ================= */
 #title{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#07080c;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #title .t-bg{position:absolute;inset:-4%;background:url(art/bg/bg6_throne.webp) center 40%/cover;filter:brightness(.62) saturate(.9);animation:tPush 22s ease-in-out infinite alternate}
@@ -1806,11 +1812,11 @@ html{background:#08090e}body{background:transparent!important}
 <script>
 const WORLD = {
   title: "Crownfall",
-  tagline: "The old empire burned. Five elemental bloodlines fight over its ashes — and your squad stands between them.",
+  tagline: "The crown broke. Its shards scattered. Every faction wants one — and the Hollow King wants them all.",
   lore: [
-    "PLACEHOLDER LORE — replace with your own world's history.",
-    "Centuries ago the Ember Throne united the Reach. When it fell, the bloodlines that served it scattered into rival houses, each wielding one of the five Currents.",
-    "You lead a small, unaffiliated squad taking contracts across the frontier. Every fighter you recruit brings a different Current — and a different reason to fight."
+    "The Hollow King ruled from inside the imperial crown until the night it shattered. That night is called the Crownfall.",
+    "The Chainbound Wardens sealed the shards in the Deepvault beneath the earth. Now the seal has cracked, the shards are loose, and each one has been claimed by a rival power.",
+    "Riven, the last Warden still standing, goes after them. The Hollow King wants his crown whole again, and he sends hollow mirrors of every hero to take it back."
   ],
   currency: "Gold",
   energyName: "Spirit",          // the shared team resource that powers ultimates
@@ -1823,6 +1829,23 @@ const WORLD = {
     storm: { name:"Storm", color:"#7a5cd6", icon:"⚡", beats:"water" },
     water: { name:"Water", color:"#3b7fd1", icon:"💧", beats:"fire"  },
   },
+  // Factions: each hero leads one. Fighters are strongest beside their own faction (Faction Bond).
+  factions: {
+    chainbound:{ name:"The Chainbound", short:"Chainbound", el:"earth", hero:"riven", color:"#c08a4a",
+      lore:"Wardens sworn by chain to guard the Deepvault, where the shards of the broken crown were sealed. Riven is the last Warden still standing.",
+      perk:{ name:"Bedrock Oath", desc:"Every member starts the battle with a stone shield worth 15% of their max HP." } },
+    cinderworks:{ name:"The Cinderworks", short:"Cinderworks", el:"fire", hero:"torch", color:"#e0603a",
+      lore:"A war foundry that builds living battle frames. Torch is its reactor-hearted champion, and the shard in his core is what burns blue in Overdrive.",
+      perk:{ name:"Overclock", desc:"Torch starts with 30 Heat, and every minion starts with 30 Instinct." } },
+    crimson:{ name:"The Crimson Court", short:"Crimson Court", el:"storm", hero:"regalis", color:"#c8344a",
+      lore:"The last royal bloodline, sure the crown is theirs by right. In Crimson Coronation, Regalis crowns himself with his shard.",
+      perk:{ name:"Royal Blood", desc:"Every member gets +10% crit chance." } },
+    hollow:{ name:"The Hollow Host", short:"Hollow", el:"storm", hero:"king", color:"#7a5cd6", enemy:true,
+      lore:"The Hollow King's servants: hollowed beasts, soldiers and cultists, and dark mirrors of the heroes themselves.",
+      perk:{ name:"Hollow Hunger", desc:"Every member gets +10% crit chance." } },
+  },
+  // Faction Bond: fighters from the same faction on one team get +HP and +ATK
+  bond: { 2:.08, 3:.15, 4:.20 },
   // Combo states. Attacks can inflict these; allies with a matching Chase follow up automatically.
   comboStates: { launch:"AIRBORNE", knockdown:"KNOCKED DOWN", stagger:"STAGGERED" },
 };
@@ -1849,30 +1872,6 @@ const UNITS = {
         desc:"Ultimate. A triple flame beam that hits a whole row and knocks them down. Spends all Heat: +0.8% damage per Heat."},
     ],
     chase:{on:"stagger", name:"Rising Uppercut", power:0.8, applies:"launch"}, passive:"reactor" },
-  kael:  { name:"Kael", title:"Ember Duelist", el:"fire", hp:1150, atk:132, def:55, spd:112,
-    moves:[
-      {name:"Cinder Slash", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick burning cut."},
-      {name:"Rising Flame", kind:"skill", power:1.5, cd:2, range:"melee", area:"single", combo:"launch", desc:"Uppercut that launches the target airborne."},
-      {name:"Ash Brand", kind:"skill", power:1.1, cd:3, range:"ranged", area:"single", status:{type:"burn",turns:3,chance:1}, desc:"Brands the foe — burns for 3 turns."},
-      {name:"Phoenix Ruin", kind:"ult", power:2.9, cost:5, range:"ranged", area:"row", combo:"knockdown", desc:"Ultimate. Firestorm hits a whole row and knocks them down."},
-    ],
-    chase:{on:"knockdown", name:"Ember Stomp", power:0.8, applies:"launch"} },
-  mira:  { name:"Mira", title:"Tidewarden", el:"water", hp:1050, atk:110, def:60, spd:104,
-    moves:[
-      {name:"Tide Lash", kind:"basic", power:1.0, range:"ranged", area:"single", desc:"A whip of water."},
-      {name:"Mending Rain", kind:"skill", heal:1.6, cd:2, area:"allies", desc:"Heals every ally."},
-      {name:"Undertow", kind:"skill", power:1.2, cd:3, range:"ranged", area:"column", combo:"knockdown", desc:"Drags a whole column down."},
-      {name:"Leviathan's Embrace", kind:"ult", power:1.6, cost:5, range:"ranged", area:"all", heal:1.2, desc:"Ultimate. Floods the field, damaging all foes and healing all allies."},
-    ],
-    chase:{on:"stagger", name:"Riptide", power:0.7, applies:"knockdown"} },
-  thorne:{ name:"Thorne", title:"Bulwark of the Pass", el:"earth", hp:1650, atk:98, def:92, spd:84,
-    moves:[
-      {name:"Shield Bash", kind:"basic", power:1.0, range:"melee", area:"single", combo:"stagger", desc:"A bash that staggers."},
-      {name:"Stoneskin", kind:"skill", shield:2.6, cd:3, area:"ally", desc:"Wraps an ally in a stone shield."},
-      {name:"Quake", kind:"skill", power:1.0, cd:3, range:"melee", area:"row", status:{type:"stun",turns:1,chance:.35}, desc:"Shakes a row. 35% chance to stun."},
-      {name:"Mountain Falls", kind:"ult", power:2.6, cost:5, range:"melee", area:"column", status:{type:"stun",turns:1,chance:1}, desc:"Ultimate. Crushes a column and stuns them."},
-    ],
-    chase:{on:"launch", name:"Gravity Slam", power:0.9, applies:"knockdown"} },
   regalis:{ name:"Regalis", title:"Crimson Sovereign", el:"storm", hp:1150, atk:140, def:62, spd:112, rig:"regalis", img:"art/regalis/regalis_face.webp",
     moves:[
       {name:"Regal Cut", kind:"basic", art:"art/icons/regalis_regal_cut.webp", anim:"rcut", power:1.0, range:"melee", area:"single", status:{type:"bleed",turns:2,chance:1}, desc:"A sweeping greatsword cut. Inflicts Bleed for 2 turns: the target loses 5% max HP each time it acts."},
@@ -1889,22 +1888,6 @@ const UNITS = {
       {name:"Tectonic Verdict", kind:"ult", anim:"verdict", power:2.5, cost:5, range:"ranged", area:"row", combo:"knockdown", desc:"Ultimate. Draws the greatsword back behind him, charges it, and unleashes a massive sonic wave that tears through a whole row and knocks it down. Spends all Grit: +1% damage per point."},
     ],
     chase:{on:"launch", name:"Earthsplitter", power:0.9, applies:"knockdown"} },
-  lio:   { name:"Lio", title:"Gale Archer", el:"wind", hp:1000, atk:126, def:50, spd:118,
-    moves:[
-      {name:"Gust Arrow", kind:"basic", power:1.0, range:"ranged", area:"single", desc:"A wind-guided arrow."},
-      {name:"Piercing Draft", kind:"skill", power:1.15, cd:2, range:"ranged", area:"row", desc:"Arrow passes through an entire row."},
-      {name:"Updraft", kind:"skill", power:1.1, cd:3, range:"ranged", area:"single", combo:"launch", desc:"Lifts the target airborne."},
-      {name:"Thousand Feathers", kind:"ult", power:1.9, cost:5, range:"ranged", area:"all", combo:"stagger", desc:"Ultimate. Rain of arrows staggers everyone."},
-    ],
-    chase:{on:"knockdown", name:"Pinning Shot", power:0.75, applies:"stagger"} },
-  isra:  { name:"Isra", title:"Hearthkeeper", el:"fire", hp:1100, atk:105, def:66, spd:96,
-    moves:[
-      {name:"Warm Palm", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A searing palm strike."},
-      {name:"Kindle", kind:"skill", heal:2.4, cd:2, area:"ally", desc:"Big heal on one ally."},
-      {name:"Hearth Ward", kind:"skill", shield:1.4, cd:3, area:"allies", desc:"Shields all allies."},
-      {name:"Second Dawn", kind:"ult", heal:3.0, cost:5, area:"allies", desc:"Ultimate. Massive heal on all allies."},
-    ],
-    chase:{on:"stagger", name:"Flare Kick", power:0.7, applies:"launch"} },
 
   // ----- minions: cheaper units that fill out a squad (2 moves, no ultimate) -----
   ember_drone:{ name:"Ember Drone", title:"Minion · Construct", el:"fire", minion:true, hp:700, atk:92, def:40, spd:100,
@@ -1913,6 +1896,18 @@ const UNITS = {
   iron_sentry:{ name:"Iron Sentry", title:"Minion · Guard", el:"earth", minion:true, hp:1100, atk:70, def:85, spd:78,
     moves:[ {name:"Shield Ram", kind:"basic", power:0.9, range:"melee", area:"single", combo:"stagger", desc:"A shield ram that staggers."},
             {name:"Brace", kind:"skill", shield:1.6, cd:3, area:"ally", desc:"Shields an ally."} ] },
+  vault_warden:{ name:"Vault Warden", title:"Minion · Chain Warden", el:"earth", minion:true, hp:1000, atk:104, def:70, spd:88,
+    moves:[ {name:"Chain Strike", kind:"basic", power:1.0, range:"melee", area:"single", desc:"Swings a weighted chain."},
+            {name:"Fault Slam", kind:"skill", power:1.2, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Slams the ground and knocks the target down."} ] },
+  seal_keeper:{ name:"Seal Keeper", title:"Minion · Vault Mender", el:"earth", minion:true, hp:850, atk:88, def:56, spd:96,
+    moves:[ {name:"Stone Shard", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"Flicks a sharp stone shard."},
+            {name:"Seal Mend", kind:"skill", heal:1.4, shield:.6, cd:3, area:"ally", desc:"Heals an ally and gives them a small stone shield."} ] },
+  court_duelist:{ name:"Court Duelist", title:"Minion · Blade of the Court", el:"storm", minion:true, hp:820, atk:118, def:46, spd:120,
+    moves:[ {name:"Rapier Flick", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick, precise cut."},
+            {name:"Thunder Riposte", kind:"skill", power:1.25, cd:2, range:"melee", area:"single", combo:"stagger", desc:"A charged thrust that staggers."} ] },
+  blood_herald:{ name:"Blood Herald", title:"Minion · Royal Herald", el:"storm", minion:true, hp:780, atk:100, def:48, spd:104,
+    moves:[ {name:"Static Bolt", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"A crackling bolt."},
+            {name:"Decree of Ruin", kind:"skill", power:.8, cd:3, range:"ranged", area:"row", status:{type:"weaken",turns:2,chance:.7}, desc:"Reads out a curse on a whole row. 70% chance to weaken."} ] },
   storm_squire:{ name:"Storm Squire", title:"Minion · Royal Guard", el:"storm", minion:true, hp:800, atk:100, def:50, spd:112,
     moves:[ {name:"Spear Thrust", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick spear thrust."},
             {name:"Static Lunge", kind:"skill", power:1.15, cd:2, range:"melee", area:"single", combo:"stagger", desc:"A charged lunge that staggers."} ] },
@@ -1981,19 +1976,26 @@ const MISSIONS = [
   { chapter:"Chapter I", name:"Wolves at the Gate", desc:"Ash wolves are stalking the caravan road.",
     enemies:[{u:"wolf",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1},{u:"wolf",slot:7,lvl:1}], gold:120, xp:60 },
   { chapter:"Chapter I", name:"The Raider Camp", desc:"Bandits have dug in at the old mill.",
-    enemies:[{u:"brute",slot:3,lvl:2},{u:"wolf",slot:1,lvl:2},{u:"hex",slot:5,lvl:1}], gold:150, xp:80, recruit:"lio" },
+    enemies:[{u:"brute",slot:3,lvl:2},{u:"wolf",slot:1,lvl:2},{u:"hex",slot:5,lvl:1}], gold:150, xp:80, recruitFac:"cinderworks" },
   { chapter:"Chapter II", name:"Cult of the Static Moon", desc:"Hexcallers chant in the drowned chapel.",
-    enemies:[{u:"hex",slot:5,lvl:3},{u:"hex",slot:7,lvl:3},{u:"brute",slot:3,lvl:3},{u:"wolf",slot:1,lvl:3}], gold:200, xp:110, recruit:"isra" },
+    enemies:[{u:"hex",slot:5,lvl:3},{u:"hex",slot:7,lvl:3},{u:"brute",slot:3,lvl:3},{u:"wolf",slot:1,lvl:3}], gold:200, xp:110 },
   { chapter:"Chapter II", name:"Brine Coast", desc:"A drake has made its nest in the harbor.",
-    enemies:[{u:"drake",slot:5,lvl:4},{u:"wolf",slot:3,lvl:4},{u:"wolf",slot:7,lvl:4}], gold:240, xp:140, recruit:"regalis" },
+    enemies:[{u:"drake",slot:5,lvl:4},{u:"wolf",slot:3,lvl:4},{u:"wolf",slot:7,lvl:4}], gold:240, xp:140, recruitFac:"crimson" },
   { chapter:"Chapter III", name:"The Smoldering Forge", desc:"Something ancient walks the forge halls.",
     enemies:[{u:"golem",slot:3,lvl:5},{u:"hex",slot:5,lvl:5},{u:"hex",slot:7,lvl:5},{u:"brute",slot:1,lvl:5}], gold:300, xp:180 },
   { chapter:"Chapter III", name:"The Hollow Throne", desc:"Face the Hollow King in the ruins of the capital.",
     enemies:[{u:"king",slot:5,lvl:6},{u:"brute",slot:3,lvl:6},{u:"hex",slot:1,lvl:6},{u:"drake",slot:7,lvl:6}], gold:500, xp:260 },
 ];
 
-const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix"];
-const START = { leader:"torch", owned:["torch","kael","mira","thorne","riven",...MINIONS], squad:[{id:"thorne",slot:3},{id:"torch",slot:1},{id:"kael",slot:7},{id:"mira",slot:5}], gold:200 };
+const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","vault_warden","seal_keeper","court_duelist","blood_herald"];
+const FAC=WORLD.factions;
+const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", vault_warden:"chainbound", seal_keeper:"chainbound",
+  torch:"cinderworks", kindrix:"cinderworks", dracnis:"cinderworks", ember_drone:"cinderworks",
+  regalis:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
+for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
+const facUnits=f=>Object.keys(UNITS).filter(id=>UNITS[id].fac===f&&!UNITS[id].enemy);
+// you start with Riven's Chainbound; the other factions join when you beat them in the story
+const START = { leader:"riven", owned:facUnits("chainbound"), squad:[{id:"riven",slot:3},{id:"vault_warden",slot:1},{id:"iron_sentry",slot:7},{id:"seal_keeper",slot:5}], gold:200 };
 </script>
 
 <div id="hubBg"></div>
@@ -2146,17 +2148,25 @@ function acctDialog(){
 let S = load();
 function fresh(){
   const owned={}; START.owned.forEach(id=>owned[id]={lvl:1,xp:0});
-  return {gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
+  return {v:2, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned){ migrate(s); return s; } }catch(e){} return fresh(); }
-function migrate(s){   // older saves: give them Torch (deployed if there's room), the minions, and a Leader
+function migrate(s){
   if(s.owned.vex){ s.owned.regalis=s.owned.regalis||s.owned.vex; delete s.owned.vex; }   // Vex was replaced by Regalis
   s.squad.forEach(q=>{ if(q.id==="vex") q.id="regalis"; }); if(s.leader==="vex") s.leader="regalis";
-  if(!s.owned.torch){ s.owned.torch={lvl:1,xp:0};
-    const free=SLOTS.find(n=>!s.squad.some(q=>q.slot===n));
-    if(s.squad.length<4 && free!=null) s.squad.push({id:"torch",slot:free}); }
-  MINIONS.forEach(id=>{ if(!s.owned[id]) s.owned[id]={lvl:1,xp:0}; });
-  if(!s.owned.riven) s.owned.riven={lvl:1,xp:0};   // Riven joins every save
+  if(!(s.v>=2)){   // factions update: the placeholder heroes leave; everyone gets Riven's Chainbound
+    const had=new Set(Object.keys(s.owned));
+    for(const id of Object.keys(s.owned)) if(!UNITS[id]) delete s.owned[id];
+    facUnits("chainbound").forEach(id=>{ if(!s.owned[id]) s.owned[id]={lvl:1,xp:0}; });
+    // keep factions you already had: if you owned a faction's hero, you get its new minions too
+    for(const f of ["cinderworks","crimson"]) if(had.has(FAC[f].hero)) facUnits(f).forEach(id=>{ if(!s.owned[id]) s.owned[id]={lvl:1,xp:0}; });
+    s.squad=s.squad.filter(q=>UNITS[q.id]&&s.owned[q.id]);
+    const order=["riven","vault_warden","iron_sentry","seal_keeper"];
+    for(const id of order){ if(s.squad.length>=4) break; if(s.squad.some(q=>q.id===id)) continue; const free=SLOTS.find(n=>!s.squad.some(q=>q.slot===n)); s.squad.push({id,slot:free}); }
+    s.v=2;
+  }
+  for(const id of Object.keys(s.owned)) if(!UNITS[id]) delete s.owned[id];
+  s.squad=s.squad.filter(q=>UNITS[q.id]&&s.owned[q.id]);
   toDiamond(s.squad); fixLeader(s);
 }
 function fixLeader(s){ if(!s.squad.some(q=>q.id===s.leader)){ const h=s.squad.find(q=>!UNITS[q.id].minion)||s.squad[0]; s.leader=h?h.id:null; } }
@@ -2248,7 +2258,7 @@ function homeHTML(){
       ${L?`<div class="r2-card r2-skill"><span class="r2-ico">${CROWN}</span><div><small>Leader skill</small><b>${A.name}</b><p>${A.desc}</p></div></div>`:""}
       <div class="r2-mis" style="${bg?`--bg:url('${bg.src}')`:""}">
         <small>${next.chapter} · Mission ${ni+1}${done?" · Cleared":""}</small><b>${next.name}</b><p>${next.desc}</p>
-        <div class="r2-rw"><span class="r2-chip">💰 ${next.gold}</span><span class="r2-chip">✨ ${next.xp} XP</span>${next.recruit&&!done?`<span class="r2-chip y">Recruit: ${UNITS[next.recruit].name}</span>`:""}</div>
+        <div class="r2-rw"><span class="r2-chip">💰 ${next.gold}</span><span class="r2-chip">✨ ${next.xp} XP</span>${next.recruitFac&&!done?`<span class="r2-chip y">Unlocks: ${FAC[next.recruitFac].name}</span>`:""}</div>
         <button class="r2-cta" data-start="${ni}"><span>${done?"↻ Replay":"▶ Play"}</span></button>
       </div>
       <div class="r2-card r2-team" data-go="squad"><div class="r2-rowh"><small>Your team</small><b>${S.squad.length}<span>/4</span></b></div><div class="r2-tm">${team}</div></div>
@@ -2281,7 +2291,7 @@ function missionHTML(ms,i){
     <div class="tx">
       <div class="st">${next?`<span class="r2-tagy">▶ Next</span>`:done?`<span class="r2-chip y">✔ Cleared</span>`:locked?`<span class="r2-chip">🔒 Locked</span>`:""}<small>Mission ${i+1} · Enemy Lv ${lv}</small></div>
       <b>${ms.name}</b><p>${ms.desc}</p>
-      <div class="r2-rw"><span class="r2-chip">💰 ${ms.gold}</span><span class="r2-chip">✨ ${ms.xp} XP</span>${ms.recruit&&!done?`<span class="r2-chip y">Recruit: ${UNITS[ms.recruit].name}</span>`:""}</div>
+      <div class="r2-rw"><span class="r2-chip">💰 ${ms.gold}</span><span class="r2-chip">✨ ${ms.xp} XP</span>${ms.recruitFac&&!done?`<span class="r2-chip y">Unlocks: ${FAC[ms.recruitFac].name}</span>`:""}</div>
     </div>
     <div class="foes"><small>Enemies</small><div>${foes}</div></div>
     <button class="r2-cta ${next?"":"sm"}" data-start="${i}" ${locked?"disabled":""}><span>${locked?"Locked":done?"↻ Replay":"▶ Fight"}</span></button>
@@ -2301,7 +2311,8 @@ function formationHTML(edit){
 }
 function teamPower(){ return S.squad.reduce((t,q)=>{ const st=statsOf(UNITS[q.id],S.owned[q.id].lvl); return t+Math.round(st.hp/5+st.atk*3+st.def*2+st.spd*2); },0); }
 function squadHTML(){
-  const ids=Object.keys(S.owned).sort((a,b)=>(S.squad.some(q=>q.id===b)-S.squad.some(q=>q.id===a))||(!!UNITS[a].minion-!!UNITS[b].minion)||(S.owned[b].lvl-S.owned[a].lvl));
+  const LF=S.leader&&UNITS[S.leader]&&UNITS[S.leader].fac, fo=id=>{ const f=UNITS[id].fac; return f===LF?0:Object.keys(FAC).indexOf(f)+1; };
+  const ids=Object.keys(S.owned).sort((a,b)=>(S.squad.some(q=>q.id===b)-S.squad.some(q=>q.id===a))||(fo(a)-fo(b))||(!!UNITS[a].minion-!!UNITS[b].minion)||(S.owned[b].lvl-S.owned[a].lvl));
   const L=S.leader&&UNITS[S.leader], A=L&&auraFor(S.leader), sel=selFighter&&UNITS[selFighter], selIn=sel&&S.squad.some(q=>q.id===selFighter), full=S.squad.length>=4, swapOnly=sel&&!selIn&&full;
   let cells="";
   for(let r=0;r<3;r++) for(let dc=0;dc<3;dc++){
@@ -2316,11 +2327,15 @@ function squadHTML(){
   const ban=k=>{ const u=UNITS[k], ow=S.owned[k], insq=S.squad.some(q=>q.id===k);
     return `<button class="rban ${k===selFighter?"on":""} ${u.minion?"mn":""}" data-f="${k}" style="--ec:${EL[u.el].color}">
       <span class="rb-art">${artHTML(k,"rb-img")}</span>
-      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em>Lv ${ow.lvl}${u.minion?" · Minion":""}</em></span>
+      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em>Lv ${ow.lvl}${u.fac?` · <span style="color:${FAC[u.fac].color}">${FAC[u.fac].short}</span>`:""}${u.minion?" · Minion":""}</em></span>
       ${insq?`<span class="rb-in">IN TEAM</span>`:""}${k===selFighter?`<span class="rb-sel">✔ Selected</span>`:""}</button>`; };
   const canLead=sel&&!sel.minion&&selFighter!==S.leader&&S.squad.some(q=>q.id===selFighter);
   const hint=swapOnly?`Team is full. Tap a placed fighter to swap <b>${sel.name}</b> in.`:sel?`Tap a slot to ${selIn?"move":"place"} <b>${sel.name}</b>. Tap them again in the list to cancel.`:`Pick a fighter from the list, then tap a slot. Tap a placed fighter to remove them.`;
   const syn=S.squad.map(q=>UNITS[q.id].el).map(el=>`<span style="--c:${EL[el].color}">${elSvg(el)}</span>`).join("");
+  const bc=bondCount(S.squad.map(q=>q.id)), bl=Object.entries(bc).sort((a,b)=>b[1]-a[1]);
+  const bondHTML=`<div class="r2-card r2-bond"><span class="r2-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="8" width="11" height="8" rx="4" transform="rotate(-35 8 12)"/><rect x="10.5" y="8" width="11" height="8" rx="4" transform="rotate(-35 16 12)"/></svg></span><div class="tx"><small>Faction Bond</small>${bl.length?bl.map(([f,n])=>{ const F=FAC[f], k=bondPct(n);
+     return `<div class="bd ${k?"on":""}" style="--fc:${F.color}"><b>${F.short}</b> <span class="pips">${[1,2,3,4].map(i=>`<i class="${i<=n?"y":""}"></i>`).join("")}</span> ${k?`+${Math.round(k*100)}% HP &amp; ATK`:"no bonus"}${n>=4?` · <em>${F.perk.name}</em>: ${F.perk.desc}`:""}</div>`; }).join("")
+     :`<p>Add fighters to see their bond.</p>`}<p class="bh">2 from one faction: +8% · 3: +15% · all 4: +20% and the faction perk.</p></div></div>`;
   return `${r2hd("Formation",`${S.squad.length}<small>/4</small>`)}<div class="r2 r2-fm" style="--ec:${L?EL[L.el].color:"#ffd51f"}">
    <div class="r2-fm-main">
      <div class="r2-hint">${hint}</div>
@@ -2329,14 +2344,15 @@ function squadHTML(){
    <div class="rlist r2-pick">${ids.map(ban).join("")}</div>
    <div class="r2-fm-foot">
      <div class="r2-pw"><small>⚔ Team power</small><b>${teamPower().toLocaleString()}</b><div class="r2-syn">${syn}</div></div>
-     <div class="r2-card r2-ldr"><span class="r2-ico">${CROWN}</span><div class="tx">${L?`<small>Leader · ${L.name}</small><b>${A.name}</b><p>${A.desc} ${EL[L.el].name} minions get +20% HP.</p>`:`<small>No Leader</small><p>Place a hero, select them, then press Make Leader.</p>`}</div>
+     ${bondHTML}
+     <div class="r2-card r2-ldr"><span class="r2-ico">${CROWN}</span><div class="tx">${L?`<small>Leader · ${L.name}</small><b>${A.name}</b><p>${A.desc} ${L.fac?FAC[L.fac].short:EL[L.el].name} minions get +20% HP.</p>`:`<small>No Leader</small><p>Place a hero, select them, then press Make Leader.</p>`}</div>
        ${canLead?`<button class="r2-cta sm" data-lead="${selFighter}"><span>${CROWN} Make ${sel.name} Leader</span></button>`:""}</div>
    </div>
   </div>`;
 }
 function leaderBox(){ const id=S.leader; if(!id||!UNITS[id]) return `<div class="leadbox">${CROWN} No Leader — place a hero and press <b>Make Leader</b>.</div>`;
   const A=auraFor(id), d=UNITS[id];
-  return `<div class="leadbox"><b class="crown">${CROWN}</b><div><div class="lt">Leader · ${d.name}</div><div><b>${A.name}</b> — ${A.desc} Minions of the ${EL[d.el].name} element get +20% HP. If the Leader falls, the aura fades.</div></div></div>`; }
+  return `<div class="leadbox"><b class="crown">${CROWN}</b><div><div class="lt">Leader · ${d.name}</div><div><b>${A.name}</b> — ${A.desc} ${d.fac?FAC[d.fac].short:EL[d.el].name} minions get +20% HP. If the Leader falls, the aura fades.</div></div></div>`; }
 function fighterCard(id, full){
   const d=UNITS[id], o=S.owned[id], st=statsOf(d,o.lvl);
   const insq=S.squad.some(s=>s.id===id);
@@ -2361,7 +2377,7 @@ function rosterHTML(){
   const id=selFighter, d=UNITS[id], o=S.owned[id], st=statsOf(d,o.lvl), e=EL[d.el], cost=o.lvl*60;
   const insq=S.squad.some(q=>q.id===id), mn=!!d.minion, A=!mn&&auraFor(id), P=d.passive&&PASSIVES[d.passive];
   const locked=Object.keys(UNITS).filter(k=>!UNITS[k].enemy&&!S.owned[k]);
-  const ban=k=>{ const u=UNITS[k], ow=S.owned[k], lk=!ow, mi=lk?MISSIONS.findIndex(x=>x.recruit===k):-1;
+  const ban=k=>{ const u=UNITS[k], ow=S.owned[k], lk=!ow, mi=lk?MISSIONS.findIndex(x=>x.recruitFac&&x.recruitFac===u.fac):-1;
     return `<button class="r2-ban ${k===id?"on":""} ${lk?"lk":""} ${u.minion?"mn":""}" ${lk?"disabled":`data-pick="${k}"`} style="--ec:${EL[u.el].color}">
       ${r2face(k,"bf")}
       <span class="bt"><span class="bi">${elSvg(u.el)}${k===S.leader?CROWN:""}<span class="bn">${u.name}</span></span>
@@ -2389,7 +2405,8 @@ function rosterHTML(){
 function codexHTML(){
   const E=Object.entries(EL), en=WORLD.energyName;
   const rules=[["⚡","Speed order","Fighters act in <b>speed order</b>. On your turn, pick one of <b>4 moves</b>, then a target."],
-    [CROWN,"Leader","Your team is 4 heroes or minions. One hero is the <b>Leader</b>: their aura powers the whole team until they fall."],
+    [CROWN,"Leader","Your team is 4 heroes or minions. One hero is the <b>Leader</b>: their aura powers their faction until they fall."],
+    ['<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="8" width="11" height="8" rx="4" transform="rotate(-35 8 12)"/><rect x="10.5" y="8" width="11" height="8" rx="4" transform="rotate(-35 16 12)"/></svg>',"Faction Bond","Every hero leads a <b>faction</b>. Fighters from the same faction get stronger together: 2 = <b>+8%</b>, 3 = <b>+15%</b>, all 4 = <b>+20%</b> HP and ATK plus the <b>faction perk</b>. Mixed teams work, but get no Bond."],
     ["◆","Formation","Your team stands in a <b>diamond</b>. <b>Vanguard</b>: +15% DEF and enemies aim at it about half the time. <b>Left Flank</b>: +10% SPD. <b>Right Flank</b>: +10% crit chance. <b>Rear</b>: +20% heals, shields and effects."],
     ["⚔","Melee & ranged","<b>Melee</b> moves can't reach the <b>Rear</b> while the <b>Vanguard</b> stands. <b>Ranged</b> moves hit anyone. Row attacks through the Vanguard pierce to the Rear; column attacks hit both flanks."],
     ["✦",en,`Every action builds <b>${en}</b>. Ultimates spend it.`],
@@ -2400,6 +2417,10 @@ function codexHTML(){
   return `${r2hd("Codex")}<div class="r2 r2-cx">
    <section><div class="r2-sec">How combat works</div>
      <div class="r2-rules">${rules.map(([i,n,d],k)=>`<div class="r2-rule"><span class="r2-ico"><b>${i}</b></span><div><small>${String(k+1).padStart(2,"0")} · ${n}</small><p>${d}</p></div></div>`).join("")}</div></section>
+   <section><div class="r2-sec">Factions</div>
+     <div class="r2-rules">${Object.entries(FAC).filter(([k,F])=>!F.enemy).map(([k,F])=>{ const mem=facUnits(k), got=mem.filter(id=>S.owned[id]).length;
+       return `<div class="r2-rule r2-fac" style="--fc:${F.color}"><span class="r2-ico"><b>${elSvg(F.el)}</b></span><div><small>${F.name} · led by ${UNITS[F.hero].name} · ${got}/${mem.length} unlocked</small><p>${F.lore}</p><p><b>${F.perk.name}</b> (full faction): ${F.perk.desc}</p><p class="mem">${mem.map(id=>S.owned[id]?UNITS[id].name:"???").join(" · ")}</p></div></div>`; }).join("")}
+       <div class="r2-rule r2-fac" style="--fc:${FAC.hollow.color}"><span class="r2-ico"><b>☠</b></span><div><small>${FAC.hollow.name} · the enemy</small><p>${FAC.hollow.lore}</p></div></div></div></section>
    <section><div class="r2-sec">Element wheel</div>
      <p class="r2-note">Strong hits deal <b>×1.5</b>. Weak hits deal <b>×0.75</b>.</p>
      <div class="r2-wheel">${E.map(([k,e])=>`<div class="r2-el" style="--ec:${e.color};--bc:${EL[e.beats].color}"><span class="a">${e.icon} ${e.name}</span><i>beats</i><span class="b">${EL[e.beats].icon} ${EL[e.beats].name}</span></div>`).join("")}</div></section>
@@ -2643,19 +2664,31 @@ function formSwap(u,on){
    One squad member is the Leader. While they stand, their aura applies to the whole side.
    Heroes with no entry here get the basic element banner.  Hooks: dmg(L,a) -> mult, after(L,a,m)   */
 const LEADS={
-  torch:{ name:"Stoke the Reactor", desc:"Fire allies deal +10% damage. Every attack a fire ally lands gives Torch +8 Heat.",
-    dmg(L,a){ return a.el==="fire"?1.1:1; },
-    after(L,a,m){ if(a!==L && a.el==="fire" && !isSupport(m) && L.d.passive==="reactor") heatUp(L,8); } },
+  torch:{ name:"Stoke the Reactor", desc:"Cinderworks allies deal +10% damage. Every attack a Cinderworks ally lands gives Torch +8 Heat.",
+    dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; },
+    after(L,a,m){ if(a!==L && a.d.fac===L.d.fac && !isSupport(m) && L.d.passive==="reactor") heatUp(L,8); } },
 };
-LEADS.riven={ name:"Fault Line", desc:"Earth allies deal +10% damage. Riven starts the battle with 30 Grit.",
-  dmg(L,a){ return a.el==="earth"?1.1:1; } };
-LEADS.regalis={ name:"Crimson Decree", desc:"Storm allies deal +10% damage. Every hit an ally lands makes the target Bleed for 1 turn, so every bleeding kill feeds his Blood Oath.",
-  dmg(L,a){ return a.el==="storm"?1.1:1; },
+LEADS.riven={ name:"Fault Line", desc:"Chainbound allies deal +10% damage. Riven starts the battle with 30 Grit.",
+  dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; } };
+LEADS.regalis={ name:"Crimson Decree", desc:"Crimson Court allies deal +10% damage. Every hit an ally lands makes the target Bleed for 1 turn, so every bleeding kill feeds his Blood Oath.",
+  dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; },
   hit(L,a,x){ if(a!==L && x.alive && !x.st.bleed){ x.st.bleed=1; x.st.bleedK=1; x.st.bleedBy=L.uid; } } };
 function auraHit(a,x){ const L=leadOf(a.side); const A=L&&auraFor(L.id); if(A&&A.hit) A.hit(L,a,x); }
-const MINION_BONUS=0.2;   // minions of the Leader's element get +20% HP
-function auraFor(id){ const d=UNITS[id], e=EL[d.el];
-  return LEADS[id]||{ name:`Banner of ${e.name}`, desc:`${e.name} allies deal +10% damage.`, dmg(L,a){ return a.el===L.el?1.1:1; } }; }
+const MINION_BONUS=0.2;   // minions of the Leader's faction get +20% HP
+function auraFor(id){ const d=UNITS[id], F=d.fac&&FAC[d.fac], e=EL[d.el];
+  return LEADS[id]||(F?{ name:`Banner of ${F.short}`, desc:`${F.short} allies deal +10% damage.`, dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; } }
+    :{ name:`Banner of ${e.name}`, desc:`${e.name} allies deal +10% damage.`, dmg(L,a){ return a.el===L.el?1.1:1; } }); }
+/* Faction Bond: count each faction on a side. 2 / 3 / 4 members: +8% / +15% / +20% HP and ATK.
+   A full faction (all 4) also gets its perk. */
+function bondCount(ids){ const c={}; ids.forEach(id=>{ const f=UNITS[id]&&UNITS[id].fac; if(f&&f!=="hollow") c[f]=(c[f]||0)+1; }); return c; }
+function bondPct(n){ return WORLD.bond[Math.min(4,n)]||0; }
+function applyBonds(side){ const us=B.units.filter(u=>u.side===side), c=bondCount(us.map(u=>u.id));
+  for(const u of us){ const n=c[u.d.fac]||0, k=bondPct(n); u.bond=n; if(!k) continue;
+    u.maxhp=u.hp=Math.round(u.maxhp*(1+k)); u.atk=Math.round(u.atk*(1+k)); }
+  for(const [f,n] of Object.entries(c)) if(n>=4){ const mem=us.filter(u=>u.d.fac===f); B.perks=B.perks||{}; B.perks[side]=f;
+    if(f==="chainbound") mem.forEach(u=>u.shield=(u.shield||0)+Math.round(u.maxhp*.15));
+    if(f==="crimson") mem.forEach(u=>u.crit+=.1);
+    if(f==="cinderworks") B.perkInit=(B.perkInit||[]).concat(mem); } }
 const leadOf=side=>B&&B.units.find(u=>u.side===side&&u.lead&&u.alive);
 function auraDmg(a){ const L=leadOf(a.side); const A=L&&auraFor(L.id); return A&&A.dmg?A.dmg(L,a)||1:1; }
 function auraAfter(a,m){ const L=leadOf(a.side); const A=L&&auraFor(L.id); if(A&&A.after) A.after(L,a,m); }
@@ -2699,10 +2732,12 @@ function startBattle(i){
   B={mi:i, ms, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   fixLeader(S); const LD=UNITS[S.leader];
   S.squad.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===S.leader) u.lead=true;
-    if(u.d.minion && LD && u.el===LD.el){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
+    if(u.d.minion && LD && u.d.fac && u.d.fac===LD.fac){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
     B.units.push(u); });
   ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
+  applyBonds("p"); applyBonds("e");
   B.units.forEach(x=>pvCall(x,"init"));
+  (B.perkInit||[]).forEach(u=>{ if(u.d.passive==="reactor"&&u.pv.heat!=null) u.pv.heat=Math.min(100,u.pv.heat+30); if(u.d.evo) u.pv.ins=Math.max(u.pv.ins||0,30); });
   fxPreload(); bgImg(i); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); const od=x.d.rig&&window.SPRITES&&SPRITES[x.d.rig+"_od"]; if(od){ Object.values(od.poses).forEach(q=>cutArt(q.src)); ["art/od/sun.webp","art/od/explode.webp",CUT_BG.torch_od.src].forEach(cutArt); } x.d.moves.forEach(m=>m.art&&cutArt(m.art)); if(PV(x)&&PV(x).art) cutArt(PV(x).art); }
   $("battle").classList.remove("hidden");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
@@ -4089,7 +4124,7 @@ function endBattle(win){
     const ups=[];
     S.squad.forEach(s=>{ const o=S.owned[s.id]; o.xp+=xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} → Lv ${o.lvl}`);} });
     let rec="";
-    if(first){ S.cleared++; if(ms.recruit && !S.owned[ms.recruit]){ S.owned[ms.recruit]={lvl:Math.max(1,ms.enemies[0].lvl-1),xp:0}; rec=`<div style="color:var(--gold);font-size:16px">🎉 ${UNITS[ms.recruit].name}, ${UNITS[ms.recruit].title}, joins your roster!</div>`; } }
+    if(first){ S.cleared++; if(ms.recruitFac){ const F=FAC[ms.recruitFac], nw=facUnits(ms.recruitFac).filter(id=>!S.owned[id]); nw.forEach(id=>S.owned[id]={lvl:Math.max(1,ms.enemies[0].lvl-1),xp:0}); if(nw.length) rec=`<div style="color:var(--gold);font-size:16px">🎉 ${F.name} join you: ${nw.map(id=>UNITS[id].name).join(", ")}!</div>`; } }
     save();
     html=`<h2>Victory</h2><div class="rw">💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?"":" (replay)"}<br>${ups.map(x=>`⬆ ${x}`).join("<br>")}${rec}</div>`;
   } else html=`<h2 style="color:var(--red)">Defeat</h2><div class="rw">Train your fighters, rethink your formation, or exploit element weaknesses and try again.</div>`;
