@@ -3437,13 +3437,13 @@ const RIG_ACTS={
       sq:[[0,0],[.03,-.07],[.1,.05],[.2,0],[.29,.05],[.34,-.08],[.4,.06],[.5,0],[.66,-.04],[.72,.03],[.8,0],[.92,-.05],[.97,0]], rot:[[0,0],[.29,-.04],[.35,.05],[.5,.02],[.6,0]] }, ev:[[.36,"impact"],[.925,"catch"]] },
   // ---- Jex: every move throws crystal daggers ("knife" = a dagger for show, "knifeF" = the one that lands the hit) ----
   // Blue: one drawing, so the motion is all body: lean back, dash in, a twisting cut (rot) and a squash on impact
-  "bcut@blue":{ dur:1.0, trail:1, poses:[[0,"base"]], ch:{ move:[[0,0],[.14,0],[.36,1],[.66,1],[.92,0]], dx:[[0,0],[.12,30],[.34,0],[.4,-60],[.56,0]],
-     dy:[[0,0],[.16,-30],[.34,0]], sq:[[0,0],[.12,-.06],[.36,.05],[.42,-.06],[.52,0]], rot:[[0,0],[.14,.06],[.38,-.1],[.44,.16],[.64,0]] }, ev:[[.42,"impact"]] },
-  "bdivide@blue":{ dur:1.25, trail:1, poses:[[0,"base"]], ch:{ move:[[0,0],[.2,0],[.4,1],[.72,1],[.94,0]], dx:[[0,0],[.18,45],[.38,0],[.46,-80],[.6,-20],[.7,0]],
-     dy:[[0,0],[.2,-20],[.4,0]], sq:[[0,0],[.18,-.09],[.42,.07],[.48,-.08],[.6,0]], rot:[[0,0],[.18,.1],[.42,-.14],[.48,.22],[.7,0]] }, ev:[[.47,"impact"]] },
-  "ballhands@blue":{ dur:1.0, poses:[[0,"base"]], ch:{ dx:[[0,0],[.25,30],[.4,-40],[.7,0]], dy:[[0,0],[.25,-25],[.42,0]], sq:[[0,0],[.25,-.06],[.4,.06],[.6,0]], rot:[[0,0],[.25,.06],[.4,-.08],[.7,0]] }, ev:[[.42,"impact"]] },
-  "chase@blue":{ dur:1.0, trail:1, poses:[[0,"base"]], ch:{ move:[[0,0],[.1,0],[.3,1],[.66,1],[.9,0]], dx:[[0,0],[.1,30],[.3,0],[.38,-60],[.55,0]],
-     dy:[[0,0],[.14,-60],[.3,-20],[.4,0]], sq:[[0,0],[.1,-.07],[.36,.06],[.42,-.06],[.52,0]], rot:[[0,0],[.3,-.12],[.4,.2],[.62,0]] }, ev:[[.4,"chase"]] },
+  "bcut@blue":{ dur:1.0, trail:1, poses:[[0,"base"],[.08,"dash"],[.3,"windup"],[.4,"slash"],[.64,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.14,0],[.36,1],[.66,1],[.92,0]], dx:[[0,0],[.12,30],[.34,0],[.4,-60],[.56,0]],
+     dy:[[0,0],[.16,-30],[.34,0],[.66,0],[.79,-45],[.92,0]], sq:[[0,0],[.12,-.06],[.36,.05],[.42,-.06],[.52,0]], rot:[[0,0],[.14,.06],[.38,-.1],[.44,.16],[.64,0]] }, ev:[[.42,"impact"]] },
+  "bdivide@blue":{ dur:1.25, trail:1, poses:[[0,"base"],[.1,"dash"],[.36,"windup"],[.45,"divide"],[.7,"jumpback"],[.95,"base"]], ch:{ move:[[0,0],[.2,0],[.4,1],[.72,1],[.94,0]], dx:[[0,0],[.18,45],[.38,0],[.46,-80],[.6,-20],[.7,0]],
+     dy:[[0,0],[.2,-20],[.4,0],[.72,0],[.83,-40],[.94,0]], sq:[[0,0],[.18,-.09],[.42,.07],[.48,-.08],[.6,0]], rot:[[0,0],[.18,.1],[.42,-.14],[.48,.22],[.7,0]] }, ev:[[.47,"impact"]] },
+  "ballhands@blue":{ dur:1.1, poses:[[0,"base"],[.18,"command"],[.86,"base"]], ch:{ dx:[[0,0],[.16,10],[.3,-24],[.8,-24],[.95,0]], sq:[[0,0],[.16,-.03],[.3,.03],[.45,0]] }, ev:[[.42,"impact"]] },
+  "chase@blue":{ dur:1.0, trail:1, poses:[[0,"dash"],[.27,"windup"],[.38,"slash"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.1,0],[.3,1],[.66,1],[.9,0]], dx:[[0,0],[.1,30],[.3,0],[.38,-60],[.55,0]],
+     dy:[[0,0],[.14,-60],[.3,-20],[.4,0],[.66,0],[.78,-45],[.9,0]], sq:[[0,0],[.1,-.07],[.36,.06],[.42,-.06],[.52,0]], rot:[[0,0],[.3,-.12],[.4,.2],[.62,0]] }, ev:[[.4,"chase"]] },
   "jthrow@jex":{ dur:.8, poses:[[0,"base"],[.06,"windup"],[.3,"throw"],[.66,"base"]], ch:{ dx:[[0,0],[.18,10],[.32,-16],[.6,0]], sq:[[0,0],[.18,-.03],[.32,.03],[.5,0]] }, ev:[[.32,"knifeF"]] },
   "jvolley@jex":{ dur:1.15, poses:[[0,"windup"],[.22,"throw"],[.33,"windup"],[.39,"throw2"],[.5,"windup"],[.55,"throw"],[.82,"base"]], ch:{ dx:[[0,0],[.14,10],[.26,-12],[.33,4],[.42,-12],[.49,4],[.58,-16],[.8,0]], sq:[[0,0],[.12,-.03],[.26,.03],[.42,.03],[.58,.03],[.75,0]] },
      ev:[[.26,"knife"],[.42,"knife"],[.58,"knifeF"]] },
@@ -3596,11 +3596,12 @@ function setVisor(el,img,p,K,fl){
 function setPose(u,name){
   const sp=spriteOf(u); if(!sp) return;
   if(!sp.poses[name]) name="base";
+  if(name==="base"&&sp.idle&&u.alive&&sp.poses[sp.idle]) name=sp.idle;   // battle stance (Blue: Brother drawn)
   if(u.alive&&u.st&&u.st.rampart&&sp.poses.shield&&sp.poses.shield!==sp.poses.base&&/^(flinch|kneelR|hurt|base)$/.test(name)) name="shield";   // behind Rampart he takes hits on the shield
   if(u.alive&&u.hold&&!(u.st&&u.st.rampart)&&sp.poses.pull&&/^(flinch|hurt|base)$/.test(name)) name="pull";   // still hauling on the chain
   const el=$(u.uid); if(!el) return; const img=el.querySelector(".fig img.pose"); if(!img) return;
   if(u.poseName===name && img.dataset.k===String(u.home.S)) return;
-  const attacking=u._anim && !/hit|ko|win/.test(u._anim.name) && !/base|recover|settle/.test(name);
+  const attacking=u._anim && !/hit|ko|win/.test(u._anim.name) && !/base|ready|recover|settle/.test(name);
   const blend=sp.blend && u.poseName && u.poseName!==name && img.naturalWidth && !(sp.poses[u.poseName]&&sp.poses[u.poseName].src===sp.poses[name].src);
   if(u.poseName && u.poseName!==name && attacking && !blend) ghost(u,img);
   let old=null; if(blend){ el.querySelectorAll(".fig img.pblend").forEach(o=>o.remove()); old=img.cloneNode(); old.classList.add("pblend"); old.removeAttribute("id"); img.after(old); }   // cross-fade: the old drawing melts into the new one
@@ -4139,7 +4140,7 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   kindrix_evo:{src:"art/cutin/kindrix_corona.webp", w:1800, h:1012, eye:[.495,.57], pos:[.5,.56]},
   dracnis_evo:{src:"art/cutin/dracnis_apex.webp", w:1800, h:772, eye:[.62,.46], pos:[.5,.48]},
   jex_evo:{src:"art/cutin/jex_evo.webp", w:1800, h:1800, eye:[.40,.47], pos:[.5,.46]},
-  blue_wake:{src:"art/cutin/blue_wake.webp", w:1800, h:771, eye:[.55,.45], pos:[.5,.66]},
+  blue_wake:{src:"art/cutin/blue_wake.webp", w:1800, h:771, eye:[.55,.45], eye2:[.375,.43], pos:[.5,.44]},
   riven:{src:"art/cutin/riven_close.webp", w:1800, h:450, eye:[.535,.5], pos:[.5,.45]} };
 async function cutIn(u,m,opt={}){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(opt.bg&&CUT_BG[opt.bg])||(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
@@ -4160,7 +4161,7 @@ async function cutIn(u,m,opt={}){
   let eye=null;
   if(BG){ const box=q(".bg"), bw=box.offsetWidth, bh=box.offsetHeight, k=Math.max(bw/BG.w,bh/BG.h), w=BG.w*k, h=BG.h*k;
     eye=[(bw-w)*BG.pos[0]+BG.eye[0]*w, (bh-h)*BG.pos[1]+BG.eye[1]*h];
-    const g=q(".glint"); g.style.left=eye[0]+"px"; g.style.top=eye[1]+"px"; bgImg.style.transformOrigin=`${eye[0]}px ${eye[1]}px`; }
+    const g=q(".glint"); g.style.left=eye[0]+"px"; g.style.top=eye[1]+"px"; if(BG.eye2){ const g2=g.cloneNode(true); g2.style.left=((bw-w)*BG.pos[0]+BG.eye2[0]*w)+"px"; g2.style.top=((bh-h)*BG.pos[1]+BG.eye2[1]*h)+"px"; g.after(g2); } bgImg.style.transformOrigin=`${eye[0]}px ${eye[1]}px`; }
   el.style.opacity="";
   const T=(BG?1850:1500)/sp, IN=320/sp, OUT=240/sp, hold=(T-OUT)/T, inK=IN/T;
   const run=[
@@ -4172,7 +4173,7 @@ async function cutIn(u,m,opt={}){
   if(BG){
     run.push(bgImg.animate([{transform:"scale(1.16)",easing:"cubic-bezier(.2,.7,.3,1)"},{transform:"scale(1.04)"}],{duration:T,fill:"forwards"}));
     run.push(q(".shine").animate([{transform:"translate3d(-150%,0,0)"},{transform:"translate3d(-150%,0,0)",offset:inK*1.1,easing:"cubic-bezier(.45,0,.3,1)"},{transform:"translate3d(560%,0,0)",offset:Math.min(.92,inK*1.1+.32)},{transform:"translate3d(560%,0,0)"}],{duration:T,fill:"forwards"}));
-    run.push(q(".glint").animate([{opacity:0,transform:"scale(.2) rotate(0deg)"},{opacity:0,transform:"scale(.2) rotate(0deg)",offset:inK*1.05,easing:"cubic-bezier(.2,1.4,.4,1)"},{opacity:1,transform:"scale(1.15) rotate(8deg)",offset:inK*1.6},{opacity:.75,transform:"scale(.85) rotate(14deg)",offset:hold},{opacity:0,transform:"scale(.6) rotate(18deg)"}],{duration:T,fill:"forwards"}));
+    el.querySelectorAll(".glint").forEach(G=>run.push(G.animate([{opacity:0,transform:"scale(.2) rotate(0deg)"},{opacity:0,transform:"scale(.2) rotate(0deg)",offset:inK*1.05,easing:"cubic-bezier(.2,1.4,.4,1)"},{opacity:1,transform:"scale(1.15) rotate(8deg)",offset:inK*1.6},{opacity:.75,transform:"scale(.85) rotate(14deg)",offset:hold},{opacity:0,transform:"scale(.6) rotate(18deg)"}],{duration:T,fill:"forwards"})));
   } else run.push(q(".lines").animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(${-25*L}%,0,0)`}],{duration:T,fill:"forwards"}));
   await run[1].finished.catch(()=>{});
   el.className="ci"; el.innerHTML="";
