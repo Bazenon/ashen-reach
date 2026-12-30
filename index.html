@@ -1828,6 +1828,8 @@ html{background:#08090e}body{background:transparent!important}
 .unit.hollowing.own.hollowed .fig img{filter:saturate(.8) drop-shadow(0 0 12px #8a5cff) drop-shadow(0 0 3px #d2c2ff)}
 .unit.hollowed .fig{filter:drop-shadow(0 0 10px #8a5cff) drop-shadow(0 0 3px #c8b4ff)}
 #scene .sc-sil{position:relative;height:88%;aspect-ratio:100/220}
+.unit.wanted .ntag::after{content:"WANTED";position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);display:block;width:max-content;padding:1px 6px 0;border-radius:3px;background:#d62b2b;color:#fff;font:400 10px/1.3 var(--H);letter-spacing:.08em;box-shadow:0 0 8px #ff3b3b;animation:wntd 1.4s ease-in-out infinite}
+@keyframes wntd{50%{box-shadow:0 0 2px #ff3b3b;opacity:.85}}
 #scene .sc-fig{height:78%;aspect-ratio:120/200;filter:drop-shadow(0 0 18px rgba(0,0,0,.8))}
 #scene .sc-fig svg{width:100%;height:100%;display:block}
 #scene .sc-fig.flip svg{transform:scaleX(-1)}
@@ -2211,11 +2213,14 @@ const UNITS = {
     moves:[ {name:"Cleaver Sweep", kind:"basic", anim:"asweep", power:0.75, range:"melee", area:"row", desc:"One wide swing of the great cleaver that hits the enemy's whole row."},
             {name:"Mountain Fall", kind:"skill", anim:"afall", cutin:1, power:1.45, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Leaps and drives the cleaver straight down on one foe for heavy damage. Knocks them Down."} ],
     chase:{on:"stagger", name:"Heavy Toll", power:0.9, applies:"launch"} },
-  seal_keeper:{ name:"Seal Keeper", title:"Minion · Bounty Hunter", el:"earth", minion:true, hp:980, atk:104, def:60, spd:94,
-    stand:"art/seal_keeper/seal_keeper_hunter.webp", img:"art/seal_keeper/seal_keeper_face.webp", figK:1.15, ownArt:1,
-    moves:[ {name:"Server Swing", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A heavy swing of the Server, his giant blade."},
-            {name:"Bounty Cleave", kind:"skill", power:1.6, cd:3, range:"melee", area:"single", status:{type:"stun",turns:1,chance:.25}, desc:"Brings the Server down on one target. 25% to Stun."},
-            {name:"Seal Mend", kind:"skill", heal:1.1, shield:.5, cd:4, area:"ally", desc:"Patches up an ally and gives them a small stone shield."} ] },
+  seal_keeper:{ name:"Seal Keeper", title:"Minion · Bounty Hunter", el:"earth", minion:true, hp:980, atk:104, def:60, spd:102,
+    stand:"art/seal_keeper/seal_keeper_hunter.webp", img:"art/seal_keeper/seal_keeper_face.webp", figK:1.15, ownArt:1, passive:"wanted",
+    lore:"A Crimson Court bounty hunter with a mechanical left arm and a slab of a sword he calls the Server. He catches with the arm, seals with tags, and only swings when he has to.",
+    moves:[ {name:"Reel In", kind:"basic", power:0.95, range:"ranged", area:"single", pull:1, desc:"Fires his mechanical fist on a cable, yanks the target toward him and cracks it with the Server's pommel. Pulls a Rear foe into the Vanguard."},
+            {name:"Seal Tag", kind:"skill", power:0.7, cd:3, range:"ranged", area:"single", seal:1, desc:"Flicks a glowing seal tag onto a foe. It can't use skills on its next turn. On the Wanted foe the tag also blocks healing and shields for 2 turns."},
+            {name:"Pole Vault", kind:"skill", power:1.4, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Stabs the Server into the ground, swings around it and drives both feet into one foe. Knocks them Down."},
+            {name:"Last Call", kind:"ult", cutin:1, power:1.2, cost:5, range:"ranged", area:"all", seal:1, desc:"Ultimate. Zips between every foe on his cable, slapping a seal tag on each, then snaps his fingers and blows them all. Every foe is Sealed. The Wanted foe is hit twice. The first time it finishes the Wanted foe in a battle, +2 Spirit."} ],
+    chase:{on:"stagger", name:"Cash In", power:1.0, applies:"knockdown"} },
   court_duelist:{ name:"Court Duelist", title:"Minion · Blade of the Court", el:"storm", minion:true, hp:820, atk:118, def:46, spd:120,
     moves:[ {name:"Rapier Flick", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick, precise cut."},
             {name:"Thunder Riposte", kind:"skill", power:1.25, cd:2, range:"melee", area:"single", combo:"stagger", desc:"A charged thrust that staggers."} ] },
@@ -3295,6 +3300,14 @@ const PASSIVES={
     struck(u){ gritUp(u,12); },
     gauge(u){ return {v:u.pv.unb?100:u.pv.grit,max:100,on:!!u.pv.unb,label:u.pv.unb?"UNBROKEN":"GRIT"}; }
   },
+  wanted:{ name:"Wanted", icon:"shield",
+    desc:"At the start of battle Seal Keeper posts a bounty on the strongest foe (highest ATK). His hits on the Wanted foe ignore 25% of its DEF. "+
+         "When the Wanted foe falls he collects: his most hurt ally heals 10% of their max HP, and he posts a new bounty. The first time Last Call finishes the Wanted foe in a battle, +2 Spirit.",
+    init(u){ u.pv={paid:0}; },
+    dmg(u,t,m){ if(!t||t._wanted!==u) return 1; const d=t.def||0; let k=(100+d)/(100+d*0.75); if(m&&m.kind==="ult") k*=2; return k; },
+    onHit(u,t,m){ u.pv._ult=!!(m&&m.kind==="ult"); },
+    after(u){ setTimeout(()=>{ if(u.pv) u.pv._ult=false; },60); },
+    gauge(u){ const w=B&&B.units.find(x=>x._wanted===u&&x.alive); return {v:w?100:0,max:100,on:false,nonum:1,label:u.pv.paid?`BOUNTIES ×${u.pv.paid}`:"BOUNTY POSTED"}; } },
   oath:{ name:"Blood Oath", icon:"storm", art:"art/icons/regalis_blood_oath.webp",
     desc:"Each time an enemy he made Bleed is defeated, Regalis swears an Oath (max 3). Each Oath gives +10% damage and 5% lifesteal. At 3 Oaths his visor blazes.",
     init(u){ u.pv={oath:0}; },
@@ -3305,6 +3318,16 @@ const PASSIVES={
     gauge(u){ return {v:u.pv.oath,max:3,on:u.pv.oath>=3,label:u.pv.oath>=3?"SWORN":"OATH"}; }
   }
 };
+/* Seal Keeper's Wanted: one bounty at a time on the strongest foe */
+function wantedPost(u){ if(!B||!u.alive) return; const fs=foesOf(u).filter(x=>x.alive); if(!fs.length) return;
+  const t=fs.sort((a,b)=>b.atk-a.atk)[0]; t._wanted=u; t.st.wanted=1; float(t,"WANTED","crit"); log(`🎯 ${u.name} posts a bounty on ${t.name}.`,u.side); updUnit(t); }
+function wantedCheck(){ if(!B) return; for(const x of B.units) if(x._wanted&&!x._wanted.alive){ x._wanted=null; delete x.st.wanted; updUnit(x); }
+  for(const u of B.units) if(u.alive&&u.d.passive==="wanted"&&!B.units.some(x=>x._wanted===u&&x.alive)) wantedPost(u); }
+function wantedPaid(t){ const u=t._wanted; t._wanted=null; if(!B||B.over||!u||!u.alive) return; u.pv.paid=(u.pv.paid||0)+1;
+  const al=alliesOf(u).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0]; if(al){ const hl=Math.round(al.maxhp*0.1); al.hp=Math.min(al.maxhp,al.hp+hl); float(al,"+"+hl,"heal"); updUnit(al); }
+  float(u,"BOUNTY COLLECTED","crit"); log(`💰 ${t.name} falls. ${u.name} collects the bounty${al?`: ${al.name} heals.`:"."}`,"c");
+  if(u.pv._ult&&!u.pv.refund){ u.pv.refund=1; B.energy[u.side]=Math.min(WORLD.energyMax,B.energy[u.side]+2); float(u,"+2 SPIRIT","note"); log(`🔔 Last call. +2 Spirit.`,"c"); }
+  updUnit(u); wantedPost(u); updAll(); }
 /* Blue's Command: one Ordered foe; allies hitting it build his Resolve */
 function orderMark(y){ if(y._order&&y._order.alive) y.st.order=1; else delete y.st.order; updUnit(y); }
 function orderOn(u,t){ if(!B) return; const fresh=t._order!==u; for(const y of B.units) if(y._order===u&&y!==t){ y._order=null; orderMark(y); }
@@ -3530,7 +3553,7 @@ const wait = ms => new Promise(r=>setTimeout(r, ms/B.speed));
 function effMult(a,t){ if(EL[a].beats===t) return 1.5; if(EL[t].beats===a) return 0.75; return 1; }
 const needsTarget = m => ["single","row","column","ally","splash"].includes(m.area);
 const isSupport = m => ["ally","allies","self"].includes(m.area);
-function usable(u,m){ return !(u.cds[m.name]>0) && (m.cost||0) <= B.energy[u.side]; }
+function usable(u,m){ return !(u.st&&u.st.sealed&&m.kind!=="basic") && !(u.cds[m.name]>0) && (m.cost||0) <= B.energy[u.side]; }
 /* ---- moving fighters between diamond positions (Spirit swap, enemy pulls and pushes) ---- */
 const SLOTK=s=>({def:s===3?1.15:1, spd:s===1?1.1:1, crit:s===7?.1:0, fx:s===5?1.2:1});
 function moveSlot(u,ns){ const os=u.slot; if(os===ns) return; const a=SLOTK(os), b=SLOTK(ns);
@@ -4577,7 +4600,8 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
 async function cutIn(u,m,opt={}){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(opt.bg&&CUT_BG[opt.bg])||(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
   let art;
-  if(opt.art||sprite){ const img=(await cutArt(opt.art||(sprite.poses.charge||sprite.poses.base).src)).cloneNode(); img.alt=""; art=img; }
+  const artSrc=opt.art||(sprite&&(sprite.poses.charge||sprite.poses.base).src)||u.d.stand;
+  if(artSrc){ const img=(await cutArt(artSrc)).cloneNode(); img.alt=""; art=img; }
   else { art=document.createElement("div"); art.className="ph"; art.style.background=`radial-gradient(circle at 40% 30%,${e.color},#000 80%)`; art.textContent=u.name[0]; }
   const bgImg=BG ? (await cutArt(BG.src)).cloneNode() : null;
   el.className="ci "+(L>0?"l":"r"); el.style.setProperty("--ec",e.color);
@@ -4621,13 +4645,13 @@ function updUnit(u){
   el.querySelector(".hp s").style.width=Math.min(100,u.shield/u.maxhp*100)+"%";
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
-  const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',hollow:"💜",parry:"⚔️",taunt:"⛓️",rampart:"🛡️"};
+  const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',hollow:"💜",parry:"⚔️",taunt:"⛓️",rampart:"🛡️",wanted:"🎯",sealed:"📜",noheal:"🚫"};
   shardMark(u,el);
-  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span data-st="${k==="burn"&&u.st.blue?"blueburn":k}" data-v="${v}" class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"||k==="order"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
+  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span data-st="${k==="burn"&&u.st.blue?"blueburn":k}" data-v="${v}" class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"||k==="order"||k==="wanted"||k==="sealed"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
   let cb=el.querySelector(".combo");
   if(u.combo){ if(!cb){cb=document.createElement("div");cb.className="combo";el.appendChild(cb);} cb.textContent=WORLD.comboStates[u.combo]; } else if(cb) cb.remove();
   if(!u.alive && !u._ko){ u._ko=true; koAnim(u); }
-  el.classList.toggle("dead",!u.alive);
+  el.classList.toggle("dead",!u.alive); el.classList.toggle("wanted",!!(u.alive&&u.st.wanted));
   el.classList.toggle("active",B.cur===u);
 }
 function updAll(){
@@ -4717,6 +4741,7 @@ async function runBattle(){
   }
 }
 async function takeTurn(u){
+  wantedCheck();   // Seal Keeper posts a bounty if he has none
   if(u.hold){ const r=releaseHold(u); if(r) await r; }   // Riven recalls the chain before he acts again
   const myB=B;
   B.cur=u; updAll();
@@ -4748,13 +4773,15 @@ function endTurn(u){
   for(const k in u.cds){ if(u.cds[k]>0) u.cds[k]--; }
   if(u.st.weaken){ u.st.weaken--; if(!u.st.weaken) delete u.st.weaken; }
   if(u.st.haste){ u.st.haste--; if(!u.st.haste) delete u.st.haste; }
+  if(u.st.sealed) delete u.st.sealed;
+  if(u.st.noheal){ u.st.noheal--; if(!u.st.noheal) delete u.st.noheal; }
   if(u.st.taunt){ u.st.taunt--; if(!u.st.taunt){ delete u.st.taunt; delete u.st.tauntBy; } }
   B.energy[u.side]=Math.min(WORLD.energyMax, B.energy[u.side]+1);
   B.cur=null; updAll();
 }
 function hurt(t,d){
   if(t.shield>0){ const a=Math.min(t.shield,d); t.shield-=a; d-=a; }
-  t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ const by=t.st.bleed&&t.st.bleedBy; if(by) setTimeout(()=>oathKill(by,t),0); t.alive=false; t.combo=null; t.st={}; if(t._rsh) rampartOff(t); t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
+  t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ const by=t.st.bleed&&t.st.bleedBy; if(by) setTimeout(()=>oathKill(by,t),0); if(t._wanted) setTimeout(()=>wantedPaid(t),0); t.alive=false; t.combo=null; t.st={}; if(t._rsh) rampartOff(t); t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
 }
 function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
@@ -4830,6 +4857,7 @@ async function perform(u,m,t){
     else if(final){
       if(m.combo) x.combo=tieCombo(u,m)||m.combo;
       if(m.taunt){ x.st.taunt=m.taunt; x.st.tauntBy=u.uid; float(x,"TAUNTED","note"); }
+      if(m.seal){ x.st.sealed=1; float(x,"SEALED","note"); if(x._wanted===u){ x.st.noheal=2; float(x,"NO HEALING","weak"); } }
       if(m.pull&&x.slot!==3) shoves.push([x,3,"PULLED","drags"]); else if(m.push&&x.slot===3) shoves.push([x,5,"KNOCKED BACK","hurls"]);
       if(m.status && Math.random()<m.status.chance*(u.fxK||1)){ if(m.status.type==="bleed") applyBleed(x,u,m.status.turns); else { x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); if(m.status.type==="burn"&&(u.fxK||1)>1) x.st.burnK=Math.max(x.st.burnK||1,u.fxK); float(x,m.status.type.toUpperCase(),"note"); } }
       if(m.bleedX && x.st.bleed){ x.st.bleedK=Math.min(4,(x.st.bleedK||1)*m.bleedX); x.st.bleed=Math.max(x.st.bleed,2); float(x,"BLEED x"+x.st.bleedK,"crit"); }
@@ -4839,10 +4867,10 @@ async function perform(u,m,t){
   };
   let supported=false;
   const onSupport=()=>{ if(supported) return; supported=true;
-    if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ const h=Math.round(u.atk*m.heal*(u.fxK||1)*tieK(u,a,"heal")*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
+    if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ if(a.st.noheal){ float(a,"HEAL BLOCKED","weak"); continue; } const h=Math.round(u.atk*m.heal*(u.fxK||1)*tieK(u,a,"heal")*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
     if(m.parry){ u.st.parry=1; float(u,"PARRY STANCE","shield"); log(`${u.name} raises his blade.`,u.side); }
     if(m.rampart){ u.st.rampart=1; float(u,"RAMPART","shield"); log(`${u.name}'s greatsword becomes a wall of stone.`,u.side); if(!u._rsh) rampartFx(u); }
-    if(m.shield){ for(const a of targets){ const s=Math.round(u.atk*m.shield*(u.fxK||1)*tieK(u,a,"shield")*(pvCall(u,"shield",m)||1)); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
+    if(m.shield){ for(const a of targets){ if(a.st.noheal){ float(a,"SHIELD BLOCKED","weak"); continue; } const s=Math.round(u.atk*m.shield*(u.fxK||1)*tieK(u,a,"shield")*(pvCall(u,"shield",m)||1)); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
     updAll(); };
   if(cine){ await cinematic(u,m,t,targets,rolls); if(B.over) return; targets.forEach((x,i)=>onHit(i,1,true,true)); await wait(450); }
   else { await animateMove(u,m,t,targets,rolls,{on:onHit,support:onSupport}); if(B.over) return; }
@@ -4955,7 +4983,7 @@ const TIES=[
    fx:"Seal Mend heals Riven 30% more."},
   {a:"jex", b:"seal_keeper", name:"Glasscutter's Teacher",
    story:"Seal Keeper taught Jex to cut vaultglass. The blade he swings still carries Jex's crystal.",
-   fx:"Seal Keeper's Server Swing leaves 1 Shard in the target for Jex."},
+   fx:"Seal Keeper's Reel In leaves 1 Shard in the target for Jex."},
   {a:"jex", b:"iron_sentry", name:"Practice Shield",
    story:"Jex learned to throw by aiming at Iron Sentry's shield. Sentry learned exactly where to knock a foe so Jex can't miss.",
    fx:"Iron Sentry's Shield Ram knocks the target down instead of staggering it, setting up Jex's Skyward Shard."},
@@ -4989,7 +5017,7 @@ function tieK(u,a,kind){
   if(((u.id==="iron_sentry"&&a.id==="seal_keeper")||(u.id==="seal_keeper"&&a.id==="iron_sentry"))&&tieOn(u,a.id)) return 1.4;
   return 1; }
 function tieCombo(u,m){ if(u.id==="iron_sentry"&&m.name==="Shield Ram"&&tieOn(u,"jex")) return "knockdown"; return null; }
-function tieOnHit(u,x,m){ if(u.id==="seal_keeper"&&m.name==="Server Swing"&&x.alive){ const J=tieOn(u,"jex"); if(J) pvCall(J,"onHit",x,{shards:1}); } }
+function tieOnHit(u,x,m){ if(u.id==="seal_keeper"&&m.name==="Reel In"&&x.alive){ const J=tieOn(u,"jex"); if(J) pvCall(J,"onHit",x,{shards:1}); } }
 function tiesStart(){ for(const side of ["p","e"]){ const team=B.units.filter(x=>x.side===side), on=TIES.filter(T=>team.some(x=>x.id===T.a)&&team.some(x=>x.id===T.b));
     for(const T of on){ if(T.a==="riven"&&T.b==="iron_sentry"||T.b==="riven"&&T.a==="iron_sentry"){ const I=team.find(x=>x.id==="iron_sentry"); I.def=Math.round(I.def*1.15); }
       if(T.stat) team.filter(x=>x.id===T.a||x.id===T.b).forEach(x=>{ const s=T.stat; if(s.hp){ x.maxhp=Math.round(x.maxhp*(1+s.hp)); x.hp=x.maxhp; } if(s.atk) x.atk=Math.round(x.atk*(1+s.atk)); if(s.spd) x.spd=Math.round(x.spd*(1+s.spd)); if(s.crit) x.crit=(x.crit||.1)+s.crit; });
