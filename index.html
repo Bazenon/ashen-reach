@@ -1829,6 +1829,7 @@ html{background:#08090e}body{background:transparent!important}
 .unit.hollowing.own.hollowed .fig img{filter:saturate(.8) drop-shadow(0 0 12px #8a5cff) drop-shadow(0 0 3px #d2c2ff)}
 .unit.hollowed .fig{filter:drop-shadow(0 0 10px #8a5cff) drop-shadow(0 0 3px #c8b4ff)}
 #scene .sc-sil{position:relative;height:88%;aspect-ratio:100/220}
+.sktag{background:url(art/seal_keeper/seal_tag.webp) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(255,150,110,.85))}
 .unit.wanted .ntag::after{content:"WANTED";position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);display:block;width:max-content;padding:1px 6px 0;border-radius:3px;background:#d62b2b;color:#fff;font:400 10px/1.3 var(--H);letter-spacing:.08em;box-shadow:0 0 8px #ff3b3b;animation:wntd 1.4s ease-in-out infinite}
 @keyframes wntd{50%{box-shadow:0 0 2px #ff3b3b;opacity:.85}}
 #scene .sc-fig{height:78%;aspect-ratio:120/200;filter:drop-shadow(0 0 18px rgba(0,0,0,.8))}
@@ -2221,12 +2222,12 @@ const UNITS = {
             {name:"Mountain Fall", kind:"skill", anim:"afall", cutin:1, power:1.45, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Leaps and drives the cleaver straight down on one foe for heavy damage. Knocks them Down."} ],
     chase:{on:"stagger", name:"Heavy Toll", power:0.9, applies:"launch"} },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Bounty Hunter", el:"earth", minion:true, hp:980, atk:104, def:60, spd:102,
-    stand:"art/seal_keeper/seal_keeper_hunter.webp", img:"art/seal_keeper/seal_keeper_face.webp", figK:1.15, ownArt:1, passive:"wanted",
+    rig:"seal_keeper", img:"art/seal_keeper/seal_keeper_face.webp", bustImg:1, ownArt:1, passive:"wanted",
     lore:"A Crimson Court bounty hunter with a mechanical left arm and a slab of a sword he calls the Server. He catches with the arm, seals with tags, and only swings when he has to.",
-    moves:[ {name:"Reel In", kind:"basic", power:0.95, range:"ranged", area:"single", pull:1, desc:"Fires his mechanical fist on a cable, yanks the target toward him and cracks it with the Server's pommel. Pulls a Rear foe into the Vanguard."},
-            {name:"Seal Tag", kind:"skill", power:0.7, cd:3, range:"ranged", area:"single", seal:1, desc:"Flicks a glowing seal tag onto a foe. It can't use skills on its next turn. On the Wanted foe the tag also blocks healing and shields for 2 turns."},
-            {name:"Pole Vault", kind:"skill", power:1.4, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Stabs the Server into the ground, swings around it and drives both feet into one foe. Knocks them Down."},
-            {name:"Last Call", kind:"ult", cutin:1, power:1.2, cost:5, range:"ranged", area:"all", seal:1, desc:"Ultimate. Zips between every foe on his cable, slapping a seal tag on each, then snaps his fingers and blows them all. Every foe is Sealed. The Wanted foe is hit twice. The first time it finishes the Wanted foe in a battle, +2 Spirit."} ],
+    moves:[ {name:"Reel In", kind:"basic", anim:"sreel", power:0.95, range:"ranged", area:"single", pull:1, desc:"Fires his mechanical fist on a cable, yanks the target toward him and cracks it with the Server's pommel. Pulls a Rear foe into the Vanguard."},
+            {name:"Seal Tag", kind:"skill", anim:"stag", power:0.7, cd:3, range:"ranged", area:"single", seal:1, desc:"Flicks a glowing seal tag onto a foe. It can't use skills on its next turn. On the Wanted foe the tag also blocks healing and shields for 2 turns."},
+            {name:"Pole Vault", kind:"skill", anim:"svault", power:1.4, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Stabs the Server into the ground, swings around it and drives both feet into one foe. Knocks them Down."},
+            {name:"Last Call", kind:"ult", anim:"scall", cutin:1, power:1.2, cost:5, range:"ranged", area:"all", seal:1, desc:"Ultimate. Zips between every foe on his cable, slapping a seal tag on each, then snaps his fingers and blows them all. Every foe is Sealed. The Wanted foe is hit twice. The first time it finishes the Wanted foe in a battle, +2 Spirit."} ],
     chase:{on:"stagger", name:"Cash In", power:1.0, applies:"knockdown"} },
   court_duelist:{ name:"Court Duelist", title:"Minion · Blade of the Court", el:"storm", minion:true, hp:820, atk:118, def:46, spd:120,
     moves:[ {name:"Rapier Flick", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick, precise cut."},
@@ -2558,6 +2559,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/jex.js"></script>
 <script src="art/blue.js"></script>
 <script src="art/agroth.js"></script>
+<script src="art/seal_keeper.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -2756,7 +2758,7 @@ function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
   return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
 /* where each drawing's head is (centre x, centre y, head height; fractions of the full drawing). Set by eye from a gridded sheet so every
    roster card, face icon and map medal frames the fighters the same way. Add every new drawing here. */
-const FACES={ seal_keeper:{x:.47,y:.135,k:.08}, riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
+const FACES={ seal_keeper:{x:.44,y:.125,k:.085}, riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
   dracnis:{x:.44,y:.20,k:.14}, kindrix:{x:.49,y:.19,k:.19} };
 /* the enemy drawings (art/enemies): flipped to face east like every fighter, with the head marked for face icons.
    [head x, head y, head height, size in battle]. */
@@ -3332,7 +3334,7 @@ const PASSIVES={
 };
 /* Seal Keeper's Wanted: one bounty at a time on the strongest foe */
 function wantedPost(u){ if(!B||!u.alive) return; const fs=foesOf(u).filter(x=>x.alive); if(!fs.length) return;
-  const t=fs.sort((a,b)=>b.atk-a.atk)[0]; t._wanted=u; t.st.wanted=1; float(t,"WANTED","crit"); log(`🎯 ${u.name} posts a bounty on ${t.name}.`,u.side); updUnit(t); }
+  const t=fs.sort((a,b)=>b.atk-a.atk)[0]; t._wanted=u; t.st.wanted=1; float(t,"WANTED","crit"); markPose(u); log(`🎯 ${u.name} posts a bounty on ${t.name}.`,u.side); updUnit(t); }
 function wantedCheck(){ if(!B) return; for(const x of B.units) if(x._wanted&&!x._wanted.alive){ x._wanted=null; delete x.st.wanted; updUnit(x); }
   for(const u of B.units) if(u.alive&&u.d.passive==="wanted"&&!B.units.some(x=>x._wanted===u&&x.alive)) wantedPost(u); }
 function wantedPaid(t){ const u=t._wanted; t._wanted=null; if(!B||B.over||!u||!u.alive) return; u.pv.paid=(u.pv.paid||0)+1;
@@ -3853,6 +3855,12 @@ const RIG_ACTS={
   "asweep@agroth":{ dur:1.15, trail:1, poses:[[0,"base"],[.05,"dash"],[.15,"dash2"],[.25,"dash"],[.32,"windup"],[.42,"sweep"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.05,0],[.32,1],[.66,1],[.92,0]], dx:[[0,0],[.32,0],[.38,25],[.42,-45],[.54,0]], dy:[[0,0],[.1,-14],[.17,0],[.24,-14],[.3,0],[.74,-40],[.86,0]], sq:[[0,0],[.32,-.04],[.42,.04],[.5,0]] }, ev:[[.43,"impact"]] },
   "afall@agroth":{ dur:1.3, trail:1, clampY:1, poses:[[0,"base"],[.05,"dash"],[.14,"dash2"],[.23,"dash"],[.3,"leap"],[.47,"slam"],[.68,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.05,0],[.3,1],[.7,1],[.93,0]], dy:[[0,0],[.09,-14],[.15,0],[.21,-14],[.28,0],[.38,-120],[.45,-60],[.47,0],[.78,-40],[.88,0]], sq:[[0,0],[.3,-.06],[.36,.05],[.47,-.08],[.53,.03],[.6,0]] }, ev:[[.47,"impact"]] },
   "chase@agroth":{ dur:1.05, trail:1, poses:[[0,"dash"],[.1,"dash2"],[.2,"dash"],[.28,"toll"],[.6,"jumpback"],[.88,"base"]], ch:{ move:[[0,0],[.04,0],[.28,1],[.62,1],[.9,0]], dx:[[0,0],[.28,0],[.33,20],[.39,-40],[.5,0]], dy:[[0,0],[.08,-14],[.15,0],[.22,-14],[.27,0],[.33,-20],[.39,6],[.46,0],[.72,-40],[.84,0]], rot:[[0,0],[.3,.08],[.39,-.12],[.52,0]], sq:[[0,0],[.33,.04],[.39,-.07],[.48,0]] }, ev:[[.39,"impact"]] },
+  /* Seal Keeper: one-handed and showy. Fires the fist on its cable, vaults off the planted Server, surfs in on it, and snaps his fingers to set off his tags */
+  "sreel@seal_keeper":{ dur:1.15, poses:[[0,"base"],[.06,"reel"],[.5,"reelhit"],[.84,"base"]], ch:{ dx:[[0,0],[.06,8],[.16,-18],[.5,-18],[.56,14],[.7,0]], sq:[[0,0],[.06,-.04],[.16,.04],[.5,0],[.56,.05],[.66,0]], rot:[[0,0],[.5,.03],[.56,-.05],[.7,0]] }, ev:[[.14,"chain"],[.57,"pommel"]] },
+  "stag@seal_keeper":{ dur:.95, poses:[[0,"base"],[.06,"tag"],[.8,"base"]], ch:{ dx:[[0,0],[.06,10],[.3,-14],[.6,0]], sq:[[0,0],[.06,-.03],[.3,.03],[.5,0]], rot:[[0,0],[.3,-.04],[.55,0]] }, ev:[[.32,"tagF"]] },
+  "svault@seal_keeper":{ dur:1.3, trail:1, clampY:1, poses:[[0,"base"],[.04,"zip"],[.3,"vault1"],[.45,"vault2"],[.64,"back"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.3,1],[.64,1],[.9,0]], dx:[[0,0],[.3,30],[.45,-30],[.55,0]], dy:[[0,0],[.3,0],[.36,-70],[.45,-40],[.52,0],[.72,-50],[.84,0]], sq:[[0,0],[.3,-.05],[.36,.05],[.45,-.05],[.52,0]], rot:[[0,0],[.3,.06],[.45,-.06],[.56,0]] }, ev:[[.47,"impact"]] },
+  "chase@seal_keeper":{ dur:1.05, trail:1, poses:[[0,"ride"],[.4,"reelhit"],[.62,"back"],[.88,"base"]], ch:{ move:[[0,0],[.04,0],[.34,1],[.62,1],[.88,0]], dx:[[0,0],[.34,0],[.4,-30],[.5,0]], dy:[[0,0],[.06,-16],[.32,-16],[.38,0],[.7,-50],[.82,0]], sq:[[0,0],[.38,-.06],[.44,.04],[.52,0]], rot:[[0,0],[.06,-.05],[.32,-.05],[.4,.06],[.55,0]] }, ev:[[.41,"chase"]] },
+  "scall@seal_keeper":{ dur:2.3, poses:[[0,"base"],[.04,"call1"],[.26,"call2"],[.5,"call3"],[.9,"base"]], ch:{ dx:[[0,0],[.04,10],[.24,10],[.3,-40],[.46,-20],[.5,0]], dy:[[0,0],[.04,8],[.24,8],[.28,-60],[.44,-40],[.5,0]], sq:[[0,0],[.04,-.06],[.24,-.07],[.28,.06],[.5,0],[.62,-.03],[.66,.03],[.72,0]] }, ev:[[.05,"charge"],[.3,"tagall"],[.66,"snap"]] },
   "chase@blue":{ dur:1.0, trail:1, poses:[[0,"dash"],[.27,"windup"],[.38,"slash"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.1,0],[.3,1],[.66,1],[.9,0]], dx:[[0,0],[.1,30],[.3,0],[.38,-60],[.55,0]],
      dy:[[0,0],[.14,-60],[.3,-20],[.4,0],[.66,0],[.78,-45],[.9,0]], sq:[[0,0],[.1,-.07],[.36,.06],[.42,-.06],[.52,0]], rot:[[0,0],[.3,-.12],[.4,.2],[.62,0]] }, ev:[[.4,"chase"]] },
   "jthrow@jex":{ dur:.8, poses:[[0,"base"],[.06,"windup"],[.3,"throw"],[.66,"base"]], ch:{ dx:[[0,0],[.18,10],[.32,-16],[.6,0]], sq:[[0,0],[.18,-.03],[.32,.03],[.5,0]] }, ev:[[.32,"knifeF"]] },
@@ -3920,7 +3928,7 @@ const RIG_ACTS={
       dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
 };
-const MELEE_ACTS=new Set(["bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall"]);
+const MELEE_ACTS=new Set(["bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
 const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
@@ -4313,6 +4321,10 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
       else if(ev==="chain"){ for(const i of foes){ a.pend++; chainFx(u,targets[i],()=>land(i,a,false),!!m.taunt); } }
+      else if(ev==="pommel"){ for(const i of foes){ const [hx,hy]=anchorPt(targets[i],"chest"); sparks(hx,hy,"235,230,220",10,{speed:240,size:8,grav:260}); } shakeField(6); }
+      else if(ev==="tagF"){ for(const i of foes){ a.pend++; tagFx(u,targets[i],()=>land(i,a,false)); } }
+      else if(ev==="tagall"){ foes.forEach((i,k)=>setTimeout(()=>{ chainFx(u,targets[i],()=>{}); tagFx(u,targets[i],null,true); },k*90/B.speed)); }
+      else if(ev==="snap"){ const [hx,hy]=anchorPt(u,"fist"); sparks(hx,hy,"255,235,190",14,{speed:200,grav:0,size:10}); foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ tagBlow(targets[i]); land(i,a,true); },(120+k*70)/B.speed); }); }
       else if(ev==="rshield") rampartFx(u);
       else if(ev==="vcharge") verdictCharge(u,a);
       else if(ev==="steam"){ bladeSteam(u); }
@@ -4370,6 +4382,14 @@ function rampartFx(u){ if(u._rsh) return; const host=$(u.uid)&&$(u.uid).parentNo
 function rampartOff(u){ const i=u._rsh; u._rsh=null; if(!i) return; const s=B?B.speed:1; const [fx,fy]=feet(u);
   if(i.drawn){ sparks(fx,fy-80*u.home.S,"220,160,70",10,{speed:160,grav:300,size:8}); if(!u._anim&&spriteOf(u)){ u.poseName=null; setPose(u,idlePose(u)); } return; }
   i.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.6,.4) translateY(30%)"}],{duration:360/s,fill:"forwards"}).onfinish=()=>i.remove(); sparks(fx,fy-80*u.home.S,"220,160,70",10,{speed:160,grav:300,size:8}); }
+/* Seal Keeper's paper seal tag: flicks across, sticks to the foe's chest and glows (stay=1 leaves it there until the snap) */
+function tagFx(u,x,done,stay){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done&&done(); return; } const s=B.speed, [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(x,"chest"), S=x.home.S;
+  const t=document.createElement("div"); t.className="fxi sktag"; t.style.cssText=`position:absolute;left:${ax}px;top:${ay}px;width:${22*S}px;height:${40*S}px;margin:${-20*S}px 0 0 ${-11*S}px;z-index:150;pointer-events:none;`;
+  host.appendChild(t); if(stay){ (x._tags=x._tags||[]).push(t); setTimeout(()=>t.remove(),4000/s); }
+  const mv=t.animate([{transform:"translate(0,0) rotate(-200deg) scale(.6)"},{transform:`translate(${bx-ax}px,${by-ay}px) rotate(${(Math.random()-.5)*30}deg) scale(1)`}],{duration:(stay?300:260)/s,easing:"cubic-bezier(.3,.8,.4,1)",fill:"forwards"});
+  mv.onfinish=()=>{ sparks(bx,by,"255,220,150",8,{speed:160,grav:120,size:7}); if(!stay) t.animate([{opacity:1},{opacity:0}],{duration:420/s,delay:250/s,fill:"forwards"}).onfinish=()=>t.remove(); done&&done(); }; }
+function tagBlow(x){ const [bx,by]=anchorPt(x,"chest"); (x._tags||[]).forEach(t=>t.remove()); x._tags=null; fxs("burst","earth",bx,by,220*x.home.S); sparks(bx,by,"255,210,120",18,{speed:340,size:11,grav:200}); ring(bx,x.home.y,"255,200,120",150*x.home.S,true); }
+function markPose(u){ const sp=spriteOf(u); if(!sp||!sp.poses.mark||u._anim) return; setPose(u,"mark"); setTimeout(()=>{ if(u.alive&&!u._anim&&u.poseName==="mark") setPose(u,"base"); },1200); }
 function chainFx(u,x,done,keep){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done(); return; } const s=B.speed, [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(x,"chest"), L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax), th=Math.max(10,16*u.home.S);
   const c=document.createElement("div"); c.className="fxi";
   c.style.cssText=`position:absolute;left:${ax}px;top:${ay-th/2}px;width:${L}px;height:${th}px;z-index:150;pointer-events:none;transform-origin:0 50%;transform:rotate(${ang}rad) scaleX(0);
@@ -4621,6 +4641,7 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   jex_evo:{src:"art/cutin/jex_evo.webp", w:1800, h:1800, eye:[.40,.47], pos:[.5,.46]},
   blue_wake:{src:"art/cutin/blue_wake.webp", w:1800, h:771, eye:[.55,.45], eye2:[.375,.43], pos:[.5,.44]},
   agroth:{src:"art/cutin/agroth_close.webp", w:1800, h:770, eye:[.482,.432], eye2:[.388,.455], pos:[.5,.42]},
+  seal_keeper:{src:"art/cutin/seal_keeper_close.webp", w:1800, h:1012, eye:[.523,.35], eye2:[.573,.35], pos:[.5,.38]},
   riven:{src:"art/cutin/riven_close.webp", w:1800, h:450, eye:[.535,.5], pos:[.5,.45]} };
 async function cutIn(u,m,opt={}){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(opt.bg&&CUT_BG[opt.bg])||(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
