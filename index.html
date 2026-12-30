@@ -2804,7 +2804,7 @@ function rosterHTML(){
   const mv=m=>`<div class="rmv ${m.kind}"><span class="rmv-ic">${moveIconSvg(m)}</span><div><div class="rmv-n">${m.name} <span class="tag">${m.kind==="ult"?"Ult · "+m.cost+" "+WORLD.energyName:m.kind==="basic"?"Basic":"Skill"+(m.cd?" · CD "+m.cd:"")}</span></div><div class="rmv-d">${m.desc}</div></div></div>`;
   const nOwned=Object.keys(S.owned).length;
   return `${r2hd("Roster",`${nOwned}<small> heroes</small>`)}<div class="r2 r2-ros" style="--ec:${e.color}">
-   <div class="rlist r2-blist">${ids.map(ban).join("")}${locked.map(ban).join("")}</div>
+   <div class="rlist r2-blist">${ids.map(ban).join("")}</div>
    <div class="r2-stage"><div class="r2-arch"></div><div class="r2-floor"></div>${artHTML(id,"r2-st-art")}
      <div class="r2-st-tag"><div class="r2-st-nm">${d.name}</div><div class="r2-st-sub">${d.title}</div>${r2stars(id)}</div>
      ${altForm(id)?`<button class="r2-form" onclick="toggleForm(this,'${id}')"><span>${altForm(id).btn}</span></button>`:""}</div>
@@ -2842,7 +2842,7 @@ function codexHTML(){
      <div class="r2-rules">${rules.map(([i,n,d],k)=>`<div class="r2-rule"><span class="r2-ico"><b>${i}</b></span><div><small>${String(k+1).padStart(2,"0")} · ${n}</small><p>${d}</p></div></div>`).join("")}</div></section>
    <section><div class="r2-sec">Factions</div>
      <div class="r2-rules">${Object.entries(FAC).filter(([k,F])=>!F.enemy).map(([k,F])=>{ const mem=facUnits(k), got=mem.filter(id=>S.owned[id]).length;
-       return `<div class="r2-rule r2-fac" style="--fc:${F.color}"><span class="r2-ico"><b>${elSvg(F.el)}</b></span><div><small>${F.name} · led by ${UNITS[F.hero].name} · ${got}/${mem.length} unlocked</small><p>${F.lore}</p><p><b>${F.perk.name}</b> (full faction): ${F.perk.desc}</p><p class="mem">${mem.map(id=>S.owned[id]?UNITS[id].name:"???").join(" · ")}</p></div></div>`; }).join("")}
+       return `<div class="r2-rule r2-fac" style="--fc:${F.color}"><span class="r2-ico"><b>${elSvg(F.el)}</b></span><div><small>${F.name} · led by ${UNITS[F.hero].name}</small><p>${F.lore}</p><p><b>${F.perk.name}</b> (full faction): ${F.perk.desc}</p>${got?`<p class="mem">${mem.filter(id=>S.owned[id]).map(id=>UNITS[id].name).join(" · ")}</p>`:""}</div></div>`; }).join("")}
        <div class="r2-rule r2-fac" style="--fc:${FAC.hollow.color}"><span class="r2-ico"><b>☠</b></span><div><small>${FAC.hollow.name} · the enemy</small><p>${FAC.hollow.lore}</p></div></div></div></section>
    <section><div class="r2-sec">Element wheel</div>
      <p class="r2-note">Strong hits deal <b>×1.5</b>. Weak hits deal <b>×0.75</b>.</p>
