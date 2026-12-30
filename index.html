@@ -359,6 +359,7 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 .ci.r .txt{right:auto;left:16%;text-align:left;transform:translateY(-50%) skewY(-7deg)}
 .ci .txt>div{will-change:transform,opacity}
 .ci .who{font-size:clamp(14px,2.4vw,22px);color:#fff;letter-spacing:.2em;text-transform:uppercase}
+@media (orientation:portrait){ .ci .who{letter-spacing:.08em} }   /* upright: keeps the name clear of the drawing */
 .ci .mv{font-size:clamp(28px,6vw,60px);color:#ffe9a8;font-weight:bold;letter-spacing:.04em}
 .ci .band.pic .mv{background:linear-gradient(180deg,#fff8dc,#ffd36b 55%,#ff9a2e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 14px #ff6a1a)}
 #gnd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
@@ -2406,7 +2407,7 @@ const PASSIVES={
     onHit(u,t){ instinct(u, comboed(t)?45:20); },
     onChase(u){ instinct(u,20); let r=false; for(const k of ["Drake Dive","Cinderfall Dive"]) if(u.cds[k]>0){ u.cds[k]=0; r=true; } if(r) float(u,"DIVE READY","note"); },
     dmg(u,t){ return u.pv.evo&&comboed(t)?1.2:1; },
-    gauge(u){ return {v:u.pv.evo?100:u.pv.ins,max:100,on:!!u.pv.evo,label:u.pv.evo?"APEX":"INSTINCT"}; }
+    gauge(u){ const e=u.pv.evo&&!u._evoHold; return {v:e?100:u.pv.ins,max:100,on:!!e,label:e?"APEX":"INSTINCT"}; }
   },
   ringbrand:{ name:"Ringburn", icon:"fire", art:"art/icons/kindrix_ringburn.webp",
     desc:"Every hit from Kindrix Brands the foe with pink flame. At 3 Brands it BURSTS for heavy damage and the Brand jumps to another foe (+1). "+
@@ -2417,7 +2418,7 @@ const PASSIVES={
     after(u,m){ const g=(20+15*u.pv.bursts+(m.afterburn||0))*(u.pv.evo?1.5:1); u.pv.bursts=0;
       u.pv.ab=Math.min(100,u.pv.ab+Math.round(g));
       if(u.pv.ab>=100&&u.alive){ u.pv.ab=0; u._extra=1; } updUnit(u); },
-    gauge(u){ return {v:u.pv.ab,max:100,on:!!u.pv.evo,label:u.pv.evo?"CORONA":"AFTERBURN"}; }
+    gauge(u){ const e=u.pv.evo&&!u._evoHold; return {v:u.pv.ab,max:100,on:!!e,label:e?"CORONA":"AFTERBURN"}; }
   },
   oath:{ name:"Blood Oath", icon:"storm", art:"art/icons/regalis_blood_oath.webp",
     desc:"Each time an enemy he made Bleed is defeated, Regalis swears an Oath (max 3). Each Oath gives +10% damage and 5% lifesteal. At 3 Oaths his visor blazes.",
@@ -2642,7 +2643,7 @@ const PHONEQ=matchMedia("(orientation:landscape) and (max-height:500px)");
 const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
 /* phone held upright ("play upright anyway"): bigger fighters, rows spread over the taller arena */
 // tuned by measuring every slot: fighters ~1.6x bigger than before, rows spread down the tall field, a clear gap between sides
-const FORM_UP={x:[40.5,29,17.5], ex:[41,29.5,18], y:[45.5,64.5,84.5], s:[.82,.91,1], skew:[.5,0,-2.5], hz:.33, kH:280, kW:560};
+const FORM_UP={x:[40.5,29.5,20], ex:[41,30,20.5], y:[45.5,64.5,84.5], s:[.82,.91,1], skew:[.5,0,-1], hz:.33, kH:280, kW:560};   // back-bottom slot pulled in off the screen edge
 let FORM=FORM_WIDE;
 const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
@@ -3379,7 +3380,7 @@ async function cutIn(u,m,opt={}){
   el.classList.add("on"); el.style.opacity="0";
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // lay out before moving
   { // keep the drawing big but never wider than ~36% of the screen, centred on the band
-    const bh=q(".skew").offsetHeight, W=el.offsetWidth, asp=art.naturalWidth?art.naturalWidth/art.naturalHeight:1, h=Math.min(bh*1.88,W*(W<el.offsetHeight?.46:.36)/asp), A=q(".art");
+    const bh=q(".skew").offsetHeight, W=el.offsetWidth, asp=art.naturalWidth?art.naturalWidth/art.naturalHeight:1, h=Math.min(bh*1.88,W*(W<el.offsetHeight?.42:.36)/asp), A=q(".art");
     A.style.height=h+"px"; A.style.top=((bh-h)/2)+"px"; }
   let eye=null;
   if(BG){ const box=q(".bg"), bw=box.offsetWidth, bh=box.offsetHeight, k=Math.max(bw/BG.w,bh/BG.h), w=BG.w*k, h=BG.h*k;
