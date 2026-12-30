@@ -394,6 +394,9 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
   #vt .mini.e{border-color:var(--red)}#vt .mini.p{border-color:var(--blue)}
   #vt .mini.now{transform:scale(1.3) translateX(4px);box-shadow:0 0 10px var(--gold);opacity:1}
   #vt .mini.gone{opacity:.25;filter:grayscale(1)}
+  #vt .mini.nx{opacity:.5;filter:saturate(.4)}
+  #vt .mini.nr{margin-top:9px}#vt .mini.nr::after{content:"";position:absolute;left:-3px;right:-3px;top:-8px;height:2px;background:var(--gold);opacity:.8}
+  #vt .mini.stn::before{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff5a6e;font:900 18px/1 sans-serif;text-shadow:0 0 3px #000;z-index:2}
   #vt .mini:first-child::before{content:"";}
   /* names off, slim health bars under the feet */
   #battle.hud .unit .uname{display:none}
@@ -442,6 +445,15 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 }
 #vt{display:none}
 #chips,#bossBar,#hero,#spirit{display:none}
+#enP .swp{pointer-events:auto;margin-left:6px;height:20px;padding:0 7px;border:1px solid #7fb3ff;background:#0d1a33;color:#cfe2ff;font:800 10px/1 sans-serif;cursor:pointer}#enP .swp.on{background:#3f7bff;color:#fff}#enP .swp[disabled]{opacity:.35}
+#spirit .swp{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;margin-left:6px;height:22px;padding:0 8px;border:1px solid #7fb3ff;background:#0d1a33;color:#cfe2ff;font:900 14px/1 sans-serif;cursor:pointer;transform:skewX(-10deg)}
+#spirit .swp small{font:800 italic 9px/1 var(--U,inherit);letter-spacing:.08em}
+#spirit .swp.on{background:#3f7bff;color:#fff;box-shadow:0 0 10px #3f7bffaa}
+#spirit .swp[disabled]{opacity:.35;cursor:default}
+#battle.busy #spirit .swp{display:none}
+.unit.slide{transition:left .45s cubic-bezier(.3,.8,.3,1),top .45s cubic-bezier(.3,.8,.3,1)}
+.move .chz{position:absolute;right:3px;top:3px;display:flex;z-index:3;pointer-events:none}
+.move .chz img,.move .chz b{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--y,#ffd51f);object-fit:cover;background:#000;margin-left:-5px;box-shadow:0 0 6px #ffd51f88;display:flex;align-items:center;justify-content:center;font:800 10px/1 sans-serif;color:#fff}
 @media (orientation:landscape){
   #battle.hud #bTop,#battle.hud #vt,#battle.hud #moves,#battle.hud #chips,#battle.hud #hero{zoom:var(--uz,1)}
   #battle.hud #chips,#battle.hud #hero,#battle.hud #spirit{display:flex}
@@ -954,6 +966,22 @@ body{background:none}
 .rb-txt b{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:17px;letter-spacing:.03em;text-shadow:0 2px 4px #000}
 .rban.mn .rb-txt b{font-size:14px}
 .rb-txt em{font-style:normal;font-family:Rajdhani,sans-serif;font-weight:700;font-size:13px;color:#f2d58f;letter-spacing:.06em;text-shadow:0 1px 2px #000}
+.rb-cost{color:#9fd0ff}
+.ar{display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+.ar-lock{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 16px;text-align:center;font-size:34px;color:#8d89a0}.ar-lock b{font:800 italic 18px/1.2 var(--U);color:#fff;text-transform:uppercase}.ar-lock p{font-size:14px;margin:0}
+.ar-me{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:linear-gradient(90deg,#1c1830,#12101a);border-left:4px solid var(--y);padding:10px 14px}
+.ar-me small{display:block;font:800 italic 11px/1 var(--U);letter-spacing:.12em;color:var(--y);text-transform:uppercase}.ar-me>div>b{font:400 24px/1 var(--H);color:#fff;text-transform:uppercase}
+.ar-rn,.ar-rf{background:#000;color:#cfd3dc;border:1px solid #444;font:700 12px/1 var(--U);padding:5px 9px;cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+.ar-rec{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#aaa6bb}.ar-rec b{color:#fff}
+.ar-team{display:flex;gap:5px}.ar-f{position:relative;width:42px;height:42px;border:2px solid var(--ec);background:#000;overflow:hidden;display:block}.ar-f .r2-face{display:block;width:100%;height:100%}
+.ar-f em{position:absolute;right:1px;bottom:0;font:800 10px/1 sans-serif;font-style:normal;color:#fff;background:#000c;padding:1px 2px}
+.ar-hd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.ar-hd b{font:800 italic 15px/1 var(--U);color:var(--y);text-transform:uppercase;letter-spacing:.08em}.ar-hd em{font-size:12px;color:#8d89a0;font-style:normal;flex:1}
+.ar-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ar-op{display:flex;flex-direction:column;gap:7px;background:rgba(14,12,20,.92);border:1px solid rgba(255,255,255,.1);padding:10px}
+.ar-nm{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.ar-nm b{font:400 20px/1 var(--H);color:#fff;text-transform:uppercase}.ar-nm span{font-size:12px;color:#9fd0ff}
+.ar-pw{font-size:12px;color:#aaa6bb}.ar-op .r2-cta{height:38px;font-size:20px}.ar-wait{color:#8d89a0}
+.ar-board{margin:0;padding:0 0 0 22px;display:grid;gap:3px;font-size:13px;color:#cfd3dc}.ar-board li{display:flex;gap:10px}.ar-board li b{flex:1}.ar-board li.me{color:var(--y)}.ar-board em{font-style:normal;opacity:.7}
+.r2-cost{margin-left:10px;font-size:.6em;color:#9fd0ff;vertical-align:middle}.r2-cost small{opacity:.7}.r2-cost.over{color:#ff6b7d}
 .rb-in{position:absolute;right:14px;top:6px;z-index:3;transform:skewX(9deg);font-family:Rajdhani,sans-serif;font-weight:700;font-size:10px;letter-spacing:.14em;background:rgba(7,9,13,.75);border:1px solid var(--edge);color:#ffe2a0;padding:1px 6px;border-radius:5px}
 .rb-sel{position:absolute;right:14px;bottom:6px;z-index:3;transform:skewX(9deg);font-family:Rajdhani,sans-serif;font-weight:700;font-size:12px;letter-spacing:.06em;color:#9df08f;text-shadow:0 1px 3px #000}
 @media (max-width:760px){
@@ -1667,6 +1695,7 @@ html{background:#08090e}body{background:transparent!important}
 .r2-ban.lk{filter:grayscale(1) brightness(.5);cursor:default}
 .r2-ban .bf{position:absolute;right:-10px;top:0;bottom:0;width:48%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
 .r2-ban .bf img{position:absolute;left:50%;top:40%;height:var(--fh,200%);max-width:none;transform:translate(calc(-1*var(--hx,50%)),calc(-1*var(--hy,12%))) skewX(12deg)}
+.r2-face.pf.own img,.r2-ban .bf.pf.own img{object-position:50% 42%}
 .r2-ban .bf.pf img{top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:skewX(12deg) scale(1.15)}
 .r2-ban .bt{position:absolute;left:14px;top:6px;bottom:6px;right:34%;display:flex;flex-direction:column;justify-content:space-between;transform:skewX(12deg);z-index:2}
 .r2-ban .bi{display:flex;gap:5px;align-items:center;min-width:0}
@@ -1788,7 +1817,9 @@ html{background:#08090e}body{background:transparent!important}
 #scene .sc-st img.mirror{filter:grayscale(.85) brightness(.75) sepia(.3) hue-rotate(215deg) saturate(2.2) drop-shadow(0 0 14px #8a5cff) drop-shadow(0 0 3px #b89cff)}
 .unit.mirror .fig img,.unit.mirror .fig canvas{filter:grayscale(.85) brightness(.78) sepia(.3) hue-rotate(215deg) saturate(2.2) drop-shadow(0 0 9px #8a5cff) drop-shadow(0 0 2px #c8b4ff)}
 .unit.hollowing .fig img,.unit.hollowing .fig canvas{filter:saturate(.55) brightness(.9) drop-shadow(0 0 8px rgba(138,92,255,.85))}
+.unit.hollowing.own .fig img{filter:drop-shadow(0 0 6px rgba(138,92,255,.8))}   /* drawn already hollowed: keep its colours */
 .unit.hollowing.hollowed .fig img,.unit.hollowing.hollowed .fig canvas{filter:saturate(.25) brightness(.85) drop-shadow(0 0 14px #8a5cff) drop-shadow(0 0 3px #d2c2ff)}
+.unit.hollowing.own.hollowed .fig img{filter:saturate(.8) drop-shadow(0 0 12px #8a5cff) drop-shadow(0 0 3px #d2c2ff)}
 .unit.hollowed .fig{filter:drop-shadow(0 0 10px #8a5cff) drop-shadow(0 0 3px #c8b4ff)}
 #scene .sc-sil{position:relative;height:88%;aspect-ratio:100/220}
 #scene .sc-sil svg{width:100%;height:100%;fill:#0b0912;filter:drop-shadow(0 0 14px var(--sc)) drop-shadow(0 0 3px var(--sc))}
@@ -1875,6 +1906,13 @@ html{background:#08090e}body{background:transparent!important}
 .sm-node.dn .sm-med{border-color:var(--y)}
 .sm-ok{position:absolute;right:-6px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--y);color:#000;font:900 13px/22px sans-serif;text-align:center;font-style:normal;box-shadow:0 2px 0 #000}
 .sm-node.boss .sm-ok{transform:rotate(-45deg)}
+.stars{display:inline-flex;gap:1px;font-style:normal}.stars i{font-style:normal;color:#55526a}.stars i.on{color:var(--y,#ffd51f);text-shadow:0 0 6px #ffd51f88}
+.sm-st{margin-top:1px;font-size:12px;line-height:1;white-space:nowrap;text-shadow:0 1px 2px #000}
+.sm-goals{flex:none;display:grid;gap:2px;font-size:12px;color:#9c98ad}.sm-goals small{font:800 italic 11px/1 var(--U,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--y);margin-bottom:2px}
+.sm-goals div i{font-style:normal;color:#55526a;margin-right:5px}.sm-goals div.on{color:#fff}.sm-goals div.on i{color:var(--y)}
+.ov-stars{display:flex;flex-direction:column;align-items:center;gap:4px;margin:-4px 0 8px}
+.ov-stars .stars.big{font-size:34px;gap:6px}.ov-stars div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:#77738a}
+.ov-stars span.on{color:#e8e4d8}.ov-stars span.new{color:var(--y,#ffd51f);font-weight:800}.ov-stars b{font-size:13px;color:var(--y,#ffd51f)}
 .sm-rec{position:absolute;left:-12px;top:-12px;width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px solid var(--y);background:#000;box-shadow:0 2px 0 #000}
 .sm-node.boss .sm-rec{transform:rotate(-45deg)}
 .sm-rec img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1896,6 +1934,17 @@ html{background:#08090e}body{background:transparent!important}
 .sm-nm{font:400 30px/.95 var(--H);letter-spacing:.03em;color:#fff;text-transform:uppercase}
 .sm-card p{margin:0;color:#cfc9b8;font-size:13px;line-height:1.35}
 .sm-foes{display:flex;gap:6px}
+.sm-tip{flex:none;display:flex;align-items:center;gap:6px;margin-top:4px;font:700 12px/1.2 var(--U,inherit);color:#cfd3dc}
+.sm-tip span{flex:none;display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;color:var(--c)}.sm-tip span svg{width:18px;height:18px}
+.sm-tip b{color:#fff;text-transform:uppercase;font-style:italic;letter-spacing:.04em}.sm-tip em{font-style:normal;opacity:.75}
+.sm-rules{flex:none;display:grid;gap:4px;margin-top:2px;margin-bottom:4px}
+.sm-rules div,#ruleToast div{display:grid;grid-template-columns:20px 1fr;column-gap:6px;align-items:start;background:rgba(155,40,60,.22);border-left:3px solid #e0475f;padding:5px 7px}
+.sm-rules i,#ruleToast i{font-style:normal;grid-row:span 2;font-size:15px;line-height:1.2}
+.sm-rules b,#ruleToast b{font:800 italic 12px/1.2 var(--U,inherit);text-transform:uppercase;letter-spacing:.05em;color:#ffb3bd}
+.sm-rules span,#ruleToast span{font-size:12px;line-height:1.3;color:#e6e6ea}
+#ruleToast{position:absolute;left:50%;top:14%;z-index:60;width:min(420px,78vw);transform:translate(-50%,-12px);opacity:0;pointer-events:none;display:grid;gap:4px;background:rgba(10,8,14,.92);border:1px solid rgba(224,71,95,.6);padding:8px 10px;transition:opacity .3s,transform .3s}
+#ruleToast.show{opacity:1;transform:translate(-50%,0)}
+#ruleToast small{font:800 italic 11px/1 var(--U,inherit);letter-spacing:.12em;text-transform:uppercase;color:#e0475f}
 .sm-foes .mf{width:38px;height:38px;border:2px solid var(--ec);overflow:hidden;display:block;background:#000}
 .sm-foes .r2-face{display:block;width:100%;height:100%}
 .sm-card .r2-cta{margin-top:auto;height:44px;font-size:24px;align-self:stretch}
@@ -2274,6 +2323,13 @@ hollowCopy("court_duelist","court_duel",{ name:"Court Duelist", title:"Gallery G
 hollowCopy("regalis","regalis_crowned",{ name:"Regalis", title:"Boss · Crimson Coronation", boss:true, hollowing:true, fac:null, hp:3600, atk:124, def:70, spd:108,
   lore:"Regalis, wearing a half-made crown to hold back the storm-tide. The Hollow is coming in through it." });
 UNITS.regalis_crowned.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
+/* formation breakers: enemies that drag, shove or reach past your Vanguard */
+const mvSet=(id,name,o)=>{ const m=UNITS[id]&&UNITS[id].moves.find(x=>x.name===name); if(m) Object.assign(m,o); };
+mvSet("hex","Hex Bolt",{pull:1, desc:"A storm bolt that hooks the target and drags it into your Vanguard."});
+["brute","forge_raider","forge_warden"].forEach(id=>mvSet(id,"Ground Smash",{push:1, desc:"Smashes the front row and knocks your Vanguard back to the Rear."}));
+mvSet("echo","Grasping Hands",{pierce:1, desc:"Grey hands rise from the floor under any fighter, even in the Rear."});
+mvSet("court_squire","Static Lunge",{pierce:1, desc:"A lightning-fast lunge that slips past the Vanguard to reach the Rear."});
+mvSet("court_herald","Decree of Ruin",{push:1, desc:"A decree that strikes a whole row and knocks your Vanguard back."});
 Object.assign(UNITS.mirror_jex,{ retreatAt:.25, retreatTag:"INTO THE GLASS", retreatLog:"💜 Mirror Jex smiles with Jex's face and steps back into the glass." });
 /* mid-fight story beats for these fighters (called whenever one is hit) */
 function hollowStruck(x){ if(!x.alive||!B) return;
@@ -2385,6 +2441,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
     <button data-tab="squad"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></span> Formation</button>
     <button data-tab="roster"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg></span> Roster</button>
     <button data-tab="codex"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h8"/></svg></span> Codex</button>
+    <button data-tab="arena"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/><path d="m11 19-6-6M8 16l-4 4M5 21l-2-2"/></svg></span> Arena</button>
     <div class="foot">Progress saves automatically.<button class="btn ghost" id="resetBtn">Reset save</button><button class="btn ghost" id="tutBtn">Replay tutorial</button></div>
   </div>
   <div id="main"></div>
@@ -2479,7 +2536,7 @@ async function cloudPush(){ if(typeof NOSAVE!=="undefined" && NOSAVE) return;
   CLOUD.status=error?"Cloud save failed — saved on this device only":"Saved to cloud"; renderAcct();
 }
 function cloudQueue(){ if(!CLOUD.user || (typeof NOSAVE!=="undefined" && NOSAVE)) return; clearTimeout(CLOUD.timer); CLOUD.timer=setTimeout(cloudPush,1200); }
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderAcct(){ { const tb=document.getElementById("tAcct"); if(tb) tb.textContent=CLOUD.user?"Signed in ✓":"Sign in to save"; }
   const b=document.getElementById("acctBtn"); if(!b) return;
   b.innerHTML = "<svg class=\"ai\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg><span class=\"at\">"+esc(CLOUD.user ? CLOUD.user.email.split("@")[0] : "Sign in")+"</span>";
@@ -2613,14 +2670,15 @@ function renderHub(){
   if(tab==="roster"&&(!selFighter||!S.owned[selFighter])) selFighter=S.leader&&S.owned[S.leader]?S.leader:Object.keys(S.owned)[0];
   const fl=(tab==="roster"&&selFighter&&UNITS[selFighter])?UNITS[selFighter]:(S.leader&&UNITS[S.leader]);
   document.documentElement.style.setProperty("--hc", fl?EL[fl.el].color:"#e0b45a");
-  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Story",squad:"Formation",codex:"Codex"};
+  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Story",squad:"Formation",codex:"Codex",arena:"Arena"};
   const hb=$("hubBg"); if(hb&&hb._t!==TT[tab]){ hb._t=TT[tab]; hb.innerHTML=bigName(TT[tab]); }
   if(tab==="home") m.innerHTML = homeHTML();
   if(tab==="missions") m.innerHTML = storyHTML();
   if(tab==="squad") m.innerHTML = squadHTML();
   if(tab==="roster") m.innerHTML = rosterHTML();
   if(tab==="codex") m.innerHTML = codexHTML();
-  bindHub();
+  if(tab==="arena") m.innerHTML = arenaHTML();
+  bindHub(); if(tab==="arena") arenaBind();
 }
 /* ---- refreshed menus: shared pieces ---- */
 function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
@@ -2629,11 +2687,22 @@ function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
    roster card, face icon and map medal frames the fighters the same way. Add every new drawing here. */
 const FACES={ riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
   dracnis:{x:.44,y:.20,k:.14}, kindrix:{x:.49,y:.19,k:.19} };
+/* the enemy drawings (art/enemies): flipped to face east like every fighter, with the head marked for face icons.
+   [head x, head y, head height, size in battle]. */
+const ENEMY_ART={ forge_raider:[.44,.07,.10,1], forge_warden:[.38,.08,.10,1.03], cinder_drone:[.38,.12,.14,.95], hollow_drone:[.35,.17,.13,.95],
+  brute:[.50,.08,.10,1.05], hex:[.53,.12,.10,1], wolf:[.81,.24,.22,.72], echo:[.33,.06,.09,.95], drake:[.86,.25,.25,.95],
+  regalis_crowned:[.56,.12,.10,1.05], court_duelist:[.29,.11,.10,1], blood_herald:[.55,.10,.09,1], storm_squire:[.45,.13,.09,1],
+  ossian:[.46,.14,.10,1.1], hollow_sentry:[.37,.11,.10,1] };
+// enemies only: the Court three's recruit versions (and the Ember Drone helper) keep placeholders until their own art is drawn
+const ART_FOR={ court_duelist:["court_duel"], blood_herald:["court_herald"], storm_squire:["court_squire"] };
+Object.entries(ENEMY_ART).forEach(([k,[x,y,hk,s]])=>{ (ART_FOR[k]||[k]).forEach(id=>{ const d=UNITS[id]; if(!d) return;
+  delete d.rig; delete d.odImg; delete d.bustImg; d.stand=`art/enemies/${k}.webp`; d.img=`art/enemies/${k}_face.webp`; d.figK=s; d.ownArt=1;
+  FACES[id]={x,y,k:hk}; }); });
 function faceVars(id){ const d=UNITS[id], p=d.rig&&window.SPRITES&&SPRITES[d.rig]&&SPRITES[d.rig].poses.base, an=p&&p.an;
   const F=FACES[id]||FACES[UNITS[id].mirrorOf]||d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
   return `--fh:${(52/k).toFixed(0)}%;--hx:${(hx*100).toFixed(1)}%;--hy:${(hy*100).toFixed(1)}%`; }
-function r2face(id,cls){ const d=UNITS[id], full=heroArt(id), a=full||d.img;
-  return a?`<span class="${cls} ${full?"":"pf"}" style="${faceVars(id)}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
+function r2face(id,cls){ const d=UNITS[id], full=d.ownArt?null:heroArt(id), a=full||d.img;   // the enemy drawings use their square face icon
+  return a?`<span class="${cls} ${full?"":"pf"}${d.ownArt?" own":""}" style="${faceVars(id)}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
 const r2stars=id=>`<span class="r2-stars">${"★".repeat(UNITS[id].minion?3:5)}</span>`;
 function homeHTML(){
   if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
@@ -2678,6 +2747,47 @@ function missionsHTML(){
     h+=missionHTML(ms,i); });
   return r2hd("Missions",`${S.cleared}<small>/${MISSIONS.length}</small>`)+`<div class="r2 r2-mlist">${h}</div>`;
 }
+/* ======================= BATTLE RULES =======================
+   Big fights carry rules you can read on the story card before you go in, so you can plan the team and formation. */
+const RULES={
+  resist:{ icon:"🛡", name:r=>`${EL[r.el].name} Ward`, desc:r=>`${UNITS[r.on].name} takes half damage from ${EL[r.el].name} attacks.` },
+  chains:{ icon:"⛓", name:()=>"Binding Chains", desc:r=>`Every ${r.every} rounds, ${UNITS[r.on].name} chains your Vanguard and it loses its turn.` },
+  thorns:{ icon:"🔥", name:()=>"Burning Core", desc:r=>`Hitting ${UNITS[r.on].name} up close burns the attacker for ${Math.round(r.pct*100)}% of their max HP.` },
+  reach:{ icon:"🗡", name:()=>"Long Reach", desc:r=>`${UNITS[r.on].name}'s melee attacks can reach your Rear.` },
+  toll:{ icon:"🩸", name:()=>"Blood Toll", desc:()=>`Each ultimate you use costs that fighter 10% of their max HP.` },
+  info:{ icon:"⚠", name:r=>r.title, desc:r=>r.text },
+};
+const ruleSet=(name,rules)=>{ const ms=MISSIONS.find(m=>m.name===name); if(ms) ms.rules=rules; };
+ruleSet("Captain Ossian",[{k:"chains",on:"ossian",every:3},{k:"resist",on:"ossian",el:"earth"}]);
+ruleSet("Torch, Hollowing",[{k:"thorns",on:"torch_hollow",pct:.08},{k:"resist",on:"torch_hollow",el:"fire"}]);
+ruleSet("The Blood Herald's Toll",[{k:"toll",on:"court_herald"}]);
+ruleSet("A Face in the Glass",[{k:"info",on:"mirror_jex",title:"Mirror Image",text:"Mirror Jex deals 25% more damage to Jex, and steps back into the glass at 25% HP."}]);
+ruleSet("Regalis, Crimson Coronation",[{k:"resist",on:"regalis_crowned",el:"storm"},{k:"reach",on:"regalis_crowned"},{k:"info",on:"regalis_crowned",title:"The Crown Takes Hold",text:"Below half HP, Regalis gains 15% ATK."}]);
+function rulesOf(){ return (B&&B.ms&&B.ms.rules)||[]; }
+const ruleFor=(k,id)=>rulesOf().find(r=>r.k===k&&(!id||r.on===id));
+function ruleK(a,t){ const r=ruleFor("resist",t.id); return r&&a.el===r.el?.5:1; }
+function ruleReach(u){ return u.side==="e"&&!!ruleFor("reach",u.id); }
+function ruleThorns(u,x,m){ const r=ruleFor("thorns",x.id); if(!r||u.side===x.side||!u.alive||!(m&&m.range==="melee")) return;
+  const d=Math.round(u.maxhp*r.pct); hurt(u,d); float(u,"-"+d+" 🔥","eff"); log(`🔥 ${u.name} is burned by ${x.name}'s core for ${d}.`,u.side); updUnit(u); }
+function ruleToll(u,m){ if(m.kind!=="ult"||u.side!=="p"||!ruleFor("toll")) return; const d=Math.round(u.maxhp*.1); hurt(u,Math.min(d,u.hp-1)); float(u,"-"+d+" 🩸","eff"); log(`🩸 Blood Toll: ${u.name} pays ${d} HP.`,"p"); updUnit(u); }
+async function ruleRound(){ const r=ruleFor("chains"); if(!r||B.round%r.every) return; const O=B.units.find(x=>x.alive&&x.id===r.on); const V=B.units.find(x=>x.alive&&x.side==="p"&&x.slot===3); if(!O||!V) return;
+  V.st.stun=1; float(V,"CHAINED","note"); callout(O,"BINDING CHAINS",`${V.name} is chained`,"#9b6bff"); log(`⛓ ${O.name} chains ${V.name}: it loses its next turn.`,"e"); updUnit(V); await wait(700); }
+function rulesIntro(){ const R=rulesOf(); if(!R.length) return; R.forEach(r=>log(`${RULES[r.k].icon} <b>${RULES[r.k].name(r)}</b>: ${RULES[r.k].desc(r)}`,"c"));
+  let t=$("ruleToast"); if(!t){ t=document.createElement("div"); t.id="ruleToast"; $("battle").appendChild(t); }
+  t.innerHTML=`<small>Battle rules</small>`+R.map(r=>`<div><i>${RULES[r.k].icon}</i><b>${RULES[r.k].name(r)}</b><span>${RULES[r.k].desc(r)}</span></div>`).join("");
+  t.classList.remove("show"); void t.offsetWidth; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),4200); }
+/* ---- three optional stars per battle: win · no one falls · win quickly ---- */
+const STAR_ROUNDS=6;
+const starGoals=()=>["Win the battle","No fighter falls",`Win by round ${STAR_ROUNDS}`];
+const starsOf=i=>(S.stars&&S.stars[i])||0;
+const starRow=(mask,cls="")=>`<span class="stars ${cls}">${[1,2,4].map(b=>`<i class="${mask&b?"on":""}">★</i>`).join("")}</span>`;
+function starsHTML(i){ const m=starsOf(i); return `<div class="sm-goals"><small>Goals</small>${starGoals().map((g,k)=>`<div class="${m&(1<<k)?"on":""}"><i>★</i>${g}</div>`).join("")}</div>`; }
+/* the element that beats the most fighters in a battle */
+function bestEl(ms){ const c={}; ms.enemies.forEach(e=>{ const el=UNITS[e.u].el, k=Object.keys(EL).find(x=>EL[x].beats===el); if(k) c[k]=(c[k]||0)+(UNITS[e.u].boss?2:1); });
+  return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]; }
+function rulesHTML(ms){ const R=ms.rules||[], be=bestEl(ms);
+  return (be?`<div class="sm-tip"><span style="--c:${EL[be].color}">${elSvg(be)}</span><em><b>Bring ${EL[be].name}:</b> beats ${[...new Set(ms.enemies.filter(e=>EL[be].beats===UNITS[e.u].el).map(e=>UNITS[e.u].name))].join(", ")}</em></div>`:"")+
+    (R.length?`<div class="sm-rules">${R.map(r=>`<div><i>${RULES[r.k].icon}</i><b>${RULES[r.k].name(r)}</b><span>${RULES[r.k].desc(r)}</span></div>`).join("")}</div>`:""); }
 /* ======================= STORY MAP =======================
    One journey path through every chapter. Sideways it runs left → right, upright it runs top → bottom.
    Tap a battle point to see it in the card; the card's button starts it. */
@@ -2703,7 +2813,7 @@ function storyHTML(){
     const inner=t==="lk"?`<span class="sm-lock">🔒</span>`:boss?r2face(f,"sm-bf"):`<span class="sm-num">${MISSIONS.slice(0,i+1).filter(x=>x.chapter===ms.chapter).length}</span>`;
     return `<button class="sm-node ${t} ${boss?"boss":""} ${i===storySel?"sel":""}" data-node="${i}" style="--rc:${C.color};${land?`left:${p.x}px;top:${p.y}%`:`left:${p.x}%;top:${p.y}px`}">
       <span class="sm-med">${inner}${t==="dn"?`<i class="sm-ok">✔</i>`:""}${(ms.recruitFac||ms.recruit)&&t==="nx"?(()=>{ const id=ms.recruit?ms.recruit[0]:FAC[ms.recruitFac].hero, d=UNITS[id]; return `<i class="sm-rec">${d.img?`<img src="${d.img}" alt="">`:`<b>${d.name[0]}</b>`}</i>`; })():""}</span>
-      <span class="sm-lbl">${t==="lk"?"???":ms.name}</span></button>`; }).join("");
+      <span class="sm-lbl">${t==="lk"?"???":ms.name}</span>${t==="dn"?starRow(starsOf(i),"sm-st"):""}</button>`; }).join("");
   return `<div class="r2 r2-story ${land?"land":"port"}">${r2hd("Story",`${S.cleared}<small>/${N}</small>`)}
     <div class="sm-wrap"><div class="sm-now" id="smNow"></div><div class="sm-map" id="smMap"><div class="sm-in" style="${land?`width:${size}px`:`height:${size}px`}">
       ${regions}<svg class="sm-path" id="smPath"></svg>${nodes}</div></div>
@@ -2715,7 +2825,7 @@ function storyCard(i){ const ms=MISSIONS[i], t=storyNodeType(i), C=CHAPTERS[ms.c
   return `<div class="sm-ch"><span>${ms.chapter} · ${t==="lk"?"???":C.title}</span><em>Battle ${MISSIONS.slice(0,i+1).filter(x=>x.chapter===ms.chapter).length}/${MISSIONS.filter(x=>x.chapter===ms.chapter).length}${boss?" · Boss":""} · Enemy Lv ${lv}</em></div>
     <b class="sm-nm">${t==="lk"?"Locked":ms.name}</b>
     <p>${t==="lk"?`Clear battle ${S.cleared+1} to reach this point.`:ms.desc}</p>
-    ${t==="lk"?"":`<div class="sm-foes">${foes}</div>`}
+    ${t==="lk"?"":`<div class="sm-foes">${foes}</div>${rulesHTML(ms)}${starsHTML(i)}`}
     <div class="r2-rw"><span class="r2-chip">💰 ${ms.gold}</span><span class="r2-chip">✨ ${ms.xp} XP</span>${R&&t!=="dn"?`<span class="r2-chip y">Unlocks: ${R.name}</span>`:""}${ms.recruit&&t!=="dn"?`<span class="r2-chip y">Joins: ${ms.recruit.map(id=>UNITS[id].name).join(", ")}</span>`:""}</div>
     <button class="r2-cta" data-start="${i}" ${t==="lk"?"disabled":""}><span>${t==="lk"?"🔒 Locked":t==="dn"?"↻ Replay":"▶ Fight"}</span></button>`; }
 function storyPath(){ const map=$("smMap"), svg=$("smPath"); if(!map||!svg) return; const inn=map.firstElementChild, ib=inn.getBoundingClientRect();
@@ -2779,6 +2889,10 @@ function formationHTML(edit){
   }
   return h+`</div>`;
 }
+/* team cost: leaders 4, named fighters 3, helpers 2. A team can spend 13, so you can't just field every strongest fighter. */
+const COST_CAP=13, HELPERS=new Set(["ember_drone","iron_sentry","seal_keeper","court_duelist","blood_herald","storm_squire"]);
+const unitCost=id=>{ const d=UNITS[id]; return d&&d.fac&&FAC[d.fac]&&FAC[d.fac].hero===id?4:HELPERS.has(id)?2:3; };
+const squadCost=(sq=S.squad)=>sq.reduce((t,q)=>t+unitCost(q.id),0);
 function teamPower(){ return S.squad.reduce((t,q)=>{ const st=statsOf(UNITS[q.id],S.owned[q.id].lvl); return t+Math.round(st.hp/5+st.atk*3+st.def*2+st.spd*2); },0); }
 function squadHTML(){
   const LF=S.leader&&UNITS[S.leader]&&UNITS[S.leader].fac, fo=id=>{ const f=UNITS[id].fac; return f===LF?0:Object.keys(FAC).indexOf(f)+1; };
@@ -2797,7 +2911,7 @@ function squadHTML(){
   const ban=k=>{ const u=UNITS[k], ow=S.owned[k], insq=S.squad.some(q=>q.id===k);
     return `<button class="rban ${k===selFighter?"on":""} ${u.minion?"mn":""}" data-f="${k}" style="--ec:${EL[u.el].color}">
       <span class="rb-art" style="${faceVars(k)}">${artHTML(k,"rb-img")}</span>
-      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em>Lv ${ow.lvl}${u.fac?` · <span style="color:${FAC[u.fac].color}">${FAC[u.fac].short}</span>`:""}${u.minion?" · Minion":""}</em></span>
+      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em><span class="rb-cost" title="Team cost">◆${unitCost(k)}</span> · Lv ${ow.lvl}${u.fac?` · <span style="color:${FAC[u.fac].color}">${FAC[u.fac].short}</span>`:""}${u.minion?" · Minion":""}</em></span>
       ${insq?`<span class="rb-in">IN TEAM</span>`:""}${k===selFighter?`<span class="rb-sel">✔ Selected</span>`:""}</button>`; };
   const canLead=sel&&!sel.minion&&selFighter!==S.leader&&S.squad.some(q=>q.id===selFighter);
   const hint=swapOnly?`Team is full. Tap a placed fighter to swap <b>${sel.name}</b> in.`:sel?`Tap a slot to ${selIn?"move":"place"} <b>${sel.name}</b>. Tap them again in the list to cancel.`:`Pick a fighter from the list, then tap a slot. Tap a placed fighter to remove them.`;
@@ -2806,7 +2920,7 @@ function squadHTML(){
   const bondHTML=`<div class="r2-card r2-bond"><span class="r2-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="8" width="11" height="8" rx="4" transform="rotate(-35 8 12)"/><rect x="10.5" y="8" width="11" height="8" rx="4" transform="rotate(-35 16 12)"/></svg></span><div class="tx"><small>Faction Bond</small>${bl.length?bl.map(([f,n])=>{ const F=FAC[f], k=bondPct(n);
      return `<div class="bd ${k?"on":""}" style="--fc:${F.color}"><b>${F.short}</b> <span class="pips">${[1,2,3,4].map(i=>`<i class="${i<=n?"y":""}"></i>`).join("")}</span> ${k?`+${Math.round(k*100)}% HP &amp; ATK`:"no bonus"}${n>=4?` · <em>${F.perk.name}</em>: ${F.perk.desc}`:""}</div>`; }).join("")
      :`<p>Add fighters to see their bond.</p>`}<p class="bh">2 from one faction: +8% · 3: +15% · all 4: +20% and the faction perk.</p></div></div>`;
-  return `${r2hd("Formation",`${S.squad.length}<small>/4</small>`)}<div class="r2 r2-fm" style="--ec:${L?EL[L.el].color:"#ffd51f"}">
+  return `${r2hd("Formation",`${S.squad.length}<small>/4</small><span class="r2-cost ${squadCost()>COST_CAP?"over":""}" title="Team cost: leaders 4, named fighters 3, helpers 2">◆ ${squadCost()}<small>/${COST_CAP}</small></span>`)}<div class="r2 r2-fm" style="--ec:${L?EL[L.el].color:"#ffd51f"}">
    <div class="r2-fm-main">
      <div class="r2-hint">${hint}</div>
      <div class="r2-grid"><div class="r2-colh"><span>Rear</span><span>Flanks</span><span class="fr">Vanguard ▸</span></div>${cells}</div><div class="r2-legend">${SLOTS.map(n=>`<span><b>${POS[n].short}</b> ${POS[n].bonus}</span>`).join("")}</div>
@@ -2924,13 +3038,74 @@ function bindHub(){
       if(selFighter){
         const cur=S.squad.find(x=>x.id===selFighter);
         if(cur){ if(occ){occ.slot=cur.slot;} cur.slot=slot; }
-        else { if(occ){ occ.id=selFighter; } else if(S.squad.length<4) S.squad.push({id:selFighter,slot}); else {alert("Max 4 fighters. Remove one first.");return;} }
+        else { const nc=squadCost()-(occ?unitCost(occ.id):0)+unitCost(selFighter); if(nc>COST_CAP){ alert(`Team cost would be ${nc}/${COST_CAP}. ${UNITS[selFighter].name} costs ${unitCost(selFighter)}. Swap out a more expensive fighter first.`); return; }
+          if(occ){ occ.id=selFighter; } else if(S.squad.length<4) S.squad.push({id:selFighter,slot}); else {alert("Max 4 fighters. Remove one first.");return;} }
         selFighter=null;
       } else if(occ){ if(S.squad.length<=1){alert("You need at least one fighter.");return;} S.squad=S.squad.filter(x=>x!==occ); }
       fixLeader(S); save(); renderHub();
     }));
   }
 }
+
+/* ======================= ARENA =======================
+   Fight other captains' saved teams, run by the computer. Your current Formation is your defence team.
+   Signed in, teams and ratings live in the Supabase table "arena" (see ARENA_SQL in the notes); otherwise
+   (or before that table exists) you fight rival captains built around your own level. Win: rating and gold. */
+const ARENA_OPEN=5;   // battles to clear before the Arena opens
+const ARENA={opps:null, board:null, online:false, note:"", busy:false};
+function arenaMe(){ if(!S.arena) S.arena={rating:1000,w:0,l:0,name:"Captain "+(1000+Math.floor(Math.random()*9000))}; return S.arena; }
+function arenaTeam(){ return {squad:S.squad.map(q=>({id:q.id,lvl:S.owned[q.id].lvl,slot:q.slot})), leader:S.leader||null}; }
+// other players' data is untrusted: keep only real fighters, sane levels and diamond slots
+function arenaClean(t){ if(!t||!Array.isArray(t.squad)) return null; const used=new Set();
+  const sq=t.squad.filter(q=>q&&UNITS[q.id]&&!UNITS[q.id].enemy&&SLOTS.includes(+q.slot)&&!used.has(+q.slot)&&used.add(+q.slot)).slice(0,4).map(q=>({id:q.id,lvl:Math.max(1,Math.min(99,Math.round(+q.lvl)||1)),slot:+q.slot}));
+  return sq.length?{squad:sq,leader:sq.some(q=>q.id===t.leader)?t.leader:null}:null; }
+const teamPow=sq=>sq.reduce((t,q)=>{ const st=statsOf(UNITS[q.id],q.lvl); return t+Math.round(st.hp/5+st.atk*3+st.def*2+st.spd*2); },0);
+function arenaRivals(){ const me=arenaMe(), lv=Math.max(1,Math.round(S.squad.reduce((t,q)=>t+S.owned[q.id].lvl,0)/Math.max(1,S.squad.length)));
+  const pool=[...new Set([...Object.keys(S.owned),"wolf","brute","hex","echo","drake"])].filter(id=>UNITS[id]), names=["Captain Vey","Captain Orrin","Captain Sable","Captain Lark","Captain Mire","Captain Thane","Captain Iska","Captain Brann"];
+  return [-1,0,1].map(k=>{ const ids=pool.slice().sort(()=>Math.random()-.5).slice(0,4), sl=SLOTS.slice().sort(()=>Math.random()-.5);
+    const squad=ids.map((id,j)=>({id,lvl:Math.max(1,lv+k),slot:sl[j]})), ld=squad.find(q=>{ const d=UNITS[q.id]; return d.fac&&FAC[d.fac]&&FAC[d.fac].hero===q.id; });
+    return {id:"rival"+k, name:names[Math.floor(Math.random()*names.length)], rating:Math.max(600,me.rating+k*60+Math.round((Math.random()-.5)*30)), team:{squad,leader:ld?ld.id:null}, rival:1}; }); }
+async function arenaSync(){ const me=arenaMe(); if(!CLOUD.user||!CLOUD.sb||!S.squad.length) return false;
+  const {error}=await CLOUD.sb.from("arena").upsert({user_id:CLOUD.user.id, name:me.name, team:arenaTeam(), power:teamPower(), rating:me.rating, wins:me.w, losses:me.l, updated_at:new Date().toISOString()});
+  return !error; }
+async function arenaLoad(force){ if(ARENA.busy) return; if(ARENA.opps&&!force) return; ARENA.busy=true; const me=arenaMe(); let opps=null, board=null;
+  try{ if(CLOUD.user&&CLOUD.sb){ const ok=await arenaSync();
+      if(ok){ const {data}=await CLOUD.sb.from("arena").select("user_id,name,team,rating,wins,losses").neq("user_id",CLOUD.user.id).order("updated_at",{ascending:false}).limit(40);
+        const list=(data||[]).map(r=>({id:r.user_id,name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,team:arenaClean(r.team)})).filter(r=>r.team);
+        opps=list.sort((a,b)=>Math.abs(a.rating-me.rating)-Math.abs(b.rating-me.rating)).slice(0,8).sort(()=>Math.random()-.5).slice(0,3);
+        const b=await CLOUD.sb.from("arena").select("name,rating,wins,losses,user_id").order("rating",{ascending:false}).limit(10); board=(b.data||[]).map(r=>({name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,w:+r.wins||0,l:+r.losses||0,me:r.user_id===CLOUD.user.id}));
+        ARENA.online=true; ARENA.note=opps.length?"Other captains' teams":"No other captains yet: fight rivals until they arrive"; }
+      else { ARENA.online=false; ARENA.note="Online arena isn't set up yet: fighting rival captains"; } }
+    else { ARENA.online=false; ARENA.note="Sign in to fight other players' teams. For now: rival captains"; } }catch(e){ ARENA.online=false; ARENA.note="Couldn't reach the online arena: fighting rival captains"; }
+  if(!opps||opps.length<3) opps=[...(opps||[]),...arenaRivals()].slice(0,3);
+  ARENA.opps=opps; ARENA.board=board; ARENA.busy=false; if(tab==="arena") renderHub(); }
+function arenaHTML(){ const me=arenaMe();
+  if(S.cleared<ARENA_OPEN) return `${r2hd("Arena","")}<div class="r2 ar"><div class="ar-lock">⚔<b>The Arena opens after story battle ${ARENA_OPEN}</b><p>Clear ${ARENA_OPEN-S.cleared} more story ${ARENA_OPEN-S.cleared>1?"battles":"battle"} to fight other captains' teams.</p></div></div>`;
+  if(!ARENA.opps) arenaLoad();
+  const faces=sq=>sq.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)).map(q=>`<span class="ar-f" style="--ec:${EL[UNITS[q.id].el].color}" title="${esc(UNITS[q.id].name)} Lv ${q.lvl}">${r2face(q.id,"r2-face")}<em>${q.lvl}</em></span>`).join("");
+  const opp=(o,i)=>`<div class="ar-op"><div class="ar-nm"><b>${esc(o.name)}</b><span>◆ ${o.rating}${o.rival?" · Rival":""}</span></div><div class="ar-team">${faces(o.team.squad)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()}</div><button class="r2-cta sm" data-arena="${i}"><span>▶ Fight</span></button></div>`;
+  return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar">
+    <div class="ar-me"><div><small>Captain</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button></div><div class="ar-rec"><span>◆ <b>${me.rating}</b> rating</span><span><b>${me.w}</b> W · <b>${me.l}</b> L</span><span>Your Formation is your defence team</span></div><div class="ar-team">${faces(arenaTeam().squad)}</div></div>
+    <div class="ar-hd"><b>Opponents</b><em>${esc(ARENA.note||"Looking for captains…")}</em><button class="ar-rf" id="arRefresh">↻ New opponents</button></div>
+    <div class="ar-ops">${ARENA.opps?ARENA.opps.map(opp).join(""):`<p class="ar-wait">Looking for captains…</p>`}</div>
+    ${ARENA.board&&ARENA.board.length?`<div class="ar-hd"><b>Ranking</b></div><ol class="ar-board">${ARENA.board.map(r=>`<li class="${r.me?"me":""}"><b>${esc(r.name)}</b><span>◆ ${r.rating}</span><em>${r.w}W ${r.l}L</em></li>`).join("")}</ol>`:""}
+  </div>`; }
+function arenaBind(){ const n=$("arName"); if(n) n.onclick=()=>{ const v=prompt("Captain name (shown to other players):",arenaMe().name); if(v==null) return; const t=v.replace(/[<>]/g,"").trim().slice(0,16); if(t){ arenaMe().name=t; save(); arenaSync(); renderHub(); } };
+  const r=$("arRefresh"); if(r) r.onclick=()=>{ ARENA.opps=null; renderHub(); arenaLoad(true); };
+  document.querySelectorAll("[data-arena]").forEach(b=>b.onclick=()=>{ const o=ARENA.opps&&ARENA.opps[+b.dataset.arena]; if(o) arenaStart(o); }); }
+function arenaStart(o){ if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
+  if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull();
+  const bgi=Math.max(0,MISSIONS.findIndex(m=>m.bg==="chapel")), ms={chapter:"Arena", name:o.name, enemies:o.team.squad.map(q=>({u:q.id,lvl:q.lvl,slot:q.slot})), leadE:o.team.leader, gold:0, xp:0};
+  CINE.on=CINE.on; startBattle(bgi,{ms,arena:o}); }
+function arenaEnd(win){ const me=arenaMe(), o=B.arena, ex=1/(1+Math.pow(10,(o.rating-me.rating)/400)), d=Math.round(32*((win?1:0)-ex)), gold=win?60+Math.max(0,Math.round((o.rating-800)/10)):15;
+  me.rating=Math.max(0,me.rating+d); win?me.w++:me.l++; S.gold+=gold;
+  const xp=win?40:10; S.squad.forEach(s=>{ const ow=S.owned[s.id]; ow.xp+=xp; while(ow.xp>=xpNeed(ow.lvl)){ ow.xp-=xpNeed(ow.lvl); ow.lvl++; } });
+  save(); arenaSync(); ARENA.opps=null;
+  $("ovBox").innerHTML=`<h2 ${win?"":`style="color:var(--red)"`}>${win?"Victory":"Defeat"}</h2><div class="rw">◆ Rating <b>${d>=0?"+":""}${d}</b> → ${me.rating}<br>💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each</div>
+    <div class="ov-row"><button class="btn" id="ovArena">Back to Arena</button> <button class="btn ghost" id="ovRetry">Fight again</button></div>`;
+  $("overlay").classList.remove("hidden");
+  $("ovArena").onclick=()=>{ $("overlay").classList.add("hidden"); leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab="arena"; renderHub(); };
+  $("ovRetry").onclick=()=>{ $("overlay").classList.add("hidden"); arenaStart(o); }; }
 
 /* ======================= BATTLE ENGINE ======================= */
 let B=null, uidc=0;
@@ -3275,10 +3450,24 @@ function effMult(a,t){ if(EL[a].beats===t) return 1.5; if(EL[t].beats===a) retur
 const needsTarget = m => ["single","row","column","ally","splash"].includes(m.area);
 const isSupport = m => ["ally","allies","self"].includes(m.area);
 function usable(u,m){ return !(u.cds[m.name]>0) && (m.cost||0) <= B.energy[u.side]; }
+/* ---- moving fighters between diamond positions (Spirit swap, enemy pulls and pushes) ---- */
+const SLOTK=s=>({def:s===3?1.15:1, spd:s===1?1.1:1, crit:s===7?.1:0, fx:s===5?1.2:1});
+function moveSlot(u,ns){ const os=u.slot; if(os===ns) return; const a=SLOTK(os), b=SLOTK(ns);
+  u.def=Math.round(u.def/a.def*b.def); u.spd=Math.round(u.spd/a.spd*b.spd); u.crit=(u.crit||0)-a.crit+b.crit; u.fxK=(u.fxK||1)/a.fx*b.fx;
+  u.slot=ns; u.row=Math.floor(ns/3); u.col=ns%3; u.pos=POS[ns]&&POS[ns].k; u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col);
+  const el=$(u.uid); if(el){ el.style.zIndex=u.z; el.style.setProperty("--s",FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1)); el.classList.add("slide"); setTimeout(()=>el.classList.remove("slide"),600); } }
+function shiftTo(x,ns){ const o=B.units.find(y=>y!==x&&y.side===x.side&&y.slot===ns); const os=x.slot; moveSlot(x,ns); if(o) moveSlot(o,os); layoutStage(); updAll(); return o; }
+function canSwap(u){ return B&&B.pending&&B.pending.u===u&&u.side==="p"&&!B.auto&&B.energy.p>=1&&B.swapBy!==u&&alliesOf(u).length>1; }
+function swapStart(){ const u=B.pending&&B.pending.u; if(!canSwap(u)) return; B.swapMode=!B.swapMode; B.picked=null; clearTargets();
+  if(B.swapMode) alliesOf(u).forEach(a=>{ const el=$(a.uid); if(el) el.classList.add(a===u?"invalid":"valid"); });
+  renderHUD(); }
+function swapDo(u,a){ B.swapMode=false; clearTargets(); if(!a||a===u||!a.alive||a.side!=="p"){ renderHUD(); return; }
+  B.energy.p-=1; B.swapBy=u; const os=u.slot; shiftTo(u,a.slot); float(u,"⇄ "+POS[u.slot].short,"note"); float(a,"⇄ "+POS[a.slot].short,"note");
+  log(`⇄ ${u.name} trades places with ${a.name} (${POS[u.slot].name} ↔ ${POS[os].name}). −1 ${WORLD.energyName}`,"p"); renderMoves(u); showDetail(u); }
 function frontline(foes){ const front=foes.filter(f=>f.slot!==5); return (front.length&&foes.some(f=>f.slot===3)) ? front : foes.slice(); }   // melee can't reach the Rear while the Vanguard stands
 function validTargets(u,m){
   if(m.area==="ally") return alliesOf(u);
-  const f=foesOf(u); return m.range==="melee" ? frontline(f) : f;
+  const f=foesOf(u); return m.range==="melee" && !m.pierce && !ruleReach(u) ? frontline(f) : f;
 }
 function areaTargets(u,m,t){
   const f=foesOf(u);
@@ -3295,14 +3484,14 @@ function areaTargets(u,m,t){
   return [];
 }
 
-function startBattle(i){
-  const ms=MISSIONS[i];
-  B={mi:i, ms, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
+function startBattle(i,opt){
+  const ms=(opt&&opt.ms)||MISSIONS[i];
+  B={mi:i, ms, arena:(opt&&opt.arena)||null, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   fixLeader(S); const LD=UNITS[S.leader];
   S.squad.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===S.leader) u.lead=true;
     if(u.d.minion && LD && u.d.fac && u.d.fac===LD.fac){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
     B.units.push(u); });
-  ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } B.units.push(x); });   // foeK: softer foes for the first fights
+  ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(ms.leadE&&e.u===ms.leadE&&!B.units.some(q=>q.side==="e"&&q.lead)) x.lead=true; if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } B.units.push(x); });   // foeK: softer foes for the first fights
   applyBonds("p"); applyBonds("e");
   B.units.forEach(x=>pvCall(x,"init")); B.link={};
   (B.perkInit||[]).forEach(u=>{ if(u.d.passive==="reactor"&&u.pv.heat!=null) u.pv.heat=Math.min(100,u.pv.heat+30); if(u.d.evo) u.pv.ins=Math.max(u.pv.ins||0,30); });
@@ -3312,7 +3501,7 @@ function startBattle(i){
   $("log").innerHTML="";
   $("cam").style.transform=""; ANIMS.clear(); FX.parts.length=FX.projs.length=FX.rings.length=FX.streaks.length=0; FX.stop=FX.shake=FX.flash=FX.dim=FX.dimT=0;
   buildField(); updAll(); setBtns(); ensureLoop();
-  log(`Battle begins: ${ms.name}`,"c"); tiesStart();
+  log(`Battle begins: ${ms.name}`,"c"); tiesStart(); rulesIntro();
   runBattle();
 }
 /* ---------- 2.5D arena: fighters stand in formation on the floor ----------
@@ -3357,7 +3546,7 @@ function buildField(){
   B.units.forEach(u=>{
     let x=(u.side==="e"&&FORM.ex?FORM.ex:FORM.x)[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
     const sc=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
-    const el=document.createElement("div"); el.className="unit "+u.side+(u.d.mirrorOf?" mirror":"")+(u.d.hollowing?" hollowing":""); el.id=u.uid;
+    const el=document.createElement("div"); el.className="unit "+u.side+(u.d.mirrorOf?" mirror":"")+(u.d.hollowing?" hollowing":"")+(u.d.ownArt?" own":""); el.id=u.uid;
     u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
     el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${u.z}`;
     el.innerHTML=`<div class="ring"></div><div class="fig" style="--d:-${(Math.random()*3).toFixed(2)}s">${figureHTML(u)}</div>`+
@@ -4360,10 +4549,13 @@ function updUnit(u){
 function updAll(){
   B.units.forEach(updUnit);
   ["p","e"].forEach(s=>{ $(s==="p"?"enP":"enE").innerHTML = (s==="p"?"":"")+`<span>${WORLD.energyName} ${B.energy[s]}/${WORLD.energyMax}&nbsp;</span>` + Array.from({length:WORLD.energyMax},(_,i)=>`<i class="${i<B.energy[s]?"full":""}"></i>`).join(""); });
+  { const pu=B.pending&&B.pending.u.side==="p"?B.pending.u:null;   // upright: the swap button sits on the Spirit bar
+    if(!HUDQ.matches&&pu&&!B.auto&&alliesOf(pu).length>1){ $("enP").insertAdjacentHTML("beforeend",`<button class="swp ${B.swapMode?"on":""}" ${canSwap(pu)||B.swapMode?"":"disabled"}>⇄ ${B.swapMode?"PICK ALLY":"SWAP −1"}</button>`); $("enP").querySelector(".swp").onclick=e=>{ e.stopPropagation(); swapStart(); updAll(); }; } }
   renderSquadBar(); markTarget(); renderHUD();
   const uz=+getComputedStyle($("battle")).getPropertyValue("--uz")||1, fit=Math.max(3,Math.min(7,Math.floor((innerHeight/uz-180)/38)+1));
-  const up=B.order.filter(u=>u.alive&&(!u.acted||u===B.cur)).slice(0,fit);
-  $("vt").innerHTML = up.map((u,i)=>{ const d=u.d, e=EL[d.el]; return `<div class="mini ${u.side} ${u===B.cur?"now":""}" data-uid="${u.uid}" title="${u.name}" style="--ec:${e.color};${faceOf(u)?`background-image:url('${faceOf(u)}')`:``}">${faceOf(u)?"":`<span class="lt">${d.name[0]}</span>`}${u===B.cur?"":`<b>${i}</b>`}</div>`; }).join("");
+  // this round's remaining turns, then the next round's (dimmed) so you can plan a stun or a heal ahead of a big hit
+  const up=B.order.filter(u=>u.alive&&(!u.acted||u===B.cur)).slice(0,fit), nxt=B.units.filter(u=>u.alive).sort((a,b)=>b.spd*(b.st.haste?1.15:1)-a.spd*(a.st.haste?1.15:1) || (a.side==="p"?-1:1)).slice(0,Math.max(0,fit-up.length)).map(u=>({u,nx:1}));
+  $("vt").innerHTML = [...up.map(u=>({u})),...nxt].map(({u,nx},i)=>{ const d=u.d, e=EL[d.el]; return `<div class="mini ${u.side} ${u===B.cur&&!nx?"now":""} ${nx?"nx":""} ${nx&&i===up.length?"nr":""} ${u.st.stun?"stn":""}" data-uid="${u.uid}" title="${u.name}${nx?" (next round)":""}" style="--ec:${e.color};${faceOf(u)?`background-image:url('${faceOf(u)}')`:``}">${faceOf(u)?"":`<span class="lt">${d.name[0]}</span>`}${u===B.cur&&!nx?"":`<b>${i}</b>`}</div>`; }).join("");
   $("vt").querySelectorAll(".mini").forEach(n=>{ const x=B.units.find(q=>q.uid===n.dataset.uid); if(x){ n.onclick=e=>{ e.stopPropagation(); clickUnit(x); }; holdable(n,()=>unitCard(x)); } });   // turn bar = another way to pick a target
   $("timeline").innerHTML = B.order.map(u=>{ const d=u.d; const e=EL[d.el]; return `<div class="mini ${u.side} ${u===B.cur?"now":""} ${(!u.alive||u.acted)?"gone":""}" title="${u.name}" style="${faceOf(u)?`background-image:url('${faceOf(u)}')`:`background:${e.color}`}">${faceOf(u)?"":d.name[0]}</div>`; }).join("");
 }
@@ -4403,8 +4595,9 @@ function renderHUD(){
   // spirit gauge + "ultimate ready" button
   const en=B.energy.p, pu=B.pending&&B.pending.u.side==="p"?B.pending.u:null, ult=pu&&pu.d.moves.find(m=>m.kind==="ult"), ready=pu&&ult&&usable(pu,ult)&&!B.auto;
   $("spirit").innerHTML=(ready?`<button class="ultgo">${svgI("ult")}<span>${ult.name}<small>ULTIMATE READY · TAP</small></span></button>`:"")+
-    `<div class="g"><span class="lab">${WORLD.energyName.toUpperCase()}</span><span class="orbs">${Array.from({length:WORLD.energyMax},(_,i)=>`<i class="${i<en?"full":""}"></i>`).join("")}</span><span class="cnt">${en}/${WORLD.energyMax}</span></div>`;
+    `<div class="g"><span class="lab">${WORLD.energyName.toUpperCase()}</span><span class="orbs">${Array.from({length:WORLD.energyMax},(_,i)=>`<i class="${i<en?"full":""}"></i>`).join("")}</span><span class="cnt">${en}/${WORLD.energyMax}</span>${pu&&!B.auto&&alliesOf(pu).length>1?`<button class="swp ${B.swapMode?"on":""}" ${canSwap(pu)||B.swapMode?"":"disabled"} title="Spend 1 ${WORLD.energyName} to trade places with an ally (once per turn)">⇄<small>${B.swapMode?"PICK ALLY":"SWAP −1"}</small></button>`:""}</div>`;
   if(ready) $("spirit").querySelector(".ultgo").onclick=()=>pickMove(pu,ult);
+  const sw=$("spirit").querySelector(".swp"); if(sw) sw.onclick=e=>{ e.stopPropagation(); swapStart(); };
 }
 function log(t,c=""){ const l=$("log"); l.innerHTML+=`<div class="${c}">${t}</div>`; l.scrollTop=l.scrollHeight; }
 function float(u,text,cls=""){ const el=$(u.uid); if(!el) return; const f=document.createElement("div"); f.className="float "+cls; f.textContent=text; el.appendChild(f); setTimeout(()=>f.remove(),1150); }
@@ -4426,6 +4619,7 @@ async function runBattle(){
     B.order = B.units.filter(u=>u.alive).sort((a,b)=>b.spd*(b.st.haste?1.15:1)-a.spd*(a.st.haste?1.15:1) || (a.side==="p"?-1:1));
     log(`— Round ${B.round} —`,"c");
     if(B.round===7) log("The arena grows restless: damage rises every round from now on.","c");
+    await ruleRound(); if(me.over || B!==me) return;
     for(const u of me.order){
       if(me.over || B!==me) return;
       if(!u.alive) continue;
@@ -4475,7 +4669,7 @@ function hurt(t,d){
 function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
   const rage=B&&B.round>6 ? 1+0.15*(B.round-6) : 1;   // sudden death: fights can't stall forever
-  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a)*orderK(a,t)*(a.d.mirrorOf&&a.d.mirrorOf===t.id?1.25:1);
+  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a)*orderK(a,t)*(a.d.mirrorOf&&a.d.mirrorOf===t.id?1.25:1)*ruleK(a,t);
   const crit=Math.random()<(a.crit||0.1); if(crit) d*=1.5;
   return {d:Math.max(1,Math.round(d)),eff,crit};
 }
@@ -4513,7 +4707,8 @@ function cinematic(u,m,t,targets,rolls){
 async function perform(u,m,t){
   if(m.duo) return performDuo(u,m);
   B.energy[u.side]-= (m.cost||0);
-  if(m.cd) u.cds[m.name]=m.cd+1;   // +1 because endTurn ticks immediately
+  if(m.cd) u.cds[m.name]=m.cd+1;
+  ruleToll(u,m);   // +1 because endTurn ticks immediately
   const ult=m.kind==="ult", cine=cineCan(u,m);
   log(`<b>${u.name}</b> uses ${ult?"★ ":""}${m.name}${t&&t!==u&&needsTarget(m)?" on "+t.name:""}.`, u.side);
   if((ult||m.cutin) && !cine){ if(CINE.on) await cutIn(u,m); else await announce(`★ ${u.name} — ${m.name} ★`); }
@@ -4531,12 +4726,12 @@ async function perform(u,m,t){
   for(const x of targets) if(x.pv&&x.pv.g) x.pv.g=0;
   let parrier=null; const parriedT=[];
   targets.forEach((x,i)=>{ if(!rolls[i]) return; const P=parryFor(x); if(P){ rolls[i]=null; parrier=parrier||P; parriedT.push(x); } });
-  let eff=1; const dealt=new Map();
+  let eff=1; const dealt=new Map(), shoves=[];
   const onHit=(i,frac,final,heavy)=>{
     const x=targets[i], r=rolls[i]; if(!r||!x.alive) return;
     const done=dealt.get(x)||0, part=final ? r.d-done : Math.round(r.d*frac); if(part<=0) return;
     dealt.set(x,done+part); hurt(x,part); hitReact(u,x,heavy); pvCall(u,"dealt",x,part);
-    if(!done){ pvCall(u,"onHit",x,m); orderAlly(u,x); tieOnHit(u,x,m); if(x.alive){ pvCall(x,"struck",u); tieStruck(x); } }
+    if(!done){ pvCall(u,"onHit",x,m); orderAlly(u,x); tieOnHit(u,x,m); if(x.alive){ pvCall(x,"struck",u); tieStruck(x); } ruleThorns(u,x,m); }
     if(r.eff>1) eff=1.5; else if(r.eff<1 && eff===1) eff=0.75;
     float(x,(r.crit&&!done?"CRIT ":"")+part, r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":"");
     if(!x.alive) log(`${x.name} is defeated!`,"c");
@@ -4544,6 +4739,7 @@ async function perform(u,m,t){
     else if(final){
       if(m.combo) x.combo=tieCombo(u,m)||m.combo;
       if(m.taunt){ x.st.taunt=m.taunt; x.st.tauntBy=u.uid; float(x,"TAUNTED","note"); }
+      if(m.pull&&x.slot!==3) shoves.push([x,3,"PULLED","drags"]); else if(m.push&&x.slot===3) shoves.push([x,5,"KNOCKED BACK","hurls"]);
       if(m.status && Math.random()<m.status.chance*(u.fxK||1)){ if(m.status.type==="bleed") applyBleed(x,u,m.status.turns); else { x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); if(m.status.type==="burn"&&(u.fxK||1)>1) x.st.burnK=Math.max(x.st.burnK||1,u.fxK); float(x,m.status.type.toUpperCase(),"note"); } }
       if(m.bleedX && x.st.bleed){ x.st.bleedK=Math.min(4,(x.st.bleedK||1)*m.bleedX); x.st.bleed=Math.max(x.st.bleed,2); float(x,"BLEED x"+x.st.bleedK,"crit"); }
       auraHit(u,x);
@@ -4561,6 +4757,8 @@ async function perform(u,m,t){
   else { await animateMove(u,m,t,targets,rolls,{on:onHit,support:onSupport}); if(B.over) return; }
   targets.forEach((x,i)=>{ if(rolls[i] && x.alive && (dealt.get(x)||0)<rolls[i].d) onHit(i,1,true,ult); });
   if(m.heal||m.shield||m.parry) onSupport();
+  for(const [x,ns,tag,verb] of shoves){ if(!x.alive||x.slot===ns) continue; const o=shiftTo(x,ns); float(x,tag,"note"); log(`${u.name} ${verb} ${x.name} into the ${POS[ns].name}${o?`; ${o.name} takes the ${POS[o.slot].name}`:""}.`,u.side); }
+  if(shoves.length) await wait(350);
   if(parrier){ parriedT.forEach(x=>float(x,"PARRIED","note")); await counter(parrier,u); if(B.over) return; }
   updAll();
   if(eff>1) log("It's super effective!","c"); else if(eff<1) log("It's not very effective…");
@@ -4598,7 +4796,8 @@ async function chain(attacker){
     if(checkEnd()) break;
   }
   B.units.forEach(x=>x.combo=null);
-  if(hits>0){ B.energy[attacker.side]=Math.min(WORLD.energyMax,B.energy[attacker.side]+1); log(`Combo x${hits+1}! +1 ${WORLD.energyName}`,"c"); }
+  if(hits>0){ const g=hits>=3?2:1; B.energy[attacker.side]=Math.min(WORLD.energyMax,B.energy[attacker.side]+g); log(`Combo x${hits+1}! +${g} ${WORLD.energyName}${g>1?" (chain bonus)":""}`,"c");
+    if(g>1) callout(attacker,"CHAIN BONUS",`${hits+1}-hit combo · +2 ${WORLD.energyName}`,"#ffd51f"); }
   setTimeout(()=>banner.classList.remove("show"), 500/B.speed);
   B.cur=null; updAll();
 }
@@ -4621,6 +4820,7 @@ function aiChoose(u){
     if(m.parry) s+= u.st.parry ? -5 : 0.9+Math.random()*0.3;
     if(m.rampart) s+= u.st.rampart ? -5 : (allies.some(a=>a!==u&&(ADJ[u.slot]||[]).includes(a.slot)) ? 1.1 : 0.4)+Math.random()*0.3;
     if(m.taunt) s+=0.4;
+    if(m.pull||m.push) s+=0.4;
     if(m.bleedX && foesOf(u).some(f=>f.st.bleed)) s+=0.6;
     if(m.execute) s+=foesOf(u).filter(f=>f.hp/f.maxhp<0.3).length*0.4;
     if(m.kind==="ult") s+=0.6;
@@ -4633,8 +4833,8 @@ function aiChoose(u){
     const v=validTargets(u,best);
     if(best.area==="ally") t=v.sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];
     else { const many=best.area!=="single";   // area attacks: aim where they hit the most fighters
-      t=v.map(x=>({x,s:effMult(u.el,x.el)*2 - x.hp/x.maxhp + (many?areaTargets(u,best,x).length*0.6:0) + Math.random()*0.3})).sort((a,b)=>b.s-a.s)[0].x;
-      const van=v.find(x=>x.slot===3); if(van && t!==van && Math.random()<0.5) t=van; }   // the Vanguard draws attacks
+      t=v.map(x=>({x,s:effMult(u.el,x.el)*2 - x.hp/x.maxhp + (many?areaTargets(u,best,x).length*0.6:0) + ((best.pierce||ruleReach(u))&&x.slot===5?1.2:0) + (best.pull&&x.slot===5?1:0) + Math.random()*0.3})).sort((a,b)=>b.s-a.s)[0].x;
+      const van=v.find(x=>x.slot===3); if(van && t!==van && !best.pierce && !best.pull && Math.random()<0.5) t=van; }   // the Vanguard draws attacks
   }
   return {m:best,t};
 }
@@ -4642,7 +4842,7 @@ function aiChoose(u){
 /* ---------- Player input ---------- */
 const TARGET_FIRST=true;
 function playerChoose(u){
-  return new Promise(res=>{ B.pending={u,res}; B.picked=null; renderMoves(u); showDetail(u); markTarget(); renderSquadBar(); setTimeout(()=>tutBattle(u),120); });
+  return new Promise(res=>{ B.pending={u,res}; B.picked=null; B.swapMode=false; B.swapBy=null; renderMoves(u); showDetail(u); updAll(); setTimeout(()=>tutBattle(u),120); });
 }
 /* ======================= TIES & DUO SPECIALS =======================
    Ties: every pair of faction members has a history, and fighting side by side changes how they fight.
@@ -4664,6 +4864,18 @@ const TIES=[
   {a:"jex", b:"iron_sentry", name:"Practice Shield",
    story:"Jex learned to throw by aiming at Iron Sentry's shield. Sentry learned exactly where to knock a foe so Jex can't miss.",
    fx:"Iron Sentry's Shield Ram knocks the target down instead of staggering it, setting up Jex's Skyward Shard."},
+  {a:"riven", b:"torch", name:"Iron and Ember", stat:{atk:.08},
+   story:"A Warden who carries a broken seal and a fighter built around a crown shard. Neither asked for what they carry.",
+   fx:"Riven and Torch each gain +8% ATK."},
+  {a:"jex", b:"kindrix", name:"Quick Hands", stat:{spd:.1},
+   story:"One throws crystal, the other throws rings. They keep score, and they both cheat.",
+   fx:"Jex and Kindrix each gain +10% SPD."},
+  {a:"agroth", b:"dracnis", name:"Heavyweights", stat:{hp:.1},
+   story:"The two biggest fighters in the camp settled who was stronger once. Nobody remembers who won.",
+   fx:"Agroth and Dracnis each gain +10% HP."},
+  {a:"blue", b:"torch", name:"Two Flames", stat:{crit:.08},
+   story:"Blue's flame burns cold and blue, Torch's burns hot and red. Side by side they find every weak spot.",
+   fx:"Blue and Torch each gain +8% crit chance."},
   {a:"iron_sentry", b:"seal_keeper", name:"Night Watch",
    story:"Twenty years on the same road and the same watchpost. They hardly talk. They don't need to.",
    fx:"Brace and Seal Mend are 40% stronger on each other."},
@@ -4685,6 +4897,7 @@ function tieCombo(u,m){ if(u.id==="iron_sentry"&&m.name==="Shield Ram"&&tieOn(u,
 function tieOnHit(u,x,m){ if(u.id==="seal_keeper"&&m.name==="Stone Shard"&&x.alive){ const J=tieOn(u,"jex"); if(J) pvCall(J,"onHit",x,{shards:1}); } }
 function tiesStart(){ for(const side of ["p","e"]){ const team=B.units.filter(x=>x.side===side), on=TIES.filter(T=>team.some(x=>x.id===T.a)&&team.some(x=>x.id===T.b));
     for(const T of on){ if(T.a==="riven"&&T.b==="iron_sentry"||T.b==="riven"&&T.a==="iron_sentry"){ const I=team.find(x=>x.id==="iron_sentry"); I.def=Math.round(I.def*1.15); }
+      if(T.stat) team.filter(x=>x.id===T.a||x.id===T.b).forEach(x=>{ const s=T.stat; if(s.hp){ x.maxhp=Math.round(x.maxhp*(1+s.hp)); x.hp=x.maxhp; } if(s.atk) x.atk=Math.round(x.atk*(1+s.atk)); if(s.spd) x.spd=Math.round(x.spd*(1+s.spd)); if(s.crit) x.crit=(x.crit||.1)+s.crit; });
       if(side==="p") log(`🤝 Tie: <b>${T.name}</b> (${UNITS[T.a].name} & ${UNITS[T.b].name})`,"p"); } } }
 /* duo specials */
 function duoOf(u){ if(!B||!u||!u.alive) return null; for(const D of Object.values(DUOS)){ if(u.id!==D.a&&u.id!==D.b) continue;
@@ -4743,10 +4956,11 @@ const EVO_SCENE={ jex:[
   {who:"riven", text:"You've been holding this back since the Deepvault?"},
   {who:"jex_evo", side:"r", text:"I never needed it before. It's quiet in my head right now. Blue means it's still mine."},
   {who:"riven", text:"Then keep it blue. Let's finish this."} ] };
-const SPEAKERS={ blue_back:{name:"???", art:"art/blue/blue_back.webp", look:"r", color:"#3f7bff"}, agroth_back:{name:"???", art:"art/agroth/agroth_back.webp", look:"r", color:"#3f7bff"}, jex_evo:{name:"Jex Ascendant", art:"art/jex/jex_evo_ring.webp", look:"r", color:"#5fb8ff"}, hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", sil:1, color:"#8f7ee0"},
+const SPEAKERS={ blue_back:{name:"???", art:"art/blue/blue_back.webp", look:"r", color:"#3f7bff"}, agroth_back:{name:"???", art:"art/agroth/agroth_back.webp", look:"r", color:"#3f7bff"}, jex_evo:{name:"Jex Ascendant", art:"art/jex/jex_evo_ring.webp", look:"r", color:"#5fb8ff"}, hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", art:"art/enemies/ossian.webp", look:"r", color:"#8f7ee0"},
   forgemother:{name:"The Forgemother", sil:1, color:"#d9553a"},
+  storm_squire:{name:"Storm Squire", art:"art/enemies/storm_squire.webp", look:"r", color:"#c8344a"}, blood_herald:{name:"Blood Herald", art:"art/enemies/blood_herald.webp", look:"l", color:"#c8344a"},
+  court_duelist:{name:"Court Duelist", art:"art/enemies/court_duelist.webp", look:"r", color:"#c8344a"},   // Chapter III scenes show them as the enemy; recruit art comes later
   mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, mirror_jex:{name:"Jex?", mirror:"jex", color:"#9b6bff"},
-  storm_squire:{name:"Storm Squire", sil:1, color:"#c8344a"}, blood_herald:{name:"Blood Herald", sil:1, color:"#c8344a"}, court_duelist:{name:"Court Duelist", sil:1, color:"#c8344a"},   // silhouettes until their art is drawn
   narr:{name:""} };
 const SCENES={
   /* ================= Chapter I: The Broken Seal ================= */
@@ -5130,7 +5344,9 @@ const SCENES={
 };
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r" };
+const SCENE_LOOK={ riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+  forge_raider:"r", forge_warden:"r", cinder_drone:"l", ember_drone:"l", hollow_drone:"l", brute:"r", hex:"r", wolf:"r", echo:"l", drake:"r",
+  regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"l", court_herald:"l", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
@@ -5182,6 +5398,7 @@ function revealOne(id,evo){ return new Promise(res=>{ const d=UNITS[id]; if(!d){
 async function revealFighters(ids){ for(const id of ids) await revealOne(id); }
 /* story battles: the opening scene plays before a battle you haven't won yet; the closing scene after the first win */
 async function storyStart(i){ const sc=SCENES[i], C=CHAPTERS[MISSIONS[i].chapter];
+  if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
   if(sc&&sc.pre&&i>=S.cleared) await playScene(sc.pre,(BATTLE_BG[i]||{}).src,`${MISSIONS[i].chapter} · ${MISSIONS[i].name}`);
   startBattle(i); }
 /* ======================= TUTORIAL =======================
@@ -5215,6 +5432,7 @@ function tutTip(k,el,title,text){
 async function tutBattle(u){
   if(!B||B.over||B.auto||!B.pending||B.pending.u!==u||u.side!=="p"||!S.tips||S.tips.off) return;
   const rot=$("rotate"); if(rot&&getComputedStyle(rot).display!=="none"&&tutVis(rot)){ setTimeout(()=>tutBattle(u),600); return; }   // wait until the "turn your phone" screen is gone
+  if(B.arena) return;
   const mi=B.mi, foe=foesOf(u).find(x=>x.alive), mv=k=>document.querySelector(`#moves .move${k}`);
   const live=()=>B&&!B.over&&!B.auto&&B.pending&&B.pending.u===u&&!$("battle").classList.contains("busy");
   const tutTipT=(...a)=>live()?tutTip(...a):Promise.resolve(false);
@@ -5291,13 +5509,14 @@ function renderMoves(u){
   $("moves").innerHTML = u.d.moves.map((m,i)=>{
     const e=EL[u.el]; const cd=u.cds[m.name]||0; const can=usable(u,m) && (!needsTarget(m)||validTargets(u,m).length);
     const kind=m.kind==="ult"?"ULT":m.kind==="skill"?"SKILL":"BASIC";
-    const meta=[m.power?`PWR ${Math.round(m.power*100)}`:"", m.heal?"HEAL":"", m.shield?"SHIELD":"", m.area&&m.area!=="single"&&m.area!=="self"?m.area.toUpperCase():"", m.combo?WORLD.comboStates[m.combo]:""].filter(Boolean).join(" · ");
+    const meta=[m.power?`PWR ${Math.round(m.power*100)}`:"", m.heal?"HEAL":"", m.shield?"SHIELD":"", m.area&&m.area!=="single"&&m.area!=="self"?m.area.toUpperCase():"", m.combo?WORLD.comboStates[m.combo]:"", m.pierce?"REACHES REAR":"", m.pull?"PULLS":"", m.push?"KNOCKS BACK":""].filter(Boolean).join(" · ");
     const pips = m.cost ? `<span class="pips">${Array.from({length:m.cost},(_,k)=>`<i class="${k<B.energy[u.side]?"":"off"}"></i>`).join("")}</span>` : "";
     const bg = m.kind==="ult" ? `linear-gradient(160deg,#8a6420,${e.color} 120%)` : `linear-gradient(160deg,${e.color},#1b2130 130%)`;
     const slot = m.kind==="ult" ? "s-ult" : m.kind==="basic" ? "s-basic" : "s-k"+(++kc);
+    const chz=m.combo&&u.side==="p"?alliesOf(u).filter(a=>a!==u&&a.d.chase&&a.d.chase.on===m.combo):[], chzH=chz.length?`<span class="chz" title="${WORLD.comboStates[m.combo]}: ${chz.map(a=>a.name).join(", ")} will follow up">${chz.slice(0,2).map(a=>faceOf(a)?`<img src="${faceOf(a)}" alt="">`:`<b>${a.name[0]}</b>`).join("")}</span>`:"";
     const fill=m.cost?Math.min(1,B.energy[u.side]/m.cost):1, up=m.kind==="ult"&&HUDQ.matches?`<span class="upt" style="${bustStyle(u,true).css}">${bustStyle(u,true).txt}</span>`:"";
     return `<button class="move ${slot} ${m.kind==="ult"?"ult":""} ${B.picked===m?"picked":""}" data-mv="${i}" style="background:${bg};--ec:${e.color};--fill:${fill}" ${can?"":"disabled"}>${up}
-      <span class="key">${i+1}</span><span class="kind">${kind}</span><span class="ico">${HUDQ.matches?moveIconSvg(m):moveIcon(m)}</span><span class="txt"><span class="mn">${m.name}</span><span class="mm">${meta}</span>${m.power?`<span class="pw">PWR ${Math.round(m.power*100)}</span>`:""}</span>${pips}${cd>0?`<span class="cd">${cd}</span>`:""}</button>`;
+      ${chzH}<span class="key">${i+1}</span><span class="kind">${kind}</span><span class="ico">${HUDQ.matches?moveIconSvg(m):moveIcon(m)}</span><span class="txt"><span class="mn">${m.name}</span><span class="mm">${meta}</span>${m.power?`<span class="pw">PWR ${Math.round(m.power*100)}</span>`:""}</span>${pips}${cd>0?`<span class="cd">${cd}</span>`:""}</button>`;
   }).join("");
   const dr=duoOf(u);
   if(dr){ const D=dr.D, pct=linkOf(u.side,D), ready=pct>=100, J=UNITS[D.a], R=UNITS[D.b];
@@ -5329,6 +5548,7 @@ function pickMove(u,m){
 function clearTargets(){ document.querySelectorAll(".unit").forEach(e=>e.classList.remove("valid","invalid")); }
 function clickUnit(x){
   if(!B) return;
+  if(B.swapMode&&B.pending){ swapDo(B.pending.u,x); return; }
   if(B.pending && B.picked){ const v=validTargets(B.pending.u,B.picked); if(v.includes(x)) finishChoice({m:B.picked,t:x}); return; }
   showDetail(x);
   if(!x.alive) return;
@@ -5359,7 +5579,7 @@ function resolveTarget(u,m){
 }
 document.addEventListener("keydown",e=>{
   if(!B||!B.pending) return;
-  if(e.key==="Escape"){ B.picked=null; clearTargets(); renderMoves(B.pending.u); showDetail(B.pending.u); }
+  if(e.key==="Escape"){ B.swapMode=false; B.picked=null; clearTargets(); renderMoves(B.pending.u); showDetail(B.pending.u); }
   if(["1","2","3","4"].includes(e.key)){ const m=B.pending.u.d.moves[+e.key-1]; if(m&&usable(B.pending.u,m)) pickMove(B.pending.u,m); }
 });
 function showMove(u,m,picking){
@@ -5420,6 +5640,7 @@ function checkEnd(){
 }
 function endBattle(win){
   renderWaiting(win?"Victory!":"Defeat…");
+  if(B.arena) return arenaEnd(win);
   const ms=B.ms; let html;
   if(win){
     const first = B.mi===S.cleared;
@@ -5428,13 +5649,16 @@ function endBattle(win){
     const ups=[];
     S.squad.forEach(s=>{ const o=S.owned[s.id]; o.xp+=xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} → Lv ${o.lvl}`);} });
     let rec=""; B._new=[];
+    const got=1|(B.units.some(u=>u.side==="p"&&!u.alive)?0:2)|(B.round<=STAR_ROUNDS?4:0), had=starsOf(B.mi), fresh=got&~had, bonus=[2,4].filter(b=>fresh&b).length*Math.round(ms.gold*.25);
+    S.stars=S.stars||{}; S.stars[B.mi]=had|got; S.gold+=bonus;
+    const starBox=`<div class="ov-stars">${starRow(had|got,"big")}<div>${starGoals().map((g,k)=>`<span class="${got&(1<<k)?"on":""} ${fresh&(1<<k)?"new":""}">★ ${g}</span>`).join("")}</div>${bonus?`<b>+${bonus} ${WORLD.currency} for new stars</b>`:""}</div>`;
     if(first){ S.cleared++; B._post=SCENES[B.mi]&&SCENES[B.mi].post;
       if(ms.recruit){ const nw=ms.recruit.filter(id=>UNITS[id]&&!S.owned[id]);
-        B._new.push(...nw); nw.forEach(id=>{ S.owned[id]={lvl:1,xp:0}; const free=S.squad.length<4&&SLOTS.find(n=>!S.squad.some(q=>q.slot===n)); if(free!=null&&free!==false) S.squad.push({id,slot:free}); });
+        B._new.push(...nw); nw.forEach(id=>{ S.owned[id]={lvl:1,xp:0}; const free=S.squad.length<4&&squadCost()+unitCost(id)<=COST_CAP&&SLOTS.find(n=>!S.squad.some(q=>q.slot===n)); if(free!=null&&free!==false) S.squad.push({id,slot:free}); });
         if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${nw.map(id=>UNITS[id].name).join(", ")} ${nw.length>1?"join":"joins"} your team!</div>`; }
       if(ms.recruitFac){ const F=FAC[ms.recruitFac], nw=facUnits(ms.recruitFac).filter(id=>!S.owned[id]); B._new.push(...nw.sort((a,b)=>!!UNITS[a].minion-!!UNITS[b].minion)); nw.forEach(id=>S.owned[id]={lvl:Math.max(1,ms.enemies[0].lvl-1),xp:0}); if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${F.name} join you: ${nw.map(id=>UNITS[id].name).join(", ")}!</div>`; } }
     save();
-    html=`<h2>Victory</h2><div class="rw">💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?"":" (replay)"}<br>${ups.map(x=>`⬆ ${x}`).join("<br>")}${rec}</div>`;
+    html=`<h2>Victory</h2>${starBox}<div class="rw">💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?"":" (replay)"}<br>${ups.map(x=>`⬆ ${x}`).join("<br>")}${rec}</div>`;
   } else html=`<h2 style="color:var(--red)">Defeat</h2><div class="rw">Train your fighters, rethink your formation, or exploit element weaknesses and try again.</div>`;
   const nx=win&&B.mi+1<MISSIONS.length&&B.mi+1<=S.cleared?B.mi+1:-1;
   html+=`${nx>=0?`<button class="btn ov-next" id="ovNext"><small>Next battle</small><b>${MISSIONS[nx].name} ▶</b></button>`:""}<div class="ov-row"><button class="btn ${nx>=0?"ghost":""}" id="ovHub">Return to Hub</button> <button class="btn ghost" id="ovRetry">${win?"Fight again":"Retry"}</button></div>`;
@@ -5447,7 +5671,7 @@ function endBattle(win){
   $("ovHub").onclick=()=>{ $("overlay").classList.add("hidden"); closeBattle(); };
   $("ovRetry").onclick=()=>{ $("overlay").classList.add("hidden"); startBattle(B.mi); };
 }
-function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab="missions"; storySel=null; renderHub(); }
+function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab=B&&B.arena?"arena":"missions"; storySel=null; renderHub(); }
 
 
 /* ---- start screen: shown once each time the game opens ---- */
