@@ -1681,6 +1681,7 @@ html{background:#08090e}body{background:transparent!important}
 .unit.evo.evob .uname{color:#9fdcff}
 .rmv.evo .rmv-ic{font-size:20px;display:grid;place-items:center}
 .unit .fig .jring{position:absolute;inset:0;pointer-events:none}
+.unit.brother .fig>img{filter:drop-shadow(0 0 4px #ff6a5a) drop-shadow(0 0 12px #e0202a)}
 .unit .fig .jring .jdag{position:absolute;max-width:none;filter:drop-shadow(0 0 4px rgba(150,225,255,.95)) drop-shadow(0 0 10px rgba(60,150,255,.7))}
 /* ---------- MISSIONS ---------- */
 .r2-mlist{display:flex;flex-direction:column;gap:12px;max-width:1100px}
@@ -2117,6 +2118,12 @@ const UNITS = {
       desc:"ATK, DEF and SPD +15%, heals 20% HP, gives the team +1 Spirit, and a ring of crystal daggers floats around him for the rest of the battle. Pinning Volley becomes Halo Volley.",
       swap:{ "Pinning Volley":{name:"Halo Volley", anim:"jvolley", kind:"skill", power:1.15, cd:2, range:"ranged", area:"row", combo:"knockdown", shards:2,
         desc:"Signature · Ascendant only. He pushes his floating dagger ring into a whole enemy row: Knocks every foe hit down and leaves 2 Shards in each."} } } },
+  blue:{ name:"Blue", title:"Minion · Warden of the Outer Gate", el:"earth", minion:true, hp:960, atk:112, def:60, spd:108, rig:"blue", img:"art/blue/blue_face.webp", passive:"command",
+    lore:"The Warden who kept watch outside the Deepvault. A masked swordsman in a coat that isn't a Warden's, with a red blade he calls Brother. He came back the night the seal broke, and he won't say where he was.",
+    moves:[ {name:"Brother's Cut", kind:"basic", anim:"bcut", power:1.0, range:"melee", area:"single", desc:"A clean cut with Brother. Puts an Order on the foe."},
+            {name:"Divide", kind:"skill", anim:"bdivide", power:1.25, cd:2, range:"melee", area:"single", combo:"knockdown", desc:"A two-handed draw cut that Knocks the foe Down, ready for Jex. Puts an Order on the foe."},
+            {name:"All Hands", kind:"skill", anim:"ballhands", power:0.8, cd:3, range:"ranged", area:"single", rally:1, desc:"Points Brother at any foe and gives the command: Orders it, and every ally gets Haste (+15% speed) for 2 turns."} ],
+    chase:{on:"knockdown", name:"Red Verdict", power:0.75, applies:"stagger"} },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Vault Mender", el:"earth", minion:true, hp:850, atk:88, def:56, spd:96,
     moves:[ {name:"Stone Shard", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"Flicks a sharp stone shard."},
             {name:"Seal Mend", kind:"skill", heal:1.4, shield:.6, cd:3, area:"ally", desc:"Heals an ally and gives them a small stone shield."} ] },
@@ -2253,7 +2260,7 @@ const MISSIONS = [
   { chapter:"Chapter I", name:"The Broken Watchpost", bg:"camp", desc:"The old Warden watchpost has been overrun. Someone inside is still keeping the seal-light burning.",
     enemies:[{u:"brute",slot:3,lvl:3},{u:"wolf",slot:1,lvl:2},{u:"hex",slot:5,lvl:2}], gold:130, xp:65, recruit:["seal_keeper"] },
   { chapter:"Chapter I", name:"Night of the Seal-Light", bg:"camp", desc:"The light has to burn until dawn. Every night, something comes up the hill to put it out.",
-    enemies:[{u:"echo",slot:3,lvl:3},{u:"echo",slot:1,lvl:3},{u:"wolf",slot:7,lvl:3},{u:"hex",slot:5,lvl:3}], gold:140, xp:70 },
+    enemies:[{u:"echo",slot:3,lvl:3},{u:"echo",slot:1,lvl:3},{u:"wolf",slot:7,lvl:3},{u:"hex",slot:5,lvl:3}], gold:140, xp:70, recruit:["blue"] },
   { chapter:"Chapter I", name:"The Fallen Wardens", bg:"vault", desc:"The road down the valley runs past the old Warden barracks. Its sentries are still on guard, and hollow.",
     enemies:[{u:"hollow_sentry",slot:3,lvl:4},{u:"hollow_sentry",slot:1,lvl:3},{u:"echo",slot:7,lvl:3},{u:"hex",slot:5,lvl:3}], gold:150, xp:75 },
   { chapter:"Chapter I", name:"The Grey Village", bg:"grey", desc:"The village below the vault, where Riven's sister lives, is hollowing. The people in the street are still breathing.",
@@ -2297,9 +2304,9 @@ const CHAPTERS={
   "Chapter I":  { title:"The Broken Seal",   color:"#c08a4a", blurb:"The Deepvault's seal has cracked and the Wardens have vanished. Riven gathers who is left, and learns what the vault was really guarding." },
   "Chapter II": { title:"Forge of Embers",    color:"#d9553a", blurb:"The shard trail leads east to Emberfall, where the Cinderworks are sure a Warden robbed them." },
   "Chapter III":{ title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow spreads along the coast, a royal banner flies over the harbour, and the road ends at the Hollow Throne." } };
-const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","seal_keeper","court_duelist","blood_herald"];
+const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","blue","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
-const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", seal_keeper:"chainbound",
+const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", seal_keeper:"chainbound", blue:"chainbound",
   torch:"cinderworks", kindrix:"cinderworks", dracnis:"cinderworks", ember_drone:"cinderworks",
   regalis:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
 for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
@@ -2373,6 +2380,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/regalis.js"></script>
 <script src="art/riven.js"></script>
 <script src="art/jex.js"></script>
+<script src="art/blue.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -2561,7 +2569,7 @@ function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
   return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
 /* where each drawing's head is (centre x, centre y, head height; fractions of the full drawing). Set by eye from a gridded sheet so every
    roster card, face icon and map medal frames the fighters the same way. Add every new drawing here. */
-const FACES={ riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
+const FACES={ riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
   dracnis:{x:.44,y:.20,k:.14}, kindrix:{x:.49,y:.19,k:.19} };
 function faceVars(id){ const d=UNITS[id], p=d.rig&&window.SPRITES&&SPRITES[d.rig]&&SPRITES[d.rig].poses.base, an=p&&p.an;
   const F=FACES[id]||FACES[UNITS[id].mirrorOf]||d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
@@ -2901,6 +2909,16 @@ const PASSIVES={
       if(u.pv.ab>=100&&u.alive){ u.pv.ab=0; u._extra=1; } updUnit(u); },
     gauge(u){ const e=u.pv.evo&&!u._evoHold; return {v:u.pv.ab,max:100,on:!!e,label:e?"CORONA":"AFTERBURN"}; }
   },
+  command:{ name:"Command", icon:"shield", art:"art/icons/blue_command.webp",
+    desc:"Blue's hits put an ORDER on that foe (one foe at a time). His allies deal +20% damage to the Ordered foe, and every ally hit on it gives Blue +15 Resolve. "+
+         "At 100 Resolve, BROTHER WAKES: his next attack is a sure critical hit with +50% damage.",
+    init(u){ u.pv={res:0,on:0}; },
+    dmg(u){ if(u.pv.on){ u.pv.used=1; return 1.5; } return 1; },
+    onHit(u,t){ if(t&&t.alive) orderOn(u,t); },
+    after(u,m){ brotherSpent(u); if(m&&m.rally) rallyTeam(u); },
+    onChase(u){ brotherSpent(u); },
+    gauge(u){ return {v:u.pv.on?100:u.pv.res,max:100,on:!!u.pv.on,label:u.pv.on?"BROTHER":"RESOLVE"}; }
+  },
   shards:{ name:"Vault Shards", icon:"shield",
     desc:"Every dagger Jex lands leaves a Crystal Shard in the foe (max 5). Jex deals +5% damage to a foe for each Shard in it. "+
          "Each Shard he leaves gives +12 Focus, each Shard he recalls +6. At 100 Focus he is FOCUSED: his next move is a sure critical hit, deals +30% damage, and Shard Recall is ready again. "+
@@ -2948,6 +2966,18 @@ const PASSIVES={
     gauge(u){ return {v:u.pv.oath,max:3,on:u.pv.oath>=3,label:u.pv.oath>=3?"SWORN":"OATH"}; }
   }
 };
+/* Blue's Command: one Ordered foe; allies hitting it build his Resolve */
+function orderMark(y){ if(y._order&&y._order.alive) y.st.order=1; else delete y.st.order; updUnit(y); }
+function orderOn(u,t){ if(!B) return; const fresh=t._order!==u; for(const y of B.units) if(y._order===u&&y!==t){ y._order=null; orderMark(y); }
+  t._order=u; orderMark(t); if(fresh) float(t,"ORDER","note"); }
+function orderK(a,t){ const o=t&&t._order; return o&&o!==a&&o.alive&&o.side===a.side?1.2:1; }
+function orderAlly(a,t){ const o=t&&t._order; if(o&&o!==a&&o.alive&&o.side===a.side) resolveUp(o,15); }
+function resolveUp(u,n){ if(!u.alive||!u.pv||u.pv.on||u.pv.res==null) return; u.pv.res=Math.min(100,u.pv.res+n);
+  if(u.pv.res>=100){ u.pv.res=0; u.pv.on=1; u.pv.used=0; u.pv.critWas=u.crit; u.crit=1; callout(u,"BROTHER WAKES","Command","#ff4a4a");
+    log(`🗡️ ${u.name}'s sword wakes: his next attack is a sure crit for +50%.`,"c"); const el=$(u.uid); if(el) el.classList.add("brother"); }
+  updUnit(u); }
+function brotherSpent(u){ if(u.pv.on&&u.pv.used){ u.pv.on=0; u.pv.used=0; u.crit=u.pv.critWas; const el=$(u.uid); if(el) el.classList.remove("brother"); updUnit(u); } }
+function rallyTeam(u){ for(const x of B.units) if(x.alive&&x.side===u.side){ x.st.haste=Math.max(x.st.haste||0,2); float(x,"HASTE","note"); updUnit(x); } log(`📯 ${u.name}: "All hands." His team gets Haste.`,"c"); }
 function focusUp(u,n){ if(!u.alive||!u.pv||u.pv.on||!n) return; u.pv.foc=Math.min(100,u.pv.foc+n);
   if(u.pv.foc>=100){ u.pv.foc=0; u.pv.on=1; u.pv.critWas=u.crit; u.crit=1; for(const k of ["Shard Recall"]) if(u.cds[k]>0) u.cds[k]=0;
     callout(u,"FOCUSED","Vault Shards","#6fd2ff"); log(`🔷 ${u.name} is <b>Focused</b>: his next move is a sure crit for +30%, and Shard Recall is ready.`,"c"); const el=$(u.uid); if(el) el.classList.add("focused"); }
@@ -3405,6 +3435,14 @@ const RIG_ACTS={
       dx:[[0,0],[.29,6],[.35,-22],[.47,-8],[.6,0]],
       sq:[[0,0],[.03,-.07],[.1,.05],[.2,0],[.29,.05],[.34,-.08],[.4,.06],[.5,0],[.66,-.04],[.72,.03],[.8,0],[.92,-.05],[.97,0]], rot:[[0,0],[.29,-.04],[.35,.05],[.5,.02],[.6,0]] }, ev:[[.36,"impact"],[.925,"catch"]] },
   // ---- Jex: every move throws crystal daggers ("knife" = a dagger for show, "knifeF" = the one that lands the hit) ----
+  // Blue: one drawing, so the motion is all body: lean back, dash in, a twisting cut (rot) and a squash on impact
+  "bcut@blue":{ dur:1.0, trail:1, poses:[[0,"base"]], ch:{ move:[[0,0],[.14,0],[.36,1],[.66,1],[.92,0]], dx:[[0,0],[.12,30],[.34,0],[.4,-60],[.56,0]],
+     dy:[[0,0],[.16,-30],[.34,0]], sq:[[0,0],[.12,-.06],[.36,.05],[.42,-.06],[.52,0]], rot:[[0,0],[.14,.06],[.38,-.1],[.44,.16],[.64,0]] }, ev:[[.42,"impact"]] },
+  "bdivide@blue":{ dur:1.25, trail:1, poses:[[0,"base"]], ch:{ move:[[0,0],[.2,0],[.4,1],[.72,1],[.94,0]], dx:[[0,0],[.18,45],[.38,0],[.46,-80],[.6,-20],[.7,0]],
+     dy:[[0,0],[.2,-20],[.4,0]], sq:[[0,0],[.18,-.09],[.42,.07],[.48,-.08],[.6,0]], rot:[[0,0],[.18,.1],[.42,-.14],[.48,.22],[.7,0]] }, ev:[[.47,"impact"]] },
+  "ballhands@blue":{ dur:1.0, poses:[[0,"base"]], ch:{ dx:[[0,0],[.25,30],[.4,-40],[.7,0]], dy:[[0,0],[.25,-25],[.42,0]], sq:[[0,0],[.25,-.06],[.4,.06],[.6,0]], rot:[[0,0],[.25,.06],[.4,-.08],[.7,0]] }, ev:[[.42,"impact"]] },
+  "chase@blue":{ dur:1.0, trail:1, poses:[[0,"base"]], ch:{ move:[[0,0],[.1,0],[.3,1],[.66,1],[.9,0]], dx:[[0,0],[.1,30],[.3,0],[.38,-60],[.55,0]],
+     dy:[[0,0],[.14,-60],[.3,-20],[.4,0]], sq:[[0,0],[.1,-.07],[.36,.06],[.42,-.06],[.52,0]], rot:[[0,0],[.3,-.12],[.4,.2],[.62,0]] }, ev:[[.4,"chase"]] },
   "jthrow@jex":{ dur:.8, poses:[[0,"base"],[.06,"windup"],[.3,"throw"],[.66,"base"]], ch:{ dx:[[0,0],[.18,10],[.32,-16],[.6,0]], sq:[[0,0],[.18,-.03],[.32,.03],[.5,0]] }, ev:[[.32,"knifeF"]] },
   "jvolley@jex":{ dur:1.15, poses:[[0,"windup"],[.22,"throw"],[.33,"windup"],[.39,"throw2"],[.5,"windup"],[.55,"throw"],[.82,"base"]], ch:{ dx:[[0,0],[.14,10],[.26,-12],[.33,4],[.42,-12],[.49,4],[.58,-16],[.8,0]], sq:[[0,0],[.12,-.03],[.26,.03],[.42,.03],[.58,.03],[.75,0]] },
      ev:[[.26,"knife"],[.42,"knife"],[.58,"knifeF"]] },
@@ -3467,7 +3505,7 @@ const RIG_ACTS={
       dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
 };
-const MELEE_ACTS=new Set(["melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush"]);
+const MELEE_ACTS=new Set(["bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
 const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
@@ -3799,7 +3837,7 @@ function spotFor(u,t){
 }
 /* hits: {on(i,frac,final,heavy)}  — i = index into targets */
 async function animateMove(u,m,t,targets,rolls,cb){
-  const name=animOf(u,m), heavy=m.kind==="ult", basic=m.kind==="basic", blue=name==="bsr"||!!(u.pv&&u.pv.form), crim=u.d.rig==="regalis", col=blue?BLUE:crim?CRIMSON:(ELFX[u.el]||ELFX.fire), el=blue?"water":crim?"fire":u.el, S=u.home.S, side=u.side==="p"?1:-1;
+  const name=animOf(u,m), heavy=m.kind==="ult", basic=m.kind==="basic", blue=name==="bsr"||!!(u.pv&&u.pv.form), crim=u.d.rig==="regalis"||u.d.rig==="blue", col=blue?BLUE:crim?CRIMSON:(ELFX[u.el]||ELFX.fire), el=blue?"water":crim?"fire":u.el, S=u.home.S, side=u.side==="p"?1:-1;
   const foes=targets.map((x,i)=>i).filter(i=>rolls[i]);
   const primary=targets.includes(t)&&t.side!==u.side?t:(foes.length?targets[foes[0]]:null);
   const A=actOf(u,name);
@@ -4148,8 +4186,8 @@ function updUnit(u){
   el.querySelector(".hp s").style.width=Math.min(100,u.shield/u.maxhp*100)+"%";
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
-  const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',parry:"⚔️",taunt:"⛓️",rampart:"🛡️"};
-  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
+  const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',parry:"⚔️",taunt:"⛓️",rampart:"🛡️"};
+  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"||k==="order"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
   let cb=el.querySelector(".combo");
   if(u.combo){ if(!cb){cb=document.createElement("div");cb.className="combo";el.appendChild(cb);} cb.textContent=WORLD.comboStates[u.combo]; } else if(cb) cb.remove();
   if(!u.alive && !u._ko){ u._ko=true; koAnim(u); }
@@ -4222,7 +4260,7 @@ async function runBattle(){
   while(!me.over && B===me){
     B.round++;
     B.units.forEach(u=>u.acted=false);
-    B.order = B.units.filter(u=>u.alive).sort((a,b)=>b.spd-a.spd || (a.side==="p"?-1:1));
+    B.order = B.units.filter(u=>u.alive).sort((a,b)=>b.spd*(b.st.haste?1.15:1)-a.spd*(a.st.haste?1.15:1) || (a.side==="p"?-1:1));
     log(`— Round ${B.round} —`,"c");
     if(B.round===7) log("The arena grows restless: damage rises every round from now on.","c");
     for(const u of me.order){
@@ -4262,6 +4300,7 @@ function endTurn(u){
   if(B._duoJust) B._duoJust=false; else { const r=duoOf(u); if(r) linkUp(u.side,r.D,15); }
   for(const k in u.cds){ if(u.cds[k]>0) u.cds[k]--; }
   if(u.st.weaken){ u.st.weaken--; if(!u.st.weaken) delete u.st.weaken; }
+  if(u.st.haste){ u.st.haste--; if(!u.st.haste) delete u.st.haste; }
   if(u.st.taunt){ u.st.taunt--; if(!u.st.taunt){ delete u.st.taunt; delete u.st.tauntBy; } }
   B.energy[u.side]=Math.min(WORLD.energyMax, B.energy[u.side]+1);
   B.cur=null; updAll();
@@ -4273,7 +4312,7 @@ function hurt(t,d){
 function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
   const rage=B&&B.round>6 ? 1+0.15*(B.round-6) : 1;   // sudden death: fights can't stall forever
-  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a)*(a.d.mirrorOf&&a.d.mirrorOf===t.id?1.25:1);
+  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a)*orderK(a,t)*(a.d.mirrorOf&&a.d.mirrorOf===t.id?1.25:1);
   const crit=Math.random()<(a.crit||0.1); if(crit) d*=1.5;
   return {d:Math.max(1,Math.round(d)),eff,crit};
 }
@@ -4329,7 +4368,7 @@ async function perform(u,m,t){
     const x=targets[i], r=rolls[i]; if(!r||!x.alive) return;
     const done=dealt.get(x)||0, part=final ? r.d-done : Math.round(r.d*frac); if(part<=0) return;
     dealt.set(x,done+part); hurt(x,part); hitReact(u,x,heavy); pvCall(u,"dealt",x,part);
-    if(!done){ pvCall(u,"onHit",x,m); tieOnHit(u,x,m); if(x.alive){ pvCall(x,"struck",u); tieStruck(x); } }
+    if(!done){ pvCall(u,"onHit",x,m); orderAlly(u,x); tieOnHit(u,x,m); if(x.alive){ pvCall(x,"struck",u); tieStruck(x); } }
     if(r.eff>1) eff=1.5; else if(r.eff<1 && eff===1) eff=0.75;
     float(x,(r.crit&&!done?"CRIT ":"")+part, r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":"");
     if(!x.alive) log(`${x.name} is defeated!`,"c");
@@ -4381,7 +4420,7 @@ async function chain(attacker){
     B.cur=al; updAll();
     log(`↳ ${al.name} chases with ${ch.name}!`,"c"); callout(al,"FOLLOW-UP",ch.name,"#e0a53a");
     const r=calc(al,tg,ch.power); let landed=false;
-    const land=()=>{ if(landed) return; landed=true; hurt(tg,r.d); hitReact(al,tg,false); pvCall(al,"dealt",tg,r.d); if(ch.shards&&tg.alive) pvCall(al,"onHit",tg,{shards:ch.shards}); pvCall(al,"onChase"); if(tg.alive){ pvCall(tg,"struck",al); tieStruck(tg); }
+    const land=()=>{ if(landed) return; landed=true; hurt(tg,r.d); hitReact(al,tg,false); pvCall(al,"dealt",tg,r.d); if(ch.shards&&tg.alive) pvCall(al,"onHit",tg,{shards:ch.shards}); orderAlly(al,tg); if(al.d.passive==="command"&&tg.alive) orderOn(al,tg); pvCall(al,"onChase"); if(tg.alive){ pvCall(tg,"struck",al); tieStruck(tg); }
       float(tg,(r.crit?"CRIT ":"")+r.d, r.crit?"crit":r.eff>1?"eff":"");
       if(!tg.alive) log(`${tg.name} is defeated!`,"c"); else if(ch.applies) tg.combo=ch.applies; updUnit(tg); };
     const mv={kind:"basic", area:"single", power:ch.power, range:(spriteOf(al)||al.d.moves[0].range==="melee")?"melee":"ranged", anim:spriteOf(al)?"chase":null};
@@ -4534,7 +4573,7 @@ const EVO_SCENE={ jex:[
   {who:"riven", text:"You've been holding this back since the Deepvault?"},
   {who:"jex_evo", side:"r", text:"I never needed it before. It's quiet in my head right now. Blue means it's still mine."},
   {who:"riven", text:"Then keep it blue. Let's finish this."} ] };
-const SPEAKERS={ jex_evo:{name:"Jex Ascendant", art:"art/jex/jex_evo_ring.webp", look:"r", color:"#5fb8ff"}, hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", sil:1, color:"#8f7ee0"},
+const SPEAKERS={ blue_back:{name:"???", art:"art/blue/blue_back.webp", look:"r", color:"#3f7bff"}, jex_evo:{name:"Jex Ascendant", art:"art/jex/jex_evo_ring.webp", look:"r", color:"#5fb8ff"}, hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", sil:1, color:"#8f7ee0"},
   forgemother:{name:"The Forgemother", sil:1, color:"#d9553a"},
   mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, narr:{name:""} };
 const SCENES={
@@ -4609,9 +4648,20 @@ const SCENES={
       {who:"jex", text:"Those aren't wolves. They're walking on two legs. They're... people."},
       {who:"seal_keeper", text:"Villagers from the valley. Hollowed. They come for the light because it hurts them."},
       {who:"riven", text:"If the light goes out?"},
-      {who:"seal_keeper", text:"Then they stop hurting, and they come for us."} ],
+      {who:"seal_keeper", text:"Then they stop hurting, and they come for us."},
+      {text:"On the far side of the hill, a red light flashes in the dark. Again. And again. Someone else is fighting."} ],
     post:[
       {text:"Dawn. The light still burns. The hill is quiet."},
+      {text:"A figure in a blue coat stands at the treeline with his back to them. Ash drips from the red blade at his side."},
+      {who:"blue_back", side:"r", text:"You kept the light burning. Good. I was holding the other side of the hill."},
+      {who:"riven", text:"...That voice. Blue?"},
+      {who:"blue", side:"r", text:"Riven. You look like someone who walked out of the vault."},
+      {who:"jex", text:"That isn't a Warden coat."},
+      {who:"blue", side:"r", text:"My coat didn't make it through the night the seal broke. Brother did."},
+      {who:"riven", text:"Where were you that night? You had the outer gate."},
+      {who:"blue", side:"r", text:"Same place as you, Riven. Not where we should have been."},
+      {text:"Seal Keeper looks from one of them to the other, and says nothing."},
+      {who:"blue", side:"r", text:"Point me at whatever's next. I'll give the orders, you give the steel. Like old times."},
       {who:"seal_keeper", text:"The hollowing came down the valley the night the seal broke. Toward the village below the vault."},
       {who:"riven", text:"...Mira's village."},
       {who:"jex", text:"Your sister?"},
@@ -4794,7 +4844,7 @@ const SCENES={
 };
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ riven:"l", jex:"r", torch:"r" };
+const SCENE_LOOK={ riven:"l", jex:"r", torch:"r", blue:"l" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
