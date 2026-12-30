@@ -3199,7 +3199,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
   const multi=(A.ev||[]).filter(e=>e[1]==="impact"||e[1]==="chase").length>1;
   const melee=name==="melee"||name==="punch"||name==="chase"||m.range==="melee";
   camFocus(u,primary||targets[0],heavy,name);
-  if(heavy && !spriteOf(u)) await playAnim(u,"charge",{on:()=>{ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.45; sparks(cx,cy,col[0],40,{speed:300,grav:0,size:18}); ring(cx,u.home.y,col[0],140*S,true); }});
+  if(heavy && !spriteOf(u)) await playAnim(u,"charge",{on:()=>{ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,col[0],40,{speed:300,grav:0,size:18}); ring(cx,u.home.y,col[0],140*S,true); }});
   const pop=(x,big,slash)=>{ const [hx,hy]=anchorPt(x,"chest"), XS=x.home.S;
     if(slash) fxs("slash",el,hx-side*10*XS,hy,(big?230:165)*XS,{flip:side<0,rot:(Math.random()-.5)*.5});
     if(big) fxs("burst",el,hx,hy,250*XS,{delay:slash?.04:0}); else if(basic) fxs("spark",el,hx,hy,130*XS,{delay:slash?.03:0}); else fxs("burst",el,hx,hy,175*XS,{delay:slash?.04:0});
@@ -3217,7 +3217,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
       if(ev==="impact") strike(multi?.67:1, !multi);
       else if(ev==="chase") strike(1,true);
       else if(ev==="slam"){ strike(1,true); const [fx,fy]=feet(u); ring(fx,fy,col[0],(m.area==="splash"?230:160)*S,true); sparks(fx,fy-30*S,col[0],m.area==="splash"?40:22,{angle:-Math.PI/2,spread:2.2,speed:420,grav:420,size:13,jit:50*S}); shakeField(m.area==="splash"?22:14); if(m.area==="splash"){ FX.flash=.3; FX.flashCol=col[1]; } }
-      else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=blue?.3:.5; sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
+      else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
       else if(ev==="ring"){ if(foes.length) ringThrow(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
       else if(ev==="crown"){ if(foes.length) crownErupt(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
@@ -3253,7 +3253,7 @@ function sunForm(u,a){ const sp=spriteOf(u), p=sp&&sp.poses.raise, [x,y0]=anchor
   const hb=$(u.uid)&&$(u.uid).parentNode, ht=hb?hb.getBoundingClientRect().top:0, y=Math.max(y0,40-ht+w*.42);   // keep the sun on screen, under the top bar
   const i=odImg(u,"art/od/sun.webp",x,y,w); a.sun={i,x,y,w};
   i.animate([{transform:"scale(.2) rotate(0deg)",opacity:0},{transform:"scale(1.1) rotate(50deg)",opacity:1,offset:.35},{transform:"scale(1) rotate(140deg)",opacity:1}],{duration:950/s,fill:"forwards",easing:"cubic-bezier(.2,.8,.3,1)"});
-  sparks(x,y,BLUE[0],30,{speed:220,grav:0,size:14,jit:w*.3}); FX.dimT=.3; }
+  sparks(x,y,BLUE[0],30,{speed:220,grav:0,size:14,jit:w*.3}); }
 /* Kindrix: the burning ring flies from his hand to each target, one after another */
 function ringThrow(u,a,xs,hit){ const from=anchorPt(u,"fist"), s=B.speed, w=150*u.home.S, fl=u.dir<0?" scaleX(-1)":"";
   xs.forEach((x,k)=>{ a.pend++; const c=anchorPt(x,"chest"), dx=c[0]-from[0], dy=c[1]-from[1], i=odImg(u,u.pv&&u.pv.evo?"art/kindrix/kindrix_corona_ring.webp":"art/kindrix/kindrix_ring.webp",from[0],from[1],w);
@@ -3278,7 +3278,7 @@ function sunThrow(u,a,foes,land){
 /* Crimson Coronation: a crown of blades erupts under every enemy */
 function crownErupt(u,a,foes,land){
   const s=B.speed, host=$(u.uid).parentNode; a.pend+=foes.length;
-  FX.flash=.45; FX.flashCol=CRIMSON[1]; FX.stop=Math.max(FX.stop,.12); shakeField(24); FX.dimT=.55;
+  FX.flash=.45; FX.flashCol=CRIMSON[1]; FX.stop=Math.max(FX.stop,.12); shakeField(24);
   foes.forEach((x,k)=>setTimeout(()=>{ if(!B) return; const [fx,fy]=feet(x), S=x.home.S, w=440*S, h=w*687/900, xe=$(x.uid);
     const i=new Image(); i.src="art/regalis/crown.webp"; i.className="fxi";
     i.style.cssText=`position:absolute;left:${fx-w/2}px;top:${fy-h*.86}px;width:${w}px;height:${h}px;z-index:${Math.max(1,(parseInt(xe&&xe.style.zIndex)||20)-1)};pointer-events:none;transform-origin:50% 86%;filter:drop-shadow(0 0 14px rgba(255,60,70,.85))`;
