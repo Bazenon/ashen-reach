@@ -27,7 +27,9 @@
   hurt:{"w":881,"h":1144,"pivot":[477,1140],"scale":1,"facing":1,"an":{"head":[328,140],"mouth":[340,206],"chest":[316,338],"fist":[466,308],"sword":[436,338]},"src":"art/riven/riven_hurt.webp"},
   wounded:{"w":736,"h":925,"pivot":[336,888],"scale":1,"facing":1,"an":{"head":[440,126],"mouth":[452,192],"chest":[428,324],"fist":[578,294],"sword":[548,324]},"src":"art/riven/riven_wounded.webp"},
   victory:{"w":833,"h":1170,"pivot":[314,1166],"scale":1,"facing":1,"an":{"head":[307,140],"mouth":[319,206],"chest":[295,338],"fist":[445,308],"sword":[415,338]},"src":"art/riven/riven_victory.webp"},
-  unbroken:{"w":848,"h":1131,"pivot":[368,1126],"scale":1,"facing":1,"an":{"head":[418,172],"mouth":[430,238],"chest":[406,370],"fist":[556,340],"sword":[741,464]},"src":"art/riven/riven_unbroken.webp"}
+  unbroken:{"w":848,"h":1131,"pivot":[368,1126],"scale":1,"facing":1,"an":{"head":[418,172],"mouth":[430,238],"chest":[406,370],"fist":[556,340],"sword":[741,464]},"src":"art/riven/riven_unbroken.webp"},
+  vleap:{"w":825,"h":1487,"pivot":[447,1539],"scale":1,"facing":1,"an":{"head":[611,490],"mouth":[603,539],"chest":[545,670],"fist":[545,440],"sword":[78,63],"guard":[490,245],"btip":[40,38]},"src":"art/riven/riven_vleap.webp"},
+  vcleave:{"w":1034,"h":1016,"pivot":[454,1016],"scale":1,"facing":1,"an":{"head":[577,153],"mouth":[594,214],"chest":[532,315],"fist":[543,604],"sword":[1002,987]},"src":"art/riven/riven_vcleave.webp"}
  };
  const al={"smear": "cleave", "strike": "cleave", "smearU": "cleave", "upper": "cleave", "smearP": "cleave", "guard": "shield", "cast": "plant", "jump": "leap", "flinch": "hurt", "kneelR": "wounded"};
  for(const k in al) p[k]=p[al[k]];

@@ -1722,6 +1722,12 @@ html{background:#08090e}body{background:transparent!important}
 .duo-cut .dc-t small{background:var(--y);color:#000;font:800 italic 11px/1 var(--U);letter-spacing:.2em;padding:4px 10px 3px;clip-path:var(--para)}
 .duo-cut .dc-t b{font:400 italic clamp(30px,6vw,60px)/1 var(--H);color:#fff;text-shadow:0 0 18px rgba(255,213,31,.7),3px 3px 0 #000;margin-top:6px;white-space:nowrap}
 .duo-cut .dc-t span{font:800 12px var(--U);letter-spacing:.14em;color:#ddd;text-transform:uppercase;margin-top:4px}
+.duo-cut.pic .dc-art{position:absolute;left:3%;top:50%;height:min(96%,62vw);aspect-ratio:955/966;translate:0 -50%;animation:dcL .45s cubic-bezier(.2,.8,.3,1)}
+.duo-cut.pic .dc-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #000) drop-shadow(0 0 30px rgba(80,160,255,.45))}
+.duo-cut.pic .dc-t{left:auto;right:6%;translate:0 -50%;width:44%}
+@media (orientation:portrait){
+  .duo-cut.pic .dc-art{left:50%;top:40%;height:auto;width:min(94%,520px);translate:-50% -50%;animation:none}
+  .duo-cut.pic .dc-t{right:auto;left:50%;top:auto;bottom:16%;translate:-50% 0;width:auto} }
 .duo-cut.out{opacity:0;transition:opacity .2s}
 @keyframes dcBand{from{transform:skewY(-6deg) scaleY(0)}}
 @keyframes dcL{from{translate:-120% -50%;opacity:0}}
@@ -3456,6 +3462,11 @@ const RIG_ACTS={
       dx:[[0,0],[.04,6],[.07,-8],[.24,-26],[.26,-33],[.29,-28],[.32,-36],[.35,-30],[.38,-38],[.42,-12],[.46,26],[.6,14],[.85,0]], sq:[[0,0],[.06,-.06],[.4,-.11],[.46,.09],[.55,0]], rot:[[0,0],[.04,-.03],[.4,-.06],[.46,.05],[.6,0]] },
       ev:[[.05,"charge"],[.12,"vcharge"],[.425,"birth"],[.47,"wave"],[.73,"steam"],[.965,"catch"]] },
   recall:{ dur:.85, poses:[[0,"recall"],[.42,"recalled"],[.82,"base"]], ch:{ dx:[[0,0],[.1,-14],[.42,-6],[.8,0]], sq:[[0,0],[.08,-.05],[.42,.03],[.6,0]], rot:[[0,0],[.1,-.04],[.45,-.01],[.75,0]] } },
+  // Vaultbreaker, Riven's half: leaps in place with the blade raised, cleaves down and the wave tears out along the ground
+  "vbreak@riven":{ dur:1.7, poses:[[0,"base"],[.05,"lift"],[.13,"vleap"],[.42,"vcleave"],[.78,"recover"],[.94,"base"]], ch:{
+      dx:[[0,0],[.13,0],[.42,40],[.78,40],[.94,0]], dy:[[0,0],[.08,10],[.13,0],[.22,-150],[.34,-170],[.42,0],[.78,0]],
+      sq:[[0,0],[.08,-.08],[.13,.05],[.42,-.12],[.48,.05],[.56,0]], rot:[[0,0],[.13,-.06],[.34,-.08],[.42,.06],[.52,0]] },
+      ev:[[.14,"charge"],[.42,"birth"],[.44,"wave"],[.6,"steam"]] },
   "rcut@riven":{ dur:1.55, trail:1, poses:[[0,"lift"],[.06,"windup"],[.1,"run"],[.29,"windup"],[.34,"cleave"],[.47,"follow"],[.66,"settle"],[.8,"toss"],[.92,"base"]], ch:{
       move:[[0,0],[.1,0],[.3,1],[.66,1],[.88,0],[1,0]], dy:[[0,0],[.03,8],[.1,-10],[.24,-4],[.29,-24],[.34,0],[.66,0],[.74,-14],[.84,0]],
       dx:[[0,0],[.29,6],[.35,-22],[.47,-8],[.6,0]],
@@ -3474,6 +3485,9 @@ const RIG_ACTS={
   "chase@blue":{ dur:1.0, trail:1, poses:[[0,"dash"],[.27,"windup"],[.38,"slash"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.1,0],[.3,1],[.66,1],[.9,0]], dx:[[0,0],[.1,30],[.3,0],[.38,-60],[.55,0]],
      dy:[[0,0],[.14,-60],[.3,-20],[.4,0],[.66,0],[.78,-45],[.9,0]], sq:[[0,0],[.1,-.07],[.36,.06],[.42,-.06],[.52,0]], rot:[[0,0],[.3,-.12],[.4,.2],[.62,0]] }, ev:[[.4,"chase"]] },
   "jthrow@jex":{ dur:.8, poses:[[0,"base"],[.06,"windup"],[.3,"throw"],[.66,"base"]], ch:{ dx:[[0,0],[.18,10],[.32,-16],[.6,0]], sq:[[0,0],[.18,-.03],[.32,.03],[.5,0]] }, ev:[[.32,"knifeF"]] },
+  // Vaultbreaker, Jex's half: one deep wind-up, then a single fan throw that sends a spread of daggers into every foe
+  "vthrow@jex":{ dur:1.25, poses:[[0,"base"],[.06,"vwind"],[.4,"vthrow"],[.8,"base"]], ch:{ dx:[[0,0],[.06,0],[.36,-22],[.42,26],[.6,14],[.8,0]], sq:[[0,0],[.08,-.05],[.36,-.07],[.42,.05],[.52,0]], rot:[[0,0],[.36,-.04],[.42,.03],[.55,0]] },
+     ev:[[.1,"charge"],[.41,"fanburst"],[.43,"knife"],[.46,"knife"],[.49,"knifeF"]] },
   "jvolley@jex":{ dur:1.15, poses:[[0,"windup"],[.22,"throw"],[.33,"windup"],[.39,"throw2"],[.5,"windup"],[.55,"throw"],[.82,"base"]], ch:{ dx:[[0,0],[.14,10],[.26,-12],[.33,4],[.42,-12],[.49,4],[.58,-16],[.8,0]], sq:[[0,0],[.12,-.03],[.26,.03],[.42,.03],[.58,.03],[.75,0]] },
      ev:[[.26,"knife"],[.42,"knife"],[.58,"knifeF"]] },
   "chase@jex":{ dur:1.05, poses:[[0,"windup"],[.2,"throw"],[.36,"windup"],[.58,"throw2"],[.86,"base"]], ch:{ dx:[[0,0],[.12,10],[.24,-14],[.4,4],[.52,10],[.62,-16],[.85,0]], sq:[[0,0],[.24,.03],[.62,.03],[.8,0]] },
@@ -3922,6 +3936,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
       if(ev==="impact"){ if(u.d.rig==="torch") for(const i of foes) torchFx(u,targets[i],name==="chase"?"arc":"fist"); strike(multi?.67:1, !multi); }
       else if(ev==="chase"){ if(u.d.rig==="torch") for(const i of foes) torchFx(u,targets[i],"arc"); strike(1,true); }
       else if(ev==="slam"){ strike(1,true); const [fx,fy]=feet(u); ring(fx,fy,col[0],(m.area==="splash"?230:160)*S,true); sparks(fx,fy-30*S,col[0],m.area==="splash"?40:22,{angle:-Math.PI/2,spread:2.2,speed:420,grav:420,size:13,jit:50*S}); shakeField(m.area==="splash"?22:14); if(m.area==="splash"){ FX.flash=.3; FX.flashCol=col[1]; } }
+      else if(ev==="charge"&&u._vbreak){ vAura(u); }
       else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
       else if(ev==="chain"){ for(const i of foes){ a.pend++; chainFx(u,targets[i],()=>land(i,a,false),!!m.taunt); } }
@@ -3929,6 +3944,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="vcharge") verdictCharge(u,a);
       else if(ev==="steam"){ bladeSteam(u); }
       else if(ev==="birth"){ birthFx(u); }
+      else if(ev==="fanburst"){ fanBurst(u); }
       else if(ev==="knifeG"){ foes.forEach(i=>daggerFx(u,targets[i],null,false,false,"feet")); }
       else if(ev==="knifeA"){ foes.forEach(i=>{ a.pend++; daggerFx(u,targets[i],()=>land(i,a,false),true,false,"air"); }); }
       else if(ev==="knifeR"){ foes.forEach((i,k)=>{ const x=targets[i]; a.pend++; setTimeout(()=>daggerFx(u,x,()=>land(i,a,false),true,true),k*60/B.speed); }); }
@@ -4020,14 +4036,29 @@ function verdictCharge(u,a){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host)
   shakeField(5); }
 /* the wave being born: a crescent swells on the blade's edge just before it launches */
 /* a crystal dagger flies from the thrower's hand to the target, sticks for a moment, and shatters */
+/* Jex's Shards stuck in a fighter: the cracked impact sits on the chest and the crystals jut out behind (bigger with more Shards) */
+function shardMark(u,el){ let m=el.querySelector(".shmk"); const n=u.alive&&u.st&&u.st.shard||0;
+  if(!n){ if(m){ m.animate([{opacity:1},{opacity:0,transform:m.style.transform+" scale(1.3)"}],{duration:220,fill:"forwards"}).onfinish=()=>m.remove(); m.classList.remove("shmk"); } return; }
+  if(!u.home) return; const [cx,cy]=anchorPt(u,"chest"), h=(16+2.5*n)*u.home.S, w=h*700/466, fl=-(u.dir||1), ox=.177;
+  if(!m){ m=new Image(); m.src="art/jex/jex_shardmark.webp"; m.className="shmk"; el.appendChild(m); m.animate([{opacity:0,scale:".4"},{opacity:1,scale:"1"}],{duration:260,easing:"cubic-bezier(.2,1.4,.4,1)"}); }
+  const er=el.getBoundingClientRect(), fr=$("field").getBoundingClientRect(), k=er.width/(el.offsetWidth||1)||1;   // the fighter box is shifted and scaled: work in its own pixels
+  const lx=(cx-(er.left-fr.left))/k, ly=(cy+6*u.home.S-(er.top-fr.top))/k, W2=w/k, H2=h/k;
+  m.style.cssText=`position:absolute;left:${lx-W2*(fl>0?ox:1-ox)}px;top:${ly-H2/2}px;width:${W2}px;height:${H2}px;z-index:6;pointer-events:none;transform:scaleX(${fl});transform-origin:${(fl>0?ox:1-ox)*100}% 50%;filter:drop-shadow(0 0 3px rgba(110,200,255,.9));opacity:${.85+.03*n}`; }
+/* Vaultbreaker: the crystal fan bursts out of Jex's throwing hand (its bright core sits on his fist) */
+function fanBurst(u){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const sp=B.speed, dir=u.dir, [fx,fy]=anchorPt(u,"fist"), h=270*u.home.S, w=h*1060/955, cx=.162, cy=.5, i=new Image();
+  i.src="art/jex/jex_fanburst.webp"; i.className="fxi";
+  i.style.cssText=`position:absolute;left:${fx-w*(dir>0?cx:1-cx)}px;top:${fy-h*cy}px;width:${w}px;height:${h}px;z-index:152;pointer-events:none;transform-origin:${(dir>0?cx:1-cx)*100}% ${cy*100}%;filter:drop-shadow(0 0 ${h*.04}px rgba(90,180,255,.9));`;
+  host.appendChild(i);
+  i.animate([{transform:`scaleX(${dir}) scale(.25)`,opacity:0},{transform:`scaleX(${dir}) scale(.9)`,opacity:1,offset:.25},{transform:`scaleX(${dir}) scale(1.08) translateX(${40*u.home.S}px)`,opacity:.95,offset:.6},{transform:`scaleX(${dir}) scale(1.18) translateX(${90*u.home.S}px)`,opacity:0}],
+    {duration:520/sp,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>i.remove(); }
 function daggerFx(u,x,done,fin,back,aim){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done&&done(); return; } const sp=B.speed, S=u.home.S;
   let [fx,fy]=anchorPt(u,"fist"), [cx,cy0]=anchorPt(x,"chest"), cy=aim==="feet"?x.home.y-6*x.home.S:aim==="air"?cy0-70*x.home.S:cy0+(Math.random()*40-20)*x.home.S;
   if(back){ sparks(cx,cy,"140,215,255",14,{speed:300,grav:200,size:8}); if(done){ done(); done=null; } [fx,fy,cx,cy]=[cx,cy,fx,fy]; }
-  const ang=Math.atan2(cy-fy,cx-fx), w=120*S, h=w*114/360;
-  const i=new Image(); i.src="art/jex/jex_dagger2.webp"; i.className="fxi";
-  i.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:152;pointer-events:none;transform-origin:85% 50%;filter:drop-shadow(0 0 6px rgba(120,210,255,.9));`;
+  const V=!!u._vdag, ang=Math.atan2(cy-fy,cx-fx), w=(V?150:120)*S, h=V?w*239/900:w*114/360, o=V?.9:.85;   // Vaultbreaker throws the big crystal Vault daggers
+  const i=new Image(); i.src=V?"art/jex/jex_vdagger.webp":"art/jex/jex_dagger2.webp"; i.className="fxi";
+  i.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:152;pointer-events:none;transform-origin:${o*100}% 50%;filter:drop-shadow(0 0 6px rgba(120,210,255,.9));`;
   host.appendChild(i);
-  const at=(x,y,s=1)=>`translate(${x-w*.85}px,${y-h/2}px) rotate(${ang}rad) scale(${s})`;
+  const at=(x,y,s=1)=>`translate(${x-w*o}px,${y-h/2}px) rotate(${ang}rad) scale(${s})`;
   const dur=Math.max(130,Math.hypot(cx-fx,cy-fy)*.45)/sp;
   i.animate([{transform:at(fx,fy,.7),opacity:.4},{transform:at(cx,cy,1),opacity:1}],{duration:dur,easing:"cubic-bezier(.3,.1,.7,1)",fill:"forwards"}).onfinish=()=>{
     if(aim==="feet"){ sparks(cx,cy,"150,220,255",34,{angle:-Math.PI/2,spread:1.1,speed:420,grav:380,size:11,jit:40*S}); sparks(cx,cy,"200,170,120",16,{angle:-Math.PI/2,spread:1.4,speed:260,grav:420,size:9,jit:50*S}); ring(cx,cy,"120,200,255",120*x.home.S); shakeField(8);
@@ -4036,6 +4067,22 @@ function daggerFx(u,x,done,fin,back,aim){ const host=$(u.uid)&&$(u.uid).parentNo
     if(done) done();
     i.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0,transform:at(cx,cy,1.15)}],{duration:260/sp,fill:"forwards"}).onfinish=()=>i.remove(); };
   sparks(fx,fy,"170,225,255",5,{speed:140,grav:0,size:5}); }
+/* Vaultbreaker: Riven's sword burns with chained fire through the leap; it follows the blade until he lands */
+function vAura(u){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const s=B.speed, i=new Image(); i.src="art/riven/riven_vaura.webp"; i.className="fxi";
+  i.style.cssText=`position:absolute;left:0;top:0;z-index:150;pointer-events:none;mix-blend-mode:screen;opacity:0;filter:drop-shadow(0 0 6px rgba(255,90,50,.9));`; host.appendChild(i);
+  const t0=performance.now(); let on=0;
+  const step=()=>{ if(!i.isConnected) return; const sp=spriteOf(u), p=sp&&sp.poses[u.poseName];
+    if(p&&p.an.guard){ const [tx,ty]=anchorPt(u,"btip"), [gx,gy]=anchorPt(u,"guard"), d=Math.hypot(tx-gx,ty-gy), H=d/.671, W=H*500/1225, ang=Math.atan2(ty-gy,tx-gx)*180/Math.PI-93.5;   // the drawing's blade runs from its guard (50%,30%) to its tip (40%,97%), leaning 3.5°
+      i.style.width=W+"px"; i.style.height=H+"px"; i.style.left=(gx-W*.5)+"px"; i.style.top=(gy-H*.3)+"px"; i.style.transformOrigin="50% 30%"; i.style.transform=`rotate(${ang}deg)`;
+      if(!on){ on=1; i.animate([{opacity:0},{opacity:1}],{duration:160/s,fill:"forwards"}); } }
+    if(u.poseName==="vcleave"||performance.now()-t0>2500/s){ i.animate([{opacity:on?1:0,filter:"brightness(1.8)"},{opacity:0,filter:"brightness(1)"}],{duration:240/s,fill:"forwards"}).onfinish=()=>i.remove(); return; }
+    requestAnimationFrame(step); }; step(); }
+function vCrater(u){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const s=B.speed, [fx,fy]=feet(u), w=330*u.home.S, h=w*424/1100, dir=u.dir, i=new Image(); i.src="art/riven/riven_vcrater.webp"; i.className="fxi";
+  i.style.cssText=`position:absolute;left:${fx-w*(dir>0?.3:.7)}px;top:${fy-h*.7}px;width:${w}px;height:${h}px;z-index:7;pointer-events:none;transform-origin:${dir>0?30:70}% 70%;`; host.appendChild(i);
+  i.animate([{transform:`scaleX(${dir}) scale(.4)`,opacity:0},{transform:`scaleX(${dir}) scale(1)`,opacity:1,offset:.15},{transform:`scaleX(${dir}) scale(1.03)`,opacity:1,offset:.7},{transform:`scaleX(${dir}) scale(1.05)`,opacity:0}],{duration:2200/s,easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"}).onfinish=()=>i.remove(); }
+function vShatter(x){ const host=$(x.uid)&&$(x.uid).parentNode; if(!host) return; const s=B.speed, [cx,cy]=anchorPt(x,"chest"), w=230*x.home.S, i=new Image(); i.src="art/jex/jex_vshatter.webp"; i.className="fxi";
+  i.style.cssText=`position:absolute;left:${cx-w/2}px;top:${cy-w/2}px;width:${w}px;height:${w*687/700}px;z-index:153;pointer-events:none;mix-blend-mode:screen;`; host.appendChild(i);
+  i.animate([{transform:"scale(.2) rotate(0deg)",opacity:0},{transform:"scale(.95) rotate(8deg)",opacity:1,offset:.25},{transform:"scale(1.3) rotate(16deg)",opacity:0}],{duration:620/s,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>i.remove(); }
 function birthFx(u){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const sp=B.speed, dir=u.side==="p"?1:-1, [sx,sy]=anchorPt(u,"sword"), h=170*u.home.S, w=h*420/463, i=new Image(); i.src="art/riven/riven_birth.webp"; i.className="fxi";
   i.style.cssText=`position:absolute;left:${sx-w*.5}px;top:${sy-h/2}px;width:${w}px;height:${h}px;z-index:151;pointer-events:none;mix-blend-mode:screen;transform-origin:50% 50%;`;
   host.appendChild(i);
@@ -4054,8 +4101,9 @@ function bladeSteam(u){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) retu
 function sonicWave(u,a,xs,land){ const host=$(u.uid)&&$(u.uid).parentNode, s=B.speed; if(a.vglow){ const g=a.vglow; a.vglow=null; g.animate([{opacity:1},{opacity:0,transform:"scale(1.6)"}],{duration:300/s,fill:"forwards"}).onfinish=()=>g.remove(); }
   const [sx,sy]=anchorPt(u,"sword"), dir=u.dir, far=xs.reduce((m,x)=>Math.max(m,Math.abs(anchorPt(x,"chest")[0]-sx)),0)+120*u.home.S, H=Math.max(...xs.map(x=>x.home.S))*420;
   const cy=xs.reduce((m,x)=>m+anchorPt(x,"chest")[1],0)/xs.length, dur=520/s;
-  if(host){ const h=H*.95, w=h*1000/772, mk=op=>{ const i=new Image(); i.src="art/riven/riven_wave.webp"; i.className="fxi";
+  if(host){ const V=!!u._vbreak, h=H*(V?.55:.95), w=V?h*1200/517:h*1000/772, mk=op=>{ const i=new Image(); i.src=V?"art/riven/riven_vwave.webp":"art/riven/riven_wave.webp"; i.className="fxi";
       i.style.cssText=`position:absolute;left:${sx-w/2-dir*w*.38}px;top:${cy-h/2}px;width:${w}px;height:${h}px;z-index:151;pointer-events:none;opacity:${op};filter:drop-shadow(0 0 ${h*.05}px rgba(255,150,70,.85)) brightness(1.15);`; host.appendChild(i); return i; };
+    if(u._vbreak) vCrater(u);
     const f=`scaleX(${dir})`, w0=mk(1);
     w0.animate([{transform:`translateX(0) ${f} scale(.35,.5)`,opacity:0},{transform:`translateX(${dir*far*.12}px) ${f} scale(.85)`,opacity:1,offset:.12},{transform:`translateX(${dir*far}px) ${f} scale(1.15,1.1)`,opacity:.95,offset:.85},{transform:`translateX(${dir*(far+90)}px) ${f} scale(1.25,1.15)`,opacity:0}],{duration:dur*1.15,easing:"cubic-bezier(.25,.6,.4,1)",fill:"forwards"}).onfinish=()=>w0.remove();
     { const [fx,fy]=feet(u), cw=far+180*u.home.S, chh=cw*226/1400, c=new Image(); c.src="art/riven/riven_crack.webp"; c.className="fxi";   // the ground splits open behind the wave
@@ -4249,6 +4297,7 @@ function updUnit(u){
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
   const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',parry:"⚔️",taunt:"⛓️",rampart:"🛡️"};
+  shardMark(u,el);
   el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span data-st="${k==="burn"&&u.st.blue?"blueburn":k}" data-v="${v}" class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"||k==="order"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
   let cb=el.querySelector(".combo");
   if(u.combo){ if(!cb){cb=document.createElement("div");cb.className="combo";el.appendChild(cb);} cb.textContent=WORLD.comboStates[u.combo]; } else if(cb) cb.remove();
@@ -4568,7 +4617,7 @@ const TIES=[
    fx:"Brace and Seal Mend are 40% stronger on each other."},
 ];
 const DUOS={
-  vaultbreaker:{ id:"vaultbreaker", a:"jex", b:"riven", name:"Vaultbreaker", p1:0.45, p2:1.0, shards:2,
+  vaultbreaker:{ id:"vaultbreaker", a:"jex", b:"riven", name:"Vaultbreaker", art:"art/cutin/vaultbreaker_duo.webp", p1:0.45, p2:1.0, shards:2,
     desc:"Duo Special. Jex pins every enemy with crystal daggers (2 Shards each), then Riven's sonic wave rips them out: +12% damage per Shard, and every enemy is Knocked Down." },
 };
 const tieOf=(x,y)=>TIES.find(T=>(T.a===x&&T.b===y)||(T.a===y&&T.b===x));
@@ -4599,7 +4648,9 @@ const duoMove=D=>({name:D.name, kind:"duo", area:"all", range:"ranged", power:1,
 async function duoCut(J,R,m){
   if(!CINE.on){ await announce(`★ ${J.name} & ${R.name}: ${m.name} ★`); return; }
   const o=document.createElement("div"); o.className="duo-cut"; const sp=B.speed;
-  o.innerHTML=`<div class="dc-band"></div><div class="dc-p l"><img src="${J.d.img}" alt=""></div><div class="dc-p r"><img src="${R.d.img}" alt=""></div>
+  const art=m.duo&&m.duo.art; if(art){ o.classList.add("pic"); await cutArt(art); }   // a drawing of the pair: shown whole, title beside it
+  o.innerHTML=art?`<div class="dc-band"></div><div class="dc-art"><img src="${art}" alt=""></div>
+    <div class="dc-t"><small>DUO SPECIAL</small><b>${m.name}</b><span>${J.name} &amp; ${R.name}</span></div>`:`<div class="dc-band"></div><div class="dc-p l"><img src="${J.d.img}" alt=""></div><div class="dc-p r"><img src="${R.d.img}" alt=""></div>
     <div class="dc-t"><small>DUO SPECIAL</small><b>${m.name}</b><span>${J.name} &amp; ${R.name}</span></div>`;
   o.style.setProperty("--sp",sp); $("battle").appendChild(o); await wait(1500); o.classList.add("out"); await wait(220); o.remove(); }
 async function performDuo(u,m){
@@ -4617,12 +4668,12 @@ async function performDuo(u,m){
   // 1: Jex pins every foe
   let T1=foesOf(u).filter(x=>x.alive); const r1=T1.map(x=>calc(J,x,D.p1,{kind:"duo"}));
   const on1=mkOn(J,T1,r1,x=>pvCall(J,"onHit",x,{shards:D.shards}));
-  await animateMove(J,{kind:"skill",anim:"jvolley",area:"all",range:"ranged",power:D.p1},T1[0],T1,r1,{on:on1,support:()=>{}}); on1.rest(); updAll();
+  J._vdag=1; await animateMove(J,{kind:"skill",anim:spriteOf(J)&&spriteOf(J).poses.vthrow?"vthrow":"jvolley",area:"all",range:"ranged",power:D.p1},T1[0],T1,r1,{on:on1,support:()=>{}}); J._vdag=0; on1.rest(); updAll();
   if(checkEnd()) return; await wait(180);
   // 2: Riven's wave rips the Shards out
   const T2=foesOf(u).filter(x=>x.alive); const r2=T2.map(x=>calc(R,x,D.p2*(1+0.12*(x.st.shard||0)),{kind:"duo"}));
-  const on2=mkOn(R,T2,r2,x=>{ if(x.st.shard){ float(x,"SHATTER ×"+x.st.shard,"crit"); delete x.st.shard; } x.combo="knockdown"; });
-  await animateMove(R,{kind:"ult",anim:"verdict",area:"all",range:"ranged",power:D.p2},T2[0],T2,r2,{on:on2,support:()=>{}}); on2.rest();
+  const on2=mkOn(R,T2,r2,x=>{ if(x.st.shard){ float(x,"SHATTER ×"+x.st.shard,"crit"); vShatter(x); delete x.st.shard; } x.combo="knockdown"; });
+  R._vbreak=spriteOf(R)&&spriteOf(R).poses.vcleave?1:0; await animateMove(R,{kind:"ult",anim:R._vbreak?"vbreak":"verdict",area:"all",range:"ranged",power:D.p2},T2[0],T2,r2,{on:on2,support:()=>{}}); R._vbreak=0; on2.rest();
   pvCall(R,"after",{kind:"duo",power:1}); updAll();
   await wait(320);
   if(!checkEnd()) await chain(u);
