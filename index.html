@@ -1896,9 +1896,10 @@ const UNITS = {
   iron_sentry:{ name:"Iron Sentry", title:"Minion · Guard", el:"earth", minion:true, hp:1100, atk:70, def:85, spd:78,
     moves:[ {name:"Shield Ram", kind:"basic", power:0.9, range:"melee", area:"single", combo:"stagger", desc:"A shield ram that staggers."},
             {name:"Brace", kind:"skill", shield:1.6, cd:3, area:"ally", desc:"Shields an ally."} ] },
-  vault_warden:{ name:"Vault Warden", title:"Minion · Chain Warden", el:"earth", minion:true, hp:1000, atk:104, def:70, spd:88,
-    moves:[ {name:"Chain Strike", kind:"basic", power:1.0, range:"melee", area:"single", desc:"Swings a weighted chain."},
-            {name:"Fault Slam", kind:"skill", power:1.2, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Slams the ground and knocks the target down."} ] },
+  jex:{ name:"Jex", title:"Minion · Vault Blade", el:"earth", minion:true, hp:880, atk:118, def:52, spd:122, rig:"jex", img:"art/jex/jex_face.webp",
+    lore:"A young Warden who fights with a dagger cut from Deepvault crystal. Quiet, quick, and the first to follow Riven out of the vault.",
+    moves:[ {name:"Crystal Throw", kind:"basic", anim:"jthrow", power:1.0, range:"ranged", area:"single", desc:"Flicks a crystal dagger at any enemy."},
+            {name:"Pinning Volley", kind:"skill", anim:"jvolley", power:1.25, cd:2, range:"ranged", area:"single", combo:"knockdown", desc:"Throws three crystal daggers in a row that pin the target to the ground (Knocked Down)."} ] },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Vault Mender", el:"earth", minion:true, hp:850, atk:88, def:56, spd:96,
     moves:[ {name:"Stone Shard", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"Flicks a sharp stone shard."},
             {name:"Seal Mend", kind:"skill", heal:1.4, shield:.6, cd:3, area:"ally", desc:"Heals an ally and gives them a small stone shield."} ] },
@@ -1987,15 +1988,15 @@ const MISSIONS = [
     enemies:[{u:"king",slot:5,lvl:6},{u:"brute",slot:3,lvl:6},{u:"hex",slot:1,lvl:6},{u:"drake",slot:7,lvl:6}], gold:500, xp:260 },
 ];
 
-const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","vault_warden","seal_keeper","court_duelist","blood_herald"];
+const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
-const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", vault_warden:"chainbound", seal_keeper:"chainbound",
+const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", seal_keeper:"chainbound",
   torch:"cinderworks", kindrix:"cinderworks", dracnis:"cinderworks", ember_drone:"cinderworks",
   regalis:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
 for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
 const facUnits=f=>Object.keys(UNITS).filter(id=>UNITS[id].fac===f&&!UNITS[id].enemy);
 // you start with Riven's Chainbound; the other factions join when you beat them in the story
-const START = { leader:"riven", owned:facUnits("chainbound"), squad:[{id:"riven",slot:3},{id:"vault_warden",slot:1},{id:"iron_sentry",slot:7},{id:"seal_keeper",slot:5}], gold:200 };
+const START = { leader:"riven", owned:facUnits("chainbound"), squad:[{id:"riven",slot:3},{id:"jex",slot:1},{id:"iron_sentry",slot:7},{id:"seal_keeper",slot:5}], gold:200 };
 </script>
 
 <div id="hubBg"></div>
@@ -2062,6 +2063,7 @@ const START = { leader:"riven", owned:facUnits("chainbound"), squad:[{id:"riven"
 <script src="art/torch_od.js"></script>
 <script src="art/regalis.js"></script>
 <script src="art/riven.js"></script>
+<script src="art/jex.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -2154,6 +2156,8 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&
 function migrate(s){
   if(s.owned.vex){ s.owned.regalis=s.owned.regalis||s.owned.vex; delete s.owned.vex; }   // Vex was replaced by Regalis
   s.squad.forEach(q=>{ if(q.id==="vex") q.id="regalis"; }); if(s.leader==="vex") s.leader="regalis";
+  if(s.owned.vault_warden){ s.owned.jex=s.owned.jex||s.owned.vault_warden; delete s.owned.vault_warden; }   // the Vault Warden placeholder became Jex
+  s.squad.forEach(q=>{ if(q.id==="vault_warden") q.id="jex"; });
   if(!(s.v>=2)){   // factions update: the placeholder heroes leave; everyone gets Riven's Chainbound
     const had=new Set(Object.keys(s.owned));
     for(const id of Object.keys(s.owned)) if(!UNITS[id]) delete s.owned[id];
@@ -2161,7 +2165,7 @@ function migrate(s){
     // keep factions you already had: if you owned a faction's hero, you get its new minions too
     for(const f of ["cinderworks","crimson"]) if(had.has(FAC[f].hero)) facUnits(f).forEach(id=>{ if(!s.owned[id]) s.owned[id]={lvl:1,xp:0}; });
     s.squad=s.squad.filter(q=>UNITS[q.id]&&s.owned[q.id]);
-    const order=["riven","vault_warden","iron_sentry","seal_keeper"];
+    const order=["riven","jex","iron_sentry","seal_keeper"];
     for(const id of order){ if(s.squad.length>=4) break; if(s.squad.some(q=>q.id===id)) continue; const free=SLOTS.find(n=>!s.squad.some(q=>q.slot===n)); s.squad.push({id,slot:free}); }
     s.v=2;
   }
@@ -2944,6 +2948,10 @@ const RIG_ACTS={
       move:[[0,0],[.1,0],[.3,1],[.66,1],[.88,0],[1,0]], dy:[[0,0],[.03,8],[.1,-10],[.24,-4],[.29,-24],[.34,0],[.66,0],[.74,-14],[.84,0]],
       dx:[[0,0],[.29,6],[.35,-22],[.47,-8],[.6,0]],
       sq:[[0,0],[.03,-.07],[.1,.05],[.2,0],[.29,.05],[.34,-.08],[.4,.06],[.5,0],[.66,-.04],[.72,.03],[.8,0],[.92,-.05],[.97,0]], rot:[[0,0],[.29,-.04],[.35,.05],[.5,.02],[.6,0]] }, ev:[[.36,"impact"],[.925,"catch"]] },
+  // ---- Jex: every move throws crystal daggers ("knife" = a dagger for show, "knifeF" = the one that lands the hit) ----
+  "jthrow@jex":{ dur:.8, poses:[[0,"base"]], ch:{ dx:[[0,0],[.18,16],[.32,-24],[.6,0]], rot:[[0,0],[.18,.05],[.32,-.07],[.6,0]], sq:[[0,0],[.18,-.05],[.32,.05],[.5,0]] }, ev:[[.32,"knifeF"]] },
+  "jvolley@jex":{ dur:1.15, poses:[[0,"base"]], ch:{ dx:[[0,0],[.14,14],[.26,-18],[.33,6],[.42,-18],[.49,6],[.58,-24],[.8,0]], rot:[[0,0],[.14,.05],[.26,-.06],[.34,.03],[.42,-.06],[.5,.03],[.58,-.08],[.8,0]], sq:[[0,0],[.12,-.05],[.26,.04],[.42,.04],[.58,.05],[.75,0]] },
+     ev:[[.26,"knife"],[.42,"knife"],[.58,"knifeF"]] },
   "chase@riven":{ dur:1.45, trail:1, poses:[[0,"lift"],[.05,"leap"],[.28,"slam"],[.4,"land"],[.66,"settle"],[.8,"toss"],[.92,"base"]], ch:{
       move:[[0,0],[.3,1],[.74,1],[.94,0]], dy:[[0,0],[.04,10],[.18,-200],[.28,-170],[.4,0],[.74,0],[.83,-18],[.92,0]],
       sq:[[0,0],[.04,-.08],[.12,.07],[.3,0],[.38,-.06],[.42,.1],[.55,0],[.92,-.05],[.97,0]] }, ev:[[.4,"impact"],[.925,"catch"]] },
@@ -3362,6 +3370,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="vcharge") verdictCharge(u,a);
       else if(ev==="steam"){ bladeSteam(u); }
       else if(ev==="birth"){ birthFx(u); }
+      else if(ev==="knife"||ev==="knifeF"){ const fin=ev==="knifeF"; foes.forEach(i=>{ const x=targets[i]; if(fin) a.pend++; daggerFx(u,x,fin?()=>land(i,a,false):null,fin); }); }
       else if(ev==="catch"){ const [fx,fy]=feet(u), d=u.side==="p"?1:-1; sparks(fx-d*40*u.home.S,fy-4,"205,195,175",10,{speed:170,grav:320,size:7}); }
       else if(ev==="wave"){ if(foes.length) sonicWave(u,a,foes.map(i=>targets[i]),x=>land(targets.indexOf(x),a,true)); }
       else if(ev==="ring"){ if(foes.length) ringThrow(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
@@ -3448,6 +3457,19 @@ function verdictCharge(u,a){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host)
   for(let k=0;k<3;k++) setTimeout(()=>{ ring(sx,sy,"255,200,140",(220-k*50)*u.home.S,false); sparks(sx,sy,"255,190,120",14,{speed:-220,grav:0,size:9,jit:120*K}); },k*180/s);
   shakeField(5); }
 /* the wave being born: a crescent swells on the blade's edge just before it launches */
+/* a crystal dagger flies from the thrower's hand to the target, sticks for a moment, and shatters */
+function daggerFx(u,x,done,fin){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done&&done(); return; } const sp=B.speed, S=u.home.S;
+  const [fx,fy]=anchorPt(u,"fist"), [cx,cy0]=anchorPt(x,"chest"), cy=cy0+(Math.random()*40-20)*x.home.S, ang=Math.atan2(cy-fy,cx-fx), w=120*S, h=w*70/300;
+  const i=new Image(); i.src="art/jex/jex_dagger.webp"; i.className="fxi";
+  i.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:152;pointer-events:none;transform-origin:85% 50%;filter:drop-shadow(0 0 6px rgba(120,210,255,.9));`;
+  host.appendChild(i);
+  const at=(x,y,s=1)=>`translate(${x-w*.85}px,${y-h/2}px) rotate(${ang}rad) scale(${s})`;
+  const dur=Math.max(130,Math.hypot(cx-fx,cy-fy)*.45)/sp;
+  i.animate([{transform:at(fx,fy,.7),opacity:.4},{transform:at(cx,cy,1),opacity:1}],{duration:dur,easing:"cubic-bezier(.3,.1,.7,1)",fill:"forwards"}).onfinish=()=>{
+    sparks(cx,cy,"140,215,255",fin?16:8,{speed:fin?320:220,grav:200,size:fin?9:6});
+    if(done) done();
+    i.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0,transform:at(cx,cy,1.15)}],{duration:260/sp,fill:"forwards"}).onfinish=()=>i.remove(); };
+  sparks(fx,fy,"170,225,255",5,{speed:140,grav:0,size:5}); }
 function birthFx(u){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const sp=B.speed, dir=u.side==="p"?1:-1, [sx,sy]=anchorPt(u,"sword"), h=170*u.home.S, w=h*420/463, i=new Image(); i.src="art/riven/riven_birth.webp"; i.className="fxi";
   i.style.cssText=`position:absolute;left:${sx-w*.5}px;top:${sy-h/2}px;width:${w}px;height:${h}px;z-index:151;pointer-events:none;mix-blend-mode:screen;transform-origin:50% 50%;`;
   host.appendChild(i);
