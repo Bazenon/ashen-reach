@@ -181,6 +181,15 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 @keyframes floatup{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-50px}}
 #comboBanner{position:absolute;top:8%;left:50%;transform:translateX(-50%);font-family:Georgia,serif;font-size:40px;color:var(--gold);text-shadow:0 3px 0 #5a3d10,0 0 20px #e0b45a;font-weight:bold;opacity:0;transition:opacity .2s;pointer-events:none}
 #comboBanner.show{opacity:1}
+/* side callout: FOLLOW-UP / EXTRA TURN / COUNTER, slides in from the acting team's side */
+#callout{position:absolute;top:27%;left:0;z-index:60;display:flex;align-items:center;gap:10px;padding:7px 34px 7px 14px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,var(--cc) 0%,color-mix(in srgb,var(--cc) 55%,#000) 45%,#000d 100%);clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%);
+  border-top:2px solid #fff6;box-shadow:0 6px 20px #0008}
+#callout.r{left:auto;right:0;flex-direction:row-reverse;padding:7px 14px 7px 34px;text-align:right;background:linear-gradient(270deg,var(--cc) 0%,color-mix(in srgb,var(--cc) 55%,#000) 45%,#000d 100%);clip-path:polygon(0 0,100% 0,100% 100%,24px 100%)}
+#callout .cf{width:44px;height:44px;border-radius:50%;flex:none;border:2px solid #fff;background-color:#111;box-shadow:0 0 10px var(--cc)}
+#callout .ct{font-family:var(--H),Georgia,serif;font-style:italic;font-weight:900;font-size:26px;line-height:1;color:#fff;letter-spacing:.04em;text-shadow:0 2px 0 #0009,0 0 14px var(--cc)}
+#callout .cs{font-size:12px;font-weight:700;color:#fff;opacity:.9;margin-top:2px;letter-spacing:.06em;text-transform:uppercase}
+@media (max-height:500px){ #callout{top:24%;padding:5px 28px 5px 10px} #callout.r{padding:5px 10px 5px 28px} #callout .cf{width:34px;height:34px} #callout .ct{font-size:19px} #callout .cs{font-size:10px} }
 #announce{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--gold2);padding:6px 18px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #announce.show{opacity:1}
 
@@ -1437,8 +1446,6 @@ html{background:#08090e}body{background:transparent!important}
 }
 /* Kindrix: Ring Brand */
 .unit .sts .brd{color:#ff4fa0;font-weight:900;text-shadow:0 0 6px #ff4fa0}
-.unit.brandburst .fig{animation:brandBurst .6s ease-out}
-@keyframes brandBurst{0%{filter:brightness(2.2) drop-shadow(0 0 18px #ff4fa0)}100%{filter:none}}
 /* skill names: one line, never over the icon art */
 #battle.hud #moves .move .mn{white-space:nowrap;max-width:none;width:max-content}
 /* long-press info card */
@@ -1586,7 +1593,10 @@ html{background:#08090e}body{background:transparent!important}
 .r2-stage.alt .r2-form{background:#fff}
 .r2-stage.alt .r2-arch{box-shadow:0 0 0 7px rgba(255,110,30,.3),0 0 0 9px rgba(255,140,40,.6),0 0 40px rgba(255,120,30,.55),inset 0 0 60px rgba(255,110,30,.6)}
 .r2-stage.flash .r2-st-art{animation:formIn .45s cubic-bezier(.2,.8,.3,1)}
-@keyframes formIn{0%{filter:brightness(3) drop-shadow(0 0 30px #ffb040);scale:.94}100%{filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));scale:1}}
+@keyframes formIn{0%{opacity:.35;scale:.94}100%{opacity:1;scale:1}}   /* no filter animation: iOS Safari left the art stuck at the bright frame */
+.r2-stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 48%,rgba(255,236,190,.95),rgba(255,160,60,.55) 30%,transparent 62%)}
+.r2-stage.flash::after{animation:formGlow .5s ease-out}
+@keyframes formGlow{0%{opacity:1}100%{opacity:0}}
 .r2-st-tag{position:absolute;left:10px;bottom:12px;z-index:2;text-align:left}
 .r2-st-nm{font:400 46px/.85 var(--H);color:#fff;transform:skewX(-10deg);transform-origin:left;text-shadow:3px 3px 0 #000;text-transform:uppercase}
 .r2-st-sub{font:800 italic 13px var(--U);letter-spacing:.1em;color:var(--y);text-transform:uppercase;text-shadow:1px 1px 0 #000;margin:2px 0}
@@ -1611,10 +1621,10 @@ html{background:#08090e}body{background:transparent!important}
 .r2-det .stats{margin-bottom:4px}
 
 /* ---------- evolved minions in battle ---------- */
-.unit.evo .fig>img{filter:drop-shadow(0 0 4px #ffb03a) drop-shadow(0 0 12px #ff5a1a) saturate(1.15);animation:evoGlow 1.4s ease-in-out infinite alternate}
+.unit.evo .fig>img{filter:drop-shadow(0 0 4px #ffb03a) drop-shadow(0 0 12px #ff5a1a) saturate(1.15)}   /* static: animating filters on big art is slow on phones, and iOS can freeze a filter frame */
 @keyframes evoGlow{from{filter:drop-shadow(0 0 3px #ffb03a) drop-shadow(0 0 8px #ff5a1a) saturate(1.1)}to{filter:drop-shadow(0 0 6px #ffd27a) drop-shadow(0 0 18px #ff4a0a) saturate(1.25)}}
 .unit.evoflash .fig{animation:evoPop 1.2s ease-out}
-@keyframes evoPop{0%{transform:scale(1);filter:brightness(1)}15%{transform:scale(1.18);filter:brightness(3) sepia(1) saturate(4) hue-rotate(-15deg)}45%{transform:scale(.96);filter:brightness(1.5)}100%{transform:scale(1);filter:none}}
+@keyframes evoPop{0%{transform:scale(1)}15%{transform:scale(1.18)}45%{transform:scale(.96)}100%{transform:scale(1)}}   /* no brightness filter: iOS Safari left fighters stuck white */
 .unit.evo .uname{color:#ffcf6a}
 .rmv.evo .rmv-ic{font-size:20px;display:grid;place-items:center}
 /* ---------- MISSIONS ---------- */
@@ -1969,6 +1979,7 @@ const START = { leader:"torch", owned:["torch","kael","mira","thorne",...MINIONS
     <canvas id="fxc"></canvas></div>
     <div class="energy l" id="enP"></div><div class="energy r" id="enE"></div>
     <div id="comboBanner"></div>
+    <div id="callout"></div>
     <div id="announce"></div>
   </div>
   <div id="squadBar"></div>
@@ -2444,6 +2455,7 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
   if(B!==myB) return;
   const col=ELFX[u.el]||ELFX.fire, S=u.home.S, fg=$(u.uid)&&$(u.uid).querySelector(".fig"), FH=fg?fg.getBoundingClientRect().height:250*S;
   const evoName=()=>{ const N=u._evoNew; if(!N) return; u._evoNew=null; u.name=N.name; if(N.img) u.d.img=N.img; const n=$(u.uid)&&$(u.uid).querySelector(".uname"); if(n&&n.firstChild&&n.firstChild.nodeType===3) n.firstChild.textContent=u.name+" "; };
+  if(u.d.rig==="dracnis"){ await dracEvo(u,FH,evoName); FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); return; }
   await playAnim(u,"kevo",{ on:ev=>{
     if(ev==="charge"){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.6;
       for(let k=0;k<3;k++){ const i=odImg(u,"art/kindrix/kindrix_corona_ring.webp",cx,cy,FH*1.15), tilt=[-28,22,75][k], d=1050/B.speed;
@@ -2457,12 +2469,30 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
       const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
       float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } });
   FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
+/* Dracnis -> Dracnis Apex: a fire pillar engulfs him, he turns gold in the flames, the old armour blasts off, Apex lands */
+function dracEvo(u,FH,evoName){ const S=u.home.S, s=()=>B.speed, el=$(u.uid), z=(parseInt(el&&el.style.zIndex)||20), FIRE="255,140,40", GOLD="255,210,90";
+  return playAnim(u,"devo",{ on:ev=>{ const [cx,cy]=anchorPt(u,"chest"), [fx,fy]=feet(u);
+    if(ev==="pillar"){ FX.dimT=.45; const ph=FH*2.1, pw=ph*450/800, i=odImg(u,"art/dracnis/dracnis_pillar.webp",fx,fy-ph/2,pw);
+      i.style.height=ph+"px"; i.style.top=(fy-ph*.97)+"px"; i.style.zIndex=Math.max(1,z-1); i.style.mixBlendMode="screen"; i.style.transformOrigin="50% 100%";
+      i.animate([{transform:"scaleY(.05) scaleX(.6)",opacity:0},{transform:"scaleY(1.05) scaleX(1)",opacity:1,offset:.2},{transform:"scaleY(1) scaleX(1.1)",opacity:1,offset:.75},{transform:"scaleY(1.1) scaleX(1.6)",opacity:0}],
+        {duration:1500/s(),easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>i.remove();
+      ring(fx,fy,FIRE,170*S,true); sparks(fx,fy-20*S,FIRE,34,{angle:-Math.PI/2,spread:.8,speed:420,grav:-60,size:13,jit:50*S}); shakeField(10); }
+    else if(ev==="gold"){ FX.flash=.45; FX.flashCol="255,220,150"; shakeField(12); sparks(cx,cy,GOLD,30,{speed:300,grav:-40,size:12,jit:60*S}); ring(cx,fy,GOLD,190*S,true); }
+    else if(ev==="burst"){ u._evoHold=0; evoName();
+      for(let k=0;k<6;k++){ const w=FH*.32, i=odImg(u,`art/dracnis/dracnis_shard${k}.webp`,cx+(Math.random()-.5)*FH*.25,cy+(Math.random()-.5)*FH*.3,w), ang=(-150+k*60+Math.random()*24)*Math.PI/180, d=FH*(.9+Math.random()*.5);
+        const dx=Math.cos(ang)*d, dy=Math.sin(ang)*d*.8, r=(Math.random()<.5?-1:1)*(240+Math.random()*300);
+        i.animate([{transform:"translate(0,0) rotate(0deg) scale(.7)",opacity:1},{transform:`translate(${dx*.75}px,${dy*.75}px) rotate(${r*.7}deg) scale(1)`,opacity:1,offset:.55},{transform:`translate(${dx}px,${dy+FH*.35}px) rotate(${r}deg) scale(.9)`,opacity:0}],
+          {duration:950/s(),easing:"cubic-bezier(.15,.7,.4,1)",fill:"forwards"}).onfinish=()=>i.remove(); }
+      FX.flash=.75; FX.flashCol="255,200,120"; FX.stop=Math.max(FX.stop,.12); shakeField(22); FX.dimT=.2;
+      ring(cx,fy,FIRE,240*S,true); sparks(cx,cy,FIRE,46,{speed:480,grav:220,size:14}); sparks(cx,cy,GOLD,26,{speed:380,grav:160,size:10});
+      if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
+      float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } }); }
 /* Ring Brand (Kindrix): stacks on a foe; at the cap it bursts and the Brand jumps to another foe */
 function brandAdd(u,t,n,canBurst){ if(!t||!t.alive) return; const cap=u.pv&&u.pv.evo?2:3;
   t.st.brand=Math.min(cap,(t.st.brand||0)+n); t.st.brandBy=u; if(canBurst&&u.pv) instinct(u,8*n);
   if(t.st.brand>=cap&&canBurst){ delete t.st.brand; delete t.st.brandBy;
     const d=Math.round(calc(u,t,0.9).d+t.maxhp*0.06); hurt(t,d); setTimeout(()=>float(t,"BURST "+d,"crit"),300/(B?B.speed:1)); log(`💥 ${t.name}'s Brand bursts for ${d}!`,"c");
-    const el=$(t.uid); if(el){ el.classList.remove("brandburst"); void el.offsetWidth; el.classList.add("brandburst"); setTimeout(()=>el.classList.remove("brandburst"),700); }
+    const el=$(t.uid), fg=el&&el.querySelector(".fig"); if(fg&&fg.animate) fg.animate([{filter:"brightness(2.2) drop-shadow(0 0 18px #ff4fa0)"},{filter:"brightness(1)"}],{duration:600/(B?B.speed:1),easing:"ease-out"});   /* one-shot, like the hit flash: a CSS filter animation could stick on iOS */
     if(u.pv){ u.pv.bursts=(u.pv.bursts||0)+1; instinct(u,30); }
     if(!t.alive) log(`${t.name} is defeated!`,"c");
     const foes=B.units.filter(x=>x.alive&&x.side===t.side&&x!==t).sort((a,b)=>(Math.abs(a.row-t.row)+Math.abs(a.col-t.col))-(Math.abs(b.row-t.row)+Math.abs(b.col-t.col)));
@@ -2476,7 +2506,7 @@ function oathKill(uid,t){ const R=B&&B.units.find(x=>x.uid===uid); if(R&&R.alive
 function parryFor(x){ return B.units.find(R=>R.alive&&R.side===x.side&&R.st.parry&&!R.st.stun&&(R===x||(R.row===x.row&&x.col===R.col+1))); }
 async function counter(R,a){
   delete R.st.parry; updUnit(R); if(!R.alive||!a.alive||B.over) return;
-  log(`↳ ${R.name} parries and ripostes!`,"c"); const prev=B.cur; B.cur=R; updAll();
+  log(`↳ ${R.name} parries and ripostes!`,"c"); callout(R,"COUNTER","Riposte","#d4243a"); const prev=B.cur; B.cur=R; updAll();
   const mv={name:"Riposte",kind:"basic",area:"single",power:0.9,range:"melee",anim:"counter"};
   const r=calc(R,a,mv.power,mv); let landed=false;
   const land=()=>{ if(landed) return; landed=true; hurt(a,r.d); hitReact(R,a,false); pvCall(R,"dealt",a,r.d);
@@ -2779,6 +2809,10 @@ const RIG_ACTS={
   coronation:{ dur:2.8, poses:[[0,"base"],[.03,"charge"],[.24,"jump"],[.44,"plunge"],[.8,"rise"],[.88,"settle"],[.97,"base"]], ch:{
       sq:[[0,0],[.2,-.12],[.25,.1],[.32,0],[.43,0],[.45,-.14],[.52,.04],[.6,0]], dy:[[0,0],[.2,14],[.29,-950],[.38,-1050],[.44,0]],
       dx:[[0,0],[.24,0],[.3,-60],[.44,-90],[.8,-90],[.95,0]] }, ev:[[.04,"charge"],[.45,"crown"]] },
+  // ---- Dracnis: fire pillar + cracking armour -> golden form in the flames -> armour bursts off -> Apex ----
+  devo:{ dur:2.6, poses:[[0,"windup"],[.12,"evoT"],[.38,"evoG"],[.62,"evoR"],[.9,"base"]], ch:{
+      sq:[[0,0],[.1,-.1],[.14,.06],[.22,0],[.36,-.07],[.4,.1],[.48,0],[.6,-.06],[.63,.1],[.72,0]], dy:[[0,0],[.1,10],[.14,-10],[.36,-18],[.4,-40],[.58,-50],[.62,0],[.66,8],[.72,0]],
+      rot:[[0,0],[.14,-.03],[.2,.03],[.28,-.02],[.34,0]] }, ev:[[.04,"pillar"],[.37,"gold"],[.615,"burst"]] },
   // ---- Kindrix ----
   kevo:{ dur:2.1, poses:[[0,"twind"],[.2,"evoT"],[.56,"evoR"],[.88,"base"]], ch:{
       sq:[[0,0],[.12,-.1],[.2,.07],[.3,0],[.5,-.06],[.56,.1],[.66,0]], dy:[[0,0],[.12,10],[.2,-34],[.48,-46],[.56,0],[.6,8],[.66,0]],
@@ -3158,7 +3192,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
       if(ev==="impact") strike(multi?.67:1, !multi);
       else if(ev==="chase") strike(1,true);
       else if(ev==="slam"){ strike(1,true); const [fx,fy]=feet(u); ring(fx,fy,col[0],(m.area==="splash"?230:160)*S,true); sparks(fx,fy-30*S,col[0],m.area==="splash"?40:22,{angle:-Math.PI/2,spread:2.2,speed:420,grav:420,size:13,jit:50*S}); shakeField(m.area==="splash"?22:14); if(m.area==="splash"){ FX.flash=.3; FX.flashCol=col[1]; } }
-      else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.5; sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
+      else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=blue?.3:.5; sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
       else if(ev==="ring"){ if(foes.length) ringThrow(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
       else if(ev==="crown"){ if(foes.length) crownErupt(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
@@ -3194,7 +3228,7 @@ function sunForm(u,a){ const sp=spriteOf(u), p=sp&&sp.poses.raise, [x,y0]=anchor
   const hb=$(u.uid)&&$(u.uid).parentNode, ht=hb?hb.getBoundingClientRect().top:0, y=Math.max(y0,40-ht+w*.42);   // keep the sun on screen, under the top bar
   const i=odImg(u,"art/od/sun.webp",x,y,w); a.sun={i,x,y,w};
   i.animate([{transform:"scale(.2) rotate(0deg)",opacity:0},{transform:"scale(1.1) rotate(50deg)",opacity:1,offset:.35},{transform:"scale(1) rotate(140deg)",opacity:1}],{duration:950/s,fill:"forwards",easing:"cubic-bezier(.2,.8,.3,1)"});
-  sparks(x,y,BLUE[0],30,{speed:220,grav:0,size:14,jit:w*.3}); FX.dimT=.6; }
+  sparks(x,y,BLUE[0],30,{speed:220,grav:0,size:14,jit:w*.3}); FX.dimT=.3; }
 /* Kindrix: the burning ring flies from his hand to each target, one after another */
 function ringThrow(u,a,xs,hit){ const from=anchorPt(u,"fist"), s=B.speed, w=150*u.home.S, fl=u.dir<0?" scaleX(-1)":"";
   xs.forEach((x,k)=>{ a.pend++; const c=anchorPt(x,"chest"), dx=c[0]-from[0], dy=c[1]-from[1], i=odImg(u,u.pv&&u.pv.evo?"art/kindrix/kindrix_corona_ring.webp":"art/kindrix/kindrix_ring.webp",from[0],from[1],w);
@@ -3304,7 +3338,8 @@ async function cutArt(src){ if(CUT_ART[src]) return CUT_ART[src];
 const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.34], pos:[.30,.40]},
   regalis:{src:"art/cutin/regalis_close.webp", w:1800, h:1012, eye:[.525,.58], pos:[.5,.55]},
   torch_od:{src:"art/cutin/torch_od_close.webp", w:1800, h:880, eye:[.439,.42], pos:[.5,.66]},
-  kindrix_evo:{src:"art/cutin/kindrix_corona.webp", w:1800, h:1012, eye:[.495,.57], pos:[.5,.56]} };
+  kindrix_evo:{src:"art/cutin/kindrix_corona.webp", w:1800, h:1012, eye:[.495,.57], pos:[.5,.56]},
+  dracnis_evo:{src:"art/cutin/dracnis_apex.webp", w:1800, h:772, eye:[.62,.46], pos:[.5,.48]} };
 async function cutIn(u,m,opt={}){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(opt.bg&&CUT_BG[opt.bg])||(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
   let art;
@@ -3409,6 +3444,14 @@ function renderHUD(){
 }
 function log(t,c=""){ const l=$("log"); l.innerHTML+=`<div class="${c}">${t}</div>`; l.scrollTop=l.scrollHeight; }
 function float(u,text,cls=""){ const el=$(u.uid); if(!el) return; const f=document.createElement("div"); f.className="float "+cls; f.textContent=text; el.appendChild(f); setTimeout(()=>f.remove(),1150); }
+function callout(u,title,sub,col){ const el=$("callout"); if(!el||!B) return; const L=u.side==="p", bs=bustStyle(u), sp=B.speed||1;
+  el.className=L?"":"r"; el.style.setProperty("--cc",col||"#e0b45a");
+  const vt=$("vt"), host=el.parentNode, vr=vt&&vt.offsetParent&&vt.getBoundingClientRect(), hr=host.getBoundingClientRect();   // clear the turn-order column on phones
+  el.style.left=L&&vr&&vr.width&&vr.left-hr.left<60?(vr.right-hr.left+4)+"px":"";
+  el.innerHTML=`<div class="cf" style="${bs.css}"></div><div><div class="ct">${title}</div>${sub?`<div class="cs">${sub}</div>`:""}</div>`;
+  el.getAnimations().forEach(a=>a.cancel()); const o=L?-1:1;
+  el.animate([{transform:`translateX(${110*o}%)`,opacity:0},{transform:"translateX(0)",opacity:1,offset:.14},{transform:`translateX(${-2*o}%)`,opacity:1,offset:.82},{transform:`translateX(${110*o}%)`,opacity:0}],
+    {duration:1350/sp,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}); }
 async function announce(t){ const a=$("announce"); a.textContent=t; a.classList.add("show"); await wait(650); a.classList.remove("show"); }
 
 async function runBattle(){
@@ -3426,7 +3469,7 @@ async function runBattle(){
       if(me.over || B!==me) return;
       u.acted=true;
       if(checkEnd()) return;
-      while(u._extra && u.alive){ u._extra=0; float(u,"EXTRA TURN","crit"); log(`🔥 ${u.name}'s Afterburn ignites: <b>extra turn!</b>`,"c"); if(u.pv&&u.d.evo) instinct(u,25); await evoPending(); await wait(500);
+      while(u._extra && u.alive){ u._extra=0; callout(u,"EXTRA TURN","Afterburn","#ff3f8e"); log(`🔥 ${u.name}'s Afterburn ignites: <b>extra turn!</b>`,"c"); if(u.pv&&u.d.evo) instinct(u,25); await evoPending(); await wait(500);
         await takeTurn(u); if(me.over || B!==me) return; if(checkEnd()) return; }
     }
   }
@@ -3560,7 +3603,7 @@ async function chain(attacker){
     banner.textContent=`${hits+1} HIT COMBO!`; banner.classList.add("show");
     tg.combo=null;
     B.cur=al; updAll();
-    log(`↳ ${al.name} chases with ${ch.name}!`,"c");
+    log(`↳ ${al.name} chases with ${ch.name}!`,"c"); callout(al,"FOLLOW-UP",ch.name,"#e0a53a");
     const r=calc(al,tg,ch.power); let landed=false;
     const land=()=>{ if(landed) return; landed=true; hurt(tg,r.d); hitReact(al,tg,false); pvCall(al,"dealt",tg,r.d); pvCall(al,"onChase"); if(tg.alive) pvCall(tg,"struck",al);
       float(tg,(r.crit?"CRIT ":"")+r.d, r.crit?"crit":r.eff>1?"eff":"");
