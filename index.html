@@ -1411,6 +1411,12 @@ html{background:#08090e}body{background:transparent!important}
 @media (max-width:760px){ .fm-count{font-size:30px} }
 .fm-tile.swap{animation:fmPulse 1s ease-in-out infinite alternate}
 .unit .sts .sti{width:15px;height:15px;vertical-align:-3px}
+.unit .ntag .sts span{pointer-events:auto;cursor:pointer;padding:2px 1px;margin:-2px -1px}
+#stTip{position:fixed;z-index:9999;max-width:230px;padding:7px 10px;border-radius:8px;background:rgba(10,12,18,.94);border:1px solid #e0b45a88;box-shadow:0 4px 14px #000a;color:#d9dde6;font:12px/1.35 "Trebuchet MS",sans-serif;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+#stTip.on{opacity:1;transform:none}
+#stTip b{display:block;color:#ffd77a;font-size:13px;margin-bottom:2px}
+#stTip b em{font-style:normal;font-weight:600;color:#9aa3b5;font-size:11px;margin-left:6px}
+#stTip .sti{width:14px;height:14px;vertical-align:-2px}
 /* status effects sit in a row just above the name tag (inside it, so they scale and move with it) */
 .unit .ntag .sts{position:absolute;top:auto;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;flex-direction:row;flex-wrap:nowrap;gap:3px;scale:none;white-space:nowrap;justify-content:center}
 
@@ -3840,6 +3846,31 @@ function drawGround(now){
   x.beginPath(); x.arc(0,0,r*.72,0,7); x.stroke();
   x.restore();
 }
+/* tap a status icon over a fighter to see what it does */
+const ST_INFO={
+  burn:{n:"Burn", d:"Loses 6% of max HP at the start of each turn.", c:"turns"},
+  blueburn:{n:"Blue Flame", d:"A hotter burn: loses 12% of max HP at the start of each turn.", c:"turns"},
+  bleed:{n:"Bleed", d:"Loses 5% of max HP at the start of each turn. ×2, ×3 and ×4 bleeds hit that many times harder.", c:"turns"},
+  stun:{n:"Stun", d:"Loses their next turn.", c:"turns"},
+  weaken:{n:"Weaken", d:"Deals 25% less damage.", c:"turns"},
+  haste:{n:"Haste", d:"+15% speed, so they act sooner in the turn order.", c:"turns"},
+  taunt:{n:"Taunt", d:"Their attacks must target the fighter who taunted them.", c:"turns"},
+  brand:{n:"Ring Brand", d:"Kindrix's mark. At full stacks it bursts for big damage and jumps to the nearest foe.", c:"stacks"},
+  shard:{n:"Crystal Shards", d:"Jex's hits deal +5% damage for each Shard. Shard Recall pulls them out for a big hit, and Vaultbreaker shatters them. Up to 5.", c:"stacks"},
+  order:{n:"Order", d:"Blue has marked this foe. His allies deal +20% damage to it, and each ally hit builds Blue's Resolve."},
+  parry:{n:"Parry Stance", d:"The next attack on him or an ally right behind him is blocked, and he strikes back."},
+  rampart:{n:"Rampart", d:"Until his next turn, attacks aimed at allies next to him hit him instead."} };
+function stTip(sp){ let tip=$("stTip"); if(!tip){ tip=document.createElement("div"); tip.id="stTip"; document.body.appendChild(tip); }
+  const k=sp.dataset.st, I=ST_INFO[k]; if(!I) return; const v=+sp.dataset.v||0;
+  tip.innerHTML=`<b>${sp.innerHTML.replace(/<\/?b[^>]*>/g,"").replace(/\d*(×\d+)?$/,"")} ${I.n}${I.c&&v?`<em>${v} ${v===1?I.c.replace(/s$/,""):I.c}${I.c==="turns"?" left":""}</em>`:""}</b><span>${I.d}</span>`;
+  tip.className="on"; const r=sp.getBoundingClientRect(), W=tip.offsetWidth, Hh=tip.offsetHeight;
+  tip.style.left=Math.max(6,Math.min(innerWidth-W-6,r.left+r.width/2-W/2))+"px";
+  tip.style.top=(r.top-Hh-8>4?r.top-Hh-8:r.bottom+8)+"px";
+  clearTimeout(stTip.t); stTip.t=setTimeout(()=>tip.className="",3500); }
+["pointerdown","mousedown","touchstart"].forEach(ev=>document.addEventListener(ev,e=>{ const sp=e.target.closest&&e.target.closest(".ntag .sts span"); if(sp) e.stopPropagation(); },{capture:true,passive:true}));
+document.addEventListener("click",e=>{ const sp=e.target.closest&&e.target.closest(".ntag .sts span");
+  if(sp){ e.stopPropagation(); e.preventDefault(); stTip(sp); return; } const tip=$("stTip"); if(tip) tip.className=""; },true);
+
 /* bouncing arrow over the hero whose turn it is */
 function placeArrow(){
   const a=$("turnArrow"); if(!a) return; const u=B&&!B.over&&(B.pending?B.pending.u:B.cur);
@@ -4218,7 +4249,7 @@ function updUnit(u){
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
   const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',parry:"⚔️",taunt:"⛓️",rampart:"🛡️"};
-  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"||k==="order"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
+  el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span data-st="${k==="burn"&&u.st.blue?"blueburn":k}" data-v="${v}" class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"||k==="order"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
   let cb=el.querySelector(".combo");
   if(u.combo){ if(!cb){cb=document.createElement("div");cb.className="combo";el.appendChild(cb);} cb.textContent=WORLD.comboStates[u.combo]; } else if(cb) cb.remove();
   if(!u.alive && !u._ko){ u._ko=true; koAnim(u); }
