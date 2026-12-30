@@ -1679,6 +1679,82 @@ html{background:#08090e}body{background:transparent!important}
 .rmv.evo .rmv-ic{font-size:20px;display:grid;place-items:center}
 /* ---------- MISSIONS ---------- */
 .r2-mlist{display:flex;flex-direction:column;gap:12px;max-width:1100px}
+/* ---- Story map ---- */
+.r2-story{display:flex;flex-direction:column}
+.r2-story.land{height:100%}
+.sm-wrap{position:relative;flex:1;min-height:0}
+.sm-map{position:relative;border:1px solid rgba(255,255,255,.08);background:#0b0a10;overflow:hidden}
+.land .sm-map{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.sm-in{position:relative;min-height:100%}
+.land .sm-in{height:100%;min-width:100%}
+.sm-reg{position:absolute;overflow:hidden;border-right:2px solid rgba(0,0,0,.6)}
+.land .sm-reg{top:0;bottom:0}
+.port .sm-reg{left:0;right:0;border-right:0;border-bottom:2px solid rgba(0,0,0,.6)}
+.sm-reg::before{content:"";position:absolute;inset:0;background:var(--bg) center/cover no-repeat;filter:saturate(.75) brightness(.55)}
+.sm-reg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,transparent),rgba(8,7,12,.55) 45%,rgba(8,7,12,.8))}
+.sm-reg.lk::before{filter:grayscale(1) brightness(.3)}
+.sm-now{position:absolute;left:10px;top:10px;z-index:7;display:flex;align-items:baseline;gap:8px;pointer-events:none;background:linear-gradient(90deg,rgba(8,7,12,.85),rgba(8,7,12,.6) 70%,transparent);padding:6px 26px 6px 8px}
+.sm-now:empty{display:none}
+.sm-now .sm-rch{background:var(--rc)}
+.sm-now b{font:400 24px/1 var(--H);letter-spacing:.04em;color:#fff;text-shadow:2px 2px 0 #000;text-transform:uppercase}
+.sm-now em{font:800 italic 12px var(--U);color:#d8d2bf;letter-spacing:.1em}
+.port .sm-now{position:sticky;top:6px;left:auto;margin-bottom:-38px;width:max-content;max-width:calc(100% - 20px)}
+.sm-reg .sm-rlab{visibility:hidden}
+.sm-rlab{position:absolute;left:14px;top:10px;z-index:2;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;right:10px}
+.sm-rch{background:var(--rc);color:#000;font:800 italic 11px/1 var(--U);letter-spacing:.14em;text-transform:uppercase;padding:4px 10px 3px;clip-path:var(--para)}
+.sm-rlab b{font:400 24px/1 var(--H);letter-spacing:.04em;color:#fff;text-shadow:2px 2px 0 #000;text-transform:uppercase}
+.sm-rlab em{font:800 italic 12px var(--U);color:#d8d2bf;letter-spacing:.1em}
+.sm-path{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+.sm-path .pa{fill:none;stroke:rgba(255,255,255,.28);stroke-width:4;stroke-dasharray:2 12;stroke-linecap:round}
+.sm-path .pw{fill:none;stroke:var(--y);stroke-width:5;stroke-dasharray:2 11;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,213,31,.7))}
+.sm-node{position:absolute;z-index:3;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;width:120px}
+.sm-med{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a3446,#15121c 70%);border:3px solid var(--rc);box-shadow:0 4px 0 #000,0 0 0 3px rgba(0,0,0,.55);transition:transform .15s}
+.sm-node.boss .sm-med{width:78px;height:78px;border-width:4px;border-radius:14px;transform:rotate(45deg)}
+.sm-node.boss .sm-med>*{transform:rotate(-45deg)}
+.sm-num{font:400 30px/1 var(--H);color:#fff;text-shadow:2px 2px 0 #000}
+.sm-bf{display:block;width:92%;height:92%;border-radius:10px;overflow:hidden}
+.sm-bf img{width:100%;height:100%;object-fit:cover}
+.sm-bf.lt{display:grid;place-items:center;background:#2a2433}
+.sm-bf.lt b{font:400 30px var(--H)}
+.sm-lock{font-size:22px;filter:grayscale(1);opacity:.75}
+.sm-node.lk .sm-med{border-color:#55525e;background:#16141b;filter:grayscale(.6)}
+.sm-node.lk .sm-lbl{color:#8b8796}
+.sm-node.dn .sm-med{border-color:var(--y)}
+.sm-ok{position:absolute;right:-6px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--y);color:#000;font:900 13px/22px sans-serif;text-align:center;font-style:normal;box-shadow:0 2px 0 #000}
+.sm-node.boss .sm-ok{transform:rotate(-45deg)}
+.sm-rec{position:absolute;left:-12px;top:-12px;width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px solid var(--y);background:#000;box-shadow:0 2px 0 #000}
+.sm-node.boss .sm-rec{transform:rotate(-45deg)}
+.sm-rec img{width:100%;height:100%;object-fit:cover;display:block}
+.sm-rec b{display:grid;place-items:center;height:100%;font:400 18px var(--H);color:#fff}
+.sm-node.nx .sm-med{box-shadow:0 4px 0 #000,0 0 0 3px rgba(0,0,0,.55),0 0 22px 4px var(--rc);animation:smPulse 1.6s ease-in-out infinite}
+@keyframes smPulse{50%{box-shadow:0 4px 0 #000,0 0 0 3px rgba(0,0,0,.55),0 0 34px 10px var(--rc)}}
+.sm-node.sel .sm-med{outline:3px solid #fff;outline-offset:4px}
+.sm-node.boss.sel .sm-med{outline-offset:6px}
+.sm-lbl{font:800 italic 13px/1.05 var(--U);letter-spacing:.06em;text-transform:uppercase;text-align:center;text-shadow:0 2px 3px #000,0 0 8px #000;max-width:120px}
+.sm-node.boss .sm-lbl{margin-top:10px;color:#ffe9a8}
+.sm-node:active .sm-med{transform:scale(.94)}
+.sm-node.boss:active .sm-med{transform:rotate(45deg) scale(.94)}
+.sm-card{position:absolute;right:10px;top:10px;bottom:10px;width:270px;z-index:6;background:linear-gradient(180deg,rgba(18,16,26,.96),rgba(10,9,15,.97));border:1px solid rgba(255,255,255,.12);border-left:4px solid var(--y);padding:12px 14px;display:flex;flex-direction:column;gap:6px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.sm-card.pop{animation:smPop .22s ease-out}
+@keyframes smPop{from{transform:translateY(8px);opacity:.4}}
+.sm-ch{display:flex;flex-direction:column;gap:2px}
+.sm-ch span{font:800 italic 12px var(--U);letter-spacing:.14em;color:var(--y);text-transform:uppercase}
+.sm-ch em{font:700 11px var(--U);letter-spacing:.1em;color:#a7a3c2;text-transform:uppercase;font-style:normal}
+.sm-nm{font:400 30px/.95 var(--H);letter-spacing:.03em;color:#fff;text-transform:uppercase}
+.sm-card p{margin:0;color:#cfc9b8;font-size:13px;line-height:1.35}
+.sm-foes{display:flex;gap:6px}
+.sm-foes .mf{width:38px;height:38px;border:2px solid var(--ec);overflow:hidden;display:block;background:#000}
+.sm-foes .r2-face{display:block;width:100%;height:100%}
+.sm-card .r2-cta{margin-top:auto;height:44px;font-size:24px;align-self:stretch}
+.sm-card .r2-cta[disabled]{background:#3a3744;color:#888}
+.land .sm-in{padding-right:290px;box-sizing:content-box}
+.port .sm-map{border-radius:0}
+.port .sm-card{position:fixed;left:8px;right:8px;top:auto;bottom:78px;width:auto;max-height:44vh;z-index:40;padding:10px 12px}
+.port .sm-in{margin-bottom:0}
+.port .sm-wrap{padding-bottom:calc(44vh + 30px)}
+.port .sm-card .r2-cta{height:42px}
+.port .sm-nm{font-size:26px}
+@media (max-height:520px){ .sm-card{width:250px;padding:10px 12px;gap:5px} .sm-nm{font-size:26px} .sm-card p{font-size:12px} .sm-med{width:54px;height:54px} .sm-node.boss .sm-med{width:68px;height:68px} .sm-num{font-size:26px} .sm-rlab b{font-size:20px} }
 .r2-chh{display:flex;align-items:center;gap:10px;margin:6px 0 -2px}
 .r2-chh i{flex:1;height:2px;background:linear-gradient(90deg,rgba(255,213,31,.5),transparent)}
 .r2-chh em{font:800 italic 12px var(--U);letter-spacing:.12em;color:#a7a3c2;text-transform:uppercase}
@@ -1978,20 +2054,30 @@ function toDiamond(list,key="slot"){   // move any old 3x3 positions onto the di
   list.filter(q=>!POS[q[key]]).sort((a,b)=>a[key]%3-b[key]%3).forEach(q=>{ const c=q[key]%3, pref=c===0?[3,1,7,5]:c===1?[1,7,3,5]:[5,1,7,3]; const f=pref.find(n=>!used.has(n)); if(f!=null){ q[key]=f; used.add(f); } });
   return list; }
 const MISSIONS = [
-  { chapter:"Chapter I", name:"Wolves at the Gate", desc:"Ash wolves are stalking the caravan road.",
-    enemies:[{u:"wolf",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1},{u:"wolf",slot:7,lvl:1}], gold:120, xp:60 },
-  { chapter:"Chapter I", name:"The Raider Camp", desc:"Bandits have dug in at the old mill.",
+  /* recruit:[ids] = these fighters join you the first time you win (Chapter I: Riven gathers the Chainbound). recruitFac = a whole faction joins. bg = painted battle background */
+  { chapter:"Chapter I", name:"Wolves at the Gate", bg:"gate", desc:"Riven walks out of the cracked Deepvault alone. Ash wolves are waiting on the road.",
+    enemies:[{u:"wolf",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1}], foeK:.7, gold:100, xp:50, recruit:["jex"] },
+  { chapter:"Chapter I", name:"Hollow Scouts", bg:"gate", desc:"With Jex at his side, Riven tracks the first Hollow scouts down the vault road.",
+    enemies:[{u:"hex",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1},{u:"wolf",slot:7,lvl:1}], foeK:.8, gold:110, xp:55, recruit:["iron_sentry"] },
+  { chapter:"Chapter I", name:"The Broken Watchpost", bg:"camp", desc:"The old Warden watchpost has been overrun. Someone inside is still holding the seal.",
+    enemies:[{u:"brute",slot:3,lvl:1},{u:"wolf",slot:1,lvl:2},{u:"hex",slot:5,lvl:1}], gold:130, xp:65, recruit:["seal_keeper"] },
+  { chapter:"Chapter I", name:"The Raider Camp", bg:"camp", desc:"Bandits have dug in at the old mill.",
     enemies:[{u:"brute",slot:3,lvl:2},{u:"wolf",slot:1,lvl:2},{u:"hex",slot:5,lvl:1}], gold:150, xp:80, recruitFac:"cinderworks" },
-  { chapter:"Chapter II", name:"Cult of the Static Moon", desc:"Hexcallers chant in the drowned chapel.",
+  { chapter:"Chapter II", name:"Cult of the Static Moon", bg:"chapel", desc:"Hexcallers chant in the drowned chapel.",
     enemies:[{u:"hex",slot:5,lvl:3},{u:"hex",slot:7,lvl:3},{u:"brute",slot:3,lvl:3},{u:"wolf",slot:1,lvl:3}], gold:200, xp:110 },
-  { chapter:"Chapter II", name:"Brine Coast", desc:"A drake has made its nest in the harbor.",
+  { chapter:"Chapter II", name:"Brine Coast", bg:"coast", desc:"A drake has made its nest in the harbor.",
     enemies:[{u:"drake",slot:5,lvl:4},{u:"wolf",slot:3,lvl:4},{u:"wolf",slot:7,lvl:4}], gold:240, xp:140, recruitFac:"crimson" },
-  { chapter:"Chapter III", name:"The Smoldering Forge", desc:"Something ancient walks the forge halls.",
+  { chapter:"Chapter III", name:"The Smoldering Forge", bg:"forge", desc:"Something ancient walks the forge halls.",
     enemies:[{u:"golem",slot:3,lvl:5},{u:"hex",slot:5,lvl:5},{u:"hex",slot:7,lvl:5},{u:"brute",slot:1,lvl:5}], gold:300, xp:180 },
-  { chapter:"Chapter III", name:"The Hollow Throne", desc:"Face the Hollow King in the ruins of the capital.",
+  { chapter:"Chapter III", name:"The Hollow Throne", bg:"throne", desc:"Face the Hollow King in the ruins of the capital.",
     enemies:[{u:"king",slot:5,lvl:6},{u:"brute",slot:3,lvl:6},{u:"hex",slot:1,lvl:6},{u:"drake",slot:7,lvl:6}], gold:500, xp:260 },
 ];
 
+/* Story chapters: one region of the journey map each. The battles in a chapter are the MISSIONS with that chapter name, in order. */
+const CHAPTERS={
+  "Chapter I":  { title:"The Broken Seal",   color:"#c08a4a", blurb:"The Deepvault's seal has cracked. Riven and the last Wardens leave the vault to hunt the stolen shards." },
+  "Chapter II": { title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow host spreads along the coast, and a royal banner flies over the harbour." },
+  "Chapter III":{ title:"The Hollow Throne",  color:"#7a5cd6", blurb:"Through the old forge to the ruined capital, where the Hollow King waits on a throne of shards." } };
 const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
 const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", seal_keeper:"chainbound",
@@ -1999,8 +2085,8 @@ const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", s
   regalis:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
 for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
 const facUnits=f=>Object.keys(UNITS).filter(id=>UNITS[id].fac===f&&!UNITS[id].enemy);
-// you start with Riven's Chainbound; the other factions join when you beat them in the story
-const START = { leader:"riven", owned:facUnits("chainbound"), squad:[{id:"riven",slot:3},{id:"jex",slot:1},{id:"iron_sentry",slot:7},{id:"seal_keeper",slot:5}], gold:200 };
+// you start with Riven alone; Chapter I's battles bring the rest of the Chainbound, and the other factions join when you beat them in the story
+const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], gold:200 };
 </script>
 
 <div id="hubBg"></div>
@@ -2016,7 +2102,7 @@ const START = { leader:"riven", owned:facUnits("chainbound"), squad:[{id:"riven"
 <div id="hub">
   <div id="nav">
     <button data-tab="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V10l2-1V5h2.5v2.5L12 6l3.5 1.5V5H18v4l2 1v11z"/><path d="M10 21v-5h4v5"/></svg></span> Home</button>
-    <button data-tab="missions"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l11 11M3 5l2-2M13.5 16.5l3-3 3 3-3 3zM19 3L8 14M21 5l-2-2M10.5 16.5l-3-3-3 3 3 3z"/></svg></span> Missions</button>
+    <button data-tab="missions"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span> Story</button>
     <button data-tab="squad"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></span> Formation</button>
     <button data-tab="roster"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg></span> Roster</button>
     <button data-tab="codex"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h8"/></svg></span> Codex</button>
@@ -2154,7 +2240,7 @@ function acctDialog(){
 let S = load();
 function fresh(){
   const owned={}; START.owned.forEach(id=>owned[id]={lvl:1,xp:0});
-  return {v:2, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
+  return {v:3, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned){ migrate(s); return s; } }catch(e){} return fresh(); }
 function migrate(s){
@@ -2173,6 +2259,8 @@ function migrate(s){
     for(const id of order){ if(s.squad.length>=4) break; if(s.squad.some(q=>q.id===id)) continue; const free=SLOTS.find(n=>!s.squad.some(q=>q.slot===n)); s.squad.push({id,slot:free}); }
     s.v=2;
   }
+  if(!(s.v>=3)){   // Chapter I gained 2 battles (before the Raider Camp): keep the same place in the story
+    if((s.cleared||0)>=2) s.cleared+=2; s.v=3; }
   for(const id of Object.keys(s.owned)) if(!UNITS[id]) delete s.owned[id];
   s.squad=s.squad.filter(q=>UNITS[q.id]&&s.owned[q.id]);
   toDiamond(s.squad); fixLeader(s);
@@ -2202,7 +2290,7 @@ function toggleForm(btn,id){ const st=btn.closest(".r2-stage"), d=UNITS[id], f=a
   btn.querySelector("span").textContent=on?f.back:f.btn; }
 function artHTML(id,cls){ const d=UNITS[id], a=heroArt(id), e=EL[d.el];
   return a?`<img class="${cls}" src="${a}" alt="">`:`<div class="${cls} medal" style="--ec:${e.color}"><span>${d.name[0]}</span></div>`; }
-function hubBg(){ const el=$("hubBg"); if(!el) return; const i=Math.min(S.cleared,MISSIONS.length-1), b=BATTLE_BG[i]||BATTLE_BG[5]; if(b&&el._src!==b.src){ el._src=b.src; el.style.backgroundImage=`url('${b.src}')`; } }
+function hubBg(){ const el=$("hubBg"); if(!el) return; const i=Math.min(S.cleared,MISSIONS.length-1), b=BATTLE_BG[i]||BGS.throne; if(b&&el._src!==b.src){ el._src=b.src; el.style.backgroundImage=`url('${b.src}')`; } }
 function portraitHTML(def, cls="portrait"){
   const e = EL[def.el];
   const bg = def.img ? `background-image:url('${def.img}')` : `background:radial-gradient(circle at 30% 25%,${e.color}, #111 120%)`;
@@ -2230,10 +2318,10 @@ function renderHub(){
   if(tab==="roster"&&(!selFighter||!S.owned[selFighter])) selFighter=S.leader&&S.owned[S.leader]?S.leader:Object.keys(S.owned)[0];
   const fl=(tab==="roster"&&selFighter&&UNITS[selFighter])?UNITS[selFighter]:(S.leader&&UNITS[S.leader]);
   document.documentElement.style.setProperty("--hc", fl?EL[fl.el].color:"#e0b45a");
-  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Missions",squad:"Formation",codex:"Codex"};
+  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Story",squad:"Formation",codex:"Codex"};
   const hb=$("hubBg"); if(hb&&hb._t!==TT[tab]){ hb._t=TT[tab]; hb.innerHTML=bigName(TT[tab]); }
   if(tab==="home") m.innerHTML = homeHTML();
-  if(tab==="missions") m.innerHTML = missionsHTML();
+  if(tab==="missions") m.innerHTML = storyHTML();
   if(tab==="squad") m.innerHTML = squadHTML();
   if(tab==="roster") m.innerHTML = rosterHTML();
   if(tab==="codex") m.innerHTML = codexHTML();
@@ -2266,7 +2354,7 @@ function homeHTML(){
       ${L?`<div class="r2-card r2-skill"><span class="r2-ico">${CROWN}</span><div><small>Leader skill</small><b>${A.name}</b><p>${A.desc}</p></div></div>`:""}
       <div class="r2-mis" style="${bg?`--bg:url('${bg.src}')`:""}">
         <small>${next.chapter} · Mission ${ni+1}${done?" · Cleared":""}</small><b>${next.name}</b><p>${next.desc}</p>
-        <div class="r2-rw"><span class="r2-chip">💰 ${next.gold}</span><span class="r2-chip">✨ ${next.xp} XP</span>${next.recruitFac&&!done?`<span class="r2-chip y">Unlocks: ${FAC[next.recruitFac].name}</span>`:""}</div>
+        <div class="r2-rw"><span class="r2-chip">💰 ${next.gold}</span><span class="r2-chip">✨ ${next.xp} XP</span>${next.recruitFac&&!done?`<span class="r2-chip y">Unlocks: ${FAC[next.recruitFac].name}</span>`:""}${next.recruit&&!done?`<span class="r2-chip y">Joins: ${next.recruit.map(id=>UNITS[id].name).join(", ")}</span>`:""}</div>
         <button class="r2-cta" data-start="${ni}"><span>${done?"↻ Replay":"▶ Play"}</span></button>
       </div>
       <div class="r2-card r2-team" data-go="squad"><div class="r2-rowh"><small>Your team</small><b>${S.squad.length}<span>/4</span></b></div><div class="r2-tm">${team}</div></div>
@@ -2291,6 +2379,66 @@ function missionsHTML(){
     h+=missionHTML(ms,i); });
   return r2hd("Missions",`${S.cleared}<small>/${MISSIONS.length}</small>`)+`<div class="r2 r2-mlist">${h}</div>`;
 }
+/* ======================= STORY MAP =======================
+   One journey path through every chapter. Sideways it runs left → right, upright it runs top → bottom.
+   Tap a battle point to see it in the card; the card's button starts it. */
+let storySel=null;
+const storyLand=()=>matchMedia("(orientation:landscape)").matches;
+function storyNodeType(i){ return i>=S.cleared+1?"lk":i<S.cleared?"dn":"nx"; }
+function storyBoss(i){ const ms=MISSIONS[i]; return i===MISSIONS.length-1 || !!ms.recruitFac || (MISSIONS[i+1]&&MISSIONS[i+1].chapter!==ms.chapter); }
+function storyFoe(ms){ return [...ms.enemies].sort((a,b)=>(UNITS[b.u].hp*(b.lvl||1))-(UNITS[a.u].hp*(a.lvl||1)))[0].u; }
+function storyHTML(){
+  const N=MISSIONS.length, land=storyLand(), STEP=land?210:190, PAD=land?120:110;
+  if(storySel==null||storySel>=N) storySel=Math.min(S.cleared,N-1);
+  const pos=i=>land?{x:PAD+i*STEP, y:i%2?60:36}:{x:i%2?70:30, y:PAD+i*STEP};
+  const size=PAD*2+(N-1)*STEP;
+  // regions (chapters)
+  let regions="", i0=0;
+  while(i0<N){ const ch=MISSIONS[i0].chapter; let i1=i0; while(i1+1<N&&MISSIONS[i1+1].chapter===ch) i1++;
+    const C=CHAPTERS[ch]||{title:"",color:"#e0b45a"}, a=i0===0?0:PAD+(i0-.5)*STEP, b=i1===N-1?size:PAD+(i1+.5)*STEP, bg=BATTLE_BG[i0];
+    const done=MISSIONS.filter((x,j)=>x.chapter===ch&&j<S.cleared).length, n=i1-i0+1, open=i0<=S.cleared;
+    regions+=`<div class="sm-reg ${open?"":"lk"}" style="--rc:${C.color};${land?`left:${a}px;width:${b-a}px`:`top:${a}px;height:${b-a}px`};${bg?`--bg:url('${bg.src}')`:""}">
+      <div class="sm-rlab"><span class="sm-rch">${ch}</span><b>${open?C.title:"???"}</b><em>${done}/${n}</em></div></div>`;
+    i0=i1+1; }
+  const nodes=MISSIONS.map((ms,i)=>{ const p=pos(i), t=storyNodeType(i), boss=storyBoss(i), f=storyFoe(ms), C=CHAPTERS[ms.chapter]||{color:"#e0b45a"};
+    const inner=t==="lk"?`<span class="sm-lock">🔒</span>`:boss?r2face(f,"sm-bf"):`<span class="sm-num">${i+1}</span>`;
+    return `<button class="sm-node ${t} ${boss?"boss":""} ${i===storySel?"sel":""}" data-node="${i}" style="--rc:${C.color};${land?`left:${p.x}px;top:${p.y}%`:`left:${p.x}%;top:${p.y}px`}">
+      <span class="sm-med">${inner}${t==="dn"?`<i class="sm-ok">✔</i>`:""}${(ms.recruitFac||ms.recruit)&&t==="nx"?(()=>{ const id=ms.recruit?ms.recruit[0]:FAC[ms.recruitFac].hero, d=UNITS[id]; return `<i class="sm-rec">${d.img?`<img src="${d.img}" alt="">`:`<b>${d.name[0]}</b>`}</i>`; })():""}</span>
+      <span class="sm-lbl">${t==="lk"?"???":ms.name}</span></button>`; }).join("");
+  return `<div class="r2 r2-story ${land?"land":"port"}">${r2hd("Story",`${S.cleared}<small>/${N}</small>`)}
+    <div class="sm-wrap"><div class="sm-now" id="smNow"></div><div class="sm-map" id="smMap"><div class="sm-in" style="${land?`width:${size}px`:`height:${size}px`}">
+      ${regions}<svg class="sm-path" id="smPath"></svg>${nodes}</div></div>
+    <div class="sm-card" id="smCard">${storyCard(storySel)}</div></div></div>`;
+}
+function storyCard(i){ const ms=MISSIONS[i], t=storyNodeType(i), C=CHAPTERS[ms.chapter]||{title:""}, lv=Math.max(...ms.enemies.map(e=>e.lvl)), boss=storyBoss(i);
+  const seen=new Set(), foes=ms.enemies.filter(f=>!seen.has(f.u)&&seen.add(f.u)).map(f=>{ const d=UNITS[f.u]; return `<span class="mf" style="--ec:${EL[d.el].color}" title="${d.name}">${r2face(f.u,"r2-face")}</span>`; }).join("");
+  const R=ms.recruitFac&&FAC[ms.recruitFac];
+  return `<div class="sm-ch"><span>${ms.chapter} · ${t==="lk"?"???":C.title}</span><em>Battle ${i+1}${boss?" · Boss":""} · Enemy Lv ${lv}</em></div>
+    <b class="sm-nm">${t==="lk"?"Locked":ms.name}</b>
+    <p>${t==="lk"?`Clear battle ${S.cleared+1} to reach this point.`:ms.desc}</p>
+    ${t==="lk"?"":`<div class="sm-foes">${foes}</div>`}
+    <div class="r2-rw"><span class="r2-chip">💰 ${ms.gold}</span><span class="r2-chip">✨ ${ms.xp} XP</span>${R&&t!=="dn"?`<span class="r2-chip y">Unlocks: ${R.name}</span>`:""}${ms.recruit&&t!=="dn"?`<span class="r2-chip y">Joins: ${ms.recruit.map(id=>UNITS[id].name).join(", ")}</span>`:""}</div>
+    <button class="r2-cta" data-start="${i}" ${t==="lk"?"disabled":""}><span>${t==="lk"?"🔒 Locked":t==="dn"?"↻ Replay":"▶ Fight"}</span></button>`; }
+function storyPath(){ const map=$("smMap"), svg=$("smPath"); if(!map||!svg) return; const inn=map.firstElementChild, ib=inn.getBoundingClientRect();
+  const pts=[...inn.querySelectorAll(".sm-node .sm-med")].map(m=>{ const r=m.getBoundingClientRect(); return [r.left+r.width/2-ib.left, r.top+r.height/2-ib.top]; });
+  if(!pts.length) return; const land=storyLand(), W=inn.scrollWidth, H=inn.scrollHeight;
+  svg.setAttribute("width",W); svg.setAttribute("height",H); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const seg=(a,b)=>{ const [x0,y0]=a,[x1,y1]=b; return land?` C${(x0+x1)/2},${y0} ${(x0+x1)/2},${y1} ${x1},${y1}`:` C${x0},${(y0+y1)/2} ${x1},${(y0+y1)/2} ${x1},${y1}`; };
+  let all=`M${pts[0][0]},${pts[0][1]}`, won=all; pts.slice(1).forEach((p,i)=>{ all+=seg(pts[i],p); if(i+1<=S.cleared) won+=seg(pts[i],p); });
+  svg.innerHTML=`<path d="${all}" class="pa"/><path d="${won}" class="pw"/>`; }
+function storyBind(){
+  const pick=i=>{ storySel=i; document.querySelectorAll(".sm-node").forEach(n=>n.classList.toggle("sel",+n.dataset.node===i)); const c=$("smCard"); c.innerHTML=storyCard(i);
+    c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+    c.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull(); startBattle(+b.dataset.start); }); };
+  document.querySelectorAll(".sm-node").forEach(n=>n.onclick=()=>pick(+n.dataset.node));
+  requestAnimationFrame(()=>{ storyPath(); const map=$("smMap"), n=map&&map.querySelector(".sm-node.sel"); if(!n) return;
+    const now=()=>{ const land=storyLand(), c=land?map.scrollLeft+(map.clientWidth-290)/2:window.scrollY+window.innerHeight*.35-map.getBoundingClientRect().top-window.scrollY;
+      let best=null; map.querySelectorAll(".sm-reg").forEach(r=>{ const a=land?r.offsetLeft:r.offsetTop, b=a+(land?r.offsetWidth:r.offsetHeight); if(c>=a&&c<b) best=r; });
+      const el=$("smNow"); if(best&&el){ const l=best.querySelector(".sm-rlab"); el.innerHTML=l.innerHTML; el.style.setProperty("--rc",getComputedStyle(best).getPropertyValue("--rc")); } };
+    map.onscroll=now; window._smNow=now; if(!window._smNowOn){ window._smNowOn=1; addEventListener("scroll",()=>{ if(tab==="missions"&&!storyLand()&&$("smMap")) window._smNow(); },{passive:true}); }
+    if(storyLand()) map.scrollLeft=Math.max(0,n.offsetLeft-(map.clientWidth-290)/2);
+    else { const y=n.getBoundingClientRect().top+window.scrollY-200; window.scrollTo(0,Math.max(0,y)); $("main").scrollTop=Math.max(0,n.offsetTop-200); } now(); }); }
+let _smRs=0; addEventListener("resize",()=>{ clearTimeout(_smRs); _smRs=setTimeout(()=>{ if(tab==="missions"&&!$("hub").classList.contains("hidden")&&$("battle").classList.contains("hidden")) renderHub(); },200); });
 function missionHTML(ms,i){
   const locked=i>S.cleared, done=i<S.cleared, next=i===S.cleared, bg=BATTLE_BG[i], lv=Math.max(...ms.enemies.map(e=>e.lvl));
   const seen=new Set(), foes=ms.enemies.filter(f=>!seen.has(f.u)&&seen.add(f.u)).map(f=>{ const d=UNITS[f.u]; return `<span class="mf" style="--ec:${EL[d.el].color}" title="${d.name}">${r2face(f.u,"r2-face")}</span>`; }).join("");
@@ -2385,7 +2533,7 @@ function rosterHTML(){
   const id=selFighter, d=UNITS[id], o=S.owned[id], st=statsOf(d,o.lvl), e=EL[d.el], cost=o.lvl*60;
   const insq=S.squad.some(q=>q.id===id), mn=!!d.minion, A=!mn&&auraFor(id), P=d.passive&&PASSIVES[d.passive];
   const locked=Object.keys(UNITS).filter(k=>!UNITS[k].enemy&&!S.owned[k]);
-  const ban=k=>{ const u=UNITS[k], ow=S.owned[k], lk=!ow, mi=lk?MISSIONS.findIndex(x=>x.recruitFac&&x.recruitFac===u.fac):-1;
+  const ban=k=>{ const u=UNITS[k], ow=S.owned[k], lk=!ow, mi=lk?MISSIONS.findIndex(x=>(x.recruit&&x.recruit.includes(k))||(x.recruitFac&&x.recruitFac===u.fac&&!MISSIONS.some(y=>y.recruit&&y.recruit.includes(k)))):-1;
     return `<button class="r2-ban ${k===id?"on":""} ${lk?"lk":""} ${u.minion?"mn":""}" ${lk?"disabled":`data-pick="${k}"`} style="--ec:${EL[u.el].color}">
       ${r2face(k,"bf")}
       <span class="bt"><span class="bi">${elSvg(u.el)}${k===S.leader?CROWN:""}<span class="bn">${u.name}</span></span>
@@ -2447,6 +2595,7 @@ function bindHub(){
   document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull(); startBattle(+b.dataset.start); });
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=e=>{e.stopPropagation(); const id=b.dataset.train,o=S.owned[id],c=o.lvl*60; if(S.gold>=c){S.gold-=c;o.lvl++;o.xp=0;save();renderHub();}});
   document.querySelectorAll("[data-lead]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.leader=b.dataset.lead; save(); renderHub(); });
+  if(tab==="missions") storyBind();
   if(tab==="squad"){
     const keepList=fn=>{ const l=document.querySelector(".rlist"), y=l?[l.scrollTop,l.scrollLeft]:[0,0]; fn(); const n=document.querySelector(".rlist"); if(n){ n.scrollTop=y[0]; n.scrollLeft=y[1]; } };
     document.querySelectorAll("[data-f]").forEach(c=>c.onclick=()=>keepList(()=>{ selFighter = selFighter===c.dataset.f?null:c.dataset.f; renderHub(); }));
@@ -2759,7 +2908,7 @@ function startBattle(i){
   S.squad.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===S.leader) u.lead=true;
     if(u.d.minion && LD && u.d.fac && u.d.fac===LD.fac){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
     B.units.push(u); });
-  ms.enemies.forEach(e=>B.units.push(makeUnit(e.u,e.lvl,"e",e.slot)));
+  ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } B.units.push(x); });   // foeK: softer foes for the first fights
   applyBonds("p"); applyBonds("e");
   B.units.forEach(x=>pvCall(x,"init"));
   (B.perkInit||[]).forEach(u=>{ if(u.d.passive==="reactor"&&u.pv.heat!=null) u.pv.heat=Math.min(100,u.pv.heat+30); if(u.d.evo) u.pv.ins=Math.max(u.pv.ins||0,30); });
@@ -2850,7 +2999,8 @@ function unstackTags(){
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 /* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
-const BATTLE_BG={ 0:{src:"art/bg/bg1_gate.webp",hz:.41}, 1:{src:"art/bg/bg2_camp.webp",hz:.38}, 2:{src:"art/bg/bg3_chapel.webp",hz:.32}, 3:{src:"art/bg/bg4_coast.webp",hz:.42}, 4:{src:"art/bg/bg5_forge.webp",hz:.325}, 5:{src:"art/bg/bg6_throne.webp",hz:.42} };
+const BGS={ gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
   if(!im){ im=BGIMG[d.src]=new Image(); im.decoding="async"; im.onload=()=>{ if(B&&B.mi===i) drawArena(); }; im.src=d.src; }
@@ -4177,7 +4327,11 @@ function endBattle(win){
     const ups=[];
     S.squad.forEach(s=>{ const o=S.owned[s.id]; o.xp+=xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} → Lv ${o.lvl}`);} });
     let rec="";
-    if(first){ S.cleared++; if(ms.recruitFac){ const F=FAC[ms.recruitFac], nw=facUnits(ms.recruitFac).filter(id=>!S.owned[id]); nw.forEach(id=>S.owned[id]={lvl:Math.max(1,ms.enemies[0].lvl-1),xp:0}); if(nw.length) rec=`<div style="color:var(--gold);font-size:16px">🎉 ${F.name} join you: ${nw.map(id=>UNITS[id].name).join(", ")}!</div>`; } }
+    if(first){ S.cleared++;
+      if(ms.recruit){ const nw=ms.recruit.filter(id=>UNITS[id]&&!S.owned[id]);
+        nw.forEach(id=>{ S.owned[id]={lvl:1,xp:0}; const free=S.squad.length<4&&SLOTS.find(n=>!S.squad.some(q=>q.slot===n)); if(free!=null&&free!==false) S.squad.push({id,slot:free}); });
+        if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${nw.map(id=>UNITS[id].name).join(", ")} ${nw.length>1?"join":"joins"} your team!</div>`; }
+      if(ms.recruitFac){ const F=FAC[ms.recruitFac], nw=facUnits(ms.recruitFac).filter(id=>!S.owned[id]); nw.forEach(id=>S.owned[id]={lvl:Math.max(1,ms.enemies[0].lvl-1),xp:0}); if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${F.name} join you: ${nw.map(id=>UNITS[id].name).join(", ")}!</div>`; } }
     save();
     html=`<h2>Victory</h2><div class="rw">💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?"":" (replay)"}<br>${ups.map(x=>`⬆ ${x}`).join("<br>")}${rec}</div>`;
   } else html=`<h2 style="color:var(--red)">Defeat</h2><div class="rw">Train your fighters, rethink your formation, or exploit element weaknesses and try again.</div>`;
