@@ -3602,12 +3602,14 @@ function areaTargets(u,m,t){
   return [];
 }
 
+// Jex is only violet where the story has him under the whisper: the Chapter IV battles after The Whisper. Replays of earlier battles and the arena show him as himself.
+function violetHere(i,opt){ if(opt&&(opt.arena||opt.ms)) return false; const w=MISSIONS.findIndex(m=>m.whisper); return w>=0&&i>w&&MISSIONS[i]&&MISSIONS[i].chapter===MISSIONS[w].chapter; }
 function startBattle(i,opt){
   const ms=(opt&&opt.ms)||MISSIONS[i];
   B={mi:i, ms, arena:(opt&&opt.arena)||null, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   fixLeader(S); const LD=UNITS[S.leader];
   B.sq=ms.solo&&S.owned[ms.solo]?[{id:ms.solo,slot:3}]:S.squad;   // solo battles: one fighter only
-  B.sq.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===(ms.solo||S.leader)) u.lead=true; if(s.id==="jex"&&S.violet) makeViolet(u);
+  B.sq.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===(ms.solo||S.leader)) u.lead=true; if(s.id==="jex"&&S.violet&&violetHere(i,opt)) makeViolet(u);
     if(u.d.minion && LD && u.d.fac && u.d.fac===LD.fac){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
     B.units.push(u); });
   ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(ms.leadE&&e.u===ms.leadE&&!B.units.some(q=>q.side==="e"&&q.lead)) x.lead=true; if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } if(ms.hpK){ x.maxhp=x.hp=Math.round(x.hp*ms.hpK); x.atk=Math.round(x.atk*ms.atkK); } B.units.push(x); });   // foeK: softer foes for the first fights
