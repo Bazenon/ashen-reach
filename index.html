@@ -2127,7 +2127,7 @@ const UNITS = {
   agroth:{ name:"Agroth", title:"Minion · The Wall", el:"earth", minion:true, hp:1250, atk:100, def:80, spd:74, rig:"agroth", img:"art/agroth/agroth_face.webp", bustImg:1, passive:"bigbro",
     lore:"Blue's old commander, in the same blue coat. Big, calm, and the only one strong enough to carry the great cleaver. He treats the whole squad like younger brothers, Blue most of all.",
     moves:[ {name:"Cleaver Sweep", kind:"basic", anim:"asweep", power:0.75, range:"melee", area:"row", desc:"One wide swing of the great cleaver that hits the enemy's whole row."},
-            {name:"Mountain Fall", kind:"skill", anim:"afall", power:1.45, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Leaps and drives the cleaver straight down on one foe for heavy damage. Knocks them Down."} ],
+            {name:"Mountain Fall", kind:"skill", anim:"afall", cutin:1, power:1.45, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Leaps and drives the cleaver straight down on one foe for heavy damage. Knocks them Down."} ],
     chase:{on:"stagger", name:"Heavy Toll", power:0.9, applies:"launch"} },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Vault Mender", el:"earth", minion:true, hp:850, atk:88, def:56, spd:96,
     moves:[ {name:"Stone Shard", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"Flicks a sharp stone shard."},
@@ -4162,6 +4162,7 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   dracnis_evo:{src:"art/cutin/dracnis_apex.webp", w:1800, h:772, eye:[.62,.46], pos:[.5,.48]},
   jex_evo:{src:"art/cutin/jex_evo.webp", w:1800, h:1800, eye:[.40,.47], pos:[.5,.46]},
   blue_wake:{src:"art/cutin/blue_wake.webp", w:1800, h:771, eye:[.55,.45], eye2:[.375,.43], pos:[.5,.44]},
+  agroth:{src:"art/cutin/agroth_close.webp", w:1800, h:770, eye:[.482,.432], eye2:[.388,.455], pos:[.5,.42]},
   riven:{src:"art/cutin/riven_close.webp", w:1800, h:450, eye:[.535,.5], pos:[.5,.45]} };
 async function cutIn(u,m,opt={}){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(opt.bg&&CUT_BG[opt.bg])||(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
@@ -4377,7 +4378,7 @@ async function perform(u,m,t){
   if(m.cd) u.cds[m.name]=m.cd+1;   // +1 because endTurn ticks immediately
   const ult=m.kind==="ult", cine=cineCan(u,m);
   log(`<b>${u.name}</b> uses ${ult?"★ ":""}${m.name}${t&&t!==u&&needsTarget(m)?" on "+t.name:""}.`, u.side);
-  if(ult && !cine){ if(CINE.on) await cutIn(u,m); else await announce(`★ ${u.name} — ${m.name} ★`); }
+  if((ult||m.cutin) && !cine){ if(CINE.on) await cutIn(u,m); else await announce(`★ ${u.name} — ${m.name} ★`); }
   updAll();
   if(u.st.taunt && m.power && needsTarget(m) && m.area!=="ally"){ const R=B.units.find(x=>x.uid===u.st.tauntBy&&x.alive&&x.side!==u.side); if(R&&R!==t){ t=R; float(u,"TAUNTED","note"); } }
   let targets=areaTargets(u,m,t).filter(x=>x&&x.alive);
