@@ -1679,6 +1679,22 @@ html{background:#08090e}body{background:transparent!important}
 .rmv.evo .rmv-ic{font-size:20px;display:grid;place-items:center}
 /* ---------- MISSIONS ---------- */
 .r2-mlist{display:flex;flex-direction:column;gap:12px;max-width:1100px}
+/* ---- Tutorial tips ---- */
+#tut{position:fixed;inset:0;z-index:9500}
+#tut .tut-dim{position:absolute;inset:0;background:rgba(4,4,8,.72)}
+#tut .tut-hole{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(4,4,8,.72),0 0 0 3px var(--y),0 0 24px 6px rgba(255,213,31,.55);animation:tutPulse 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes tutPulse{50%{box-shadow:0 0 0 9999px rgba(4,4,8,.72),0 0 0 3px var(--y),0 0 34px 12px rgba(255,213,31,.75)}}
+#tut .tut-box{position:absolute;display:flex;gap:10px;align-items:flex-start;background:linear-gradient(180deg,#1b1824,#0e0c14);border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--y);padding:10px 12px;box-shadow:0 12px 34px rgba(0,0,0,.7);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+#tut .tut-box.in{opacity:1;transform:none}
+#tut .tut-face{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #c08a4a;background:#000;flex:none}
+#tut .tut-tx{flex:1;min-width:0}
+#tut small{display:block;font:800 italic 12px var(--U);letter-spacing:.14em;color:var(--y);text-transform:uppercase;margin-bottom:3px}
+#tut p{margin:0 0 8px;color:#eee8d8;font-size:14px;line-height:1.38}
+#tut p b{color:#ffd86a}
+#tut .tut-bt{display:flex;gap:8px;align-items:center}
+#tut .tut-ok{border:0;background:var(--y);color:#000;font:400 20px/1 var(--H);letter-spacing:.05em;padding:8px 22px 6px;clip-path:var(--para)}
+#tut .tut-skip{border:0;background:none;color:#9d98ad;font:700 12px var(--U);letter-spacing:.08em;text-transform:uppercase;padding:6px 4px;margin-left:auto}
+@media (max-height:520px){ #tut p{font-size:13px;margin-bottom:6px} #tut .tut-face{width:44px;height:44px} #tut .tut-ok{font-size:18px} }
 /* ---- Story map ---- */
 .r2-story{display:flex;flex-direction:column}
 .r2-story.land{height:100%}
@@ -2106,7 +2122,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
     <button data-tab="squad"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></span> Formation</button>
     <button data-tab="roster"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg></span> Roster</button>
     <button data-tab="codex"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h8"/></svg></span> Codex</button>
-    <div class="foot">Progress saves automatically.<button class="btn ghost" id="resetBtn">Reset save</button></div>
+    <div class="foot">Progress saves automatically.<button class="btn ghost" id="resetBtn">Reset save</button><button class="btn ghost" id="tutBtn">Replay tutorial</button></div>
   </div>
   <div id="main"></div>
 </div>
@@ -2240,7 +2256,7 @@ function acctDialog(){
 let S = load();
 function fresh(){
   const owned={}; START.owned.forEach(id=>owned[id]={lvl:1,xp:0});
-  return {v:3, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
+  return {v:3, tips:{}, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned){ migrate(s); return s; } }catch(e){} return fresh(); }
 function migrate(s){
@@ -2309,6 +2325,7 @@ function refreshTop(){
   document.title = WORLD.title;
 }
 document.querySelectorAll("#nav button[data-tab]").forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; selFighter=null; renderHub(); });
+$("tutBtn").onclick=()=>{ S.tips={}; save(); renderHub(); };
 $("resetBtn").onclick=()=>{ if(confirm("Erase all progress?")){ S=fresh(); save(); renderHub(); } };
 
 function renderHub(){
@@ -2596,6 +2613,7 @@ function bindHub(){
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=e=>{e.stopPropagation(); const id=b.dataset.train,o=S.owned[id],c=o.lvl*60; if(S.gold>=c){S.gold-=c;o.lvl++;o.xp=0;save();renderHub();}});
   document.querySelectorAll("[data-lead]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.leader=b.dataset.lead; save(); renderHub(); });
   if(tab==="missions") storyBind();
+  tutHub();
   if(tab==="squad"){
     const keepList=fn=>{ const l=document.querySelector(".rlist"), y=l?[l.scrollTop,l.scrollLeft]:[0,0]; fn(); const n=document.querySelector(".rlist"); if(n){ n.scrollTop=y[0]; n.scrollLeft=y[1]; } };
     document.querySelectorAll("[data-f]").forEach(c=>c.onclick=()=>keepList(()=>{ selFighter = selFighter===c.dataset.f?null:c.dataset.f; renderHub(); }));
@@ -2923,18 +2941,18 @@ function startBattle(i){
 }
 /* ---------- 2.5D arena: fighters stand in formation on the floor ----------
    col 0 = front line (nearest the enemy), row 0 = furthest back (top of screen) */
-const FORM_WIDE={x:[40,29,18], ex:[36.5,26.5,16.5], y:[59,72,86], s:[.8,.9,1], skew:[3.5,0,-3.5], hz:.44, kH:620, kW:1180};
+const FORM_WIDE={x:[40,29,18], ex:[36.5,26.5,16.5], y:[59,72,86], s:[.8,.9,1], skew:[-1.5,0,-3.5], hz:.44, kH:620, kW:1180};
 // phones: camera pulled in — rows use more of the height, sides closer, fighters bigger
-const FORM_HUD={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[51,64,77], s:[.82,.91,1], skew:[3,0,-3], hz:.31, kH:470, kW:1040};
+const FORM_HUD={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[51,64,77], s:[.82,.91,1], skew:[-2.0,0,-3], hz:.31, kH:470, kW:1040};
 /* sideways phones: rows spread top-to-bottom so no fighter hides behind another; the front row
    leans inward (skew) to clear the hero card and skill buttons in the bottom corners.
    Tuned by measuring every slot against the HUD and the fighters in front. */
-const FORM_PHONE={x:[42,30.5,19.5], ex:[41.5,30,19], y:[53,66.5,80], s:[.82,.91,1], skew:[6.5,0,-3], hz:.31, kH:420, kW:900};   // back-bottom slot pulled in: it sat under the turn column and hero card
+const FORM_PHONE={x:[42,30.5,19.5], ex:[41.5,30,19], y:[53,66.5,80], s:[.82,.91,1], skew:[1.5,0,-3], hz:.31, kH:420, kW:900};   // back-bottom slot pulled in: it sat under the turn column and hero card
 const PHONEQ=matchMedia("(orientation:landscape) and (max-height:500px)");
-const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
+const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[-2.0,0,-3], hz:.33, kH:500, kW:1040};
 /* phone held upright ("play upright anyway"): bigger fighters, rows spread over the taller arena */
 // tuned by measuring every slot: fighters ~1.6x bigger than before, rows spread down the tall field, a clear gap between sides
-const FORM_UP={x:[40.5,29.5,20], ex:[41,30,20.5], y:[45.5,64.5,84.5], s:[.82,.91,1], skew:[.5,0,-1], hz:.33, kH:280, kW:560};   // back-bottom slot pulled in off the screen edge
+const FORM_UP={x:[40.5,29.5,20], ex:[41,30,20.5], y:[45.5,64.5,84.5], s:[.82,.91,1], skew:[-2.5,0,-1], hz:.33, kH:280, kW:560};   // back-bottom slot pulled in off the screen edge
 let FORM=FORM_WIDE;
 const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
@@ -4143,8 +4161,64 @@ function aiChoose(u){
 /* ---------- Player input ---------- */
 const TARGET_FIRST=true;
 function playerChoose(u){
-  return new Promise(res=>{ B.pending={u,res}; B.picked=null; renderMoves(u); showDetail(u); markTarget(); renderSquadBar(); });
+  return new Promise(res=>{ B.pending={u,res}; B.picked=null; renderMoves(u); showDetail(u); markTarget(); renderSquadBar(); setTimeout(()=>tutBattle(u),120); });
 }
+/* ======================= TUTORIAL =======================
+   Chapter I teaches one thing at a time. Each tip shows once (S.tips), dims the screen, spotlights what it talks about,
+   and waits for "Got it". "Skip tutorial" turns them all off. Tips never show in AUTO.  */
+const TUT_FACE="art/riven/riven_face.webp";
+let TUT=null;
+function tutSeen(k){ return !S.tips||S.tips.off||S.tips[k]; }
+function tutVis(el){ if(!el) return null; const r=el.getBoundingClientRect(); return r.width>2&&r.height>2&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth?r:null; }
+function tutTip(k,el,title,text){
+  if(tutSeen(k)||TUT) return Promise.resolve(false);
+  const r=tutVis(typeof el==="function"?el():el); return new Promise(res=>{
+    const o=document.createElement("div"); o.id="tut"; TUT=o;
+    const pad=8, hole=r?{x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2}:null;
+    o.innerHTML=`${hole?`<div class="tut-hole" style="left:${hole.x}px;top:${hole.y}px;width:${hole.w}px;height:${hole.h}px"></div>`:`<div class="tut-dim"></div>`}
+      <div class="tut-box"><img class="tut-face" src="${TUT_FACE}" alt=""><div class="tut-tx"><small>${title}</small><p>${text}</p>
+      <div class="tut-bt"><button class="tut-ok">Got it</button><button class="tut-skip">Skip tutorial</button></div></div></div>`;
+    document.body.appendChild(o);
+    const bx=o.querySelector(".tut-box"), bw=Math.min(380,innerWidth-20); bx.style.width=bw+"px";
+    requestAnimationFrame(()=>{ const bh=bx.offsetHeight; let x,y;
+      if(!hole){ x=(innerWidth-bw)/2; y=(innerHeight-bh)/2; }
+      else { const cx=hole.x+hole.w/2; x=Math.max(10,Math.min(innerWidth-bw-10,cx-bw/2));
+        const below=hole.y+hole.h+12, above=hole.y-bh-12, side=hole.x+hole.w+12;
+        if(below+bh<innerHeight-6) y=below; else if(above>6) y=above;
+        else { y=Math.max(6,Math.min(innerHeight-bh-6,hole.y+hole.h/2-bh/2)); x=side+bw<innerWidth-6?side:Math.max(6,hole.x-bw-12); } }
+      bx.style.left=x+"px"; bx.style.top=y+"px"; bx.classList.add("in"); });
+    const done=off=>{ S.tips[k]=1; if(off) S.tips.off=1; save(); o.remove(); TUT=null; res(true); };
+    o.querySelector(".tut-ok").onclick=()=>done(false);
+    o.querySelector(".tut-skip").onclick=()=>done(true);
+  }); }
+async function tutBattle(u){
+  if(!B||B.over||B.auto||!B.pending||B.pending.u!==u||u.side!=="p"||!S.tips||S.tips.off) return;
+  const rot=$("rotate"); if(rot&&getComputedStyle(rot).display!=="none"&&tutVis(rot)){ setTimeout(()=>tutBattle(u),600); return; }   // wait until the "turn your phone" screen is gone
+  const mi=B.mi, foe=foesOf(u).find(x=>x.alive), mv=k=>document.querySelector(`#moves .move${k}`);
+  const live=()=>B&&!B.over&&!B.auto&&B.pending&&B.pending.u===u&&!$("battle").classList.contains("busy");
+  const tutTipT=(...a)=>live()?tutTip(...a):Promise.resolve(false);
+  const gauge=()=>document.querySelector("#hero .pv")||($(u.uid)&&$(u.uid).querySelector(".pvg"));
+  const spirit=()=>[$("spirit"),$("enP")].find(e=>tutVis(e));
+  if(mi===0&&u.id==="riven"){
+    await tutTipT("aim",foe&&$(foe.uid),"Lesson 1 · Attack","Tap an <b>enemy</b> to aim at it. The red marker shows who you're targeting.");
+    await tutTipT("moves",$("moves"),"Lesson 1 · Attack","Then tap a <b>skill</b> to attack. Basic attacks are always ready. Skills need a few turns to recharge, shown as a number on the button.");
+    await tutTipT("grit",gauge,"Lesson 2 · Passive","This is my passive, <b>Bedrock</b>. Grit fills every time I hit or get hit. At 100 I become <b>Unbroken</b>: I heal, and my next hit stuns.");
+  }
+  if(u.id==="riven"&&u.d.moves.some(m=>m.kind==="ult"&&B.energy[u.side]>=m.cost))
+    await tutTipT("spirit",()=>mv(".s-ult")||spirit(),"Lesson 3 · Ultimate","Every action fills the team's <b>Spirit</b>. With 5 Spirit my ultimate, <b>Tectonic Verdict</b>, is ready: a sonic wave that hits a whole row.");
+  if(mi===1&&u.id==="jex")
+    await tutTipT("shards",gauge,"Lesson 4 · Jex","Jex's daggers leave <b>Crystal Shards</b> in foes. Stack them up, then use <b>Shard Recall</b> to rip them all out for big damage. His Focus gauge makes his next move a sure crit.");
+  if(mi===1&&u.id==="riven"&&S.owned.jex)
+    await tutTipT("combo",()=>[...document.querySelectorAll("#moves .move")].find(b=>/Iron Tether/.test(b.textContent))||$("moves"),"Lesson 5 · Combos","<b>Iron Tether</b> knocks a foe down. Jex follows up on knocked-down foes by himself with <b>Skyward Shard</b>, and launches them, and then I can slam them again. Allies chain these <b>chases</b> into combos.");
+  if(mi===2&&u.id==="riven")
+    await tutTipT("rows",$(u.uid),"Lesson 6 · Formation","We stand in a diamond. I'm the <b>Vanguard</b> at the front: tougher, and enemies aim at me. <b>Melee</b> attacks can't reach the <b>Rear</b> while the Vanguard stands, so keep healers there. Change it any time in <b>Formation</b>.");
+}
+function tutHub(){
+  if(!S.tips||S.tips.off||TUT||!$("battle").classList.contains("hidden")) return;
+  setTimeout(()=>{ if(TUT||!$("battle").classList.contains("hidden")||$("title")) return;
+    if(S.cleared===0) tutTip("story",document.querySelector('#nav button[data-tab="missions"]'),"Welcome to Crownfall","The Deepvault's seal is broken and I'm the last Warden. Follow the <b>Story</b> map: each battle brings someone new to our side.");
+    else if(S.cleared>=3&&["jex","iron_sentry","seal_keeper"].every(id=>S.owned[id])) tutTip("bond",document.querySelector('#nav button[data-tab="squad"]'),"Lesson 7 · Faction Bond","The Chainbound are together again. Fighters are strongest with their <b>own faction</b>: 2, 3 or 4 of them give <b>+8%, +15% or +20%</b> HP and ATK, and a full team unlocks <b>Bedrock Oath</b>, a stone shield for everyone. See it in <b>Formation</b>.");
+  },350); }
 function finishChoice(act){
   const p=B.pending; if(!p) return; B.pending=null; B.picked=null; clearTargets(); $("battle").classList.add("busy"); document.querySelectorAll(".unit.tgt").forEach(e=>e.classList.remove("tgt")); p.res(act);
 }
@@ -4340,7 +4414,7 @@ function endBattle(win){
   $("ovHub").onclick=()=>{ $("overlay").classList.add("hidden"); closeBattle(); };
   $("ovRetry").onclick=()=>{ $("overlay").classList.add("hidden"); startBattle(B.mi); };
 }
-function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); tab="missions"; renderHub(); }
+function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); tab="missions"; storySel=null; renderHub(); }
 
 
 /* ---- start screen: shown once each time the game opens ---- */
@@ -4369,7 +4443,7 @@ function titleScreen(){
     for(const p of P){ p.y-=p.v*dt; p.w+=dt*1.3; if(p.y<-.05){ p.y=1.05; p.x=Math.random(); } const x=(p.x+Math.sin(p.w)*.01)*W, y=p.y*H, a=Math.min(1,(1-p.y)*1.4)*(.5+.5*Math.sin(p.w*2.1));
       cx.fillStyle=p.hot?`rgba(255,${150+((p.r*30)|0)},80,${a*.85})`:`rgba(200,190,255,${a*.5})`; cx.beginPath(); cx.arc(x,y,p.r*dpr,0,6.28); cx.fill(); }
     requestAnimationFrame(tick); })(last);
-  const go=()=>{ if(t.classList.contains("out")) return; t.classList.add("out"); setTimeout(()=>{ run=false; t.remove(); },720); };
+  const go=()=>{ if(t.classList.contains("out")) return; t.classList.add("out"); setTimeout(()=>{ run=false; t.remove(); tutHub(); },720); };
   t.addEventListener("click",e=>{ if(e.target.id==="tAcct"&&!CLOUD.user){ e.stopPropagation(); go(); setTimeout(()=>acctDialog(),300); return; } go(); });
   addEventListener("keydown",function k(e){ if(e.key==="Enter"||e.key===" "){ removeEventListener("keydown",k); go(); } });
 }
