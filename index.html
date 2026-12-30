@@ -1736,6 +1736,8 @@ html{background:#08090e}body{background:transparent!important}
 @keyframes scSlideL{from{opacity:0;translate:-60px 0}}
 @keyframes scSlideR{from{opacity:0;translate:60px 0}}
 #scene .sc-st.dim{filter:brightness(.45) saturate(.6);transform:scale(.97);transform-origin:bottom}
+#scene .sc-st img.mirror{filter:grayscale(.85) brightness(.75) sepia(.3) hue-rotate(215deg) saturate(2.2) drop-shadow(0 0 14px #8a5cff) drop-shadow(0 0 3px #b89cff)}
+.unit.hollowed .fig{filter:drop-shadow(0 0 10px #8a5cff) drop-shadow(0 0 3px #c8b4ff)}
 #scene .sc-sil{position:relative;height:88%;aspect-ratio:100/220}
 #scene .sc-sil svg{width:100%;height:100%;fill:#0b0912;filter:drop-shadow(0 0 14px var(--sc)) drop-shadow(0 0 3px var(--sc))}
 #scene .sc-sil i{position:absolute;top:14%;width:7%;height:2.2%;border-radius:50%;background:#e9dcff;box-shadow:0 0 10px 3px var(--sc)}
@@ -2127,6 +2129,17 @@ const UNITS = {
   golem: { name:"Cinder Golem", title:"Construct", el:"fire", hp:2000, atk:115, def:95, spd:70, enemy:true,
     moves:[ {name:"Slam", kind:"basic", power:1.0, range:"melee", area:"single", combo:"knockdown", desc:""},
             {name:"Magma Burst", kind:"skill", power:1.0, cd:3, range:"ranged", area:"all", status:{type:"burn",turns:2,chance:.5}, desc:""} ] },
+  echo:  { name:"Hollow Echo", title:"Hollowed Villager", el:"wind", hp:760, atk:98, def:42, spd:96, enemy:true, tint:"#8f86a8",
+    lore:"A villager from below the Deepvault, drained of colour. Still breathing. Still staring at nothing.",
+    moves:[ {name:"Grasping Hands", kind:"basic", power:1.0, range:"melee", area:"single", desc:"Claws at the nearest fighter."},
+            {name:"Hollow Wail", kind:"skill", power:0.55, cd:3, range:"ranged", area:"all", status:{type:"weaken",turns:2,chance:.45}, desc:"A wail with no voice behind it. Hits every foe; 45% to Weaken."} ],
+    chase:{on:"stagger", name:"Pull Under", power:0.6, applies:"knockdown"} },
+  ossian:{ name:"Captain Ossian", title:"Hollowed Warden-Captain", el:"earth", hp:4000, atk:132, def:88, spd:98, enemy:true, boss:true, tint:"#7d6bc9", passive:"hollowcap",
+    lore:"Riven's Warden-Captain and teacher. The only Warden who knew what the Deepvault really held. Now hollowed, wrapped in the vault's own chains.",
+    moves:[ {name:"Rusted Oathblade", kind:"basic", power:1.05, range:"melee", area:"single", combo:"stagger", desc:"A heavy cut with a Warden's blade. Staggers."},
+            {name:"Binding Chains", kind:"skill", power:0.7, cd:3, range:"ranged", area:"row", status:{type:"stun",turns:1,chance:.5}, desc:"Hurls vault chains across a whole row. Each fighter hit has a 50% chance to be Bound (loses their next turn)."},
+            {name:"Hollow Oath", kind:"skill", shield:1.6, cd:4, area:"self", drainGrit:1, desc:"Swears the oath backwards: gains a shield and steals all of Riven's Grit. His next attack deals +0.6% damage per point stolen."},
+            {name:"Warden's Last Verdict", kind:"ult", power:1.3, cost:5, range:"ranged", area:"all", combo:"knockdown", desc:"Drives the chains into the ground under every foe and drags them all down."} ] },
   king:  { name:"The Hollow King", title:"Boss", el:"storm", hp:3000, atk:132, def:80, spd:105, enemy:true, boss:true,
     moves:[ {name:"Crown Strike", kind:"basic", power:1.0, range:"melee", area:"single", combo:"stagger", desc:""},
             {name:"Storm Decree", kind:"skill", power:1.0, cd:2, range:"ranged", area:"row", combo:"launch", desc:""},
@@ -2147,27 +2160,31 @@ const MISSIONS = [
   /* recruit:[ids] = these fighters join you the first time you win (Chapter I: Riven gathers the Chainbound). recruitFac = a whole faction joins. bg = painted battle background */
   { chapter:"Chapter I", name:"Wolves at the Gate", bg:"gate", desc:"Riven walks out of the cracked Deepvault alone. Ash wolves are waiting on the road.",
     enemies:[{u:"wolf",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1}], foeK:.7, gold:100, xp:50, recruit:["jex"] },
-  { chapter:"Chapter I", name:"Hollow Scouts", bg:"gate", desc:"With Jex at his side, Riven tracks the first Hollow scouts down the vault road.",
+  { chapter:"Chapter I", name:"Hollow Scouts", bg:"gate", desc:"Hollow scouts are carrying a shard north, back toward the vault. A voice in the dark knows Riven's name.",
     enemies:[{u:"hex",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1},{u:"wolf",slot:7,lvl:1}], foeK:.8, gold:110, xp:55, recruit:["iron_sentry"] },
-  { chapter:"Chapter I", name:"The Broken Watchpost", bg:"camp", desc:"The old Warden watchpost has been overrun. Someone inside is still holding the seal.",
+  { chapter:"Chapter I", name:"The Broken Watchpost", bg:"camp", desc:"The old Warden watchpost has been overrun. Someone inside is still keeping the seal-light burning.",
     enemies:[{u:"brute",slot:3,lvl:1},{u:"wolf",slot:1,lvl:2},{u:"hex",slot:5,lvl:1}], gold:130, xp:65, recruit:["seal_keeper"] },
-  { chapter:"Chapter I", name:"The Raider Camp", bg:"camp", desc:"Bandits have dug in at the old mill.",
-    enemies:[{u:"brute",slot:3,lvl:2},{u:"wolf",slot:1,lvl:2},{u:"hex",slot:5,lvl:1}], gold:150, xp:80, recruitFac:"cinderworks" },
-  { chapter:"Chapter II", name:"Cult of the Static Moon", bg:"chapel", desc:"Hexcallers chant in the drowned chapel.",
-    enemies:[{u:"hex",slot:5,lvl:3},{u:"hex",slot:7,lvl:3},{u:"brute",slot:3,lvl:3},{u:"wolf",slot:1,lvl:3}], gold:200, xp:110 },
-  { chapter:"Chapter II", name:"Brine Coast", bg:"coast", desc:"A drake has made its nest in the harbor.",
-    enemies:[{u:"drake",slot:5,lvl:4},{u:"wolf",slot:3,lvl:4},{u:"wolf",slot:7,lvl:4}], gold:240, xp:140, recruitFac:"crimson" },
-  { chapter:"Chapter III", name:"The Smoldering Forge", bg:"forge", desc:"Something ancient walks the forge halls.",
-    enemies:[{u:"golem",slot:3,lvl:5},{u:"hex",slot:5,lvl:5},{u:"hex",slot:7,lvl:5},{u:"brute",slot:1,lvl:5}], gold:300, xp:180 },
+  { chapter:"Chapter I", name:"The Grey Village", bg:"grey", desc:"The village below the vault, where Riven's sister lives, is hollowing. The people in the street are still breathing.",
+    enemies:[{u:"echo",slot:3,lvl:2},{u:"echo",slot:1,lvl:2},{u:"echo",slot:7,lvl:2},{u:"hex",slot:5,lvl:2}], gold:160, xp:85 },
+  { chapter:"Chapter I", name:"Captain Ossian", bg:"vault", desc:"Riven's Warden-Captain waits in the broken seal, hollowed and wrapped in the vault's chains. Boss battle.",
+    enemies:[{u:"ossian",slot:3,lvl:3},{u:"echo",slot:1,lvl:3},{u:"echo",slot:7,lvl:3}], gold:240, xp:130 },
+  { chapter:"Chapter II", name:"The Raider Camp", bg:"camp", desc:"The shard trail leads east. Raiders wearing forge brands have dug in at the old mill.",
+    enemies:[{u:"brute",slot:3,lvl:3},{u:"wolf",slot:1,lvl:3},{u:"hex",slot:5,lvl:3}], gold:180, xp:100 },
+  { chapter:"Chapter II", name:"The Smoldering Forge", bg:"forge", desc:"Torch's foundry has been overrun by the Hollow. Clear it, and settle things with the Cinderworks.",
+    enemies:[{u:"golem",slot:3,lvl:4},{u:"hex",slot:5,lvl:4},{u:"hex",slot:7,lvl:4},{u:"brute",slot:1,lvl:4}], gold:260, xp:150, recruitFac:"cinderworks" },
+  { chapter:"Chapter III", name:"Cult of the Static Moon", bg:"chapel", desc:"Hexcallers chant in the drowned chapel on the coast road.",
+    enemies:[{u:"hex",slot:5,lvl:4},{u:"hex",slot:7,lvl:4},{u:"brute",slot:3,lvl:4},{u:"wolf",slot:1,lvl:4}], gold:280, xp:160 },
+  { chapter:"Chapter III", name:"Brine Coast", bg:"coast", desc:"A drake has nested in the harbour, under the Crimson Court's banners.",
+    enemies:[{u:"drake",slot:5,lvl:5},{u:"wolf",slot:3,lvl:5},{u:"wolf",slot:7,lvl:5}], gold:320, xp:190, recruitFac:"crimson" },
   { chapter:"Chapter III", name:"The Hollow Throne", bg:"throne", desc:"Face the Hollow King in the ruins of the capital.",
     enemies:[{u:"king",slot:5,lvl:6},{u:"brute",slot:3,lvl:6},{u:"hex",slot:1,lvl:6},{u:"drake",slot:7,lvl:6}], gold:500, xp:260 },
 ];
 
 /* Story chapters: one region of the journey map each. The battles in a chapter are the MISSIONS with that chapter name, in order. */
 const CHAPTERS={
-  "Chapter I":  { title:"The Broken Seal",   color:"#c08a4a", blurb:"The Deepvault's seal has cracked. Riven and the last Wardens leave the vault to hunt the stolen shards." },
-  "Chapter II": { title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow host spreads along the coast, and a royal banner flies over the harbour." },
-  "Chapter III":{ title:"The Hollow Throne",  color:"#7a5cd6", blurb:"Through the old forge to the ruined capital, where the Hollow King waits on a throne of shards." } };
+  "Chapter I":  { title:"The Broken Seal",   color:"#c08a4a", blurb:"The Deepvault's seal has cracked and the Wardens have vanished. Riven gathers who is left, and learns what the vault was really guarding." },
+  "Chapter II": { title:"Forge of Embers",    color:"#d9553a", blurb:"The shard trail leads east to Emberfall, where the Cinderworks are sure a Warden robbed them." },
+  "Chapter III":{ title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow spreads along the coast, a royal banner flies over the harbour, and the road ends at the Hollow Throne." } };
 const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
 const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", seal_keeper:"chainbound",
@@ -2330,7 +2347,7 @@ function acctDialog(){
 let S = load();
 function fresh(){
   const owned={}; START.owned.forEach(id=>owned[id]={lvl:1,xp:0});
-  return {v:3, tips:{}, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
+  return {v:4, tips:{}, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned){ migrate(s); return s; } }catch(e){} return fresh(); }
 function migrate(s){
@@ -2351,6 +2368,8 @@ function migrate(s){
   }
   if(!(s.v>=3)){   // Chapter I gained 2 battles (before the Raider Camp): keep the same place in the story
     if((s.cleared||0)>=2) s.cleared+=2; s.v=3; }
+  if(!(s.v>=4)){   // Chapter I rebuilt (Grey Village + Captain Ossian; the Raider Camp moved to Chapter II): anyone past the Watchpost plays the new Chapter I ending. Fighters you own stay.
+    if((s.cleared||0)>3) s.cleared=3; s.v=4; }
   for(const id of Object.keys(s.owned)) if(!UNITS[id]) delete s.owned[id];
   s.squad=s.squad.filter(q=>UNITS[q.id]&&s.owned[q.id]);
   toDiamond(s.squad); fixLeader(s);
@@ -2771,6 +2790,17 @@ const PASSIVES={
     onChase(u){ focusUp(u,12*(u.pv._add||0)); u.pv._add=0; },
     gauge(u){ return {v:u.pv.on?100:u.pv.foc,max:100,on:!!u.pv.on,label:u.pv.on?"FOCUSED":"FOCUS"}; }
   },
+  hollowcap:{ name:"Hollowed Oath", icon:"shield",
+    desc:"Below 50% HP the Hollow takes him completely: +30% ATK and Binding Chains is ready again. Hollow Oath steals Riven's Grit and turns it against him.",
+    init(u){ u.pv={ph:0,stolen:0}; },
+    dmg(u,t,m){ return m&&m.power?1+(u.pv.stolen||0)*0.006:1; },
+    struck(u){ if(!u.pv.ph&&u.alive&&u.hp<u.maxhp*.5){ u.pv.ph=1; u.atk=Math.round(u.atk*1.3); delete u.cds["Binding Chains"];
+        float(u,"THE HOLLOW TAKES HIM","crit"); log(`💜 Captain Ossian's last colour drains away. The Hollow takes him completely!`,"c"); const el=$(u.uid); if(el) el.classList.add("hollowed"); shakeField(14); } },
+    after(u,m){ if(m.drainGrit){ const R=foesOf(u).find(x=>x.id==="riven"&&x.alive&&x.pv&&x.pv.grit>0&&!x.pv.unb);
+        if(R){ const g=R.pv.grit; R.pv.grit=0; u.pv.stolen=g; updUnit(R); float(R,"-"+g+" GRIT","weak"); float(u,"OATH STOLEN","crit"); log(`${u.name} tears ${g} Grit out of Riven.`,"e"); } }
+      else if(m.power&&u.pv.stolen){ u.pv.stolen=0; } },
+    gauge(u){ return {v:u.pv.ph?100:Math.round(100-u.hp/u.maxhp*100),max:100,on:!!u.pv.ph,label:u.pv.ph?"HOLLOWED":"HOLLOW"}; }
+  },
   bedrock:{ name:"Bedrock", icon:"shield",
     desc:"Riven always takes 15% less damage. Grit fills as he fights: +12 for each hit he takes, +20 for each attack Rampart makes him take for an ally, +10 for each foe he hits. "+
          "At 100 Grit he becomes UNBROKEN: his blade cracks open and glows, he heals 15% of his max HP, and his next attack deals +60% damage and stuns. Tectonic Verdict spends all Grit for +1% damage per point.",
@@ -3037,7 +3067,7 @@ function figureHTML(u){
   const d=u.d;
   if(spriteOf(u)) return `<img class="pose" alt="">`;
   if(d.stand) return `<img src="${d.stand}" alt=""${d.figK?` style="height:${d.figK*100}%"`:""}>`;   // figK: size for art with wide poses
-  const c=EL[u.el].color, g="g"+u.uid, eye=u.side==="e"?"#ff4a3a":"#bfe8ff";
+  const c=d.tint||EL[u.el].color, g="g"+u.uid, eye=u.side==="e"?"#ff4a3a":"#bfe8ff";
   const grad=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14161d"/></linearGradient></defs>`;
   if(BEASTS.has(u.id)) return `<svg viewBox="0 0 160 200">${grad}
     <path d="M120 128 Q150 110 156 86 Q140 112 118 116Z" fill="url(#${g})"/>
@@ -3095,7 +3125,7 @@ function unstackTags(){
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 /* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
-const BGS={ gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+const BGS={ grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
@@ -3108,7 +3138,7 @@ function drawArena(){
   if(bi){ // fill the screen, keeping the painting's horizon on the field's horizon
     const iw=bi.naturalWidth, ih=bi.naturalHeight, k=Math.max(W/iw,H/ih), dw=iw*k, dh=ih*k, hz=H*FORM.hz;
     const dy=Math.min(0,Math.max(H-dh, hz-(BATTLE_BG[B.mi].hz||.31)*dh));
-    x.drawImage(bi,(W-dw)/2,dy,dw,dh);
+    if(BATTLE_BG[B.mi].filter) x.filter=BATTLE_BG[B.mi].filter; x.drawImage(bi,(W-dw)/2,dy,dw,dh); x.filter="none";
     const t=x.createLinearGradient(0,0,0,H); t.addColorStop(0,"rgba(0,0,0,.45)"); t.addColorStop(.16,"rgba(0,0,0,0)"); t.addColorStop(.8,"rgba(0,0,0,0)"); t.addColorStop(1,"rgba(0,0,0,.5)");
     x.fillStyle=t; x.fillRect(0,0,W,H);   // keeps the HUD readable over any painting
     return; }
@@ -4333,52 +4363,118 @@ async function performDuo(u,m){
    Dialogue before and after story battles. SCENES[battle index] = {pre:[...], post:[...]}.
    A line is {who:"riven", text:"..."} (who = a fighter id or a SPEAKERS key); {text:"..."} with no who is narration.
    Speakers stand on the left (our side) or right (who:"x", side:"r"). Tap to go on, SKIP to jump to the fight.  */
-const SPEAKERS={ hollow:{name:"???", sil:1, color:"#7a5cd6"}, narr:{name:""} };
+const SPEAKERS={ hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", sil:1, color:"#8f7ee0"},
+  mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, narr:{name:""} };
 const SCENES={
+  /* ---------------- Chapter I: The Broken Seal ---------------- */
   0:{ pre:[
-      {text:"The seal on the Deepvault has cracked. For the first time in a hundred years, its doors stand open."},
-      {who:"riven", text:"Someone got inside. The shards we guarded are gone."},
-      {who:"riven", text:"I'm the last Warden still standing. Then I go alone."},
-      {text:"On the road out, ash wolves wait in the smoke. Their eyes glow with a hollow, violet light."},
-      {who:"riven", text:"Hollowed beasts. The King's work. Out of my way."} ],
+      {text:"For three hundred years the Deepvault's seal held. Tonight its doors stand open."},
+      {who:"riven", text:"The halls are empty. No bodies. No blood. Every Warden in the vault is just... gone."},
+      {who:"riven", text:"I should have been here. I was out on patrol."},
+      {text:"He was not on patrol."},
+      {text:"On the road out, ash wolves wait in the smoke. Their eyes burn a hollow violet."},
+      {who:"riven", text:"Hollowed beasts. Whatever came out of that vault is already spreading. Move."} ],
     post:[
-      {who:"jex", side:"r", text:"Riven! Wait up!"},
-      {who:"riven", text:"Jex. I told you to stay in the vault."},
-      {who:"jex", side:"r", text:"You told me to guard the shards. They're gone. So now I'm guarding you."},
-      {who:"riven", text:"...Then keep up."} ] },
+      {who:"jex", side:"r", text:"Riven! Wait!"},
+      {who:"riven", text:"Jex. You're alive. Where were you when the seal broke?"},
+      {who:"jex", side:"r", text:"Cutting vaultglass in the lower halls. I heard the Wardens singing the oath. Then the singing just... stopped."},
+      {who:"jex", side:"r", text:"When I came up, everyone was gone. Everyone except you."},
+      {who:"riven", text:"Stay close. We're getting the shards back."},
+      {who:"jex", side:"r", text:"Then you'll need someone who can hit things from far away."} ] },
   1:{ pre:[
-      {who:"jex", text:"Tracks. Too light for wolves. And whatever they're carrying glows."},
-      {who:"riven", text:"A shard. They're taking it down the old vault road."},
-      {who:"hollow", side:"r", text:"Little Wardens... running after crumbs of a broken crown. The King sees you."},
-      {who:"jex", text:"...I really don't like that voice."} ],
+      {who:"jex", text:"Tracks. Two legs, no heartbeat. And they're carrying something that glows."},
+      {who:"riven", text:"A shard. Heading north."},
+      {who:"jex", text:"North? That's back toward the vault. Why would thieves run home?"},
+      {who:"hollow", side:"r", text:"Riven of the Chainbound. The Warden who wasn't there."},
+      {who:"riven", text:"...Who are you?"},
+      {who:"hollow", side:"r", text:"Ask your Captain. He has kept me company for three hundred years."},
+      {who:"jex", text:"Riven. What is it talking about?"},
+      {who:"riven", text:"Nothing. Weapons up."} ],
     post:[
       {who:"iron_sentry", side:"r", text:"WARDEN SIGNAL. CONFIRMED. ...RIVEN."},
       {who:"riven", text:"Sentry. You've held this road for twenty years."},
-      {who:"iron_sentry", side:"r", text:"ORDERS: HOLD THE ROAD. ROAD IS LOST. REQUEST NEW ORDERS."},
-      {who:"riven", text:"Follow me."},
-      {who:"iron_sentry", side:"r", text:"ACKNOWLEDGED."} ] },
+      {who:"iron_sentry", side:"r", text:"LAST ORDER RECEIVED THREE NIGHTS AGO: 'LET NO ONE NEAR THE VAULT.' SOURCE: CAPTAIN OSSIAN."},
+      {who:"riven", text:"Three nights? The seal broke four nights ago."},
+      {who:"jex", text:"Then the Captain's alive!"},
+      {who:"riven", text:"Or something is using his voice. Sentry, fall in."},
+      {who:"iron_sentry", side:"r", text:"ACKNOWLEDGED. NEW COMMANDER: RIVEN."} ] },
   2:{ pre:[
-      {who:"jex", text:"Smoke from the watchpost. But the seal-light is still burning."},
-      {who:"riven", text:"Then someone's still holding it. We're not too late."},
+      {who:"jex", text:"Smoke over the watchpost. But the seal-light is still burning."},
+      {who:"riven", text:"Then someone is still holding it."},
       {who:"iron_sentry", text:"GATE IS BARRED. BREACHING."} ],
     post:[
-      {who:"seal_keeper", side:"r", text:"Four nights I kept that seal lit. I'd stopped believing anyone would come."},
+      {who:"seal_keeper", side:"r", text:"Four nights I kept that light burning. I'd stopped believing anyone would come."},
       {who:"riven", text:"You held. That's what Wardens do."},
-      {who:"seal_keeper", side:"r", text:"The raiders took this post's shard to their camp at the old mill. And they're not alone. Someone came through here burning like a forge."},
-      {who:"riven", text:"Then that's where we go. The Chainbound fight together again."} ] },
+      {who:"seal_keeper", side:"r", text:"...Riven. Where were you, the night the seal broke?"},
+      {who:"riven", text:"On patrol."},
+      {text:"Seal Keeper looks at him for a long moment, and says nothing."},
+      {who:"seal_keeper", side:"r", text:"The hollowing went down the valley that night. Toward the village below the vault."},
+      {who:"riven", text:"...Mira's village."},
+      {who:"jex", text:"Your sister?"},
+      {who:"riven", text:"We go. Now."} ] },
   3:{ pre:[
-      {who:"seal_keeper", text:"That's the mill. The shard is in the big tent."},
-      {who:"jex", text:"And that's... a lot of raiders."},
-      {who:"riven", text:"Sentry, take the front. Jex, the flank. Keeper, stay behind me."} ],
+      {text:"There is no colour left in the village. No birdsong. Only people standing in the street, staring at nothing."},
+      {who:"jex", text:"Riven... they're breathing. They're still people."},
+      {who:"riven", text:"They were. Look at their eyes."},
+      {text:"A wedding ribbon lies in the grey mud. Riven picks it up."},
+      {who:"riven", text:"I wasn't on patrol. I left the vault that night for Mira's wedding. If I'd stayed..."},
+      {who:"seal_keeper", text:"I know where you were, Riven."},
+      {who:"riven", text:"...Don't hold back. If they're hollow, they won't feel it. We set them free."} ],
     post:[
-      {who:"torch", side:"r", text:"Huh. And here I thought I'd have to burn this camp down by myself."},
+      {who:"jex", text:"She isn't here, Riven. Mira isn't one of them."},
+      {who:"riven", text:"Then someone took her."},
+      {who:"iron_sentry", text:"NEW SIGNAL. SOURCE: CAPTAIN OSSIAN. LOCATION: THE DEEPVAULT SEAL."},
+      {who:"iron_sentry", text:"MESSAGE: 'RIVEN. COME HOME.'"},
+      {who:"riven", text:"He wants me at the vault. Good. I have questions for my Captain."} ] },
+  4:{ pre:[
+      {text:"Captain Ossian stands in the broken seal, wrapped in the vault's own chains. His colour is gone. His eyes burn violet."},
+      {who:"ossian", side:"r", text:"Riven. You came back. You always come back, boy. Just a little too late."},
+      {who:"riven", text:"Captain. Where are the Wardens?"},
+      {who:"ossian", side:"r", text:"They kept their oath. They're down there now, singing it to him. Forever."},
+      {who:"riven", text:"To who?"},
+      {who:"ossian", side:"r", text:"Draw your sword. If you want the truth, you'll have to take it from me."} ],
+    post:[
+      {text:"Ossian falls to his knees. For a moment, the violet fades from his eyes."},
+      {who:"ossian", side:"r", text:"Riven... listen. The shards were never what we guarded."},
+      {who:"ossian", side:"r", text:"We never guarded shards, boy. We guarded him."},
+      {who:"riven", text:"Who? Captain, who?"},
+      {who:"ossian", side:"r", text:"The man who wore the crown. He's awake. And he's wearing your..."},
+      {text:"The Captain's voice stops. His chains go slack."},
+      {text:"Inside the broken seal, the vaultglass ripples like water. A figure steps out of it."},
+      {who:"mirror_riven", side:"r", text:"Hello, Riven."},
+      {who:"jex", text:"That's... that's you."},
+      {who:"mirror_riven", side:"r", text:"I'm the Warden who stayed. The one who was here the night the seal broke. The one who opened it."},
+      {who:"mirror_riven", side:"r", text:"Thank you for bringing me the Captain's chain."},
+      {text:"The figure lifts Ossian's chain, steps back into the glass, and is gone."},
+      {who:"seal_keeper", text:"...That's what I saw, Riven. The first night. I saw you walk out of the vault."},
+      {who:"riven", text:"It wasn't me."},
+      {who:"riven", text:"Whatever that thing is, we hunt it down. Whatever it costs."},
+      {text:"END OF CHAPTER I · THE BROKEN SEAL"} ] },
+  /* ---------------- Chapter II: Forge of Embers ---------------- */
+  5:{ pre:[
+      {who:"jex", text:"The shard trail goes east. Toward Emberfall."},
+      {who:"seal_keeper", text:"Raiders have taken the old mill on the road. They wear forge brands."},
+      {who:"riven", text:"Then they know where the shards are going. We ask them."} ],
+    post:[
+      {who:"torch", side:"r", text:"Wardens. Of course it's Wardens."},
       {who:"riven", text:"Who are you?"},
-      {who:"torch", side:"r", text:"Torch, of the Cinderworks. These raiders hit my foundry too. Same crown shards, same master pulling their strings."},
-      {who:"riven", text:"The Hollow King."},
-      {who:"torch", side:"r", text:"Then we're hunting the same guy. The Cinderworks ride with you, Warden. For now."} ] },
+      {who:"torch", side:"r", text:"Torch, of the Cinderworks. Three nights ago someone broke into my foundry and took a shard we've kept for three hundred years."},
+      {who:"torch", side:"r", text:"He wore your coat. He had your face."},
+      {who:"riven", text:"That wasn't me."},
+      {who:"torch", side:"r", text:"That's exactly what a thief would say. Come to the Forge, Warden. We'll settle it there."} ] },
+  6:{ pre:[
+      {who:"torch", side:"r", text:"Welcome to Emberfall. Before we settle anything: the Hollow got into my forge."},
+      {who:"riven", text:"Then we clear it first. Together."},
+      {who:"torch", side:"r", text:"...Fine. Try to keep up, Warden."} ],
+    post:[
+      {who:"torch", side:"r", text:"You fight like someone with something to lose."},
+      {who:"riven", text:"Everyone I had is gone. I'm getting them back."},
+      {who:"torch", side:"r", text:"Then we want the same thing. Whoever wears your face took something from me too."},
+      {who:"torch", side:"r", text:"The Cinderworks ride with you, Warden. Until I find out you're lying."} ] },
 };
 const SCENE_FACING={ torch:-1 };   // drawings whose sprite "facing" doesn't match the way they look in a scene
 function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
+  if(SPEAKERS[k]&&SPEAKERS[k].mirror){ const W=sceneWho(SPEAKERS[k].mirror); return W&&Object.assign(W,{name:SPEAKERS[k].name,color:SPEAKERS[k].color,mirror:1}); }
   const d=UNITS[k]; if(!d) return null; const sp=d.rig&&window.SPRITES&&SPRITES[d.rig], b=sp&&sp.poses.base;
   return {name:d.name, art:heroArt(k), facing:SCENE_FACING[k]??(b?(b.facing??-1):-1), color:(FAC[d.fac]||{}).color||EL[d.el].color}; }
 function playScene(lines,bg,title){
@@ -4396,7 +4492,7 @@ function playScene(lines,bg,title){
       if(!W){ el.innerHTML=""; return; }
       const flip=(side==="l")===(W.facing===1);   // rig drawings with facing 1 look left (forward = -x)
       el.innerHTML=W.sil?`<div class="sc-sil" style="--sc:${W.color}"><svg viewBox="0 0 100 220"><path d="M50 8c15 0 26 12 26 28 0 10-4 19-11 24 18 6 31 22 33 44l4 112H-2l4-112c2-22 15-38 33-44-7-5-11-14-11-24C24 20 35 8 50 8z"/></svg><i></i><i></i></div>`
-        :W.art?`<img src="${W.art}" alt="" style="${flip?"transform:scaleX(-1)":""}">`:`<div class="sc-sil plain" style="--sc:${W.color}"><b>${W.name[0]}</b></div>`;
+        :W.art?`<img src="${W.art}" alt="" class="${W.mirror?"mirror":""}" style="${flip?"transform:scaleX(-1)":""}">`:`<div class="sc-sil plain" style="--sc:${W.color}"><b>${W.name[0]}</b></div>`;
       el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); };
     const finish=()=>{ if(typing){ clearInterval(typing); typing=null; } tx.innerHTML=full; };
     const next=()=>{ if(typing){ finish(); return; } i++; if(i>=lines.length){ end(); return; }
