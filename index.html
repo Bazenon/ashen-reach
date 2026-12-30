@@ -2637,7 +2637,7 @@ const FORM_HUD={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[51,64,77], s:[.82,.91,1]
 /* sideways phones: rows spread top-to-bottom so no fighter hides behind another; the front row
    leans inward (skew) to clear the hero card and skill buttons in the bottom corners.
    Tuned by measuring every slot against the HUD and the fighters in front. */
-const FORM_PHONE={x:[42,29.5,17], ex:[41.5,29,16.5], y:[54,68,83], s:[.82,.91,1], skew:[6.5,0,-7], hz:.31, kH:420, kW:900};
+const FORM_PHONE={x:[42,30.5,19.5], ex:[41.5,30,19], y:[53,66.5,80], s:[.82,.91,1], skew:[6.5,0,-3], hz:.31, kH:420, kW:900};   // back-bottom slot pulled in: it sat under the turn column and hero card
 const PHONEQ=matchMedia("(orientation:landscape) and (max-height:500px)");
 const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.91,1], skew:[3,0,-3], hz:.33, kH:500, kW:1040};
 /* phone held upright ("play upright anyway"): bigger fighters, rows spread over the taller arena */
@@ -3347,6 +3347,7 @@ function camSet(z,fx,fy,dur){
   c.style.transition=`transform ${dur}s cubic-bezier(.2,.8,.2,1)`; c.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
 }
 function camFocus(u,t,heavy,kind){
+  if(PHONEQ.matches||$("battle").classList.contains("upright")) return;   // no attack zoom on phones: it pushed back-row fighters off screen
   const sp=B?B.speed:1, a=feet(u); let fx=a[0], fy=a[1]-60*u.home.S;
   if(t && t!==u){ const b=feet(t); fx=(fx+b[0])/2; fy=(fy+b[1]-60*t.home.S)/2; }
   const z = heavy?1.22 : kind==="melee"||kind==="punch"||kind==="chase" ? 1.13 : kind==="cast"||kind==="guard" ? 1.06 : 1.09;
@@ -3474,8 +3475,8 @@ function callout(u,title,sub,col){ const el=$("callout"); if(!el||!B) return; co
   el.style.left=L&&vr&&vr.width&&vr.left-hr.left<60?(vr.right-hr.left+4)+"px":"";
   el.innerHTML=`<div class="cf" style="${bs.css}"></div><div><div class="ct">${title}</div>${sub?`<div class="cs">${sub}</div>`:""}</div>`;
   el.getAnimations().forEach(a=>a.cancel()); const o=L?-1:1;
-  el.animate([{transform:`translateX(${110*o}%)`,opacity:0},{transform:"translateX(0)",opacity:1,offset:.14},{transform:`translateX(${-2*o}%)`,opacity:1,offset:.82},{transform:`translateX(${110*o}%)`,opacity:0}],
-    {duration:1350/sp,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}); }
+  el.animate([{transform:`translateX(${110*o}%)`,opacity:0},{transform:"translateX(0)",opacity:1,offset:.1},{transform:`translateX(${-2*o}%)`,opacity:1,offset:.87},{transform:`translateX(${110*o}%)`,opacity:0}],
+    {duration:1850/sp,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}); }
 async function announce(t){ const a=$("announce"); a.textContent=t; a.classList.add("show"); await wait(650); a.classList.remove("show"); }
 
 async function runBattle(){
