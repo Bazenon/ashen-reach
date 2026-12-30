@@ -1677,7 +1677,11 @@ html{background:#08090e}body{background:transparent!important}
 .unit.evoflash .fig{animation:evoPop 1.2s ease-out}
 @keyframes evoPop{0%{transform:scale(1)}15%{transform:scale(1.18)}45%{transform:scale(.96)}100%{transform:scale(1)}}   /* no brightness filter: iOS Safari left fighters stuck white */
 .unit.evo .uname{color:#ffcf6a}
+.unit.evo.evob .fig>img{filter:drop-shadow(0 0 4px #7fd4ff) drop-shadow(0 0 12px #2a8cff) saturate(1.1)}   /* Jex Ascendant glows crystal blue */
+.unit.evo.evob .uname{color:#9fdcff}
 .rmv.evo .rmv-ic{font-size:20px;display:grid;place-items:center}
+.unit .fig .jring{position:absolute;inset:0;pointer-events:none}
+.unit .fig .jring .jdag{position:absolute;max-width:none;filter:drop-shadow(0 0 4px rgba(150,225,255,.95)) drop-shadow(0 0 10px rgba(60,150,255,.7))}
 /* ---------- MISSIONS ---------- */
 .r2-mlist{display:flex;flex-direction:column;gap:12px;max-width:1100px}
 /* ---- Duo specials ---- */
@@ -2108,7 +2112,11 @@ const UNITS = {
     moves:[ {name:"Crystal Throw", kind:"basic", anim:"jthrow", power:1.0, range:"ranged", area:"single", shards:1, desc:"Flicks a crystal dagger at any enemy. Leaves 1 Shard."},
             {name:"Pinning Volley", kind:"skill", anim:"jvolley", power:1.2, cd:2, range:"ranged", area:"single", combo:"knockdown", shards:3, desc:"Three crystal daggers in a row at any enemy. Knocks them down and leaves 3 Shards."},
             {name:"Shard Recall", kind:"skill", anim:"jrecall", power:1.0, cd:3, range:"ranged", area:"all", recall:1, desc:"Rips every Shard back out of every enemy. Each foe takes more damage the more Shards it holds (up to 1.8× at 5), and foes with 3+ Shards are blown into the air (Airborne), ready for Riven's Earthsplitter."} ],
-    chase:{on:"knockdown", name:"Skyward Shard", power:0.7, applies:"launch", shards:2} },
+    chase:{on:"knockdown", name:"Skyward Shard", power:0.7, applies:"launch", shards:2},
+    evo:{ name:"Jex Ascendant", lock:1, stand:"art/jex/jex_evo_ring.webp", img:"art/jex/jex_evo_face.webp", stat:0.15, heal:0.2, spirit:1,
+      desc:"ATK, DEF and SPD +15%, heals 20% HP, gives the team +1 Spirit, and a ring of crystal daggers floats around him for the rest of the battle. Pinning Volley becomes Halo Volley.",
+      swap:{ "Pinning Volley":{name:"Halo Volley", anim:"jvolley", kind:"skill", power:1.15, cd:2, range:"ranged", area:"row", combo:"knockdown", shards:2,
+        desc:"Signature · Ascendant only. He pushes his floating dagger ring into a whole enemy row: Knocks every foe hit down and leaves 2 Shards in each."} } } },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Vault Mender", el:"earth", minion:true, hp:850, atk:88, def:56, spd:96,
     moves:[ {name:"Stone Shard", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"Flicks a sharp stone shard."},
             {name:"Seal Mend", kind:"skill", heal:1.4, shield:.6, cd:3, area:"ally", desc:"Heals an ally and gives them a small stone shield."} ] },
@@ -2202,7 +2210,7 @@ function hollowCopy(src,id,o){ const d=JSON.parse(JSON.stringify(UNITS[src])); d
 hollowCopy("riven","mirror_riven",{ name:"Mirror Riven", title:"The Warden Who Stayed", mirrorOf:"riven", hp:2500, atk:130,
   retreatAt:.25, retreatTag:"INTO THE GLASS", retreatLog:"💜 Mirror Riven steps back into the vaultglass and is gone.",
   lore:"Riven's reflection from the vault's glass: the Warden who stayed the night the seal broke, and opened it." });
-hollowCopy("jex","mirror_jex",{ name:"Mirror Jex", title:"Jex Who Listened", mirrorOf:"jex",
+hollowCopy("jex","mirror_jex",{ name:"Mirror Jex", title:"Jex Who Listened", mirrorOf:"jex", evo:null,
   lore:"The whisper in the vaultglass, wearing Jex's face." });
 hollowCopy("ember_drone","hollow_drone",{ name:"Hollowed Drone", title:"Construct", tint:"#8f86a8" });
 hollowCopy("torch","torch_hollow",{ name:"Torch", title:"Boss · Hollowing", boss:true, hollowing:true, hp:3200, atk:118, def:66, spd:100,
@@ -2495,8 +2503,11 @@ const CROWN='<svg class="cr" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L
 function bigName(n){ const t=(n+" ").toUpperCase().repeat(4); return `<div class="bigname" aria-hidden="true"><span>${t}</span><span>${t}</span></div>`; }
 function heroArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[d.rig]; return sp?sp.poses.base.src:(d.stand||null); }
 // a hero's other look, shown from the roster: a minion's evolution, Torch's Overdrive
+// an evolution marked lock:1 stays hidden until the story shows it the first time (S.evoSeen)
+const evoMarkSeen=id=>{ S.evoSeen=Object.assign(S.evoSeen||{},{[id]:1}); save(); };   // separate function: inside evoShow "S" is the screen scale
+const evoLocked=id=>{ const d=UNITS[id]; return !!(d&&d.evo&&d.evo.lock&&!(S.evoSeen||{})[id]); };
 function altForm(id){ const d=UNITS[id]; if(!d) return null;
-  if(d.evo&&d.evo.stand) return {btn:"Show "+(d.evo.name.split(" ").pop()), back:"Show Base", src:d.evo.stand, name:d.evo.name, sub:"Evolved form"};
+  if(d.evo&&d.evo.stand&&!evoLocked(id)) return {btn:"Show "+(d.evo.name.split(" ").pop()), back:"Show Base", src:d.evo.stand, name:d.evo.name, sub:"Evolved form"};
   const od=d.rig&&window.SPRITES&&SPRITES[d.rig+"_od"]; if(od&&od.poses&&od.poses.base) return {btn:"Show Overdrive", back:"Show Base", src:od.poses.base.src, name:d.name, sub:"Overdrive form"};
   return null; }
 function toggleForm(btn,id){ const st=btn.closest(".r2-stage"), d=UNITS[id], f=altForm(id), im=st.querySelector(".r2-st-art"); if(!f||!im) return;
@@ -2775,7 +2786,8 @@ function rosterHTML(){
      <button class="r2-cta sm wide" data-train="${id}" ${S.gold<cost?"disabled":""}><span>Train to Lv ${o.lvl+1} · 💰 ${cost}</span></button>
      <div class="rd-sec">Skills</div>${d.moves.map(mv).join("")}
      ${P?`<div class="rd-sec">${mn&&d.evo?"Instinct":"Passive"}</div><div class="rmv pv"><span class="rmv-ic">${P.art?`<img class="mart" src="${P.art}" alt="">`:svgI("fire")}</span><div><div class="rmv-n">${P.name}</div><div class="rmv-d">${P.desc}</div></div></div>`:""}
-     ${A?`<div class="rd-sec">Leader aura</div><div class="rmv lead"><span class="rmv-ic">${CROWN}</span><div><div class="rmv-n">${A.name}</div><div class="rmv-d">${A.desc}</div></div></div>`:`${d.evo?`<div class="rd-sec">Evolution</div><div class="rmv evo"><span class="rmv-ic">${d.evo.img?`<img class="mart" src="${d.evo.img}" alt="">`:"🧬"}</span><div><div class="rmv-n">${d.evo.name}</div><div class="rmv-d">${d.evo.desc}</div></div></div>${Object.values(d.evo.swap||{}).map(mv).join("")}`:""}<div class="rd-sec">Minion</div><div class="rmv-d">Can't lead. Gets +20% HP when it shares the Leader's element.</div>`}
+     ${A?`<div class="rd-sec">Leader aura</div><div class="rmv lead"><span class="rmv-ic">${CROWN}</span><div><div class="rmv-n">${A.name}</div><div class="rmv-d">${A.desc}</div></div></div>`:`${d.evo&&evoLocked(id)?`<div class="rd-sec">Evolution</div><div class="rmv evo"><span class="rmv-ic">🔒</span><div><div class="rmv-n">???</div><div class="rmv-d">Locked. Something in the vaultglass is waiting for the right moment in the story.</div></div></div>`
+       :d.evo?`<div class="rd-sec">Evolution</div><div class="rmv evo"><span class="rmv-ic">${d.evo.img?`<img class="mart" src="${d.evo.img}" alt="">`:"🧬"}</span><div><div class="rmv-n">${d.evo.name}</div><div class="rmv-d">${d.evo.desc}</div></div></div>${Object.values(d.evo.swap||{}).map(mv).join("")}`:""}<div class="rd-sec">Minion</div><div class="rmv-d">Can't lead. Gets +20% HP when it shares the Leader's element.</div>`}
      ${tiesFor(id).length?`<div class="rd-sec">Ties</div>${tiesFor(id).map(T=>{ const o2=T.a===id?T.b:T.a, P2=UNITS[o2], has=!!S.owned[o2], D=T.duo&&DUOS[T.duo];
         return `<div class="rmv tie ${has?"":"lk"}"><span class="rmv-ic">${P2.img?`<img class="mart" src="${P2.img}" alt="">`:`<b class="tie-l" style="color:${EL[P2.el].color}">${P2.name[0]}</b>`}</span><div><div class="rmv-n">${T.name} <span class="tag">with ${P2.name}</span>${D?` <span class="tag duo">Duo: ${D.name}</span>`:""}</div>
           <div class="rmv-d">${has?T.fx:`Recruit ${P2.name} to unlock.`}</div><div class="rmv-d tie-st">${T.story}</div></div></div>`; }).join("")}`:""}
@@ -2891,15 +2903,16 @@ const PASSIVES={
   },
   shards:{ name:"Vault Shards", icon:"shield",
     desc:"Every dagger Jex lands leaves a Crystal Shard in the foe (max 5). Jex deals +5% damage to a foe for each Shard in it. "+
-         "Each Shard he leaves gives +12 Focus, each Shard he recalls +6. At 100 Focus he is FOCUSED: his next move is a sure critical hit, deals +30% damage, and Shard Recall is ready again.",
+         "Each Shard he leaves gives +12 Focus, each Shard he recalls +6. At 100 Focus he is FOCUSED: his next move is a sure critical hit, deals +30% damage, and Shard Recall is ready again. "+
+         "Instinct fills with every Shard he leaves (+10) or recalls (+5); at 100 he evolves.",
     init(u){ u.pv={foc:0,on:0}; },
     dmg(u,t,m){ const n=(t&&t.st.shard)||0; let k=m&&m.recall?0.3+0.3*n:1+0.05*n; if(m&&u.pv.on) k*=1.3; return k; },
     onHit(u,t,m){ if(m&&m.recall){ const n=t.st.shard||0; delete t.st.shard; u.pv._rec=(u.pv._rec||0)+n;
         if(n>=3&&t.alive&&!t.combo){ t.combo="launch"; float(t,"SHATTER","crit"); } updUnit(t); return; }
       if(!t.alive) return; const n=(m&&m.shards)||1, had=t.st.shard||0; t.st.shard=Math.min(5,had+n); u.pv._add=(u.pv._add||0)+(t.st.shard-had); updUnit(t); },
     after(u,m){ if(u.pv.on&&m.power){ u.pv.on=0; u.crit=u.pv.critWas; const el=$(u.uid); if(el) el.classList.remove("focused"); }
-      focusUp(u,12*(u.pv._add||0)+6*(u.pv._rec||0)); u.pv._add=0; u.pv._rec=0; },
-    onChase(u){ focusUp(u,12*(u.pv._add||0)); u.pv._add=0; },
+      const ad=u.pv._add||0, rc=u.pv._rec||0; focusUp(u,12*ad+6*rc); u.pv._add=0; u.pv._rec=0; instinct(u,10*ad+5*rc); },
+    onChase(u){ const ad=u.pv._add||0; focusUp(u,12*ad); u.pv._add=0; instinct(u,10*ad); },
     gauge(u){ return {v:u.pv.on?100:u.pv.foc,max:100,on:!!u.pv.on,label:u.pv.on?"FOCUSED":"FOCUS"}; }
   },
   hollowcap:{ name:"Hollowed Oath", icon:"shield",
@@ -2971,6 +2984,10 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
   if(B!==myB) return;
   const col=ELFX[u.el]||ELFX.fire, S=u.home.S, fg=$(u.uid)&&$(u.uid).querySelector(".fig"), FH=fg?fg.getBoundingClientRect().height:250*S;
   const evoName=()=>{ const N=u._evoNew; if(!N) return; u._evoNew=null; u.name=N.name; if(N.img) u.d.img=N.img; const n=$(u.uid)&&$(u.uid).querySelector(".uname"); if(n&&n.firstChild&&n.firstChild.nodeType===3) n.firstChild.textContent=u.name+" "; };
+  if(u.d.rig==="jex"){ await jexEvo(u,FH,evoName); FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll();
+    if(u.side==="p"&&evoLocked(u.id)&&EVO_SCENE[u.id]){ evoMarkSeen(u.id); await new Promise(z=>setTimeout(z,500));
+      await playScene(EVO_SCENE[u.id],(BATTLE_BG[B.mi]||{}).src,"Jex Ascendant"); await revealOne(u.id,true); }
+    if(B.pending&&B.pending.u===u) renderMoves(u); return; }
   if(u.d.rig==="dracnis"){ await dracEvo(u,FH,evoName); FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); return; }
   await playAnim(u,"kevo",{ on:ev=>{
     if(ev==="charge"){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.6;
@@ -3019,6 +3036,31 @@ function dracEvo(u,FH,evoName){ const S=u.home.S, s=()=>B.speed, el=$(u.uid), z=
       ring(cx,fy,FIRE,240*S,true); sparks(cx,cy,FIRE,46,{speed:480,grav:220,size:14}); sparks(cx,cy,GOLD,26,{speed:380,grav:160,size:10});
       if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
       float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } }); }
+function jexEvo(u,FH,evoName){ const S=u.home.S, s=()=>B.speed, CY="120,210,255", WH="220,245,255";
+  return playAnim(u,"jevo",{ on:ev=>{ const [cx,cy]=anchorPt(u,"chest"), [fx,fy]=feet(u);
+    if(ev==="gather"){ FX.dimT=.45; ring(fx,fy,CY,150*S,true);
+      for(let k=0;k<8;k++){ const a0=k/8*Math.PI*2, far=FH*(1.1+Math.random()*.3), ex=Math.cos(a0)*FH*.36, ey=Math.sin(a0)*FH*.09-FH*.1, h=FH*.2, w=h*103/260;
+        const i=odImg(u,`art/jex/jex_ring${k%4}.webp`,cx,cy,w); i.style.height=h+"px"; i.style.top=(cy-h/2)+"px"; i.style.filter="drop-shadow(0 0 6px rgba(120,210,255,.9))";
+        i.animate([{transform:`translate(${Math.cos(a0)*far}px,${Math.sin(a0)*far-FH*.3}px) rotate(${a0*57+180}deg)`,opacity:0},{transform:`translate(${ex}px,${ey}px) rotate(0deg)`,opacity:1,offset:.55},{transform:`translate(${ex}px,${ey}px) rotate(0deg)`,opacity:1,offset:.85},{transform:`translate(${ex*1.1}px,${ey}px) scale(1.1)`,opacity:0}],
+          {duration:1050/s(),delay:k*45/s(),easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"}).onfinish=()=>i.remove(); }
+      sparks(cx,cy,CY,26,{speed:220,grav:-60,size:10,jit:60*S}); shakeField(6); }
+    else if(ev==="burst"){ u._evoHold=0; evoName();
+      FX.flash=.7; FX.flashCol=WH; FX.stop=Math.max(FX.stop,.12); shakeField(18); FX.dimT=.2;
+      ring(cx,fy,CY,230*S,true); sparks(cx,cy,CY,44,{speed:460,grav:200,size:13}); sparks(cx,cy,WH,22,{speed:360,grav:160,size:9});
+      const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
+      float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } }); }
+/* Jex Ascendant: a ring of crystal daggers floats round him (drawn by the artist), turning slowly; daggers on the far side pass behind him */
+function jexRings(now){ if(!B) return;
+  for(const u of B.units){ const el=$(u.uid); if(!el) continue; const fig=el.querySelector(".fig"), img=fig&&fig.querySelector("img.pose"); if(!img) continue;
+    const on=u.alive&&u.d.rig==="jex"&&spriteOf(u)===SPRITES.jex_evo&&u.poseName!=="evoR";
+    let R=fig._jr; if(!on){ if(R){ R.back.remove(); R.front.remove(); fig._jr=null; } continue; }
+    if(!R){ R=fig._jr={back:document.createElement("div"),front:document.createElement("div"),d:[]}; R.back.className=R.front.className="jring";
+      for(let k=0;k<8;k++){ const i=new Image(); i.src=`art/jex/jex_ring${k%4}.webp`; i.className="jdag"; R.d.push(i); R.back.appendChild(i); } }
+    if(R.back.nextSibling!==img) img.before(R.back); if(img.nextSibling!==R.front) img.after(R.front);
+    const H=239, cx=75, cy=200-.6*H, rx=.37*H, ry=.09*H, t=now/1000*(B.speed||1)*.55;
+    R.d.forEach((i,k)=>{ const a=t+k/8*Math.PI*2, z=Math.sin(a), h=H*.27*(.84+.16*z), w=h*103/260, bob=Math.sin(now/520+k*1.7)*3;
+      const box=z>0?R.front:R.back; if(i.parentNode!==box) box.appendChild(i);
+      i.style.width=w+"px"; i.style.height=h+"px"; i.style.left=(cx+Math.cos(a)*rx-w/2)+"px"; i.style.top=(cy+ry*z-h/2+bob)+"px"; i.style.opacity=(z>0?1:.85).toString(); }); if(!el.classList.contains("evob")) el.classList.add("evob"); } }
 /* Ring Brand (Kindrix): stacks on a foe; at the cap it bursts and the Brand jumps to another foe */
 function brandAdd(u,t,n,canBurst){ if(!t||!t.alive) return; const cap=u.pv&&u.pv.evo?2:3;
   t.st.brand=Math.min(cap,(t.st.brand||0)+n); t.st.brandBy=u; if(canBurst&&u.pv) instinct(u,8*n);
@@ -3363,12 +3405,14 @@ const RIG_ACTS={
       dx:[[0,0],[.29,6],[.35,-22],[.47,-8],[.6,0]],
       sq:[[0,0],[.03,-.07],[.1,.05],[.2,0],[.29,.05],[.34,-.08],[.4,.06],[.5,0],[.66,-.04],[.72,.03],[.8,0],[.92,-.05],[.97,0]], rot:[[0,0],[.29,-.04],[.35,.05],[.5,.02],[.6,0]] }, ev:[[.36,"impact"],[.925,"catch"]] },
   // ---- Jex: every move throws crystal daggers ("knife" = a dagger for show, "knifeF" = the one that lands the hit) ----
-  "jthrow@jex":{ dur:.8, poses:[[0,"base"]], ch:{ dx:[[0,0],[.18,16],[.32,-24],[.6,0]], rot:[[0,0],[.18,.05],[.32,-.07],[.6,0]], sq:[[0,0],[.18,-.05],[.32,.05],[.5,0]] }, ev:[[.32,"knifeF"]] },
-  "jvolley@jex":{ dur:1.15, poses:[[0,"base"]], ch:{ dx:[[0,0],[.14,14],[.26,-18],[.33,6],[.42,-18],[.49,6],[.58,-24],[.8,0]], rot:[[0,0],[.14,.05],[.26,-.06],[.34,.03],[.42,-.06],[.5,.03],[.58,-.08],[.8,0]], sq:[[0,0],[.12,-.05],[.26,.04],[.42,.04],[.58,.05],[.75,0]] },
+  "jthrow@jex":{ dur:.8, poses:[[0,"base"],[.06,"windup"],[.3,"throw"],[.66,"base"]], ch:{ dx:[[0,0],[.18,10],[.32,-16],[.6,0]], sq:[[0,0],[.18,-.03],[.32,.03],[.5,0]] }, ev:[[.32,"knifeF"]] },
+  "jvolley@jex":{ dur:1.15, poses:[[0,"windup"],[.22,"throw"],[.33,"windup"],[.39,"throw2"],[.5,"windup"],[.55,"throw"],[.82,"base"]], ch:{ dx:[[0,0],[.14,10],[.26,-12],[.33,4],[.42,-12],[.49,4],[.58,-16],[.8,0]], sq:[[0,0],[.12,-.03],[.26,.03],[.42,.03],[.58,.03],[.75,0]] },
      ev:[[.26,"knife"],[.42,"knife"],[.58,"knifeF"]] },
-  "chase@jex":{ dur:1.05, poses:[[0,"base"]], ch:{ dx:[[0,0],[.12,14],[.24,-20],[.4,4],[.52,14],[.62,-24],[.85,0]], rot:[[0,0],[.12,.05],[.24,-.07],[.42,.02],[.52,.05],[.62,-.08],[.85,0]], sq:[[0,0],[.24,.05],[.62,.05],[.8,0]] },
+  "chase@jex":{ dur:1.05, poses:[[0,"windup"],[.2,"throw"],[.36,"windup"],[.58,"throw2"],[.86,"base"]], ch:{ dx:[[0,0],[.12,10],[.24,-14],[.4,4],[.52,10],[.62,-16],[.85,0]], sq:[[0,0],[.24,.03],[.62,.03],[.8,0]] },
      ev:[[.24,"knifeG"],[.62,"knifeA"]] },
-  "jrecall@jex":{ dur:1.0, poses:[[0,"base"]], ch:{ dx:[[0,0],[.2,-10],[.45,22],[.6,30],[.85,0]], rot:[[0,0],[.2,-.04],[.5,.06],[.85,0]], sq:[[0,0],[.2,.04],[.5,-.05],[.8,0]] }, ev:[[.3,"knifeR"]] },
+  "jrecall@jex":{ dur:1.0, poses:[[0,"base"],[.1,"throw"],[.62,"windup"],[.86,"base"]], ch:{ dx:[[0,0],[.2,-10],[.45,16],[.6,20],[.85,0]], sq:[[0,0],[.2,.03],[.5,-.03],[.8,0]] }, ev:[[.3,"knifeR"]] },
+  // Jex -> Jex Ascendant: daggers fly in from all sides and lock into a ring around him, a crystal flash, and the armoured form steps out
+  jevo:{ dur:2.2, poses:[[0,"windup"],[.5,"evoR"],[.92,"base"]], ev:[[.06,"gather"],[.48,"burst"]] },
   "chase@riven":{ dur:1.45, trail:1, poses:[[0,"lift"],[.05,"leap"],[.28,"slam"],[.4,"land"],[.66,"settle"],[.8,"toss"],[.92,"base"]], ch:{
       move:[[0,0],[.3,1],[.74,1],[.94,0]], dy:[[0,0],[.04,10],[.18,-200],[.28,-170],[.4,0],[.74,0],[.83,-18],[.92,0]],
       sq:[[0,0],[.04,-.08],[.12,.07],[.3,0],[.38,-.06],[.42,.1],[.55,0],[.92,-.05],[.97,0]] }, ev:[[.4,"impact"],[.925,"catch"]] },
@@ -3568,7 +3612,7 @@ function fieldLoop(now){
   const dt=Math.min(.05,(now-fieldLast)/1000); fieldLast=now; const sp=B?B.speed:1;
   if(FX.stop>0) FX.stop-=dt; else for(const a of [...ANIMS]) stepAnim(a,dt*sp);
   for(const u of (B?B.units:[])) if(u.popT!=null && u.popT<.6 && !u._anim){ u.popT+=dt*sp; applyXf(u,0,0,0,0); }
-  tetherTick(dt*sp); stepFX(dt*sp); drawFX(); drawGround(now); placeArrow();
+  tetherTick(dt*sp); stepFX(dt*sp); drawFX(); drawGround(now); placeArrow(); jexRings(now);
   fieldRAF = $("battle").classList.contains("hidden") ? 0 : requestAnimationFrame(fieldLoop);
 }
 function actOf(u,name){ const sp=spriteOf(u); return (sp&&(RIG_ACTS[name+"@"+u.d.rig]||RIG_ACTS[name]))||GEN_ACTS[name]; }   // a hero can have its own version of a shared act ("rcut@riven")
@@ -3881,8 +3925,8 @@ function verdictCharge(u,a){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host)
 function daggerFx(u,x,done,fin,back,aim){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done&&done(); return; } const sp=B.speed, S=u.home.S;
   let [fx,fy]=anchorPt(u,"fist"), [cx,cy0]=anchorPt(x,"chest"), cy=aim==="feet"?x.home.y-6*x.home.S:aim==="air"?cy0-70*x.home.S:cy0+(Math.random()*40-20)*x.home.S;
   if(back){ sparks(cx,cy,"140,215,255",14,{speed:300,grav:200,size:8}); if(done){ done(); done=null; } [fx,fy,cx,cy]=[cx,cy,fx,fy]; }
-  const ang=Math.atan2(cy-fy,cx-fx), w=120*S, h=w*70/300;
-  const i=new Image(); i.src="art/jex/jex_dagger.webp"; i.className="fxi";
+  const ang=Math.atan2(cy-fy,cx-fx), w=120*S, h=w*114/360;
+  const i=new Image(); i.src="art/jex/jex_dagger2.webp"; i.className="fxi";
   i.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:152;pointer-events:none;transform-origin:85% 50%;filter:drop-shadow(0 0 6px rgba(120,210,255,.9));`;
   host.appendChild(i);
   const at=(x,y,s=1)=>`translate(${x-w*.85}px,${y-h/2}px) rotate(${ang}rad) scale(${s})`;
@@ -4019,7 +4063,7 @@ function passiveCard(u){ const p=PV(u); if(!p) return false; const g=p.gauge?pvC
   return `<div class="tpv">${p.art?`<img src="${p.art}" alt="">`:`<span class="ti">${svgI(p.icon)}</span>`}<div><div class="tk">Passive</div><h3>${p.name}</h3></div></div>
    <p>${p.desc}</p>${g?`<div class="tg"><span>${g.label}</span><i><b style="width:${g.v/g.max*100}%"></b></i><em>${g.on?"ACTIVE":g.v+" / "+g.max}</em></div>`:""}
    ${E&&g&&g.label!=="INSTINCT"&&!(u.pv&&u.pv.evo)?`<div class="tg"><span>INSTINCT</span><i><b style="width:${(u.pv.ins||0)}%"></b></i><em>${u.pv.ins||0} / 100</em></div>`:""}
-   ${E?`<div class="tsec"><b>${u.pv&&u.pv.evo?"Evolved":"At 100 Instinct"} → ${E.name}</b><p>${E.desc}</p></div>`:""}`; }
+   ${E?(u.side==="p"&&!u.pv.evo&&evoLocked(u.id)?`<div class="tsec"><b>At 100 Instinct → ???</b><p>Something stirs in the vaultglass.</p></div>`:`<div class="tsec"><b>${u.pv&&u.pv.evo?"Evolved":"At 100 Instinct"} → ${E.name}</b><p>${E.desc}</p></div>`):""}`; }
 function unitCard(u){ const d=u.d, p=PV(u), E=d.evo, mvKind=m=>m.kind==="ult"?`ULT · ${m.cost} ${WORLD.energyName}`:m.kind==="skill"?`SKILL${m.cd?` · ${m.cd} turn CD`:""}`:"BASIC";
   return `<h3>${u.name} <span class="tt">Lv ${u.lvl} · ${d.title||""}</span></h3>${elChip(u.el)}${d.minion?`<span class="tag">MINION</span>`:""}
    <div class="tst">HP ${Math.max(0,Math.round(u.hp))}/${u.maxhp} · ATK ${u.atk} · DEF ${u.def} · SPD ${u.spd}</div>
@@ -4055,6 +4099,7 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   torch_od:{src:"art/cutin/torch_od_close.webp", w:1800, h:880, eye:[.439,.42], pos:[.5,.66]},
   kindrix_evo:{src:"art/cutin/kindrix_corona.webp", w:1800, h:1012, eye:[.495,.57], pos:[.5,.56]},
   dracnis_evo:{src:"art/cutin/dracnis_apex.webp", w:1800, h:772, eye:[.62,.46], pos:[.5,.48]},
+  jex_evo:{src:"art/cutin/jex_evo.webp", w:1800, h:1800, eye:[.40,.47], pos:[.5,.46]},
   riven:{src:"art/cutin/riven_close.webp", w:1800, h:450, eye:[.535,.5], pos:[.5,.45]} };
 async function cutIn(u,m,opt={}){
   const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(opt.bg&&CUT_BG[opt.bg])||(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
@@ -4480,7 +4525,16 @@ async function performDuo(u,m){
    Dialogue before and after story battles. SCENES[battle index] = {pre:[...], post:[...]}.
    A line is {who:"riven", text:"..."} (who = a fighter id or a SPEAKERS key); {text:"..."} with no who is narration.
    Speakers stand on the left (our side) or right (who:"x", side:"r"). Tap to go on, SKIP to jump to the fight.  */
-const SPEAKERS={ hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", sil:1, color:"#8f7ee0"},
+/* the first time a locked evolution happens in a battle: a short scene, then "Evolution unlocked" */
+const EVO_SCENE={ jex:[
+  {text:"Every shard Jex has thrown lifts off the ground and hangs in the air around him, humming."},
+  {who:"riven", text:"Jex... your eyes. Where is that power coming from?"},
+  {who:"jex_evo", side:"r", text:"The vaultglass. I cut every one of these daggers myself, Riven. They remember my hands."},
+  {who:"jex_evo", side:"r", text:"Leave enough of them in a fight and they stop being daggers. They come back to me, all at once."},
+  {who:"riven", text:"You've been holding this back since the Deepvault?"},
+  {who:"jex_evo", side:"r", text:"I never needed it before. It's quiet in my head right now. Blue means it's still mine."},
+  {who:"riven", text:"Then keep it blue. Let's finish this."} ] };
+const SPEAKERS={ jex_evo:{name:"Jex Ascendant", art:"art/jex/jex_evo_ring.webp", look:"r", color:"#5fb8ff"}, hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", sil:1, color:"#8f7ee0"},
   forgemother:{name:"The Forgemother", sil:1, color:"#d9553a"},
   mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, narr:{name:""} };
 const SCENES={
@@ -4744,6 +4798,7 @@ const SCENE_LOOK={ riven:"l", jex:"r", torch:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
+  if(SPEAKERS[k]&&SPEAKERS[k].art){ const P=SPEAKERS[k]; return {name:P.name, art:P.art, look:P.look, color:P.color}; }
   if(SPEAKERS[k]&&SPEAKERS[k].mirror){ const W=sceneWho(SPEAKERS[k].mirror); return W&&Object.assign(W,{name:SPEAKERS[k].name,color:SPEAKERS[k].color,mirror:1}); }
   const d=UNITS[k]; if(!d) return null; const sp=d.rig&&window.SPRITES&&SPRITES[d.rig], b=sp&&sp.poses.base;
   return {name:d.name, art:heroArt(k), arts:SCENE_ART[k], look:SCENE_LOOK[k]||(b&&b.facing===1?"l":"r"), color:(FAC[d.fac]||{}).color||EL[d.el].color}; }
@@ -4779,12 +4834,13 @@ function playScene(lines,bg,title){
     next();
   }); }
 /* ---- new fighter reveal: shown once for every fighter who joins. unlockArt (a special drawing) is used when a fighter has one ---- */
-function revealOne(id){ return new Promise(res=>{ const d=UNITS[id]; if(!d){ res(); return; }
-    const art=d.unlockArt||heroArt(id)||d.stand, F=FAC[d.fac], col=(F&&F.color)||EL[d.el].color, e=EL[d.el];
+function revealOne(id,evo){ return new Promise(res=>{ const d=UNITS[id]; if(!d){ res(); return; }
+    const E=evo&&d.evo, art=E?E.stand:(d.unlockArt||heroArt(id)||d.stand), F=FAC[d.fac], col=E?"#5fb8ff":((F&&F.color)||EL[d.el].color), e=EL[d.el];
     const o=document.createElement("div"); o.id="reveal"; o.style.setProperty("--rc",col);
     o.innerHTML=`<div class="rv-rays"></div><div class="rv-flash"></div>
       <div class="rv-art">${art?`<img src="${art}" alt="">`:`<div class="rv-sil">${d.name[0]}</div>`}</div>
-      <div class="rv-txt"><small>${d.minion?"New minion":"New hero"}${F?" · "+F.name:""}</small><b>${d.name}</b><span>${d.title.replace(/^Minion · /,"")} · ${e.icon} ${e.name}</span>${d.lore?`<p>${d.lore}</p>`:""}<em>Tap to continue</em></div>`;
+      <div class="rv-txt">${E?`<small>Evolution unlocked · ${d.name}</small><b>${E.name}</b><span>Evolves at 100 Instinct · ${e.icon} ${e.name}</span><p>${E.desc}</p>`
+        :`<small>${d.minion?"New minion":"New hero"}${F?" · "+F.name:""}</small><b>${d.name}</b><span>${d.title.replace(/^Minion · /,"")} · ${e.icon} ${e.name}</span>${d.lore?`<p>${d.lore}</p>`:""}`}<em>Tap to continue</em></div>`;
     document.body.appendChild(o); let ok=false; setTimeout(()=>ok=true,900);
     o.onclick=()=>{ if(!ok) return; o.classList.add("out"); setTimeout(()=>{ o.remove(); res(); },260); }; }); }
 async function revealFighters(ids){ for(const id of ids) await revealOne(id); }
