@@ -1642,6 +1642,7 @@ html{background:#08090e}body{background:transparent!important}
 .formation .fgap{visibility:hidden}
 .r2-cell.f{border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--ec) 85%,#fff 5%),#120f24 92%);box-shadow:4px 4px 0 rgba(0,0,0,.45)}
 .r2-cell img{position:absolute;left:50%;top:-6px;height:190%;max-width:none;transform:translateX(-50%) skewX(10deg);pointer-events:none}
+.r2-cell img.fg{top:2px;height:150%!important}
 .r2-cell .lt{position:absolute;inset:0 0 20px;display:grid;place-items:center;font:400 54px var(--H);color:rgba(255,255,255,.35);transform:skewX(10deg)}
 .r2-cell .nm{position:absolute;left:-10px;right:-10px;bottom:0;padding:4px 16px 3px;background:rgba(0,0,0,.84);display:flex;justify-content:space-between;align-items:baseline;gap:4px;font:400 17px/1 var(--H);letter-spacing:.04em;white-space:nowrap}
 .r2-cell .nm small{font-size:11px;letter-spacing:.06em}
@@ -1704,7 +1705,7 @@ html{background:#08090e}body{background:transparent!important}
 .r2-ban .bn{font:400 23px/1 var(--H);letter-spacing:.03em;text-shadow:2px 2px 0 #000;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r2-ban .bl{display:flex;align-items:center;gap:6px;font:800 italic 14px/1 var(--U);color:var(--y);text-shadow:1px 1px 0 #000;white-space:nowrap}
 .r2-ban.lk .bl{font-size:11px;color:#ddd}
-.r2-ban .bin{position:absolute;right:10px;top:5px;transform:skewX(12deg);z-index:3;background:#000;color:var(--y);font:800 italic 9px/1 var(--U);letter-spacing:.12em;padding:2px 6px}
+.r2-ban .bin{position:absolute;right:10px;bottom:5px;transform:skewX(12deg);z-index:3;background:#000;color:var(--y);font:800 italic 9px/1 var(--U);letter-spacing:.12em;padding:2px 6px}
 .r2-det{min-width:0;padding:12px 14px;background:rgba(10,9,20,.88);border-left:4px solid var(--y);box-shadow:6px 6px 0 rgba(0,0,0,.45)}
 .r2-det .rd-lv{margin:10px 0 8px}
 .r2-det .stats{margin-bottom:4px}
@@ -1912,6 +1913,8 @@ html{background:#08090e}body{background:transparent!important}
 .sm-num{font:400 30px/1 var(--H);color:#fff;text-shadow:2px 2px 0 #000}
 .sm-bf{display:block;width:92%;height:92%;border-radius:10px;overflow:hidden}
 .sm-bf img{width:100%;height:100%;object-fit:cover}
+.sm-bf:not(.pf):not(.lt){position:relative;background:linear-gradient(180deg,var(--rc,#e0b45a),#120f24)}
+.sm-bf:not(.pf):not(.lt) img{position:absolute;left:50%;top:42%;width:auto;height:var(--fh,200%);max-width:none;object-fit:initial;transform:translate(calc(-1*var(--hx,50%)),calc(-1*var(--hy,12%)))}
 .sm-bf.lt{display:grid;place-items:center;background:#2a2433}
 .sm-bf.lt b{font:400 30px var(--H)}
 .sm-lock{font-size:22px;filter:grayscale(1);opacity:.75}
@@ -1972,7 +1975,9 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .port .sm-card .r2-cta{height:42px}
 .port .sm-nm{font-size:26px}
 /* the Fight button is always in view: pinned to the bottom of the card even when its text has to scroll */
-.sm-card .r2-cta{position:sticky;bottom:0;flex:none;box-shadow:0 -10px 14px rgba(10,9,15,.95)}
+.sm-card .sm-ctaw{position:sticky;bottom:-12px;margin:auto -14px -12px;padding:10px 14px 12px;flex:none;display:flex;background:linear-gradient(180deg,rgba(11,10,16,0),#0b0a10 14px);z-index:2}
+.sm-card .sm-ctaw .r2-cta{margin:0;flex:1}
+.sm-card{overflow-x:hidden}
 @media (max-height:400px){ .sm-card p{flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .sm-card .sm-foes{display:none} .sm-card .r2-cta{height:38px;font-size:21px} }
 @media (max-height:520px){ .sm-card{width:250px;padding:10px 12px;gap:5px} .sm-nm{font-size:26px} .sm-card p{font-size:12px} .sm-med{width:54px;height:54px} .sm-node.boss .sm-med{width:68px;height:68px} .sm-num{font-size:26px} .sm-rlab b{font-size:20px} }
 .r2-chh{display:flex;align-items:center;gap:10px;margin:6px 0 -2px}
@@ -2358,7 +2363,7 @@ hollowCopy("torch","mirror_torch",{ name:"Mirror Torch", title:"The Forge's Refl
   retreatAt:.25, retreatTag:"INTO THE GLASS", retreatLog:"💜 Mirror Torch grins with Torch's teeth and steps back into the glass.",
   lore:"Torch's reflection: what he would be if he stopped being angry and went home to the crown." });
 UNITS.mirror_torch.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.55).toFixed(2); if(m.odForm&&m.odForm.power) m.odForm.power=+(m.odForm.power*.55).toFixed(2); });
-hollowCopy("riven","mirror_boss",{ name:"Mirror Riven", title:"Boss · The Warden Who Stayed", mirrorOf:"riven", evo:null, boss:true, hp:4200, atk:126, def:84, spd:96,
+hollowCopy("riven","mirror_boss",{ bossK:1.06, name:"Mirror Riven", title:"Boss · The Warden Who Stayed", mirrorOf:"riven", evo:null, boss:true, hp:4200, atk:126, def:84, spd:96,
   lore:"Riven's reflection, carrying Ossian's chain. The Warden who kept the oath, and opened the vault." });
 UNITS.mirror_boss.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
 /* formation breakers: enemies that drag, shove or reach past your Vanguard */
@@ -2700,7 +2705,7 @@ function toggleForm(btn,id){ const st=btn.closest(".r2-stage"), d=UNITS[id], f=a
   st.classList.toggle("alt",on); im.src=on?f.src:im._base;
   st.querySelector(".r2-st-nm").textContent=on?f.name:d.name; st.querySelector(".r2-st-sub").textContent=on?f.sub:d.title;
   btn.querySelector("span").textContent=on?f.back:f.btn; }
-function artHTML(id,cls){ const d=UNITS[id], a=heroArt(id), e=EL[d.el];
+function artHTML(id,cls){ const d=UNITS[id], a=heroArt(id)||d.figFull, e=EL[d.el];
   return a?`<img class="${cls}" src="${a}" alt="">`:`<div class="${cls} medal" style="--ec:${e.color}"><span>${d.name[0]}</span></div>`; }
 function hubBg(){ const el=$("hubBg"); if(!el) return; const i=Math.min(S.cleared,MISSIONS.length-1), b=BATTLE_BG[i]||BGS.throne; if(b&&el._src!==b.src){ el._src=b.src; el.style.backgroundImage=`url('${b.src}')`; } }
 function portraitHTML(def, cls="portrait"){
@@ -2724,7 +2729,12 @@ document.querySelectorAll("#nav button[data-tab]").forEach(b=>b.onclick=()=>{ ta
 $("tutBtn").onclick=()=>{ S.tips={}; save(); renderHub(); };
 $("resetBtn").onclick=()=>{ if(confirm("Erase all progress?")){ S=fresh(); save(); renderHub(); } };
 
-function renderHub(){
+// long names shrink to fit their banner instead of being cut off with "…"
+function fitBanNames(){ document.querySelectorAll(".r2-ban .bn,.rb-txt b,.r2-cell .nn,.r2-tmi .nm").forEach(n=>{ n.style.fontSize=""; let f=parseFloat(getComputedStyle(n).fontSize), g=0, lo=n.classList.contains("nn")?8:11;
+  while(n.scrollWidth>n.clientWidth+1&&f>lo&&g++<24){ f-=1; n.style.fontSize=f+"px"; } }); }
+addEventListener("resize",()=>requestAnimationFrame(fitBanNames));
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitBanNames());
+function renderHub(){ makeFigFaces(); requestAnimationFrame(fitBanNames); setTimeout(fitBanNames,400);
   refreshTop();
   document.querySelectorAll("#nav button[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
   const m=$("main");
@@ -2761,7 +2771,7 @@ const ART_FOR={ court_duelist:["court_duel"], blood_herald:["court_herald"], sto
 Object.entries(ENEMY_ART).forEach(([k,[x,y,hk,s]])=>{ (ART_FOR[k]||[k]).forEach(id=>{ const d=UNITS[id]; if(!d) return;
   delete d.rig; delete d.odImg; delete d.bustImg; d.stand=`art/enemies/${k}.webp`; d.img=`art/enemies/${k}_face.webp`; d.figK=s; d.ownArt=1;
   FACES[id]={x,y,k:hk}; }); });
-function faceVars(id){ const d=UNITS[id], p=d.rig&&window.SPRITES&&SPRITES[d.rig]&&SPRITES[d.rig].poses.base, an=p&&p.an;
+function faceVars(id){ if(UNITS[id].figFace) return "--fh:100%;--hx:50%;--hy:50%"; const d=UNITS[id], p=d.rig&&window.SPRITES&&SPRITES[d.rig]&&SPRITES[d.rig].poses.base, an=p&&p.an;
   const F=FACES[id]||FACES[UNITS[id].mirrorOf]||d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
   return `--fh:${(52/k).toFixed(0)}%;--hx:${(hx*100).toFixed(1)}%;--hy:${(hy*100).toFixed(1)}%`; }
 function r2face(id,cls){ const d=UNITS[id], full=d.ownArt?null:heroArt(id), a=full||d.img;   // the enemy drawings use their square face icon
@@ -2915,7 +2925,7 @@ function storyCard(i){ const ms=MISSIONS[i], t=storyNodeType(i), C=CHAPTERS[ms.c
     <p>${t==="lk"?`Clear battle ${S.cleared+1} to reach this point.`:ms.desc}</p>
     ${t==="lk"?"":`<div class="sm-foes">${foes}</div>${rulesHTML(ms)}${starsHTML(i)}`}
     <div class="r2-rw"><span class="r2-chip">💰 ${ms.gold}</span><span class="r2-chip">✨ ${ms.xp} XP</span>${R&&t!=="dn"?`<span class="r2-chip y">Unlocks: ${R.name}</span>`:""}${ms.recruit&&t!=="dn"?`<span class="r2-chip y">Joins: ${ms.recruit.map(id=>UNITS[id].name).join(", ")}</span>`:""}</div>
-    <button class="r2-cta" data-start="${i}" ${t==="lk"?"disabled":""}><span>${t==="lk"?"🔒 Locked":t==="dn"?"↻ Replay":"▶ Fight"}</span></button>`; }
+    <div class="sm-ctaw"><button class="r2-cta" data-start="${i}" ${t==="lk"?"disabled":""}><span>${t==="lk"?"🔒 Locked":t==="dn"?"↻ Replay":"▶ Fight"}</span></button></div>`; }
 function storyPath(){ const map=$("smMap"), svg=$("smPath"); if(!map||!svg) return; const inn=map.firstElementChild, ib=inn.getBoundingClientRect();
   const pts=[...inn.querySelectorAll(".sm-node .sm-med")].map(m=>{ const r=m.getBoundingClientRect(); return [r.left+r.width/2-ib.left, r.top+r.height/2-ib.top]; });
   if(!pts.length) return; const land=storyLand(), W=inn.scrollWidth, H=inn.scrollHeight;
@@ -2992,14 +3002,14 @@ function squadHTML(){
     if(!POS[slot]){ cells+=`<span class="r2-gap"></span>`; continue; }
     const f=S.squad.find(q=>q.slot===slot), ld=f&&f.id===S.leader, on=f&&f.id===selFighter, P=POS[slot], ptag=`<span class="r2-pos" title="${P.name}: ${P.bonus}">${P.short}</span>`;
     const cls=`r2-cell ps-${P.k} ${col===0?"front":""} ${f?"f":""} ${ld?"ld":""} ${on?"on":""} ${sel&&!f&&!swapOnly?"open":""} ${swapOnly&&f?"swap":""}`;
-    if(f){ const d=UNITS[f.id], a=heroArt(f.id);
-      cells+=`<button class="${cls}" data-slot="${slot}" style="--ec:${EL[d.el].color}">${a?`<img src="${a}" alt="">`:`<span class="lt">${d.name[0]}</span>`}<span class="nm">${ld?`<span class="ldt" title="Leader">${CROWN}</span>`:""}<span class="nn">${d.name}</span><small>Lv ${S.owned[f.id].lvl}</small></span>${ptag}</button>`; }
+    if(f){ const d=UNITS[f.id], a=heroArt(f.id)||d.figFull;
+      cells+=`<button class="${cls}" data-slot="${slot}" style="--ec:${EL[d.el].color}">${a?`<img src="${a}" alt=""${heroArt(f.id)?"":' class="fg"'}>`:`<span class="lt">${d.name[0]}</span>`}<span class="nm">${ld?`<span class="ldt" title="Leader">${CROWN}</span>`:""}<span class="nn">${d.name}</span><small>Lv ${S.owned[f.id].lvl}</small></span>${ptag}</button>`; }
     else cells+=`<button class="${cls}" data-slot="${slot}" aria-label="Empty ${P.name} slot"><span class="pl">+</span><span class="r2-pb">${P.bonus}</span>${ptag}</button>`;
   }
   const ban=k=>{ const u=UNITS[k], ow=S.owned[k], insq=S.squad.some(q=>q.id===k);
     return `<button class="rban ${k===selFighter?"on":""} ${u.minion?"mn":""}" data-f="${k}" style="--ec:${EL[u.el].color}">
       <span class="rb-art" style="${faceVars(k)}">${artHTML(k,"rb-img")}</span>
-      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em><span class="rb-cost" title="Team cost">◆${unitCost(k)}</span> · Lv ${ow.lvl}${u.fac?` · <span style="color:${FAC[u.fac].color}">${FAC[u.fac].short}</span>`:""}${u.minion?" · Minion":""}</em></span>
+      <span class="rb-txt"><span class="rb-ic">${elSvg(u.el)}${k===S.leader?CROWN:""}</span><b>${u.name}</b><em><span class="rb-cost" title="Team cost">◆${unitCost(k)}</span> · Lv ${ow.lvl}${u.fac?` · <span style="color:${FAC[u.fac].color}">${FAC[u.fac].short}</span>`:""}</em></span>
       ${insq?`<span class="rb-in">IN TEAM</span>`:""}${k===selFighter?`<span class="rb-sel">✔ Selected</span>`:""}</button>`; };
   const canLead=sel&&!sel.minion&&selFighter!==S.leader&&S.squad.some(q=>q.id===selFighter);
   const hint=swapOnly?`Team is full. Tap a placed fighter to swap <b>${sel.name}</b> in.`:sel?`Tap a slot to ${selIn?"move":"place"} <b>${sel.name}</b>. Tap them again in the list to cancel.`:`Pick a fighter from the list, then tap a slot. Tap a placed fighter to remove them.`;
@@ -3561,7 +3571,7 @@ const SLOTK=s=>({def:s===3?1.15:1, spd:s===1?1.1:1, crit:s===7?.1:0, fx:s===5?1.
 function moveSlot(u,ns){ const os=u.slot; if(os===ns) return; const a=SLOTK(os), b=SLOTK(ns);
   u.def=Math.round(u.def/a.def*b.def); u.spd=Math.round(u.spd/a.spd*b.spd); u.crit=(u.crit||0)-a.crit+b.crit; u.fxK=(u.fxK||1)/a.fx*b.fx;
   u.slot=ns; u.row=Math.floor(ns/3); u.col=ns%3; u.pos=POS[ns]&&POS[ns].k; u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col);
-  const el=$(u.uid); if(el){ el.style.zIndex=u.z; el.style.setProperty("--s",FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1)); el.classList.add("slide"); setTimeout(()=>el.classList.remove("slide"),600); } }
+  const el=$(u.uid); if(el){ el.style.zIndex=u.z; el.style.setProperty("--s",FORM.s[u.row]*unitK(u)); el.classList.add("slide"); setTimeout(()=>el.classList.remove("slide"),600); } }
 function shiftTo(x,ns){ const o=B.units.find(y=>y!==x&&y.side===x.side&&y.slot===ns); const os=x.slot; moveSlot(x,ns); if(o) moveSlot(o,os); layoutStage(); updAll(); return o; }
 function canSwap(u){ return B&&B.pending&&B.pending.u===u&&u.side==="p"&&!B.auto&&B.energy.p>=1&&B.swapBy!==u&&alliesOf(u).length>1; }
 function swapStart(){ const u=B.pending&&B.pending.u; if(!canSwap(u)) return; B.swapMode=!B.swapMode; B.picked=null; clearTargets();
@@ -3627,6 +3637,8 @@ const FORM_TIGHT={x:[42.5,32,21.5], ex:[38.5,29,19.5], y:[55,68.5,83], s:[.82,.9
 const FORM_UP={x:[40.5,29.5,20], ex:[41,30,20.5], y:[45.5,64.5,84.5], s:[.82,.91,1], skew:[-2.5,0,-1], hz:.33, kH:280, kW:560};   // back-bottom slot pulled in off the screen edge
 let FORM=FORM_WIDE;
 const BEASTS=new Set(["wolf","drake"]);
+// how much bigger a fighter stands than the rest: bosses 20%, unless their art is already tall (bossK)
+const unitK=u=>u.d.boss?(u.d.bossK||1.2):u.id==="golem"?1.12:1;
 function figureHTML(u){
   const d=u.d;
   if(spriteOf(u)) return `<img class="pose" alt="">`;
@@ -3648,11 +3660,20 @@ function figureHTML(u){
     <circle cx="${u.side==="e"?53:67}" cy="30" r="2.6" fill="${eye}"/>
     <text x="60" y="94" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-weight="bold" fill="#fff" opacity=".85">${u.name[0]}</text></svg>`;
 }
+/* Recruits with no drawing yet: their face picture is a head-and-shoulders crop of their battle figure (no more lone letters) */
+let figFacesDone=false;
+function makeFigFaces(){ if(figFacesDone) return; figFacesDone=true; for(const [k,d] of Object.entries(UNITS)){ if(d.img||d.stand||d.rig) continue;
+  const svg=figureHTML({d,name:d.name,el:d.el,side:"p",uid:"ff_"+k,id:k}).replace(/viewBox="[^"]+"/,BEASTS.has(k)?'viewBox="0 70 100 100"':'viewBox="22 4 76 76"')
+    .replace(/<text[^]*?<\/text>/,"").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+  d.img="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1a1824"/><radialGradient id="bg" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="${d.tint||EL[d.el].color}" stop-opacity=".45"/><stop offset="1" stop-color="#1a1824" stop-opacity="0"/></radialGradient><rect width="100" height="100" fill="url(#bg)"/>${svg.replace("<svg ",'<svg x="0" y="0" width="100" height="100" ')}</svg>`);
+  const full=figureHTML({d,name:d.name,el:d.el,side:"p",uid:"fb_"+k,id:k}).replace(/<text[^]*?<\/text>/,"").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+  d.figFull="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(full);
+  d.figFace=1; } }
 function buildField(){
   const st=$("stage"); st.innerHTML="";
   B.units.forEach(u=>{
     let x=(u.side==="e"&&FORM.ex?FORM.ex:FORM.x)[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
-    const sc=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
+    const sc=FORM.s[u.row]*unitK(u);
     const el=document.createElement("div"); el.className="unit "+u.side+(u.d.mirrorOf?" mirror":"")+(u.d.hollowing?" hollowing":"")+(u.d.ownArt?" own":"")+(u.violet?" violet":""); el.id=u.uid;
     u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
     el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${u.z}`;
@@ -3910,7 +3931,7 @@ function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeig
 function placeUnit(u){
   const {W,H}=fieldSize(), k=fieldK();
   let x=(u.side==="e"&&FORM.ex?FORM.ex:FORM.x)[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
-  const s=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
+  const s=FORM.s[u.row]*unitK(u);
   u.home={x:x/100*W, y:FORM.y[u.row]/100*H, S:k*s}; u.dir=u.side==="p"?1:-1;
   const el=$(u.uid); if(el){ el.style.left=u.home.x+"px"; el.style.top=u.home.y+"px"; }
   u.off=u.off||{x:0,y:0};
@@ -4246,6 +4267,8 @@ function placeArrow(){
   const st=$(u.uid)&&$(u.uid).querySelector(".ntag .sts"), i=a.firstChild;
   if(st&&st.children.length&&i&&i.offsetHeight){ const sr=st.getBoundingClientRect(), ir=i.getBoundingClientRect(), k=ir.height/i.offsetHeight||1, over=a.getBoundingClientRect().top-(sr.top-2);   // the arrow's base point, not the bouncing tip
     if(over>0&&ir.right>sr.left&&ir.left<sr.right) a.style.top=(parseFloat(a.style.top)-over/k)+"px"; }
+  // never above the top of the screen (short phones): sit lower, over the name tag
+  if(i&&i.offsetHeight){ const ir=i.getBoundingClientRect(), k=ir.height/i.offsetHeight||1; if(ir.top<4) a.style.top=(parseFloat(a.style.top)+(4-ir.top)/k)+"px"; }
 }
 
 /* ---- what each move looks like ---- */
