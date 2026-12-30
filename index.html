@@ -130,6 +130,7 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 .unit.p .ring{border-color:#4aa3ff40}.unit.e .ring{border-color:#ff5a5a40}
 .unit .fig{position:absolute;left:0;right:0;bottom:0;height:200px;display:flex;justify-content:center;align-items:flex-end;transition:filter .2s;pointer-events:none;transform-origin:50% 100%}
 .unit .fig img.pose,.unit .fig img.ghost{position:absolute;max-width:none}
+.unit.e .fig>img.st{scale:-1 1}   /* drawings face east; enemies stand on the right, so turn them to face your team */
 .unit .fig img.ghost{animation:none;pointer-events:none}
 .unit.trail{pointer-events:none;cursor:default;transition:none}
 .unit.trail .fig{transition:none}
@@ -1817,6 +1818,11 @@ html{background:#08090e}body{background:transparent!important}
 #scene .sc-st img.mirror{filter:grayscale(.85) brightness(.75) sepia(.3) hue-rotate(215deg) saturate(2.2) drop-shadow(0 0 14px #8a5cff) drop-shadow(0 0 3px #b89cff)}
 .unit.mirror .fig img,.unit.mirror .fig canvas{filter:grayscale(.85) brightness(.78) sepia(.3) hue-rotate(215deg) saturate(2.2) drop-shadow(0 0 9px #8a5cff) drop-shadow(0 0 2px #c8b4ff)}
 .unit.hollowing .fig img,.unit.hollowing .fig canvas{filter:saturate(.55) brightness(.9) drop-shadow(0 0 8px rgba(138,92,255,.85))}
+.unit.violet .fig img,.unit.violet .fig canvas{filter:hue-rotate(40deg) saturate(1.3) drop-shadow(0 0 7px #9b6bff) drop-shadow(0 0 2px #e0d0ff)}
+#oathBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:400;width:min(460px,92vw);background:linear-gradient(180deg,#1d1730,#0e0b16);border:2px solid #9b6bff;box-shadow:0 0 40px #9b6bff66;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:center}
+#oathBox small{font:800 italic 12px/1 var(--U);letter-spacing:.14em;color:#c8b4ff;text-transform:uppercase}#oathBox b{font:800 italic 17px/1.2 var(--U);color:#fff;text-transform:uppercase}
+#oathBox div{display:flex;gap:8px}#oathBox button{flex:1;display:flex;flex-direction:column;gap:4px;padding:10px 8px;border:1px solid #6b5aa8;background:#15111f;color:#fff;cursor:pointer}
+#oathBox button[data-o="1"]{border-color:#ffcf4a;background:#2a2112}#oathBox button i{font:800 italic 16px/1 var(--U);text-transform:uppercase;color:#ffcf4a}#oathBox button[data-o="0"] i{color:#9fd0ff}#oathBox button span{font-size:12px;color:#cfd3dc}
 .unit.hollowing.own .fig img{filter:drop-shadow(0 0 6px rgba(138,92,255,.8))}   /* drawn already hollowed: keep its colours */
 .unit.hollowing.hollowed .fig img,.unit.hollowing.hollowed .fig canvas{filter:saturate(.25) brightness(.85) drop-shadow(0 0 14px #8a5cff) drop-shadow(0 0 3px #d2c2ff)}
 .unit.hollowing.own.hollowed .fig img{filter:saturate(.8) drop-shadow(0 0 12px #8a5cff) drop-shadow(0 0 3px #d2c2ff)}
@@ -2269,6 +2275,17 @@ const UNITS = {
             {name:"Binding Chains", kind:"skill", power:0.7, cd:3, range:"ranged", area:"row", status:{type:"stun",turns:1,chance:.5}, desc:"Hurls vault chains across a whole row. Each fighter hit has a 50% chance to be Bound (loses their next turn)."},
             {name:"Hollow Oath", kind:"skill", shield:1.6, cd:4, area:"self", drainGrit:1, desc:"Swears the oath backwards: gains a shield and steals all of Riven's Grit. His next attack deals +0.6% damage per point stolen."},
             {name:"Warden's Last Verdict", kind:"ult", power:1.3, cost:5, range:"ranged", area:"all", combo:"knockdown", desc:"Drives the chains into the ground under every foe and drags them all down."} ] },
+  hollow_knight:{ name:"Hollow Knight", title:"Crimson Soldier, Hollowed", el:"storm", hp:1350, atk:118, def:78, spd:92, enemy:true, tint:"#8f86a8",
+    lore:"A soldier of the Crimson Court from the old war, still standing guard at Vael's door three hundred years later.",
+    moves:[ {name:"Grey Blade", kind:"basic", power:1.0, range:"melee", area:"single", combo:"stagger", desc:"A soldier's cut, still perfect after three centuries."},
+            {name:"Crimson Lunge", kind:"skill", power:1.25, cd:3, range:"melee", area:"single", status:{type:"stun",turns:1,chance:.3}, desc:"A driving thrust. 30% to Stun."},
+            {name:"Grey Bulwark", kind:"skill", shield:1.4, cd:4, area:"self", desc:"Raises a drained Crimson shield."} ],
+    chase:{on:"knockdown", name:"Executioner's Step", power:0.7, applies:"stagger"} },
+  shade:{ name:"Vaultglass Shade", title:"Reflection", el:"wind", hp:820, atk:112, def:45, spd:110, enemy:true, tint:"#6f6a8a", mimic:true,
+    lore:"Broken mirror held together by violet light. It has no face of its own, so it borrows yours.",
+    moves:[ {name:"Glass Edge", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A slash with an arm made of mirror."},
+            {name:"Shatter", kind:"skill", power:0.6, cd:3, range:"ranged", area:"all", status:{type:"bleed",turns:2,chance:.35}, desc:"Bursts into shards that cut every foe. 35% to Bleed."} ],
+    chase:{on:"launch", name:"Splinter", power:0.6, applies:"knockdown"} },
   king:  { name:"The Hollow King", title:"Boss", el:"storm", hp:3000, atk:132, def:80, spd:105, enemy:true, boss:true,
     moves:[ {name:"Crown Strike", kind:"basic", power:1.0, range:"melee", area:"single", combo:"stagger", desc:""},
             {name:"Storm Decree", kind:"skill", power:1.0, cd:2, range:"ranged", area:"row", combo:"launch", desc:""},
@@ -2323,6 +2340,14 @@ hollowCopy("court_duelist","court_duel",{ name:"Court Duelist", title:"Gallery G
 hollowCopy("regalis","regalis_crowned",{ name:"Regalis", title:"Boss · Crimson Coronation", boss:true, hollowing:true, fac:null, hp:3600, atk:124, def:70, spd:108,
   lore:"Regalis, wearing a half-made crown to hold back the storm-tide. The Hollow is coming in through it." });
 UNITS.regalis_crowned.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
+/* Chapter IV: the Mirrors hunt the team. Mirrors reuse their fighter's drawing with the violet tint */
+hollowCopy("torch","mirror_torch",{ name:"Mirror Torch", title:"The Forge's Reflection", mirrorOf:"torch", evo:null, hp:2400, atk:112, def:62, spd:100,
+  retreatAt:.25, retreatTag:"INTO THE GLASS", retreatLog:"💜 Mirror Torch grins with Torch's teeth and steps back into the glass.",
+  lore:"Torch's reflection: what he would be if he stopped being angry and went home to the crown." });
+UNITS.mirror_torch.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.55).toFixed(2); if(m.odForm&&m.odForm.power) m.odForm.power=+(m.odForm.power*.55).toFixed(2); });
+hollowCopy("riven","mirror_boss",{ name:"Mirror Riven", title:"Boss · The Warden Who Stayed", mirrorOf:"riven", evo:null, boss:true, hp:4200, atk:126, def:84, spd:96,
+  lore:"Riven's reflection, carrying Ossian's chain. The Warden who kept the oath, and opened the vault." });
+UNITS.mirror_boss.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
 /* formation breakers: enemies that drag, shove or reach past your Vanguard */
 const mvSet=(id,name,o)=>{ const m=UNITS[id]&&UNITS[id].moves.find(x=>x.name===name); if(m) Object.assign(m,o); };
 mvSet("hex","Hex Bolt",{pull:1, desc:"A storm bolt that hooks the target and drags it into your Vanguard."});
@@ -2406,13 +2431,36 @@ const MISSIONS = [
     enemies:[{u:"drake",slot:3,lvl:12},{u:"hollow_drone",slot:1,lvl:11},{u:"hollow_drone",slot:7,lvl:11},{u:"echo",slot:5,lvl:11}], gold:330, xp:180 },
   { chapter:"Chapter III", name:"Regalis, Crimson Coronation", bg:"keepstorm", desc:"Regalis has put on the half-made crown to stop the storm-tide, and the Hollow is pouring in through it. Boss battle.",
     enemies:[{u:"regalis_crowned",slot:3,lvl:12},{u:"court_squire",slot:1,lvl:11},{u:"court_squire",slot:7,lvl:11}], gold:420, xp:230 },
+  /* ---- Chapter IV: The Mirror Road (the Hollow). The team breaks and comes back together; Jex turns violet. solo = only that fighter fights;
+     need = fighters who must be in your team; whisper / oath = the scripted moments in battles 7 and 10 ---- */
+  { chapter:"Chapter IV", name:"The Mirror Road", bg:"mirror", desc:"North of the coast the road turns to black vaultglass. The reflections in it walk a step behind you.",
+    enemies:[{u:"echo",slot:3,lvl:12},{u:"echo",slot:1,lvl:12},{u:"wolf",slot:7,lvl:12},{u:"hex",slot:5,lvl:12}], gold:430, xp:235 },
+  { chapter:"Chapter IV", name:"Shades in the Glass", bg:"mirror", desc:"People made of broken mirror rise out of the road. Hit one and it learns the hit.",
+    enemies:[{u:"shade",slot:3,lvl:13},{u:"shade",slot:1,lvl:13},{u:"echo",slot:7,lvl:12},{u:"echo",slot:5,lvl:12}], gold:440, xp:240 },
+  { chapter:"Chapter IV", name:"Mirror Torch", bg:"mirrorfire", desc:"A furnace glow on the glass, the wrong colour. Torch's reflection has come to take him home.",
+    enemies:[{u:"mirror_torch",slot:3,lvl:14},{u:"hollow_drone",slot:1,lvl:13},{u:"hollow_drone",slot:7,lvl:13}], gold:460, xp:250 },
+  { chapter:"Chapter IV", name:"The Keeper's Confession", bg:"vault", desc:"At a broken waystation, Seal Keeper finally stops walking. She has something to tell the team.",
+    enemies:[{u:"shade",slot:3,lvl:13},{u:"hollow_sentry",slot:1,lvl:13},{u:"hollow_sentry",slot:7,lvl:13},{u:"hex",slot:5,lvl:13}], gold:470, xp:255 },
+  { chapter:"Chapter IV", name:"Alone Again", bg:"mirror", solo:"riven", desc:"Nobody follows Riven up the road. He fights alone, like the very first night. Only Riven fights in this battle.",
+    enemies:[{u:"echo",slot:3,lvl:12},{u:"echo",slot:1,lvl:11},{u:"echo",slot:7,lvl:11}], foeK:.8, gold:480, xp:260 },
+  { chapter:"Chapter IV", name:"Orders from the Captain", bg:"grey", desc:"An old Warden barracks, half sunk in the glass. Its sentries are taking orders from someone wearing Riven's face.",
+    enemies:[{u:"hollow_sentry",slot:3,lvl:14},{u:"hollow_sentry",slot:1,lvl:14},{u:"hollow_sentry",slot:7,lvl:13},{u:"hollow_knight",slot:5,lvl:14}], gold:490, xp:265 },
+  { chapter:"Chapter IV", name:"The Whisper", bg:"mirror", need:["riven","jex"], whisper:1, desc:"Mirror Jex waits on a bridge of glass over nothing. It says Jex will do exactly what it asks. Riven and Jex must both fight.",
+    enemies:[{u:"mirror_jex",slot:3,lvl:14},{u:"shade",slot:1,lvl:14},{u:"shade",slot:7,lvl:14}], gold:500, xp:270 },
+  { chapter:"Chapter IV", name:"Violet Eyes", bg:"mirror", desc:"Jex hits harder than ever, and the whisper counts every throw.",
+    enemies:[{u:"hollow_knight",slot:3,lvl:15},{u:"hollow_knight",slot:1,lvl:15},{u:"echo",slot:7,lvl:14},{u:"hex",slot:5,lvl:14}], gold:510, xp:275 },
+  { chapter:"Chapter IV", name:"The Sunken Gate", bg:"sunken", desc:"At the end of the glass road, a stone gate sinks into violet mist. Crimson soldiers from the old war still guard it.",
+    enemies:[{u:"hollow_knight",slot:3,lvl:15},{u:"hollow_knight",slot:1,lvl:15},{u:"shade",slot:7,lvl:15},{u:"drake",slot:5,lvl:15}], gold:520, xp:280 },
+  { chapter:"Chapter IV", name:"Mirror Riven", bg:"sunken", need:["riven"], oath:1, desc:"At the bottom of the stairs, the Mirror waits with Ossian's chain: Riven's face, Riven's sword, Riven's voice. Boss battle. Riven must fight.",
+    enemies:[{u:"mirror_boss",slot:3,lvl:16},{u:"shade",slot:1,lvl:15},{u:"shade",slot:7,lvl:15}], gold:650, xp:340 },
 ];
 
 /* Story chapters: one region of the journey map each. The battles in a chapter are the MISSIONS with that chapter name, in order. */
 const CHAPTERS={
   "Chapter I":  { title:"The Broken Seal",   color:"#c08a4a", blurb:"The Deepvault's seal has cracked and the Wardens have vanished. Riven gathers who is left, and learns what the vault was really guarding." },
   "Chapter II": { title:"Forge of Embers",    color:"#d9553a", blurb:"The shard trail leads east to Emberfall, where the Cinderworks are sure a Warden robbed them." },
-  "Chapter III":{ title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow is swallowing the Brine Coast, the Crimson Court is gathering crown shards, and its king has a secret three hundred years old." } };
+  "Chapter III":{ title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow is swallowing the Brine Coast, the Crimson Court is gathering crown shards, and its king has a secret three hundred years old." },
+  "Chapter IV": { title:"The Mirror Road",    color:"#9b6bff", blurb:"A road of vaultglass runs north to the Hollow's door. The Mirrors are hunting the team, and one of them wears Riven's face." } };
 const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","blue","agroth","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
 const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", seal_keeper:"chainbound", blue:"chainbound", agroth:"chainbound",
@@ -2689,10 +2737,12 @@ const FACES={ riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y
   dracnis:{x:.44,y:.20,k:.14}, kindrix:{x:.49,y:.19,k:.19} };
 /* the enemy drawings (art/enemies): flipped to face east like every fighter, with the head marked for face icons.
    [head x, head y, head height, size in battle]. */
-const ENEMY_ART={ forge_raider:[.44,.07,.10,1], forge_warden:[.38,.08,.10,1.03], cinder_drone:[.38,.12,.14,.95], hollow_drone:[.35,.17,.13,.95],
-  brute:[.50,.08,.10,1.05], hex:[.53,.12,.10,1], wolf:[.81,.24,.22,.72], echo:[.33,.06,.09,.95], drake:[.86,.25,.25,.95],
-  regalis_crowned:[.56,.12,.10,1.05], court_duelist:[.29,.11,.10,1], blood_herald:[.55,.10,.09,1], storm_squire:[.45,.13,.09,1],
-  ossian:[.46,.14,.10,1.1], hollow_sentry:[.37,.11,.10,1] };
+const ENEMY_ART={ forge_raider:[.44,.07,.10,1], forge_warden:[.38,.08,.10,1.03], cinder_drone:[.62,.12,.14,.95], hollow_drone:[.65,.17,.13,.95],
+  brute:[.50,.08,.10,1.05], hex:[.53,.12,.10,1], wolf:[.81,.24,.22,.72], echo:[.67,.06,.09,.95], drake:[.86,.25,.25,.95],
+  regalis_crowned:[.56,.12,.10,1.05], court_duelist:[.29,.11,.10,1], blood_herald:[.45,.10,.09,1], storm_squire:[.45,.13,.09,1],
+  ossian:[.46,.14,.10,1.1], hollow_sentry:[.37,.11,.10,1],
+  shade:[.42,.11,.09,1], hollow_knight:[.46,.10,.10,1.03], golem:[.55,.17,.14,1.15] };
+/* drawn for Chapter V (not in a battle yet): forgemother_hollow, ossian_echo, vael_prince, vael_crowned, hollow_crown */
 // enemies only: the Court three's recruit versions (and the Ember Drone helper) keep placeholders until their own art is drawn
 const ART_FOR={ court_duelist:["court_duel"], blood_herald:["court_herald"], storm_squire:["court_squire"] };
 Object.entries(ENEMY_ART).forEach(([k,[x,y,hk,s]])=>{ (ART_FOR[k]||[k]).forEach(id=>{ const d=UNITS[id]; if(!d) return;
@@ -2756,12 +2806,17 @@ const RULES={
   reach:{ icon:"🗡", name:()=>"Long Reach", desc:r=>`${UNITS[r.on].name}'s melee attacks can reach your Rear.` },
   toll:{ icon:"🩸", name:()=>"Blood Toll", desc:()=>`Each ultimate you use costs that fighter 10% of their max HP.` },
   info:{ icon:"⚠", name:r=>r.title, desc:r=>r.text },
+  reflect:{ icon:"🪞", name:()=>"Reflection", desc:r=>`The first ultimate you use each round is thrown back at whoever used it, at half power.` },
 };
 const ruleSet=(name,rules)=>{ const ms=MISSIONS.find(m=>m.name===name); if(ms) ms.rules=rules; };
 ruleSet("Captain Ossian",[{k:"chains",on:"ossian",every:3},{k:"resist",on:"ossian",el:"earth"}]);
 ruleSet("Torch, Hollowing",[{k:"thorns",on:"torch_hollow",pct:.08},{k:"resist",on:"torch_hollow",el:"fire"}]);
 ruleSet("The Blood Herald's Toll",[{k:"toll",on:"court_herald"}]);
 ruleSet("A Face in the Glass",[{k:"info",on:"mirror_jex",title:"Mirror Image",text:"Mirror Jex deals 25% more damage to Jex, and steps back into the glass at 25% HP."}]);
+ruleSet("Mirror Torch",[{k:"info",on:"mirror_torch",title:"Mirror Image",text:"Mirror Torch deals 25% more damage to Torch, and steps back into the glass at 25% HP."}]);
+ruleSet("Shades in the Glass",[{k:"info",on:"shade",title:"Borrowed Moves",text:"Vaultglass Shades copy the last attack your team used, and throw it back at 70% power."}]);
+ruleSet("The Whisper",[{k:"info",on:"mirror_jex",title:"The Whisper",text:"Mirror Jex is waiting for Riven to fall. Keep Riven standing."}]);
+ruleSet("Mirror Riven",[{k:"chains",on:"mirror_boss",every:3},{k:"reflect",on:"mirror_boss"},{k:"info",on:"mirror_boss",title:"Refuse the Oath",text:"Below half HP, the Mirror demands Riven keep his Warden oath. You choose."}]);
 ruleSet("Regalis, Crimson Coronation",[{k:"resist",on:"regalis_crowned",el:"storm"},{k:"reach",on:"regalis_crowned"},{k:"info",on:"regalis_crowned",title:"The Crown Takes Hold",text:"Below half HP, Regalis gains 15% ATK."}]);
 function rulesOf(){ return (B&&B.ms&&B.ms.rules)||[]; }
 const ruleFor=(k,id)=>rulesOf().find(r=>r.k===k&&(!id||r.on===id));
@@ -2770,7 +2825,7 @@ function ruleReach(u){ return u.side==="e"&&!!ruleFor("reach",u.id); }
 function ruleThorns(u,x,m){ const r=ruleFor("thorns",x.id); if(!r||u.side===x.side||!u.alive||!(m&&m.range==="melee")) return;
   const d=Math.round(u.maxhp*r.pct); hurt(u,d); float(u,"-"+d+" 🔥","eff"); log(`🔥 ${u.name} is burned by ${x.name}'s core for ${d}.`,u.side); updUnit(u); }
 function ruleToll(u,m){ if(m.kind!=="ult"||u.side!=="p"||!ruleFor("toll")) return; const d=Math.round(u.maxhp*.1); hurt(u,Math.min(d,u.hp-1)); float(u,"-"+d+" 🩸","eff"); log(`🩸 Blood Toll: ${u.name} pays ${d} HP.`,"p"); updUnit(u); }
-async function ruleRound(){ const r=ruleFor("chains"); if(!r||B.round%r.every) return; const O=B.units.find(x=>x.alive&&x.id===r.on); const V=B.units.find(x=>x.alive&&x.side==="p"&&x.slot===3); if(!O||!V) return;
+async function ruleRound(){ const r=ruleFor("chains"); if(!r||B.round%r.every||B._oathDone) return; const O=B.units.find(x=>x.alive&&x.id===r.on); const V=B.units.find(x=>x.alive&&x.side==="p"&&x.slot===3); if(!O||!V) return;
   V.st.stun=1; float(V,"CHAINED","note"); callout(O,"BINDING CHAINS",`${V.name} is chained`,"#9b6bff"); log(`⛓ ${O.name} chains ${V.name}: it loses its next turn.`,"e"); updUnit(V); await wait(700); }
 function rulesIntro(){ const R=rulesOf(); if(!R.length) return; R.forEach(r=>log(`${RULES[r.k].icon} <b>${RULES[r.k].name(r)}</b>: ${RULES[r.k].desc(r)}`,"c"));
   let t=$("ruleToast"); if(!t){ t=document.createElement("div"); t.id="ruleToast"; $("battle").appendChild(t); }
@@ -2788,6 +2843,26 @@ function bestEl(ms){ const c={}; ms.enemies.forEach(e=>{ const el=UNITS[e.u].el,
 function rulesHTML(ms){ const R=ms.rules||[], be=bestEl(ms);
   return (be?`<div class="sm-tip"><span style="--c:${EL[be].color}">${elSvg(be)}</span><em><b>Bring ${EL[be].name}:</b> beats ${[...new Set(ms.enemies.filter(e=>EL[be].beats===UNITS[e.u].el).map(e=>UNITS[e.u].name))].join(", ")}</em></div>`:"")+
     (R.length?`<div class="sm-rules">${R.map(r=>`<div><i>${RULES[r.k].icon}</i><b>${RULES[r.k].name(r)}</b><span>${RULES[r.k].desc(r)}</span></div>`).join("")}</div>`:""); }
+/* ---- Chapter IV: Violet Jex, the Whisper and the Oath ---- */
+function makeViolet(u){ if(u.violet) return; u.violet=1; u.atk=Math.round(u.atk*1.2); u.crit=(u.crit||0)+.15; const el=$(u.uid); if(el) el.classList.add("violet"); }
+async function ruleReflect(u,m){ if(!ruleFor("reflect")||B._refl===B.round||!u.alive) return; const O=B.units.find(x=>x.alive&&x.id===ruleFor("reflect").on); if(!O) return;
+  B._refl=B.round; const d=Math.min(u.hp-1,Math.round(calc(O,u,(m.power||1)*.5))); if(d<=0) return; hurt(u,d); float(u,"-"+d+" 🪞","eff");
+  callout(O,"REFLECTION",`${m.name} comes back at ${u.name}`,"#9b6bff"); log(`🪞 ${O.name} throws ${m.name} back at ${u.name} for ${d}.`,"e"); updUnit(u); await wait(600); }
+async function whisperEvent(R,J){ await wait(300); await playScene(WHISPER_SCENE,(BATTLE_BG[B.mi]||{}).src,"The Whisper");
+  const foes=B.units.filter(x=>x.alive&&x.side==="e").sort((a,b)=>b.hp-a.hp), T=foes[0];
+  makeViolet(J); R.shield=(R.shield||0)+Math.round(R.maxhp*.3); float(R,"SHIELDED","note"); updUnit(R);
+  if(T){ const d=Math.round(calc(J,T,2.4)); hurt(T,d); float(T,"-"+d,"crit"); callout(J,"VIOLET THROW",`Every dagger at once: ${d} to ${T.name}`,"#9b6bff"); log(`💜 Jex throws every dagger at once: ${d} damage to ${T.name}. His eyes turn violet.`,"c"); updUnit(T); hollowStruck(T); }
+  updAll(); await wait(900); checkEnd(); }
+function oathEvent(R,O){ return new Promise(async res=>{
+  await playScene(OATH_SCENE,(BATTLE_BG[B.mi]||{}).src,"The Oath");
+  const done=refuse=>{ box.remove();
+    if(refuse){ B._oathDone=1; R.atk=Math.round(R.atk*1.3); delete R.st.stun; B.energy.p=WORLD.energyMax; float(R,"OATH BROKEN","crit"); callout(R,"OATH BROKEN","+30% ATK · Spirit full · no more chains","#ffcf4a"); log(`⛓ Riven refuses the Warden oath: +30% ATK, Spirit refilled, and the Mirror's chains fall away.`,"c"); }
+    else { R.shield=(R.shield||0)+Math.round(R.maxhp*.25); R.hp=Math.min(R.maxhp,R.hp+Math.round(R.maxhp*.15)); float(R,"OATH KEPT","note"); log(`🛡 Riven keeps the Warden oath: a shield and a little strength back, but the chains stay.`,"c"); }
+    updAll(); res(); };
+  const box=document.createElement("div"); box.id="oathBox";
+  box.innerHTML=`<small>The Oath</small><b>Below half HP, the Mirror demands the Warden oath.</b><div><button data-o="1"><i>Refuse the oath</i><span>+30% ATK · Spirit refilled · no more chains</span></button><button data-o="0"><i>Keep the oath</i><span>Shield and heal · the chains stay</span></button></div>`;
+  $("battle").appendChild(box); box.querySelectorAll("button").forEach(b=>b.onclick=()=>done(b.dataset.o==="1"));
+  if(B.auto) setTimeout(()=>{ if(box.isConnected) done(true); },1200); }); }
 /* ======================= STORY MAP =======================
    One journey path through every chapter. Sideways it runs left → right, upright it runs top → bottom.
    Tap a battle point to see it in the card; the card's button starts it. */
@@ -3488,7 +3563,8 @@ function startBattle(i,opt){
   const ms=(opt&&opt.ms)||MISSIONS[i];
   B={mi:i, ms, arena:(opt&&opt.arena)||null, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   fixLeader(S); const LD=UNITS[S.leader];
-  S.squad.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===S.leader) u.lead=true;
+  B.sq=ms.solo&&S.owned[ms.solo]?[{id:ms.solo,slot:3}]:S.squad;   // solo battles: one fighter only
+  B.sq.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===(ms.solo||S.leader)) u.lead=true; if(s.id==="jex"&&S.violet) makeViolet(u);
     if(u.d.minion && LD && u.d.fac && u.d.fac===LD.fac){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
     B.units.push(u); });
   ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(ms.leadE&&e.u===ms.leadE&&!B.units.some(q=>q.side==="e"&&q.lead)) x.lead=true; if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } B.units.push(x); });   // foeK: softer foes for the first fights
@@ -3523,7 +3599,7 @@ const BEASTS=new Set(["wolf","drake"]);
 function figureHTML(u){
   const d=u.d;
   if(spriteOf(u)) return `<img class="pose" alt="">`;
-  if(d.stand) return `<img src="${d.stand}" alt=""${d.figK?` style="height:${d.figK*100}%"`:""}>`;   // figK: size for art with wide poses
+  if(d.stand) return `<img class="st" src="${d.stand}" alt=""${d.figK?` style="height:${d.figK*100}%"`:""}>`;   // figK: size for art with wide poses
   const c=d.tint||EL[u.el].color, g="g"+u.uid, eye=u.side==="e"?"#ff4a3a":"#bfe8ff";
   const grad=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14161d"/></linearGradient></defs>`;
   if(BEASTS.has(u.id)) return `<svg viewBox="0 0 160 200">${grad}
@@ -3546,7 +3622,7 @@ function buildField(){
   B.units.forEach(u=>{
     let x=(u.side==="e"&&FORM.ex?FORM.ex:FORM.x)[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
     const sc=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
-    const el=document.createElement("div"); el.className="unit "+u.side+(u.d.mirrorOf?" mirror":"")+(u.d.hollowing?" hollowing":"")+(u.d.ownArt?" own":""); el.id=u.uid;
+    const el=document.createElement("div"); el.className="unit "+u.side+(u.d.mirrorOf?" mirror":"")+(u.d.hollowing?" hollowing":"")+(u.d.ownArt?" own":"")+(u.violet?" violet":""); el.id=u.uid;
     u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
     el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${u.z}`;
     el.innerHTML=`<div class="ring"></div><div class="fig" style="--d:-${(Math.random()*3).toFixed(2)}s">${figureHTML(u)}</div>`+
@@ -3587,7 +3663,9 @@ function unstackTags(){
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 /* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
-const BGS={ drowned:{src:"art/bg/bg4_coast.webp",hz:.42,filter:"saturate(.55) hue-rotate(150deg) brightness(.62)"}, keep:{src:"art/bg/bg6_throne.webp",hz:.42,filter:"hue-rotate(-20deg) saturate(1.2) brightness(.8)"}, keepstorm:{src:"art/bg/bg6_throne.webp",hz:.42,filter:"hue-rotate(-30deg) saturate(1.3) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+const BGS={ mirror:{src:"art/bg/bg7_mirror.webp",hz:.55},
+  mirrorfire:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"hue-rotate(215deg) saturate(.9) brightness(.62)"},
+  sunken:{src:"art/bg/bg9_sunken.webp",hz:.7}, drowned:{src:"art/bg/bg4_coast.webp",hz:.42,filter:"saturate(.55) hue-rotate(150deg) brightness(.62)"}, keep:{src:"art/bg/bg8_keep.webp",hz:.72}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.72,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
@@ -4537,7 +4615,7 @@ function updUnit(u){
   el.querySelector(".hp s").style.width=Math.min(100,u.shield/u.maxhp*100)+"%";
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
-  const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',parry:"⚔️",taunt:"⛓️",rampart:"🛡️"};
+  const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',hollow:"💜",parry:"⚔️",taunt:"⛓️",rampart:"🛡️"};
   shardMark(u,el);
   el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span data-st="${k==="burn"&&u.st.blue?"blueburn":k}" data-v="${v}" class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"||k==="order"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
   let cb=el.querySelector(".combo");
@@ -4642,12 +4720,18 @@ async function takeTurn(u){
     if(u.alive){ u.st.bleed--; if(!u.st.bleed){ delete u.st.bleed; delete u.st.bleedK; delete u.st.bleedBy; } }
     updUnit(u); await wait(420); if(!u.alive){ log(`${u.name} bleeds out!`,"c"); return; } }
   if(u.st.burn){ const bl=!!u.st.blue, d=Math.round(u.maxhp*0.06*(bl?2:1)*(u.st.burnK||1)); hurt(u,d); float(u,"-"+d+(bl?" 💙":" 🔥"),"eff"); log(`${u.name} ${bl?"is seared by Blue Flame":"burns"} for ${d}.`, u.side); u.st.burn--; if(!u.st.burn){ delete u.st.burn; delete u.st.blue; delete u.st.burnK; } updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
+  if(B.ms.whisper&&!B._wh){ const R=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="riven"), J=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="jex");
+    if(R&&J&&(R.hp<R.maxhp*.5||B.round>=3)){ B._wh=1; await whisperEvent(R,J); if(myB!==B||B.over) return; } }
+  if(B.ms.oath&&!B._oathAsk&&u.side==="p"){ const O=B.units.find(x=>x.alive&&x.id==="mirror_boss"), R=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="riven");
+    if(O&&R&&O.hp<O.maxhp*.5){ B._oathAsk=1; await oathEvent(R,O); if(myB!==B||B.over) return; } }
   if(u.st.stun){ delete u.st.stun; float(u,"STUNNED","note"); log(`${u.name} is stunned and loses the turn.`, u.side); await wait(700); endTurn(u); return; }
   let act;
   if(u.side==="p" && !B.auto) act = await playerChoose(u);
   else { if(u.side==="p") renderWaiting(`${u.name} acts automatically…`); else renderWaiting(`Enemy turn: ${u.name}`); await wait(450); act = aiChoose(u); }
   if(myB!==B || B.over) return;
   await perform(u, act.m, act.t);
+  if(u.side==="p"&&act.m.kind==="ult") await ruleReflect(u,act.m);
+  if(u.violet&&u.alive){ u.st.hollow=(u.st.hollow||0)+1; if(u.st.hollow>=4){ delete u.st.hollow; u.st.stun=1; float(u,"THE WHISPER","crit"); callout(u,"THE WHISPER",`${u.name} loses his next turn`,"#9b6bff"); log(`💜 The whisper takes hold of ${u.name}: he loses his next turn.`,"c"); } updUnit(u); }
   await evoPending();
   endTurn(u);
 }
@@ -4705,6 +4789,7 @@ function cinematic(u,m,t,targets,rolls){
 }
 
 async function perform(u,m,t){
+  if(u.side==="p"&&m.power&&!m.duo&&B) B.units.forEach(x=>{ if(x.alive&&x.d.mimic) x._copy=m; });
   if(m.duo) return performDuo(u,m);
   B.energy[u.side]-= (m.cost||0);
   if(m.cd) u.cds[m.name]=m.cd+1;
@@ -4803,7 +4888,11 @@ async function chain(attacker){
 }
 
 /* ---------- AI ---------- */
-function aiChoose(u){
+function aiChoose(u){ const a=aiChoose0(u);
+  if(u.d.mimic&&u._copy&&a&&a.t&&a.t.side!==u.side&&Math.random()<.6){ const c=u._copy; u._copy=null;
+    return {m:{name:"Mirrored "+c.name, kind:"skill", power:+(c.power*.7).toFixed(2), range:c.range||"ranged", area:c.area||"single", combo:c.combo, status:c.status, desc:"A move the Shade borrowed from your team."}, t:a.t}; }
+  return a; }
+function aiChoose0(u){
   { const r=duoReady(u); if(r&&foesOf(u).filter(x=>x.alive).length) return {m:duoMove(r.D),t:null}; }
   const allies=alliesOf(u), hurtA=allies.filter(a=>a.hp/a.maxhp<0.55);
   const hasChaser=c=>allies.some(a=>a!==u&&a.d.chase&&a.d.chase.on===c);
@@ -4957,9 +5046,10 @@ const EVO_SCENE={ jex:[
   {who:"jex_evo", side:"r", text:"I never needed it before. It's quiet in my head right now. Blue means it's still mine."},
   {who:"riven", text:"Then keep it blue. Let's finish this."} ] };
 const SPEAKERS={ blue_back:{name:"???", art:"art/blue/blue_back.webp", look:"r", color:"#3f7bff"}, agroth_back:{name:"???", art:"art/agroth/agroth_back.webp", look:"r", color:"#3f7bff"}, jex_evo:{name:"Jex Ascendant", art:"art/jex/jex_evo_ring.webp", look:"r", color:"#5fb8ff"}, hollow:{name:"???", sil:1, color:"#7a5cd6"}, ossian:{name:"Captain Ossian", art:"art/enemies/ossian.webp", look:"r", color:"#8f7ee0"},
-  forgemother:{name:"The Forgemother", sil:1, color:"#d9553a"},
-  storm_squire:{name:"Storm Squire", art:"art/enemies/storm_squire.webp", look:"r", color:"#c8344a"}, blood_herald:{name:"Blood Herald", art:"art/enemies/blood_herald.webp", look:"l", color:"#c8344a"},
+  forgemother:{name:"The Forgemother", art:"art/enemies/forgemother.webp", look:"r", color:"#d9553a"},
+  storm_squire:{name:"Storm Squire", art:"art/enemies/storm_squire.webp", look:"r", color:"#c8344a"}, blood_herald:{name:"Blood Herald", art:"art/enemies/blood_herald.webp", look:"r", color:"#c8344a"},
   court_duelist:{name:"Court Duelist", art:"art/enemies/court_duelist.webp", look:"r", color:"#c8344a"},   // Chapter III scenes show them as the enemy; recruit art comes later
+  mirror_torch:{name:"Torch?", mirror:"torch", color:"#9b6bff"},
   mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, mirror_jex:{name:"Jex?", mirror:"jex", color:"#9b6bff"},
   narr:{name:""} };
 const SCENES={
@@ -5341,12 +5431,117 @@ const SCENES={
       {who:"regalis", side:"r", text:"And it saved my coast tonight. Come find me when you have a better plan than 'hope.'"},
       {text:"By morning, the Crimson banners are gone from the harbour. So is Regalis. So is the crown."},
       {text:"END OF CHAPTER III · STORM ON THE COAST"} ] },
+  /* ---- Chapter IV: The Mirror Road ---- */
+  30:{ pre:[
+      {text:"North of the coast, the road turns to glass. Black vaultglass, smooth as still water, running all the way to the horizon."},
+      {who:"torch", side:"r", text:"Who paves a road with vaultglass? That's a fortune in shards."},
+      {who:"riven", text:"Nobody paved it. It grew. The Hollow is reaching out from the vault."},
+      {who:"jex", side:"r", text:"Don't look down too long. The reflections walk a step behind you."} ],
+    post:[
+      {text:"When the last echo falls, its reflection keeps standing in the glass. Then it turns and walks north on its own."},
+      {who:"riven", text:"They're going where the shards went. Back toward the vault."},
+      {who:"jex", side:"r", text:"Or toward him."} ] },
+  31:{ pre:[
+      {text:"Shapes climb out of the road: people made of broken mirror, held together by violet light."},
+      {who:"jex", side:"r", text:"Vaultglass shades. Hit one and it learns the hit, then gives it back to you."},
+      {who:"riven", text:"Then don't give them anything worth learning. Finish them fast."} ],
+    post:[
+      {who:"agroth", side:"r", text:"One of them threw my own punch back at me. I felt it in my teeth."},
+      {who:"riven", text:"Keep moving. Something up ahead has been waiting for us."} ] },
+  32:{ pre:[
+      {text:"Heat rolls across the glass: a furnace glow, but the wrong colour. Violet."},
+      {who:"mirror_torch", side:"r", text:"Hey, Torch. Still pretending the shard in your chest is yours?"},
+      {who:"torch", text:"Get out of my face. Literally."},
+      {who:"mirror_torch", side:"r", text:"I'm you, if you stopped being angry and started being honest. They built you for him. Come home."} ],
+    post:[
+      {text:"The Mirror's furnace gutters out, and it steps back into the glass, grinning with Torch's teeth."},
+      {who:"torch", text:"It knew things. Things I never told anyone."},
+      {who:"riven", side:"r", text:"It's the Hollow. It knows what we're afraid of. That's all it knows."} ] },
+  33:{ pre:[
+      {text:"At a broken waystation, Seal Keeper stops walking. She hasn't said a word since the coast."},
+      {who:"seal_keeper", side:"r", text:"Riven. I have to tell them. I should have told them at the watchpost."},
+      {who:"riven", text:"Tell them what?"},
+      {text:"Before she can answer, hollowed sentries step out of the dark."} ],
+    post:[
+      {who:"seal_keeper", side:"r", text:"The night the seal broke, I saw who walked out of the Deepvault. It was you, Riven. Your face. Your chain."},
+      {who:"jex", side:"r", text:"...That's not funny."},
+      {who:"seal_keeper", side:"r", text:"I'm not laughing. I've had every night since to be sure."},
+      {who:"agroth", side:"r", text:"Riven. Say it wasn't you."},
+      {who:"riven", text:"I don't remember leaving the vault. I don't remember anything before the wolves."},
+      {text:"Nobody answers. One by one, they step away from him."} ] },
+  34:{ pre:[
+      {text:"Riven walks on alone. Nobody stops him. Nobody follows."},
+      {who:"hollow", side:"r", text:"There you are, little Warden. Alone again, just like the first night. Doesn't it feel familiar?"},
+      {who:"riven", text:"Get out of my head."},
+      {who:"hollow", side:"r", text:"I was never in your head. I'm in your reflection."} ],
+    post:[
+      {text:"Riven stands among the fallen echoes, breathing hard. Behind him, footsteps on the glass."},
+      {who:"blue", side:"r", text:"Brother. You fight like you're trying to lose. Stop it."},
+      {who:"riven", text:"You heard what Seal Keeper saw."},
+      {who:"blue", side:"r", text:"I heard. I also watched you walk out of that vault and straight into a pack of wolves to save a road full of strangers. I know which one I believe."} ] },
+  35:{ pre:[
+      {text:"An old Warden barracks sits half sunk in the glass. Its sentries are still at their posts, grey and humming."},
+      {who:"iron_sentry", side:"r", text:"Orders received. From the Captain. Hold the barracks. Let no Warden pass."},
+      {who:"riven", text:"Ossian is gone. Who gave you that order?"},
+      {who:"iron_sentry", side:"r", text:"The Captain. He carries the Captain's chain. He wears... your face."} ],
+    post:[
+      {text:"Iron Sentry stands among its fallen brothers, very still."},
+      {who:"iron_sentry", side:"r", text:"The order came from the chain, not the Captain. I obeyed the wrong voice. I will not do it again."},
+      {who:"riven", text:"Then come with me. We find the one wearing my face."},
+      {text:"One by one, the others come back down the road. Nobody says sorry. Nobody needs to."} ] },
+  36:{ pre:[
+      {text:"The road narrows to a bridge of glass over nothing. Someone is waiting in the middle of it."},
+      {who:"mirror_jex", side:"r", text:"Hi, Jex. Remember me? I'm the part of you that listens."},
+      {who:"jex", text:"I stopped listening."},
+      {who:"mirror_jex", side:"r", text:"You never stopped. Watch. When Riven falls, you'll do exactly what I say."} ],
+    post:[
+      {text:"Jex's daggers hang in the air around him, humming. His eyes are violet, and they don't change back."},
+      {who:"riven", text:"Jex. Look at me."},
+      {who:"jex", side:"r", text:"I'm fine. I'm fine. It's quiet in my head, Riven. It's never been this quiet."},
+      {who:"seal_keeper", side:"r", text:"That's not quiet. That's someone else listening for him."} ] },
+  37:{ pre:[
+      {text:"Jex fights harder than he ever has. He also stops talking between fights."},
+      {who:"torch", side:"r", text:"Your boy is running hot, Warden. I know what that looks like. Something's going to give."},
+      {who:"riven", text:"Then we watch him. When the whisper gets loud, he sits a turn out."} ],
+    post:[
+      {who:"jex", side:"r", text:"I can hear it, Riven. Every throw. It counts them."},
+      {who:"riven", text:"Then count with it. And stop before it does."} ] },
+  38:{ pre:[
+      {text:"At the end of the glass road, a stone gate sinks into violet mist. Knights in drained Crimson armour stand guard."},
+      {who:"blue", side:"r", text:"Crimson soldiers. From the old war. They've been standing here three hundred years."},
+      {who:"riven", text:"Guarding Vael's door. Let's knock."} ],
+    post:[
+      {text:"The gate groans open. Beyond it, stairs go down into the dark. A chain is wrapped around the arch."},
+      {who:"riven", text:"Ossian's chain. He's down there."} ] },
+  39:{ pre:[
+      {text:"At the bottom of the stairs, a figure waits in the mist with Ossian's chain over its shoulder. Riven's face. Riven's sword. Riven's voice."},
+      {who:"mirror_riven", side:"r", text:"You came back. You always come back, Warden. Just a little too late."},
+      {who:"riven", text:"That's what Ossian used to say."},
+      {who:"mirror_riven", side:"r", text:"I know. I was there. I'm the one who stayed. I kept the oath. You ran."},
+      {who:"riven", text:"I didn't run. I woke up."} ],
+    post:[
+      {text:"The Mirror cracks from the chest outward. Violet light pours out of it like water."},
+      {who:"mirror_riven", side:"r", text:"He needed a Warden. A complete crown, and a Warden's reflection to wear it. A new body."},
+      {who:"riven", text:"Who needed it?"},
+      {who:"mirror_riven", side:"r", text:"Vael. And you just walked him to his door."},
+      {text:"The Mirror shatters. Ossian's chain falls onto the glass, and Riven picks it up."},
+      {who:"jex", side:"r", text:"Riven... below us. Can you hear that? Something is climbing the stairs."},
+      {text:"END OF CHAPTER IV · THE MIRROR ROAD"} ] },
 };
+/* mid-battle moments in Chapter IV */
+const WHISPER_SCENE=[
+  {text:"Riven goes down to one knee. The shades close in around him."},
+  {who:"mirror_jex", side:"r", text:"Now, Jex. One throw. Let me in, and he lives."},
+  {who:"jex", text:"...Fine. Take it."},
+  {text:"Every dagger Jex has ever thrown lifts off the glass at once, and the light in them turns violet."} ];
+const OATH_SCENE=[
+  {who:"mirror_riven", side:"r", text:"Kneel, and keep your oath, Warden. It's all you have left. It's all you ever were."},
+  {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
-  forge_raider:"r", forge_warden:"r", cinder_drone:"l", ember_drone:"l", hollow_drone:"l", brute:"r", hex:"r", wolf:"r", echo:"l", drake:"r",
-  regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"l", court_herald:"l", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r" };
+const SCENE_LOOK={ forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+  forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
+  regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
@@ -5398,7 +5593,9 @@ function revealOne(id,evo){ return new Promise(res=>{ const d=UNITS[id]; if(!d){
 async function revealFighters(ids){ for(const id of ids) await revealOne(id); }
 /* story battles: the opening scene plays before a battle you haven't won yet; the closing scene after the first win */
 async function storyStart(i){ const sc=SCENES[i], C=CHAPTERS[MISSIONS[i].chapter];
-  if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
+  const ms=MISSIONS[i], miss=(ms.need||[]).filter(id=>!S.squad.some(s=>s.id===id));
+  if(miss.length){ alert(`${miss.map(id=>UNITS[id].name).join(" and ")} must be in your team for this battle. Add ${miss.length>1?"them":UNITS[miss[0]].name} in Formation first.`); tab="squad"; renderHub(); return; }
+  if(!ms.solo&&squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
   if(sc&&sc.pre&&i>=S.cleared) await playScene(sc.pre,(BATTLE_BG[i]||{}).src,`${MISSIONS[i].chapter} · ${MISSIONS[i].name}`);
   startBattle(i); }
 /* ======================= TUTORIAL =======================
@@ -5647,12 +5844,12 @@ function endBattle(win){
     const gold = first? ms.gold : Math.round(ms.gold*0.4), xp = first? ms.xp : Math.round(ms.xp*0.6);
     S.gold+=gold;
     const ups=[];
-    S.squad.forEach(s=>{ const o=S.owned[s.id]; o.xp+=xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} → Lv ${o.lvl}`);} });
+    (B.sq||S.squad).forEach(s=>{ const o=S.owned[s.id]; o.xp+=xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} → Lv ${o.lvl}`);} });
     let rec=""; B._new=[];
     const got=1|(B.units.some(u=>u.side==="p"&&!u.alive)?0:2)|(B.round<=STAR_ROUNDS?4:0), had=starsOf(B.mi), fresh=got&~had, bonus=[2,4].filter(b=>fresh&b).length*Math.round(ms.gold*.25);
     S.stars=S.stars||{}; S.stars[B.mi]=had|got; S.gold+=bonus;
     const starBox=`<div class="ov-stars">${starRow(had|got,"big")}<div>${starGoals().map((g,k)=>`<span class="${got&(1<<k)?"on":""} ${fresh&(1<<k)?"new":""}">★ ${g}</span>`).join("")}</div>${bonus?`<b>+${bonus} ${WORLD.currency} for new stars</b>`:""}</div>`;
-    if(first){ S.cleared++; B._post=SCENES[B.mi]&&SCENES[B.mi].post;
+    if(first){ S.cleared++; B._post=SCENES[B.mi]&&SCENES[B.mi].post; if(ms.whisper) S.violet=1;
       if(ms.recruit){ const nw=ms.recruit.filter(id=>UNITS[id]&&!S.owned[id]);
         B._new.push(...nw); nw.forEach(id=>{ S.owned[id]={lvl:1,xp:0}; const free=S.squad.length<4&&squadCost()+unitCost(id)<=COST_CAP&&SLOTS.find(n=>!S.squad.some(q=>q.slot===n)); if(free!=null&&free!==false) S.squad.push({id,slot:free}); });
         if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${nw.map(id=>UNITS[id].name).join(", ")} ${nw.length>1?"join":"joins"} your team!</div>`; }
