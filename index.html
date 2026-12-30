@@ -1828,6 +1828,10 @@ html{background:#08090e}body{background:transparent!important}
 .unit.hollowing.own.hollowed .fig img{filter:saturate(.8) drop-shadow(0 0 12px #8a5cff) drop-shadow(0 0 3px #d2c2ff)}
 .unit.hollowed .fig{filter:drop-shadow(0 0 10px #8a5cff) drop-shadow(0 0 3px #c8b4ff)}
 #scene .sc-sil{position:relative;height:88%;aspect-ratio:100/220}
+#scene .sc-fig{height:78%;aspect-ratio:120/200;filter:drop-shadow(0 0 18px rgba(0,0,0,.8))}
+#scene .sc-fig svg{width:100%;height:100%;display:block}
+#scene .sc-fig.flip svg{transform:scaleX(-1)}
+#scene .sc-fig.flip text{transform:scaleX(-1);transform-box:fill-box;transform-origin:center}
 #scene .sc-sil svg{width:100%;height:100%;fill:#0b0912;filter:drop-shadow(0 0 14px var(--sc)) drop-shadow(0 0 3px var(--sc))}
 #scene .sc-sil i{position:absolute;top:14%;width:7%;height:2.2%;border-radius:50%;background:#e9dcff;box-shadow:0 0 10px 3px var(--sc)}
 #scene .sc-sil i:first-of-type{left:39%}
@@ -2207,9 +2211,11 @@ const UNITS = {
     moves:[ {name:"Cleaver Sweep", kind:"basic", anim:"asweep", power:0.75, range:"melee", area:"row", desc:"One wide swing of the great cleaver that hits the enemy's whole row."},
             {name:"Mountain Fall", kind:"skill", anim:"afall", cutin:1, power:1.45, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Leaps and drives the cleaver straight down on one foe for heavy damage. Knocks them Down."} ],
     chase:{on:"stagger", name:"Heavy Toll", power:0.9, applies:"launch"} },
-  seal_keeper:{ name:"Seal Keeper", title:"Minion · Vault Mender", el:"earth", minion:true, hp:850, atk:88, def:56, spd:96,
-    moves:[ {name:"Stone Shard", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"Flicks a sharp stone shard."},
-            {name:"Seal Mend", kind:"skill", heal:1.4, shield:.6, cd:3, area:"ally", desc:"Heals an ally and gives them a small stone shield."} ] },
+  seal_keeper:{ name:"Seal Keeper", title:"Minion · Bounty Hunter", el:"earth", minion:true, hp:980, atk:104, def:60, spd:94,
+    stand:"art/seal_keeper/seal_keeper_hunter.webp", img:"art/seal_keeper/seal_keeper_face.webp", figK:1.15, ownArt:1,
+    moves:[ {name:"Server Swing", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A heavy swing of the Server, his giant blade."},
+            {name:"Bounty Cleave", kind:"skill", power:1.6, cd:3, range:"melee", area:"single", status:{type:"stun",turns:1,chance:.25}, desc:"Brings the Server down on one target. 25% to Stun."},
+            {name:"Seal Mend", kind:"skill", heal:1.1, shield:.5, cd:4, area:"ally", desc:"Patches up an ally and gives them a small stone shield."} ] },
   court_duelist:{ name:"Court Duelist", title:"Minion · Blade of the Court", el:"storm", minion:true, hp:820, atk:118, def:46, spd:120,
     moves:[ {name:"Rapier Flick", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick, precise cut."},
             {name:"Thunder Riposte", kind:"skill", power:1.25, cd:2, range:"melee", area:"single", combo:"stagger", desc:"A charged thrust that staggers."} ] },
@@ -2434,23 +2440,23 @@ const MISSIONS = [
   /* ---- Chapter IV: The Mirror Road (the Hollow). The team breaks and comes back together; Jex turns violet. solo = only that fighter fights;
      need = fighters who must be in your team; whisper / oath = the scripted moments in battles 7 and 10 ---- */
   { chapter:"Chapter IV", name:"The Mirror Road", bg:"mirror", desc:"North of the coast the road turns to black vaultglass. The reflections in it walk a step behind you.",
-    enemies:[{u:"echo",slot:3,lvl:12},{u:"echo",slot:1,lvl:12},{u:"wolf",slot:7,lvl:12},{u:"hex",slot:5,lvl:12}], gold:430, xp:235 },
+    enemies:[{u:"echo",slot:3,lvl:12},{u:"echo",slot:1,lvl:12},{u:"wolf",slot:7,lvl:12},{u:"hex",slot:5,lvl:12}], hpK:1.5, atkK:1.2, gold:430, xp:235 },
   { chapter:"Chapter IV", name:"Shades in the Glass", bg:"mirror", desc:"People made of broken mirror rise out of the road. Hit one and it learns the hit.",
-    enemies:[{u:"shade",slot:3,lvl:13},{u:"shade",slot:1,lvl:13},{u:"echo",slot:7,lvl:12},{u:"echo",slot:5,lvl:12}], gold:440, xp:240 },
+    enemies:[{u:"shade",slot:3,lvl:13},{u:"shade",slot:1,lvl:13},{u:"echo",slot:7,lvl:12},{u:"echo",slot:5,lvl:12}], hpK:1.55, atkK:1.22, gold:440, xp:240 },
   { chapter:"Chapter IV", name:"Mirror Torch", bg:"mirrorfire", desc:"A furnace glow on the glass, the wrong colour. Torch's reflection has come to take him home.",
-    enemies:[{u:"mirror_torch",slot:3,lvl:14},{u:"hollow_drone",slot:1,lvl:13},{u:"hollow_drone",slot:7,lvl:13}], gold:460, xp:250 },
-  { chapter:"Chapter IV", name:"The Keeper's Confession", bg:"vault", desc:"At a broken waystation, Seal Keeper finally stops walking. She has something to tell the team.",
-    enemies:[{u:"shade",slot:3,lvl:13},{u:"hollow_sentry",slot:1,lvl:13},{u:"hollow_sentry",slot:7,lvl:13},{u:"hex",slot:5,lvl:13}], gold:470, xp:255 },
+    enemies:[{u:"mirror_torch",slot:3,lvl:14},{u:"hollow_drone",slot:1,lvl:13},{u:"hollow_drone",slot:7,lvl:13}], hpK:1.6, atkK:1.25, gold:460, xp:250 },
+  { chapter:"Chapter IV", name:"The Keeper's Confession", bg:"vault", desc:"At a broken waystation, Seal Keeper finally stops walking. He has something to tell the team.",
+    enemies:[{u:"shade",slot:3,lvl:13},{u:"hollow_sentry",slot:1,lvl:13},{u:"hollow_sentry",slot:7,lvl:13},{u:"hex",slot:5,lvl:13}], hpK:1.65, atkK:1.27, gold:470, xp:255 },
   { chapter:"Chapter IV", name:"Alone Again", bg:"mirror", solo:"riven", desc:"Nobody follows Riven up the road. He fights alone, like the very first night. Only Riven fights in this battle.",
     enemies:[{u:"echo",slot:3,lvl:12},{u:"echo",slot:1,lvl:11},{u:"echo",slot:7,lvl:11}], foeK:.8, gold:480, xp:260 },
   { chapter:"Chapter IV", name:"Orders from the Captain", bg:"grey", desc:"An old Warden barracks, half sunk in the glass. Its sentries are taking orders from someone wearing Riven's face.",
-    enemies:[{u:"hollow_sentry",slot:3,lvl:14},{u:"hollow_sentry",slot:1,lvl:14},{u:"hollow_sentry",slot:7,lvl:13},{u:"hollow_knight",slot:5,lvl:14}], gold:490, xp:265 },
+    enemies:[{u:"hollow_sentry",slot:3,lvl:14},{u:"hollow_sentry",slot:1,lvl:14},{u:"hollow_sentry",slot:7,lvl:13},{u:"hollow_knight",slot:5,lvl:14}], hpK:1.7, atkK:1.3, gold:490, xp:265 },
   { chapter:"Chapter IV", name:"The Whisper", bg:"mirror", need:["riven","jex"], whisper:1, desc:"Mirror Jex waits on a bridge of glass over nothing. It says Jex will do exactly what it asks. Riven and Jex must both fight.",
-    enemies:[{u:"mirror_jex",slot:3,lvl:14},{u:"shade",slot:1,lvl:14},{u:"shade",slot:7,lvl:14}], gold:500, xp:270 },
+    enemies:[{u:"mirror_jex",slot:3,lvl:14},{u:"shade",slot:1,lvl:14},{u:"shade",slot:7,lvl:14}], hpK:1.6, atkK:1.25, gold:500, xp:270 },
   { chapter:"Chapter IV", name:"Violet Eyes", bg:"mirror", desc:"Jex hits harder than ever, and the whisper counts every throw.",
-    enemies:[{u:"hollow_knight",slot:3,lvl:15},{u:"hollow_knight",slot:1,lvl:15},{u:"echo",slot:7,lvl:14},{u:"hex",slot:5,lvl:14}], gold:510, xp:275 },
+    enemies:[{u:"hollow_knight",slot:3,lvl:15},{u:"hollow_knight",slot:1,lvl:15},{u:"echo",slot:7,lvl:14},{u:"hex",slot:5,lvl:14}], hpK:1.75, atkK:1.32, gold:510, xp:275 },
   { chapter:"Chapter IV", name:"The Sunken Gate", bg:"sunken", desc:"At the end of the glass road, a stone gate sinks into violet mist. Crimson soldiers from the old war still guard it.",
-    enemies:[{u:"hollow_knight",slot:3,lvl:15},{u:"hollow_knight",slot:1,lvl:15},{u:"shade",slot:7,lvl:15},{u:"drake",slot:5,lvl:15}], gold:520, xp:280 },
+    enemies:[{u:"hollow_knight",slot:3,lvl:15},{u:"hollow_knight",slot:1,lvl:15},{u:"shade",slot:7,lvl:15},{u:"drake",slot:5,lvl:15}], hpK:1.8, atkK:1.35, gold:520, xp:280 },
   { chapter:"Chapter IV", name:"Mirror Riven", bg:"sunken", need:["riven"], oath:1, desc:"At the bottom of the stairs, the Mirror waits with Ossian's chain: Riven's face, Riven's sword, Riven's voice. Boss battle. Riven must fight.",
     enemies:[{u:"mirror_boss",slot:3,lvl:16},{u:"shade",slot:1,lvl:15},{u:"shade",slot:7,lvl:15}], gold:650, xp:340 },
 ];
@@ -2463,9 +2469,9 @@ const CHAPTERS={
   "Chapter IV": { title:"The Mirror Road",    color:"#9b6bff", blurb:"A road of vaultglass runs north to the Hollow's door. The Mirrors are hunting the team, and one of them wears Riven's face." } };
 const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","blue","agroth","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
-const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound", seal_keeper:"chainbound", blue:"chainbound", agroth:"chainbound",
+const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound",  blue:"chainbound", agroth:"chainbound",
   torch:"cinderworks", kindrix:"cinderworks", dracnis:"cinderworks", ember_drone:"cinderworks",
-  regalis:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
+  regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
 for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
 const facUnits=f=>Object.keys(UNITS).filter(id=>UNITS[id].fac===f&&!UNITS[id].enemy);
 // you start with Riven alone; Chapter I's battles bring the rest of the Chainbound, and the other factions join when you beat them in the story
@@ -2733,7 +2739,7 @@ function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
   return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
 /* where each drawing's head is (centre x, centre y, head height; fractions of the full drawing). Set by eye from a gridded sheet so every
    roster card, face icon and map medal frames the fighters the same way. Add every new drawing here. */
-const FACES={ riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
+const FACES={ seal_keeper:{x:.47,y:.135,k:.08}, riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
   dracnis:{x:.44,y:.20,k:.14}, kindrix:{x:.49,y:.19,k:.19} };
 /* the enemy drawings (art/enemies): flipped to face east like every fighter, with the head marked for face icons.
    [head x, head y, head height, size in battle]. */
@@ -2846,12 +2852,12 @@ function rulesHTML(ms){ const R=ms.rules||[], be=bestEl(ms);
 /* ---- Chapter IV: Violet Jex, the Whisper and the Oath ---- */
 function makeViolet(u){ if(u.violet) return; u.violet=1; u.atk=Math.round(u.atk*1.2); u.crit=(u.crit||0)+.15; const el=$(u.uid); if(el) el.classList.add("violet"); }
 async function ruleReflect(u,m){ if(!ruleFor("reflect")||B._refl===B.round||!u.alive) return; const O=B.units.find(x=>x.alive&&x.id===ruleFor("reflect").on); if(!O) return;
-  B._refl=B.round; const d=Math.min(u.hp-1,Math.round(calc(O,u,(m.power||1)*.5))); if(d<=0) return; hurt(u,d); float(u,"-"+d+" 🪞","eff");
+  B._refl=B.round; const d=Math.min(u.hp-1,calc(O,u,(m.power||1)*.5).d); if(d<=0) return; hurt(u,d); float(u,"-"+d+" 🪞","eff");
   callout(O,"REFLECTION",`${m.name} comes back at ${u.name}`,"#9b6bff"); log(`🪞 ${O.name} throws ${m.name} back at ${u.name} for ${d}.`,"e"); updUnit(u); await wait(600); }
 async function whisperEvent(R,J){ await wait(300); await playScene(WHISPER_SCENE,(BATTLE_BG[B.mi]||{}).src,"The Whisper");
   const foes=B.units.filter(x=>x.alive&&x.side==="e").sort((a,b)=>b.hp-a.hp), T=foes[0];
   makeViolet(J); R.shield=(R.shield||0)+Math.round(R.maxhp*.3); float(R,"SHIELDED","note"); updUnit(R);
-  if(T){ const d=Math.round(calc(J,T,2.4)); hurt(T,d); float(T,"-"+d,"crit"); callout(J,"VIOLET THROW",`Every dagger at once: ${d} to ${T.name}`,"#9b6bff"); log(`💜 Jex throws every dagger at once: ${d} damage to ${T.name}. His eyes turn violet.`,"c"); updUnit(T); hollowStruck(T); }
+  if(T){ const d=calc(J,T,2.4).d; hurt(T,d); float(T,"-"+d,"crit"); callout(J,"VIOLET THROW",`Every dagger at once: ${d} to ${T.name}`,"#9b6bff"); log(`💜 Jex throws every dagger at once: ${d} damage to ${T.name}. His eyes turn violet.`,"c"); updUnit(T); hollowStruck(T); }
   updAll(); await wait(900); checkEnd(); }
 function oathEvent(R,O){ return new Promise(async res=>{
   await playScene(OATH_SCENE,(BATTLE_BG[B.mi]||{}).src,"The Oath");
@@ -3567,7 +3573,7 @@ function startBattle(i,opt){
   B.sq.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===(ms.solo||S.leader)) u.lead=true; if(s.id==="jex"&&S.violet) makeViolet(u);
     if(u.d.minion && LD && u.d.fac && u.d.fac===LD.fac){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
     B.units.push(u); });
-  ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(ms.leadE&&e.u===ms.leadE&&!B.units.some(q=>q.side==="e"&&q.lead)) x.lead=true; if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } B.units.push(x); });   // foeK: softer foes for the first fights
+  ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(ms.leadE&&e.u===ms.leadE&&!B.units.some(q=>q.side==="e"&&q.lead)) x.lead=true; if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } if(ms.hpK){ x.maxhp=x.hp=Math.round(x.hp*ms.hpK); x.atk=Math.round(x.atk*ms.atkK); } B.units.push(x); });   // foeK: softer foes for the first fights
   applyBonds("p"); applyBonds("e");
   B.units.forEach(x=>pvCall(x,"init")); B.link={};
   (B.perkInit||[]).forEach(u=>{ if(u.d.passive==="reactor"&&u.pv.heat!=null) u.pv.heat=Math.min(100,u.pv.heat+30); if(u.d.evo) u.pv.ins=Math.max(u.pv.ins||0,30); });
@@ -3663,9 +3669,9 @@ function unstackTags(){
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 /* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
-const BGS={ mirror:{src:"art/bg/bg7_mirror.webp",hz:.55},
+const BGS={ mirror:{src:"art/bg/bg7_mirror.webp",hz:.36},
   mirrorfire:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"hue-rotate(215deg) saturate(.9) brightness(.62)"},
-  sunken:{src:"art/bg/bg9_sunken.webp",hz:.7}, drowned:{src:"art/bg/bg4_coast.webp",hz:.42,filter:"saturate(.55) hue-rotate(150deg) brightness(.62)"}, keep:{src:"art/bg/bg8_keep.webp",hz:.72}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.72,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+  sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
@@ -4721,7 +4727,7 @@ async function takeTurn(u){
     updUnit(u); await wait(420); if(!u.alive){ log(`${u.name} bleeds out!`,"c"); return; } }
   if(u.st.burn){ const bl=!!u.st.blue, d=Math.round(u.maxhp*0.06*(bl?2:1)*(u.st.burnK||1)); hurt(u,d); float(u,"-"+d+(bl?" 💙":" 🔥"),"eff"); log(`${u.name} ${bl?"is seared by Blue Flame":"burns"} for ${d}.`, u.side); u.st.burn--; if(!u.st.burn){ delete u.st.burn; delete u.st.blue; delete u.st.burnK; } updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
   if(B.ms.whisper&&!B._wh){ const R=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="riven"), J=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="jex");
-    if(R&&J&&(R.hp<R.maxhp*.5||B.round>=3)){ B._wh=1; await whisperEvent(R,J); if(myB!==B||B.over) return; } }
+    const MJ=B.units.find(x=>x.id==="mirror_jex"); if(R&&J&&(R.hp<R.maxhp*.5||B.round>=2||!MJ||!MJ.alive||MJ.hp<MJ.maxhp*.5)){ B._wh=1; await whisperEvent(R,J); if(myB!==B||B.over) return; } }
   if(B.ms.oath&&!B._oathAsk&&u.side==="p"){ const O=B.units.find(x=>x.alive&&x.id==="mirror_boss"), R=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="riven");
     if(O&&R&&O.hp<O.maxhp*.5){ B._oathAsk=1; await oathEvent(R,O); if(myB!==B||B.over) return; } }
   if(u.st.stun){ delete u.st.stun; float(u,"STUNNED","note"); log(`${u.name} is stunned and loses the turn.`, u.side); await wait(700); endTurn(u); return; }
@@ -4945,11 +4951,11 @@ const TIES=[
    story:"Iron Sentry still obeys the Warden chain of command, and Riven is all that is left of it.",
    fx:"Iron Sentry has +15% DEF."},
   {a:"riven", b:"seal_keeper", name:"The Last Light",
-   story:"Seal Keeper kept the seal-light burning for four nights, waiting for a Warden to come home. She mends Riven first.",
+   story:"Seal Keeper kept the seal-light burning for four nights, waiting for a Warden to come home. He mends Riven first.",
    fx:"Seal Mend heals Riven 30% more."},
   {a:"jex", b:"seal_keeper", name:"Glasscutter's Teacher",
-   story:"Seal Keeper taught Jex to cut vaultglass. The stones she throws still carry his crystal.",
-   fx:"Seal Keeper's Stone Shard leaves 1 Shard in the target for Jex."},
+   story:"Seal Keeper taught Jex to cut vaultglass. The blade he swings still carries Jex's crystal.",
+   fx:"Seal Keeper's Server Swing leaves 1 Shard in the target for Jex."},
   {a:"jex", b:"iron_sentry", name:"Practice Shield",
    story:"Jex learned to throw by aiming at Iron Sentry's shield. Sentry learned exactly where to knock a foe so Jex can't miss.",
    fx:"Iron Sentry's Shield Ram knocks the target down instead of staggering it, setting up Jex's Skyward Shard."},
@@ -4983,7 +4989,7 @@ function tieK(u,a,kind){
   if(((u.id==="iron_sentry"&&a.id==="seal_keeper")||(u.id==="seal_keeper"&&a.id==="iron_sentry"))&&tieOn(u,a.id)) return 1.4;
   return 1; }
 function tieCombo(u,m){ if(u.id==="iron_sentry"&&m.name==="Shield Ram"&&tieOn(u,"jex")) return "knockdown"; return null; }
-function tieOnHit(u,x,m){ if(u.id==="seal_keeper"&&m.name==="Stone Shard"&&x.alive){ const J=tieOn(u,"jex"); if(J) pvCall(J,"onHit",x,{shards:1}); } }
+function tieOnHit(u,x,m){ if(u.id==="seal_keeper"&&m.name==="Server Swing"&&x.alive){ const J=tieOn(u,"jex"); if(J) pvCall(J,"onHit",x,{shards:1}); } }
 function tiesStart(){ for(const side of ["p","e"]){ const team=B.units.filter(x=>x.side===side), on=TIES.filter(T=>team.some(x=>x.id===T.a)&&team.some(x=>x.id===T.b));
     for(const T of on){ if(T.a==="riven"&&T.b==="iron_sentry"||T.b==="riven"&&T.a==="iron_sentry"){ const I=team.find(x=>x.id==="iron_sentry"); I.def=Math.round(I.def*1.15); }
       if(T.stat) team.filter(x=>x.id===T.a||x.id===T.b).forEach(x=>{ const s=T.stat; if(s.hp){ x.maxhp=Math.round(x.maxhp*(1+s.hp)); x.hp=x.maxhp; } if(s.atk) x.atk=Math.round(x.atk*(1+s.atk)); if(s.spd) x.spd=Math.round(x.spd*(1+s.spd)); if(s.crit) x.crit=(x.crit||.1)+s.crit; });
@@ -5458,10 +5464,10 @@ const SCENES={
       {who:"torch", text:"It knew things. Things I never told anyone."},
       {who:"riven", side:"r", text:"It's the Hollow. It knows what we're afraid of. That's all it knows."} ] },
   33:{ pre:[
-      {text:"At a broken waystation, Seal Keeper stops walking. She hasn't said a word since the coast."},
+      {text:"At a broken waystation, Seal Keeper stops walking. He hasn't said a word since the coast."},
       {who:"seal_keeper", side:"r", text:"Riven. I have to tell them. I should have told them at the watchpost."},
       {who:"riven", text:"Tell them what?"},
-      {text:"Before she can answer, hollowed sentries step out of the dark."} ],
+      {text:"Before he can answer, hollowed sentries step out of the dark."} ],
     post:[
       {who:"seal_keeper", side:"r", text:"The night the seal broke, I saw who walked out of the Deepvault. It was you, Riven. Your face. Your chain."},
       {who:"jex", side:"r", text:"...That's not funny."},
@@ -5539,7 +5545,7 @@ const OATH_SCENE=[
   {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+const SCENE_LOOK={ seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
@@ -5548,7 +5554,8 @@ function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) retur
   if(SPEAKERS[k]&&SPEAKERS[k].art){ const P=SPEAKERS[k]; return {name:P.name, art:P.art, look:P.look, color:P.color}; }
   if(SPEAKERS[k]&&SPEAKERS[k].mirror){ const W=sceneWho(SPEAKERS[k].mirror); return W&&Object.assign(W,{name:SPEAKERS[k].name,color:SPEAKERS[k].color,mirror:1}); }
   const d=UNITS[k]; if(!d) return null; const sp=d.rig&&window.SPRITES&&SPRITES[d.rig], b=sp&&sp.poses.base;
-  return {name:d.name, art:heroArt(k), arts:SCENE_ART[k], look:SCENE_LOOK[k]||(b&&b.facing===1?"l":"r"), color:(FAC[d.fac]||{}).color||EL[d.el].color}; }
+  const art=heroArt(k), fig=!art&&!d.rig&&{d, name:d.name, el:d.el, side:"p", uid:"sc_"+k, id:k};   // no drawing yet: use the battle figure
+  return {name:d.name, art, fig:fig&&figureHTML(fig), arts:SCENE_ART[k], look:SCENE_LOOK[k]||(b&&b.facing===1?"l":"r"), color:(FAC[d.fac]||{}).color||EL[d.el].color}; }
 function playScene(lines,bg,title){
   if(!lines||!lines.length) return Promise.resolve();
   return new Promise(res=>{
@@ -5566,7 +5573,8 @@ function playScene(lines,bg,title){
       if(own){ W.art=own; W.look=want; }
       const flip=W.look!==want;
       el.innerHTML=W.sil?`<div class="sc-sil" style="--sc:${W.color}"><svg viewBox="0 0 100 220"><path d="M50 8c15 0 26 12 26 28 0 10-4 19-11 24 18 6 31 22 33 44l4 112H-2l4-112c2-22 15-38 33-44-7-5-11-14-11-24C24 20 35 8 50 8z"/></svg><i></i><i></i></div>`
-        :W.art?`<img src="${W.art}" alt="" class="${W.mirror?"mirror":""}" style="${flip?"transform:scaleX(-1)":""}">`:`<div class="sc-sil plain" style="--sc:${W.color}"><b>${W.name[0]}</b></div>`;
+        :W.art?`<img src="${W.art}" alt="" class="${W.mirror?"mirror":""}" style="${flip?"transform:scaleX(-1)":""}">`
+        :W.fig?`<div class="sc-fig ${flip?"flip":""}">${W.fig}</div>`:`<div class="sc-sil plain" style="--sc:${W.color}"><b>${W.name[0]}</b></div>`;
       el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); };
     const finish=()=>{ if(typing){ clearInterval(typing); typing=null; } tx.innerHTML=full; };
     const next=()=>{ if(typing){ finish(); return; } i++; if(i>=lines.length){ end(); return; }
