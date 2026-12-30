@@ -2429,34 +2429,34 @@ function evolve(u){ const E=u.d.evo; if(!E||u.pv.evo) return; u.pv.evo=1; u.pv.i
   const h=Math.round(u.maxhp*(E.heal??0.2)); u.hp=Math.min(u.maxhp,u.hp+h);
   if(E.swap) u.d.moves=u.d.moves.map(m=>E.swap[m.name]||m);
   const sp=E.spirit??1; if(sp) B.energy[u.side]=Math.min(WORLD.energyMax,B.energy[u.side]+sp);
-  const was=u.name; u.name=E.name;
-  if(E.img) u.d.img=E.img; if(E.stand){ u.d.stand=E.stand; if(E.figK) u.d.figK=E.figK; const fi=$(u.uid)&&$(u.uid).querySelector(".fig>img:not(.pose)"); if(fi){ fi.src=E.stand; if(u.d.figK) fi.style.height=u.d.figK*100+"%"; } }
+  const was=u.name; if(u._evoHold) u._evoNew={name:E.name,img:E.img}; else { u.name=E.name; if(E.img) u.d.img=E.img; } if(E.stand){ u.d.stand=E.stand; if(E.figK) u.d.figK=E.figK; const fi=$(u.uid)&&$(u.uid).querySelector(".fig>img:not(.pose)"); if(fi){ fi.src=E.stand; if(u.d.figK) fi.style.height=u.d.figK*100+"%"; } }
   const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300);
     const n=el.querySelector(".uname"); if(n&&n.firstChild&&n.firstChild.nodeType===3) n.firstChild.textContent=u.name+" "; }
   if(!u._evoHold){ float(u,"EVOLVED!","crit"); if(h) setTimeout(()=>float(u,"+"+h,"heal"),250); }
-  log(`🧬 ${was} evolves into <b>${u.name}</b>!${sp?` +${sp} ${WORLD.energyName}.`:""}`,"c");
+  log(`🧬 ${was} evolves into <b>${E.name}</b>!${sp?` +${sp} ${WORLD.energyName}.`:""}`,"c");
   if(spriteOf(u)){ u.poseName=null; setPose(u,idlePose(u)); }
   const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
 const comboed=t=>!!(t&&(t.combo||t.st.burn||t.st.stun));
 /* drawn evolution sequence (Kindrix): cut-in, then charge → transform → burst → reveal */
-async function evoPending(){ if(!B) return; for(const x of B.units) if(x._evoFx){ if(x.alive) await evoShow(x); else { x._evoFx=0; x._evoHold=0; } } }
+async function evoPending(){ if(!B) return; for(const x of B.units) if(x._evoFx){ if(x.alive) await evoShow(x); else { x._evoFx=0; x._evoHold=0; if(x._evoNew){ x.name=x._evoNew.name; if(x._evoNew.img) x.d.img=x._evoNew.img; x._evoNew=null; } } } }
 async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.evo;
-  if(CINE.on) await cutIn(u,{name:"EVOLUTION"},{art:sp.poses.evoR.src,bg:u.id+"_evo"}); else await announce(`🧬 ${E.name} 🧬`);
+  if(CINE.on) await cutIn(u,{name:"EVOLUTION"},{art:sp.poses.evoR.src,bg:u.id+"_evo",who:E.name}); else await announce(`🧬 ${E.name} 🧬`);
   if(B!==myB) return;
-  const col=ELFX[u.el]||ELFX.fire, S=u.home.S;
+  const col=ELFX[u.el]||ELFX.fire, S=u.home.S, fg=$(u.uid)&&$(u.uid).querySelector(".fig"), FH=fg?fg.getBoundingClientRect().height:250*S;
+  const evoName=()=>{ const N=u._evoNew; if(!N) return; u._evoNew=null; u.name=N.name; if(N.img) u.d.img=N.img; const n=$(u.uid)&&$(u.uid).querySelector(".uname"); if(n&&n.firstChild&&n.firstChild.nodeType===3) n.firstChild.textContent=u.name+" "; };
   await playAnim(u,"kevo",{ on:ev=>{
     if(ev==="charge"){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.6;
-      for(let k=0;k<3;k++){ const i=odImg(u,"art/kindrix/kindrix_corona_ring.webp",cx,cy,330*S), tilt=[-28,22,75][k], d=1050/B.speed;
-        i.animate([{transform:`rotate(${tilt}deg) scale(1.6,.5) rotate(0deg)`,opacity:0},{transform:`rotate(${tilt}deg) scale(1.25,.42) rotate(${200+k*40}deg)`,opacity:1,offset:.3},
+      for(let k=0;k<3;k++){ const i=odImg(u,"art/kindrix/kindrix_corona_ring.webp",cx,cy,FH*1.15), tilt=[-28,22,75][k], d=1050/B.speed;
+        i.animate([{transform:`rotate(${tilt}deg) scale(1.35,.45) rotate(0deg)`,opacity:0},{transform:`rotate(${tilt}deg) scale(1.15,.4) rotate(${200+k*40}deg)`,opacity:1,offset:.3},
           {transform:`rotate(${tilt}deg) scale(1,.36) rotate(${520+k*60}deg)`,opacity:1,offset:.85},{transform:`rotate(${tilt}deg) scale(.3,.1) rotate(${640+k*60}deg)`,opacity:0}],
           {duration:d,delay:(180+k*60)/B.speed,easing:"cubic-bezier(.3,.2,.6,1)",fill:"both"}).onfinish=()=>i.remove(); } sparks(cx,cy,"255,80,160",30,{speed:240,grav:-80,size:12,jit:70*S}); ring(cx,u.home.y,"255,80,160",150*S,true); }
-    else if(ev==="burst"){ u._evoHold=0; const [cx,cy]=anchorPt(u,"chest"), w=620*S, i=odImg(u,"art/kindrix/kindrix_burst.webp",cx,cy,w);
+    else if(ev==="burst"){ u._evoHold=0; evoName(); const [cx,cy]=anchorPt(u,"chest"), w=FH*2.6, i=odImg(u,"art/kindrix/kindrix_burst.webp",cx,cy,w);
       i.animate([{transform:"scale(.25) rotate(0deg)",opacity:1},{transform:"scale(1.15) rotate(25deg)",opacity:1,offset:.35},{transform:"scale(1.5) rotate(40deg)",opacity:0}],{duration:900/B.speed,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>i.remove();
       FX.flash=.7; FX.flashCol="255,190,230"; FX.stop=Math.max(FX.stop,.12); shakeField(18); ring(cx,u.home.y,"255,200,90",220*S,true);
       sparks(cx,cy,"255,80,160",40,{speed:460,grav:200,size:14}); sparks(cx,cy,"255,210,90",24,{speed:380,grav:160,size:10});
       const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
       float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } });
-  if(B!==myB) return; u._evoHold=0; u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
+  if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
 /* Ring Brand (Kindrix): stacks on a foe; at the cap it bursts and the Brand jumps to another foe */
 function brandAdd(u,t,n,canBurst){ if(!t||!t.alive) return; const cap=u.pv&&u.pv.evo?2:3;
   t.st.brand=Math.min(cap,(t.st.brand||0)+n); t.st.brandBy=u; if(canBurst&&u.pv) instinct(u,8*n);
@@ -3311,14 +3311,14 @@ async function cutIn(u,m,opt={}){
   else { art=document.createElement("div"); art.className="ph"; art.style.background=`radial-gradient(circle at 40% 30%,${e.color},#000 80%)`; art.textContent=u.name[0]; }
   const bgImg=BG ? (await cutArt(BG.src)).cloneNode() : null;
   el.className="ci "+(L>0?"l":"r"); el.style.setProperty("--ec",e.color);
-  el.innerHTML=`<div class="dim"></div><div class="skew"><div class="band${BG?" pic":""}">${BG?`<div class="bg"><div class="glint"><i></i><i></i><i></i></div></div><div class="shade"></div><div class="shine"></div>`:`<div class="lines"></div>`}<div class="txt"><div class="who">${u.name}</div><div class="mv">${m.name}</div></div></div><div class="art"></div></div>`;
+  el.innerHTML=`<div class="dim"></div><div class="skew"><div class="band${BG?" pic":""}">${BG?`<div class="bg"><div class="glint"><i></i><i></i><i></i></div></div><div class="shade"></div><div class="shine"></div>`:`<div class="lines"></div>`}<div class="txt"><div class="who">${opt.who||u.name}</div><div class="mv">${m.name}</div></div></div><div class="art"></div></div>`;
   el.querySelector(".art").appendChild(art);
   const q=s=>el.querySelector(s), out="cubic-bezier(.16,1,.3,1)";
   if(BG){ bgImg.style.objectPosition=`${BG.pos[0]*100}% ${BG.pos[1]*100}%`; q(".bg").prepend(bgImg); }
   el.classList.add("on"); el.style.opacity="0";
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // lay out before moving
   { // keep the drawing big but never wider than ~36% of the screen, centred on the band
-    const bh=q(".skew").offsetHeight, W=el.offsetWidth, asp=art.naturalWidth?art.naturalWidth/art.naturalHeight:1, h=Math.min(bh*1.88,W*.36/asp), A=q(".art");
+    const bh=q(".skew").offsetHeight, W=el.offsetWidth, asp=art.naturalWidth?art.naturalWidth/art.naturalHeight:1, h=Math.min(bh*1.88,W*(W<el.offsetHeight?.46:.36)/asp), A=q(".art");
     A.style.height=h+"px"; A.style.top=((bh-h)/2)+"px"; }
   let eye=null;
   if(BG){ const box=q(".bg"), bw=box.offsetWidth, bh=box.offsetHeight, k=Math.max(bw/BG.w,bh/BG.h), w=BG.w*k, h=BG.h*k;
