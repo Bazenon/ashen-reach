@@ -422,7 +422,7 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
   #battle.hud #moves{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:214px;height:150px;display:block;margin:0;max-width:none;transition:opacity .2s,translate .25s;z-index:66}
   #battle.hud #moves .waiting{display:none}
   #battle.hud #moves,#battle.hud #squadBar,#battle.hud #squadBar .pr,#battle.hud #squadBar .sp,#battle.hud #vt{pointer-events:none}
-  #battle.hud .move,#battle.hud #squadBar .sq{pointer-events:auto}
+  #battle.hud .move,#battle.hud .duo-btn,#battle.hud #squadBar .sq{pointer-events:auto}
   #battle.hud .move{position:absolute;padding:0;border-radius:50%;border:2px solid #ffffff55;display:grid;place-items:center;box-shadow:0 3px 10px #000b,inset 0 -6px 12px #0006;opacity:1;overflow:visible}
   #battle.hud .move .ico{width:auto;height:auto;border:0;background:none;box-shadow:none;font-size:26px}
   #battle.hud .move .txt{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);display:block}
@@ -1851,7 +1851,9 @@ html{background:#08090e}body{background:transparent!important}
 @media (max-height:520px){ #scene .sc-box{min-height:78px;padding:20px 18px 10px;width:min(620px,calc(100% - 300px))} #scene .sc-tx{font-size:15px} #scene .sc-st{width:30%;height:96%} #scene .sc-nm{font-size:20px} }
 @media (orientation:portrait){ #scene .sc-st{height:62%;width:62%;bottom:150px} #scene .sc-st.l{left:-6%} #scene .sc-st.r{right:-6%} #scene .sc-box{min-height:118px} #scene .sc-tx{font-size:16px} }
 /* ---- Tutorial tips ---- */
-#tut{position:fixed;inset:0;z-index:9500}
+#tut{position:fixed;inset:0;z-index:9500;pointer-events:none}
+#tut .tut-dim,#tut .tut-blk,#tut .tut-box{pointer-events:auto}
+#tut .tut-blk{position:absolute}
 #tut .tut-dim{position:absolute;inset:0;background:rgba(4,4,8,.72)}
 #tut .tut-hole{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(4,4,8,.72),0 0 0 3px var(--y),0 0 24px 6px rgba(255,213,31,.55);animation:tutPulse 1.4s ease-in-out infinite;pointer-events:none}
 @keyframes tutPulse{50%{box-shadow:0 0 0 9999px rgba(4,4,8,.72),0 0 0 3px var(--y),0 0 34px 12px rgba(255,213,31,.75)}}
@@ -5646,7 +5648,10 @@ function tutTip(k,el,title,text){
   const r=tutVis(typeof el==="function"?el():el); return new Promise(res=>{
     const o=document.createElement("div"); o.id="tut"; TUT=o;
     const pad=8, hole=r?{x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2}:null;
-    o.innerHTML=`${hole?`<div class="tut-hole" style="left:${hole.x}px;top:${hole.y}px;width:${hole.w}px;height:${hole.h}px"></div>`:`<div class="tut-dim"></div>`}
+    // the lit-up spot lets taps through to what it shows; everything around it is blocked
+    const blk=hole?[[0,0,"100%",Math.max(0,hole.y)+"px"],[0,hole.y+hole.h,"100%","100%"],[0,hole.y,Math.max(0,hole.x)+"px",hole.h+"px"],[hole.x+hole.w,hole.y,"100%",hole.h+"px"]]
+      .map(([l,t,w,hh])=>`<div class="tut-blk" style="left:${l}px;top:${t}px;width:${w};height:${hh}"></div>`).join(""):"";
+    o.innerHTML=`${hole?`<div class="tut-hole" style="left:${hole.x}px;top:${hole.y}px;width:${hole.w}px;height:${hole.h}px"></div>${blk}`:`<div class="tut-dim"></div>`}
       <div class="tut-box"><img class="tut-face" src="${TUT_FACE}" alt=""><div class="tut-tx"><small>${title}</small><p>${text}</p>
       <div class="tut-bt"><button class="tut-ok">Got it</button><button class="tut-skip">Skip tutorial</button></div></div></div>`;
     document.body.appendChild(o);
@@ -5658,8 +5663,11 @@ function tutTip(k,el,title,text){
         if(below+bh<innerHeight-6) y=below; else if(above>6) y=above;
         else { y=Math.max(6,Math.min(innerHeight-bh-6,hole.y+hole.h/2-bh/2)); x=side+bw<innerWidth-6?side:Math.max(6,hole.x-bw-12); } }
       bx.style.left=x+"px"; bx.style.top=y+"px"; bx.classList.add("in"); });
-    const done=off=>{ S.tips[k]=1; if(off) S.tips.off=1; save(); o.remove(); TUT=null; res(true); };
-    o.querySelector(".tut-ok").onclick=()=>done(false);
+    const thru=e=>{ if(hole&&e.clientX>=hole.x&&e.clientX<=hole.x+hole.w&&e.clientY>=hole.y&&e.clientY<=hole.y+hole.h) done(false,450); };
+    document.addEventListener("pointerdown",thru,true);
+    const done=(off,later)=>{ if(TUT!==o) return; document.removeEventListener("pointerdown",thru,true); S.tips[k]=1; if(off) S.tips.off=1; save(); o.remove(); TUT=null;
+      if(later) setTimeout(()=>res(true),later); else res(true); };   // after a tap-through, let that tap land before the next tip
+    o.querySelector(".tut-ok").onclick=()=>done(false);   // (a tip already gone, or one that never showed, is ignored)
     o.querySelector(".tut-skip").onclick=()=>done(true);
   }); }
 async function tutBattle(u){
