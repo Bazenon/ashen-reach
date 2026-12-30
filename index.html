@@ -1873,13 +1873,13 @@ const UNITS = {
 
   kindrix:{ name:"Kindrix", title:"Minion · Ring Striker", el:"fire", minion:true, hp:900, atk:116, def:48, spd:130,
     rig:"kindrix", stand:"art/kindrix/kindrix.webp", img:"art/kindrix/kindrix_face.webp", bustImg:1, figK:1.15, face:{x:.5,y:.2,k:.2}, passive:"ringbrand",
-    moves:[ {name:"Hookring Lash", anim:"klash", kind:"basic", power:0.9, range:"melee", area:"single", brand:1, desc:"A tail-ring whip. Brands the foe (+1)."},
-            {name:"Ring Toss", anim:"ktoss", kind:"skill", power:1.0, cd:2, range:"ranged", area:"single", brand:2, desc:"Hurls his burning ring at any enemy, even the back row. Brands them twice (+2)."},
-            {name:"Afterburn Rush", anim:"krush", kind:"skill", power:0.75, cd:3, range:"melee", area:"row", brand:1, afterburn:25, status:{type:"burn",turns:2,chance:.6}, desc:"A blazing dash through a whole row. Brands each foe (+1), 60% to Burn, and gives +25 extra Afterburn."} ],
+    moves:[ {name:"Hookring Lash", art:"art/icons/kindrix_hookring_lash.webp", anim:"klash", kind:"basic", power:0.9, range:"melee", area:"single", brand:1, desc:"A tail-ring whip. Brands the foe (+1)."},
+            {name:"Ring Toss", art:"art/icons/kindrix_ring_toss.webp", anim:"ktoss", kind:"skill", power:1.0, cd:2, range:"ranged", area:"single", brand:2, desc:"Hurls his burning ring at any enemy, even the back row. Brands them twice (+2)."},
+            {name:"Afterburn Rush", art:"art/icons/kindrix_afterburn_rush.webp", anim:"krush", kind:"skill", power:0.75, cd:3, range:"melee", area:"row", brand:1, afterburn:25, status:{type:"burn",turns:2,chance:.6}, desc:"A blazing dash through a whole row. Brands each foe (+1), 60% to Burn, and gives +25 extra Afterburn."} ],
     chase:{on:"knockdown", name:"Ringfire Snap", power:0.7, applies:"stagger"},
     evo:{ name:"Kindrix Corona", stand:"art/kindrix/kindrix_corona.webp", img:"art/kindrix/kindrix_corona_face.webp", stat:0.15, heal:0.2, spirit:1,
       desc:"ATK, DEF and SPD +15%, heals 20% HP, gives the team +1 Spirit. His Brands burst at 2 stacks instead of 3 and he gains Afterburn 50% faster. Ring Toss becomes Corona Ring.",
-      swap:{ "Ring Toss":{name:"Corona Ring", anim:"ktoss", kind:"skill", power:1.0, cd:2, range:"ranged", area:"row", brand:2, desc:"Signature · Corona only. The ring blazes through a whole row of any enemy line, Branding every foe hit twice (+2)."} } } },
+      swap:{ "Ring Toss":{name:"Corona Ring", art:"art/icons/kindrix_corona_ring.webp", anim:"ktoss", kind:"skill", power:1.0, cd:2, range:"ranged", area:"row", brand:2, desc:"Signature · Corona only. The ring blazes through a whole row of any enemy line, Branding every foe hit twice (+2)."} } } },
 
   // ----- enemies -----
   wolf:  { name:"Ash Wolf", title:"Feral", el:"wind", hp:700, atk:95, def:35, spd:115, enemy:true,
@@ -2397,7 +2397,7 @@ const PASSIVES={
     dmg(u,t){ return u.pv.evo&&comboed(t)?1.2:1; },
     gauge(u){ return {v:u.pv.evo?100:u.pv.ins,max:100,on:!!u.pv.evo,label:u.pv.evo?"APEX":"INSTINCT"}; }
   },
-  ringbrand:{ name:"Ringburn", icon:"fire",
+  ringbrand:{ name:"Ringburn", icon:"fire", art:"art/icons/kindrix_ringburn.webp",
     desc:"Every hit from Kindrix Brands the foe with pink flame. At 3 Brands it BURSTS for heavy damage and the Brand jumps to another foe (+1). "+
          "Each action fills Afterburn (+20, +15 per Burst). At 100 Afterburn he takes an EXTRA TURN at once. "+
          "Instinct fills with every Brand he lands (+8 each), each Burst (+30) and each extra turn (+25); at 100 he evolves into Kindrix Corona.",
@@ -2456,17 +2456,17 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
       sparks(cx,cy,"255,80,160",40,{speed:460,grav:200,size:14}); sparks(cx,cy,"255,210,90",24,{speed:380,grav:160,size:10});
       const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
       float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } });
-  if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
+  FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
 /* Ring Brand (Kindrix): stacks on a foe; at the cap it bursts and the Brand jumps to another foe */
 function brandAdd(u,t,n,canBurst){ if(!t||!t.alive) return; const cap=u.pv&&u.pv.evo?2:3;
   t.st.brand=Math.min(cap,(t.st.brand||0)+n); t.st.brandBy=u; if(canBurst&&u.pv) instinct(u,8*n);
   if(t.st.brand>=cap&&canBurst){ delete t.st.brand; delete t.st.brandBy;
-    const d=Math.round(calc(u,t,0.9).d+t.maxhp*0.06); hurt(t,d); float(t,"BRAND BURST "+d,"crit"); log(`💥 ${t.name}'s Brand bursts for ${d}!`,"c");
+    const d=Math.round(calc(u,t,0.9).d+t.maxhp*0.06); hurt(t,d); setTimeout(()=>float(t,"BURST "+d,"crit"),300/(B?B.speed:1)); log(`💥 ${t.name}'s Brand bursts for ${d}!`,"c");
     const el=$(t.uid); if(el){ el.classList.remove("brandburst"); void el.offsetWidth; el.classList.add("brandburst"); setTimeout(()=>el.classList.remove("brandburst"),700); }
     if(u.pv){ u.pv.bursts=(u.pv.bursts||0)+1; instinct(u,30); }
     if(!t.alive) log(`${t.name} is defeated!`,"c");
     const foes=B.units.filter(x=>x.alive&&x.side===t.side&&x!==t).sort((a,b)=>(Math.abs(a.row-t.row)+Math.abs(a.col-t.col))-(Math.abs(b.row-t.row)+Math.abs(b.col-t.col)));
-    if(foes[0]){ brandAdd(u,foes[0],1,false); float(foes[0],"BRANDED","note"); }
+    if(foes[0]){ const f=foes[0]; brandAdd(u,f,1,false); setTimeout(()=>{ if(f.alive) float(f,"BRANDED","note"); },650/(B?B.speed:1)); }
   } updUnit(t); }
 
 /* Bleed: loses 5% max HP (x its multiplier) at the start of each turn. bleedBy = who made it bleed (for Blood Oath) */
