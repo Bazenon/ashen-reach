@@ -2870,6 +2870,7 @@ const RIG_ACTS={
   verdict:{ dur:2.3, poses:[[0,"base"],[.04,"charge"],[.46,"release"],[.6,"after"],[.86,"settle"],[.96,"base"]], ch:{
       dx:[[0,0],[.04,-8],[.4,-34],[.46,26],[.6,14],[.85,0]], sq:[[0,0],[.06,-.06],[.4,-.11],[.46,.09],[.55,0]], rot:[[0,0],[.04,-.03],[.4,-.06],[.46,.05],[.6,0]] },
       ev:[[.05,"charge"],[.12,"vcharge"],[.47,"wave"]] },
+  recall:{ dur:.85, poses:[[0,"recall"],[.42,"recalled"],[.82,"base"]], ch:{ dx:[[0,0],[.1,-14],[.42,-6],[.8,0]], sq:[[0,0],[.08,-.05],[.42,.03],[.6,0]], rot:[[0,0],[.1,-.04],[.45,-.01],[.75,0]] } },
   "rcut@riven":{ dur:1.4, trail:1, poses:[[0,"base"],[.03,"windup"],[.1,"run"],[.29,"windup"],[.34,"cleave"],[.47,"follow"],[.68,"settle"],[.9,"base"]], ch:{
       move:[[0,0],[.1,0],[.3,1],[.66,1],[.88,0],[1,0]], dy:[[0,0],[.03,8],[.1,-10],[.24,-4],[.29,-24],[.34,0],[.66,0],[.74,-14],[.84,0]],
       dx:[[0,0],[.29,6],[.35,-22],[.47,-8],[.6,0]],
@@ -3361,10 +3362,12 @@ function tetherTick(dt){ if(!B) return; for(const u of B.units){ const h=u.hold;
     const [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(h.t,"chest"), L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax);
     h.ph=(h.ph+dt*3)%6.283; const sag=1+Math.sin(h.ph)*.012;   // the chain strains a little
     h.c.style.left=ax+"px"; h.c.style.top=(ay-h.th/2)+"px"; h.c.style.width=L+"px"; h.c.style.transform=`rotate(${ang}rad) scaleY(${sag})`; } }
-function releaseHold(u,quiet){ const h=u&&u.hold; if(!h) return; u.hold=null; const c=h.c, s=B?B.speed:1;
+function releaseHold(u,quiet){ const h=u&&u.hold; if(!h) return null; u.hold=null; const c=h.c, s=B?B.speed:1;
   if(c.isConnected){ const tf=c.style.transform; if(!quiet){ const [bx,by]=anchorPt(h.t,"chest"); sparks(bx,by,"230,235,245",10,{speed:220,grav:260,size:8}); }
-    c.animate([{transform:tf,opacity:1},{transform:tf+" scaleX(0)",opacity:.7}],{duration:(quiet?120:300)/s,easing:"cubic-bezier(.6,0,.4,1)",fill:"forwards"}).onfinish=()=>c.remove(); }
-  if(u.alive&&!u._anim&&spriteOf(u)){ u.poseName=null; setPose(u,idlePose(u)); } }
+    c.animate([{transform:tf,opacity:1},{transform:tf+" scaleX(0)",opacity:.7}],{duration:(quiet?120:340)/s,easing:"cubic-bezier(.6,0,.4,1)",fill:"forwards"}).onfinish=()=>c.remove(); }
+  const sp=spriteOf(u); if(!u.alive||!sp) return null;
+  if(!quiet&&!u._anim&&sp.poses.recall) return playAnim(u,"recall");   // he whips the chain back and wraps it round the sword
+  if(!u._anim){ u.poseName=null; setPose(u,idlePose(u)); } return null; }
 function verdictCharge(u,a){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const s=B.speed, K=drawK(u), [sx,sy]=anchorPt(u,"sword"), w=900*K;
   const g=document.createElement("div"); g.className="fxi";
   g.style.cssText=`position:absolute;left:${sx-w/2}px;top:${sy-w/2}px;width:${w}px;height:${w}px;z-index:139;pointer-events:none;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,240,200,.95) 0,rgba(255,150,90,.55) 22%,rgba(220,160,70,.25) 45%,transparent 68%);`;
@@ -3650,7 +3653,7 @@ async function runBattle(){
   }
 }
 async function takeTurn(u){
-  if(u.hold) releaseHold(u);   // Riven lets go of the chain when he acts again
+  if(u.hold){ const r=releaseHold(u); if(r) await r; }   // Riven recalls the chain before he acts again
   const myB=B;
   B.cur=u; updAll();
   if(u.st.rampart){ delete u.st.rampart; rampartOff(u); updUnit(u); }
