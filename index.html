@@ -2867,15 +2867,15 @@ const RIG_ACTS={
   tether:{ dur:1.3, poses:[[0,"base"],[.05,"lasso"],[.29,"throw"],[.5,"pull"]], ch:{
       dx:[[0,0],[.05,-6],[.29,18],[.5,-12],[.7,-18],[1,-10]], sq:[[0,0],[.05,-.05],[.29,.05],[.5,-.04],[.7,0]], rot:[[0,0],[.05,-.03],[.29,.05],[.5,-.04],[.72,-.02]] }, ev:[[.31,"chain"]] },
   rampart:{ dur:1.2, poses:[[0,"base"],[.06,"plant"],[.34,"shield"],[.9,"base"]], ch:{ sq:[[0,0],[.06,-.06],[.2,-.09],[.3,.05],[.45,0]], dy:[[0,0],[.06,-14],[.2,10],[.3,0]] }, ev:[[.26,"rshield"],[.34,"support"]] },
-  verdict:{ dur:2.3, poses:[[0,"base"],[.04,"charge"],[.46,"release"],[.6,"after"],[.86,"settle"],[.96,"base"]], ch:{
-      dx:[[0,0],[.04,-8],[.4,-34],[.46,26],[.6,14],[.85,0]], sq:[[0,0],[.06,-.06],[.4,-.11],[.46,.09],[.55,0]], rot:[[0,0],[.04,-.03],[.4,-.06],[.46,.05],[.6,0]] },
-      ev:[[.05,"charge"],[.12,"vcharge"],[.47,"wave"]] },
+  verdict:{ dur:2.6, poses:[[0,"lift"],[.07,"charge"],[.24,"charge2"],[.42,"swing"],[.46,"release"],[.58,"after"],[.72,"recover"],[.95,"base"]], ch:{
+      dx:[[0,0],[.04,6],[.07,-8],[.24,-26],[.26,-33],[.29,-28],[.32,-36],[.35,-30],[.38,-38],[.42,-12],[.46,26],[.6,14],[.85,0]], sq:[[0,0],[.06,-.06],[.4,-.11],[.46,.09],[.55,0]], rot:[[0,0],[.04,-.03],[.4,-.06],[.46,.05],[.6,0]] },
+      ev:[[.05,"charge"],[.12,"vcharge"],[.425,"birth"],[.47,"wave"],[.73,"steam"]] },
   recall:{ dur:.85, poses:[[0,"recall"],[.42,"recalled"],[.82,"base"]], ch:{ dx:[[0,0],[.1,-14],[.42,-6],[.8,0]], sq:[[0,0],[.08,-.05],[.42,.03],[.6,0]], rot:[[0,0],[.1,-.04],[.45,-.01],[.75,0]] } },
-  "rcut@riven":{ dur:1.4, trail:1, poses:[[0,"base"],[.03,"windup"],[.1,"run"],[.29,"windup"],[.34,"cleave"],[.47,"follow"],[.68,"settle"],[.9,"base"]], ch:{
+  "rcut@riven":{ dur:1.45, trail:1, poses:[[0,"lift"],[.06,"windup"],[.1,"run"],[.29,"windup"],[.34,"cleave"],[.47,"follow"],[.68,"settle"],[.9,"base"]], ch:{
       move:[[0,0],[.1,0],[.3,1],[.66,1],[.88,0],[1,0]], dy:[[0,0],[.03,8],[.1,-10],[.24,-4],[.29,-24],[.34,0],[.66,0],[.74,-14],[.84,0]],
       dx:[[0,0],[.29,6],[.35,-22],[.47,-8],[.6,0]],
       sq:[[0,0],[.03,-.07],[.1,.05],[.2,0],[.29,.05],[.34,-.08],[.4,.06],[.5,0],[.66,-.04],[.72,.03],[.8,0]], rot:[[0,0],[.29,-.04],[.35,.05],[.5,.02],[.6,0]] }, ev:[[.36,"impact"]] },
-  "chase@riven":{ dur:1.3, trail:1, poses:[[0,"leap"],[.28,"slam"],[.4,"land"],[.72,"settle"],[.9,"base"]], ch:{
+  "chase@riven":{ dur:1.35, trail:1, poses:[[0,"lift"],[.05,"leap"],[.28,"slam"],[.4,"land"],[.72,"settle"],[.9,"base"]], ch:{
       move:[[0,0],[.3,1],[.74,1],[.94,0]], dy:[[0,0],[.04,10],[.18,-200],[.28,-170],[.4,0],[.74,0],[.83,-18],[.92,0]],
       sq:[[0,0],[.04,-.08],[.12,.07],[.3,0],[.38,-.06],[.42,.1],[.55,0]] }, ev:[[.4,"impact"]] },
   // ---- Regalis ----
@@ -3291,6 +3291,8 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="chain"){ for(const i of foes){ a.pend++; chainFx(u,targets[i],()=>land(i,a,false),!!m.taunt); } }
       else if(ev==="rshield") rampartFx(u);
       else if(ev==="vcharge") verdictCharge(u,a);
+      else if(ev==="steam"){ bladeSteam(u); }
+      else if(ev==="birth"){ birthFx(u); }
       else if(ev==="wave"){ if(foes.length) sonicWave(u,a,foes.map(i=>targets[i]),x=>land(targets.indexOf(x),a,true)); }
       else if(ev==="ring"){ if(foes.length) ringThrow(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
       else if(ev==="crown"){ if(foes.length) crownErupt(u,a,foes.map(i=>targets[i]),(x,big)=>land(targets.indexOf(x),a,big)); }
@@ -3375,6 +3377,22 @@ function verdictCharge(u,a){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host)
   g.animate([{transform:"scale(.15)",opacity:0},{transform:"scale(.8)",opacity:.9,offset:.5},{transform:"scale(1.15)",opacity:1}],{duration:700/s,fill:"forwards",easing:"cubic-bezier(.3,0,.6,1)"});
   for(let k=0;k<3;k++) setTimeout(()=>{ ring(sx,sy,"255,200,140",(220-k*50)*u.home.S,false); sparks(sx,sy,"255,190,120",14,{speed:-220,grav:0,size:9,jit:120*K}); },k*180/s);
   shakeField(5); }
+/* the wave being born: a crescent swells on the blade's edge just before it launches */
+function birthFx(u){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const sp=B.speed, dir=u.side==="p"?1:-1, [sx,sy]=anchorPt(u,"sword"), h=170*u.home.S, w=h*420/463, i=new Image(); i.src="art/riven/riven_birth.webp"; i.className="fxi";
+  i.style.cssText=`position:absolute;left:${sx-w*.5}px;top:${sy-h/2}px;width:${w}px;height:${h}px;z-index:151;pointer-events:none;mix-blend-mode:screen;transform-origin:50% 50%;`;
+  host.appendChild(i);
+  i.animate([{transform:`scaleX(${dir}) scale(.15)`,opacity:0,filter:"brightness(1.6)"},{transform:`scaleX(${dir}) scale(.8)`,opacity:1,offset:.55},{transform:`scaleX(${dir}) scale(1.15) translateX(${30*u.home.S}px)`,opacity:.9,filter:"brightness(1)"},],{duration:230/sp,easing:"cubic-bezier(.3,.7,.4,1)",fill:"forwards"})
+   .onfinish=()=>i.animate([{opacity:.9},{opacity:0}],{duration:120/sp,fill:"forwards"}).onfinish=()=>i.remove(); }
+/* the drawn impact burst: pops on the foe, spins a little and fades */
+function burstFx(host,x,y,S){ if(!host) return; const sp=B?B.speed:1, w=330*S, i=new Image(); i.src="art/riven/riven_burst.webp"; i.className="fxi";
+  i.style.cssText=`position:absolute;left:${x-w/2}px;top:${y-w/2}px;width:${w}px;height:${w*626/640}px;z-index:152;pointer-events:none;mix-blend-mode:screen;`;
+  host.appendChild(i); const rt=(Math.random()*30-15)|0;
+  i.animate([{transform:`scale(.2) rotate(${rt}deg)`,opacity:1},{transform:`scale(1.05) rotate(${rt+8}deg)`,opacity:1,offset:.25},{transform:`scale(1.3) rotate(${rt+14}deg)`,opacity:0}],{duration:520/sp,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"}).onfinish=()=>i.remove(); }
+/* smoke curling off the planted blade after Tectonic Verdict */
+function bladeSteam(u){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host) return; const sp=B.speed, [sx,sy]=anchorPt(u,"sword"), K=drawK(u);
+  for(let k=0;k<5;k++){ const p=document.createElement("div"); p.className="fxi"; const z=(60+Math.random()*50)*K*3;
+    p.style.cssText=`position:absolute;left:${sx-z/2+(Math.random()*60-30)*K*3}px;top:${sy-z/2}px;width:${z}px;height:${z}px;border-radius:50%;z-index:149;pointer-events:none;background:radial-gradient(circle,rgba(210,210,215,.55),rgba(200,200,205,0) 70%);filter:blur(2px);`;
+    host.appendChild(p); p.animate([{transform:"translate(0,0) scale(.5)",opacity:0},{opacity:.8,offset:.2},{transform:`translate(${(Math.random()*40-20)*K*3}px,${-160*K*3}px) scale(1.6)`,opacity:0}],{duration:(1300+k*180)/sp,delay:k*140/sp,easing:"ease-out",fill:"both"}).onfinish=()=>p.remove(); } }
 function sonicWave(u,a,xs,land){ const host=$(u.uid)&&$(u.uid).parentNode, s=B.speed; if(a.vglow){ const g=a.vglow; a.vglow=null; g.animate([{opacity:1},{opacity:0,transform:"scale(1.6)"}],{duration:300/s,fill:"forwards"}).onfinish=()=>g.remove(); }
   const [sx,sy]=anchorPt(u,"sword"), dir=u.dir, far=xs.reduce((m,x)=>Math.max(m,Math.abs(anchorPt(x,"chest")[0]-sx)),0)+120*u.home.S, H=Math.max(...xs.map(x=>x.home.S))*420;
   const cy=xs.reduce((m,x)=>m+anchorPt(x,"chest")[1],0)/xs.length, dur=520/s;
@@ -3382,9 +3400,15 @@ function sonicWave(u,a,xs,land){ const host=$(u.uid)&&$(u.uid).parentNode, s=B.s
       i.style.cssText=`position:absolute;left:${sx-w/2-dir*w*.38}px;top:${cy-h/2}px;width:${w}px;height:${h}px;z-index:151;pointer-events:none;opacity:${op};filter:drop-shadow(0 0 ${h*.05}px rgba(255,150,70,.85)) brightness(1.15);`; host.appendChild(i); return i; };
     const f=`scaleX(${dir})`, w0=mk(1);
     w0.animate([{transform:`translateX(0) ${f} scale(.35,.5)`,opacity:0},{transform:`translateX(${dir*far*.12}px) ${f} scale(.85)`,opacity:1,offset:.12},{transform:`translateX(${dir*far}px) ${f} scale(1.15,1.1)`,opacity:.95,offset:.85},{transform:`translateX(${dir*(far+90)}px) ${f} scale(1.25,1.15)`,opacity:0}],{duration:dur*1.15,easing:"cubic-bezier(.25,.6,.4,1)",fill:"forwards"}).onfinish=()=>w0.remove();
+    { const [fx,fy]=feet(u), cw=far+180*u.home.S, chh=cw*226/1400, c=new Image(); c.src="art/riven/riven_crack.webp"; c.className="fxi";   // the ground splits open behind the wave
+      c.style.cssText=`position:absolute;left:${dir>0?fx-40*u.home.S:fx-cw+40*u.home.S}px;top:${fy-chh*.55}px;width:${cw}px;height:${chh}px;z-index:6;pointer-events:none;transform:scaleX(${dir});`;
+      host.appendChild(c);
+      c.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)"}],{duration:dur*1.0,easing:"cubic-bezier(.25,.6,.4,1)",fill:"forwards"});
+      c.animate([{filter:"brightness(1.6) saturate(1.3)"},{filter:"brightness(1)",offset:.35},{filter:"brightness(1.15)",offset:.6},{filter:"brightness(1)"}],{duration:1400/s,fill:"forwards"});
+      c.animate([{opacity:1},{opacity:1,offset:.65},{opacity:0}],{duration:2600/s,fill:"forwards"}).onfinish=()=>c.remove(); }
     const e=mk(.45); e.animate([{transform:`translateX(0) ${f} scale(.3)`,opacity:0},{transform:`translateX(${dir*far*.92}px) ${f} scale(.9)`,opacity:.45,offset:.8},{transform:`translateX(${dir*(far+40)}px) ${f} scale(.95)`,opacity:0}],{duration:dur*1.15,delay:80/s,easing:"cubic-bezier(.25,.6,.4,1)",fill:"both"}).onfinish=()=>e.remove(); }
   ring(sx,sy,"255,230,190",200*u.home.S,true); shakeField(16); FX.flash=.35; FX.flashCol="255,225,180";
-  xs.forEach(x=>{ a.pend++; const d=Math.abs(anchorPt(x,"chest")[0]-sx)/far; setTimeout(()=>{ const [hx,hy]=anchorPt(x,"chest"); sparks(hx,hy,"255,200,130",18,{speed:380,grav:260,size:11}); land(x); },dur*d*.95*s/s); }); }
+  xs.forEach(x=>{ a.pend++; const d=Math.abs(anchorPt(x,"chest")[0]-sx)/far; setTimeout(()=>{ const [hx,hy]=anchorPt(x,"chest"); sparks(hx,hy,"255,200,130",18,{speed:380,grav:260,size:11}); burstFx(host,hx,hy,x.home.S); land(x); },dur*d*.95*s/s); }); }
 /* Torch's drawn fire: a flaming fist that streaks into the target, and the rising arc of his uppercut */
 function torchFx(u,x,kind){ const host=$(x.uid)&&$(x.uid).parentNode; if(!host) return; const [cx,cy]=anchorPt(x,"chest"), XS=x.home.S, s=B.speed, flip=u.side!=="p";
   const F= kind==="fist" ? {src:"art/fx/torch_fist_flame.webp", w:900,h:414, ax:777,ay:204, k:.46, dx:-20, dy:0}

@@ -1,4 +1,4 @@
-/* Riven: his stance plus the 22 drawn action poses */
+/* Riven: his stance plus the 26 drawn action poses */
 (function(){
  const p={ base:{"w":619,"h":1131,"pivot":[235,1127],"scale":1,"facing":1,"an":{"fist":[545,215],"chest":[230,330],"head":[225,150],"mouth":[225,195],"sword":[505,690]},"src":"art/riven/riven_base_2k.webp"},
   windup:{"w":846,"h":1142,"pivot":[292,1138],"scale":1,"facing":1,"an":{"head":[288,377],"mouth":[300,443],"chest":[276,575],"fist":[426,545],"sword":[396,575]},"src":"art/riven/riven_windup.webp"},
@@ -10,6 +10,10 @@
   throw:{"w":1181,"h":840,"pivot":[511,834],"scale":1,"facing":1,"an":{"head":[520,113],"mouth":[532,179],"chest":[508,311],"fist":[840,150],"sword":[628,311]},"src":"art/riven/riven_throw.webp"},
   recall:{"w":1153,"h":842,"pivot":[618,837],"scale":1,"facing":1,"an":{"head":[430,125],"mouth":[442,191],"chest":[418,323],"fist":[584,325],"sword":[206,385]},"src":"art/riven/riven_recall.webp"},
   recalled:{"w":929,"h":842,"pivot":[618,837],"scale":1,"facing":1,"an":{"head":[430,125],"mouth":[442,191],"chest":[418,323],"fist":[584,325],"sword":[206,385]},"src":"art/riven/riven_recalled.webp"},
+  swing:{"w":1062,"h":853,"pivot":[564,851],"scale":1,"facing":1,"an":{"head":[595,140],"mouth":[607,206],"chest":[583,338],"fist":[845,253],"sword":[227,451]},"src":"art/riven/riven_swing.webp"},
+  charge2:{"w":1057,"h":862,"pivot":[571,862],"scale":1,"facing":1,"an":{"head":[674,121],"mouth":[686,187],"chest":[662,319],"fist":[603,494],"sword":[273,326]},"src":"art/riven/riven_charge2.webp"},
+  lift:{"w":1013,"h":869,"pivot":[524,869],"scale":1,"facing":1,"an":{"head":[593,140],"mouth":[605,206],"chest":[581,338],"fist":[845,253],"sword":[287,571]},"src":"art/riven/riven_lift.webp"},
+  recover:{"w":1092,"h":866,"pivot":[559,865],"scale":1,"facing":1,"an":{"head":[629,121],"mouth":[641,187],"chest":[617,319],"fist":[558,494],"sword":[1038,794]},"src":"art/riven/riven_recover.webp"},
   pull:{"w":1166,"h":841,"pivot":[630,836],"scale":1,"facing":1,"an":{"head":[429,130],"mouth":[441,196],"chest":[417,328],"fist":[708,261],"sword":[537,328]},"src":"art/riven/riven_pull.webp"},
   plant:{"w":843,"h":1047,"pivot":[348,1035],"scale":1,"facing":1,"an":{"head":[495,151],"mouth":[507,217],"chest":[483,349],"fist":[633,319],"sword":[695,617]},"src":"art/riven/riven_plant.webp"},
   shield:{"w":860,"h":958,"pivot":[366,948],"scale":1,"facing":1,"an":{"head":[460,171],"mouth":[472,237],"chest":[448,369],"fist":[598,339],"sword":[691,496]},"src":"art/riven/riven_shield.webp"},
@@ -24,7 +28,7 @@
   victory:{"w":833,"h":1170,"pivot":[314,1166],"scale":1,"facing":1,"an":{"head":[307,140],"mouth":[319,206],"chest":[295,338],"fist":[445,308],"sword":[415,338]},"src":"art/riven/riven_victory.webp"},
   unbroken:{"w":848,"h":1131,"pivot":[368,1126],"scale":1,"facing":1,"an":{"head":[418,172],"mouth":[430,238],"chest":[406,370],"fist":[556,340],"sword":[741,464]},"src":"art/riven/riven_unbroken.webp"}
  };
- const al={"smear": "cleave", "strike": "cleave", "smearU": "cleave", "upper": "cleave", "smearP": "cleave", "guard": "shield", "cast": "plant", "jump": "leap", "flinch": "hurt", "kneelR": "wounded", "recover": "settle"};
+ const al={"smear": "cleave", "strike": "cleave", "smearU": "cleave", "upper": "cleave", "smearP": "cleave", "guard": "shield", "cast": "plant", "jump": "leap", "flinch": "hurt", "kneelR": "wounded"};
  for(const k in al) p[k]=p[al[k]];
  SPRITES.riven={ref:957,poses:p,lowIdle:"wounded",blend:1};
 })();
