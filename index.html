@@ -3190,7 +3190,8 @@ async function animateMove(u,m,t,targets,rolls,cb){
 /* Blue Sun Rupture: the sun forms over his hands, then flies into the enemy lines and bursts over all of them */
 function odImg(u,src,x,y,w){ const host=($(u.uid)&&$(u.uid).parentNode)||document.createElement("div"), i=new Image(); i.src=src; i.className="fxi";
   i.style.cssText=`position:absolute;left:${x-w/2}px;top:${y-w/2}px;width:${w}px;height:${w}px;z-index:150;pointer-events:none;`; host.appendChild(i); return i; }
-function sunForm(u,a){ const sp=spriteOf(u), p=sp&&sp.poses.raise, [x,y]=anchorPt(u,"fist"), w=((p&&p.sunW)||400)*drawK(u)*1.1, s=B.speed;
+function sunForm(u,a){ const sp=spriteOf(u), p=sp&&sp.poses.raise, [x,y0]=anchorPt(u,"fist"), w=((p&&p.sunW)||400)*drawK(u)*1.1, s=B.speed;
+  const hb=$(u.uid)&&$(u.uid).parentNode, ht=hb?hb.getBoundingClientRect().top:0, y=Math.max(y0,40-ht+w*.42);   // keep the sun on screen, under the top bar
   const i=odImg(u,"art/od/sun.webp",x,y,w); a.sun={i,x,y,w};
   i.animate([{transform:"scale(.2) rotate(0deg)",opacity:0},{transform:"scale(1.1) rotate(50deg)",opacity:1,offset:.35},{transform:"scale(1) rotate(140deg)",opacity:1}],{duration:950/s,fill:"forwards",easing:"cubic-bezier(.2,.8,.3,1)"});
   sparks(x,y,BLUE[0],30,{speed:220,grav:0,size:14,jit:w*.3}); FX.dimT=.6; }
