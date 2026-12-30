@@ -1554,6 +1554,12 @@ html{background:#08090e}body{background:transparent!important}
 .r2-colh .fr{color:var(--y)}
 .r2-cell{position:relative;height:108px;padding:0;border:1.5px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.04);transform:skewX(-10deg);overflow:hidden;cursor:pointer;color:#fff}
 .r2-cell.front{background:rgba(255,213,31,.06)}
+.r2-gap{display:block}
+.r2-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin:8px 6px 0;font:700 11px var(--U);color:#b9b5d3}.r2-legend b{color:var(--y);font-style:italic;letter-spacing:.08em;margin-right:3px}
+.r2-pos{position:absolute;top:4px;right:8px;z-index:2;padding:1px 7px 0;background:rgba(0,0,0,.72);font:800 italic 10px var(--U);letter-spacing:.12em;color:var(--y);transform:skewX(10deg);pointer-events:none}
+.r2-cell:not(.f) .r2-pos{background:none;color:rgba(255,255,255,.5)}
+.r2-pb{position:absolute;left:6px;right:6px;bottom:6px;font:700 10px/1.2 var(--U);color:rgba(255,255,255,.45);text-align:center;transform:skewX(10deg);pointer-events:none}
+.formation .fgap{visibility:hidden}
 .r2-cell.f{border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--ec) 85%,#fff 5%),#120f24 92%);box-shadow:4px 4px 0 rgba(0,0,0,.45)}
 .r2-cell img{position:absolute;left:50%;top:-6px;height:190%;max-width:none;transform:translateX(-50%) skewX(10deg);pointer-events:none}
 .r2-cell .lt{position:absolute;inset:0 0 20px;display:grid;place-items:center;font:400 54px var(--H);color:rgba(255,255,255,.35);transform:skewX(10deg)}
@@ -1837,7 +1843,7 @@ const UNITS = {
     moves:[
       {name:"Regal Cut", kind:"basic", art:"art/icons/regalis_regal_cut.webp", anim:"rcut", power:1.0, range:"melee", area:"single", status:{type:"bleed",turns:2,chance:1}, desc:"A sweeping greatsword cut. Inflicts Bleed for 2 turns: the target loses 5% max HP each time it acts."},
       {name:"Crown's Claw", kind:"skill", art:"art/icons/regalis_crowns_claw.webp", anim:"claw", power:1.25, cd:2, range:"melee", area:"single", combo:"stagger", bleedX:2, desc:"Rips the target forward with his gauntlet. Staggers them so allies can follow up, and doubles any Bleed on them (up to x4)."},
-      {name:"Sovereign Parry", kind:"skill", art:"art/icons/regalis_sovereign_parry.webp", anim:"parry", cd:4, area:"self", parry:true, desc:"Raises a crimson shield that stays up until an enemy attacks. That attack on him or the ally behind him is blocked and countered with a riposte that inflicts Bleed."},
+      {name:"Sovereign Parry", kind:"skill", art:"art/icons/regalis_sovereign_parry.webp", anim:"parry", cd:4, area:"self", parry:true, desc:"Raises a crimson shield that stays up until an enemy attacks. That attack on him or the allies right behind him is blocked and countered with a riposte that inflicts Bleed."},
       {name:"Crimson Coronation", kind:"ult", art:"art/icons/regalis_crimson_coronation.webp", anim:"coronation", power:2.2, cost:5, range:"ranged", area:"all", execute:0.2, desc:"Ultimate. He leaps high and drives his sword into the ground: a crown of blades erupts under every enemy. Hits all enemies and executes any left below 20% HP."},
     ],
     chase:{on:"launch", name:"Sovereign Thrust", power:0.85, applies:"stagger"}, passive:"oath" },
@@ -1845,7 +1851,7 @@ const UNITS = {
     moves:[
       {name:"Chainbreaker Cleave", kind:"basic", anim:"rcut", power:1.1, range:"melee", area:"single", combo:"stagger", desc:"A heavy overhead cut with the chained greatsword. Staggers the target so allies can follow up."},
       {name:"Iron Tether", kind:"skill", anim:"tether", power:0.9, cd:3, range:"ranged", area:"single", combo:"knockdown", taunt:2, desc:"Hurls the sword's chain at any enemy and drags it to the ground (Knocked Down). Taunts it for 2 turns: it must attack Riven."},
-      {name:"Rampart", kind:"skill", anim:"rampart", shield:1.8, cd:4, area:"self", rampart:true, desc:"His greatsword unfolds into a stone shield. Gains a shield, and until his next turn every attack aimed at an ally in his row hits him instead (+20 Grit each)."},
+      {name:"Rampart", kind:"skill", anim:"rampart", shield:1.8, cd:4, area:"self", rampart:true, desc:"His greatsword unfolds into a stone shield. Gains a shield, and until his next turn every attack aimed at an ally next to him hits him instead (+20 Grit each)."},
       {name:"Tectonic Verdict", kind:"ult", anim:"verdict", power:2.5, cost:5, range:"ranged", area:"row", combo:"knockdown", desc:"Ultimate. Draws the greatsword back behind him, charges it, and unleashes a massive sonic wave that tears through a whole row and knocks it down. Spends all Grit: +1% damage per point."},
     ],
     chase:{on:"launch", name:"Earthsplitter", power:0.9, applies:"knockdown"} },
@@ -1928,24 +1934,32 @@ const UNITS = {
     chase:{on:"launch", name:"Kingfall", power:1.0, applies:"knockdown"} },
 };
 
-// Enemy slot: 0-8 on a 3x3 grid. slot % 3 = column (0 = front line), floor(slot/3) = row.
+/* FORMATION: 4 positions in a diamond, laid on the 3x3 field grid (slot % 3 = column, 0 = front; floor(slot/3) = row).
+   3 = Vanguard (front tip) · 1 = Left Flank (upper) · 7 = Right Flank (lower) · 5 = Rear (back tip) */
+const POS={3:{k:"van",name:"Vanguard",short:"VAN",bonus:"+15% DEF · draws enemy attacks"},1:{k:"lf",name:"Left Flank",short:"L.FLANK",bonus:"+10% SPD"},7:{k:"rf",name:"Right Flank",short:"R.FLANK",bonus:"+10% crit chance"},5:{k:"rear",name:"Rear",short:"REAR",bonus:"+20% effects · safe from melee"}};
+const SLOTS=[3,1,7,5], ADJ={3:[1,7],1:[3,5],7:[3,5],5:[1,7]};
+const BEHIND={3:[1,7],1:[5],7:[5],5:[]};   // who stands right behind each position (for guards)
+function toDiamond(list,key="slot"){   // move any old 3x3 positions onto the diamond, keeping front-to-back order
+  const used=new Set(list.filter(q=>POS[q[key]]).map(q=>q[key]));
+  list.filter(q=>!POS[q[key]]).sort((a,b)=>a[key]%3-b[key]%3).forEach(q=>{ const c=q[key]%3, pref=c===0?[3,1,7,5]:c===1?[1,7,3,5]:[5,1,7,3]; const f=pref.find(n=>!used.has(n)); if(f!=null){ q[key]=f; used.add(f); } });
+  return list; }
 const MISSIONS = [
   { chapter:"Chapter I", name:"Wolves at the Gate", desc:"Ash wolves are stalking the caravan road.",
-    enemies:[{u:"wolf",slot:0,lvl:1},{u:"wolf",slot:4,lvl:1},{u:"wolf",slot:6,lvl:1}], gold:120, xp:60 },
+    enemies:[{u:"wolf",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1},{u:"wolf",slot:7,lvl:1}], gold:120, xp:60 },
   { chapter:"Chapter I", name:"The Raider Camp", desc:"Bandits have dug in at the old mill.",
-    enemies:[{u:"brute",slot:3,lvl:2},{u:"wolf",slot:0,lvl:2},{u:"hex",slot:5,lvl:1}], gold:150, xp:80, recruit:"lio" },
+    enemies:[{u:"brute",slot:3,lvl:2},{u:"wolf",slot:1,lvl:2},{u:"hex",slot:5,lvl:1}], gold:150, xp:80, recruit:"lio" },
   { chapter:"Chapter II", name:"Cult of the Static Moon", desc:"Hexcallers chant in the drowned chapel.",
-    enemies:[{u:"hex",slot:1,lvl:3},{u:"hex",slot:7,lvl:3},{u:"brute",slot:3,lvl:3},{u:"wolf",slot:0,lvl:3}], gold:200, xp:110, recruit:"isra" },
+    enemies:[{u:"hex",slot:5,lvl:3},{u:"hex",slot:7,lvl:3},{u:"brute",slot:3,lvl:3},{u:"wolf",slot:1,lvl:3}], gold:200, xp:110, recruit:"isra" },
   { chapter:"Chapter II", name:"Brine Coast", desc:"A drake has made its nest in the harbor.",
-    enemies:[{u:"drake",slot:4,lvl:4},{u:"wolf",slot:0,lvl:4},{u:"wolf",slot:6,lvl:4}], gold:240, xp:140, recruit:"regalis" },
+    enemies:[{u:"drake",slot:5,lvl:4},{u:"wolf",slot:3,lvl:4},{u:"wolf",slot:7,lvl:4}], gold:240, xp:140, recruit:"regalis" },
   { chapter:"Chapter III", name:"The Smoldering Forge", desc:"Something ancient walks the forge halls.",
-    enemies:[{u:"golem",slot:3,lvl:5},{u:"hex",slot:2,lvl:5},{u:"hex",slot:8,lvl:5},{u:"brute",slot:0,lvl:5}], gold:300, xp:180 },
+    enemies:[{u:"golem",slot:3,lvl:5},{u:"hex",slot:5,lvl:5},{u:"hex",slot:7,lvl:5},{u:"brute",slot:1,lvl:5}], gold:300, xp:180 },
   { chapter:"Chapter III", name:"The Hollow Throne", desc:"Face the Hollow King in the ruins of the capital.",
-    enemies:[{u:"king",slot:4,lvl:6},{u:"brute",slot:0,lvl:6},{u:"hex",slot:8,lvl:6},{u:"drake",slot:6,lvl:6}], gold:500, xp:260 },
+    enemies:[{u:"king",slot:5,lvl:6},{u:"brute",slot:3,lvl:6},{u:"hex",slot:1,lvl:6},{u:"drake",slot:7,lvl:6}], gold:500, xp:260 },
 ];
 
 const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix"];
-const START = { leader:"torch", owned:["torch","kael","mira","thorne","riven",...MINIONS], squad:[{id:"torch",slot:3},{id:"thorne",slot:4},{id:"kael",slot:1},{id:"mira",slot:7}], gold:200 };
+const START = { leader:"torch", owned:["torch","kael","mira","thorne","riven",...MINIONS], squad:[{id:"thorne",slot:3},{id:"torch",slot:1},{id:"kael",slot:7},{id:"mira",slot:5}], gold:200 };
 </script>
 
 <div id="hubBg"></div>
@@ -2105,11 +2119,11 @@ function migrate(s){   // older saves: give them Torch (deployed if there's room
   if(s.owned.vex){ s.owned.regalis=s.owned.regalis||s.owned.vex; delete s.owned.vex; }   // Vex was replaced by Regalis
   s.squad.forEach(q=>{ if(q.id==="vex") q.id="regalis"; }); if(s.leader==="vex") s.leader="regalis";
   if(!s.owned.torch){ s.owned.torch={lvl:1,xp:0};
-    const free=[3,0,6,4,1,7,5,2,8].find(n=>!s.squad.some(q=>q.slot===n));
+    const free=SLOTS.find(n=>!s.squad.some(q=>q.slot===n));
     if(s.squad.length<4 && free!=null) s.squad.push({id:"torch",slot:free}); }
   MINIONS.forEach(id=>{ if(!s.owned[id]) s.owned[id]={lvl:1,xp:0}; });
   if(!s.owned.riven) s.owned.riven={lvl:1,xp:0};   // Riven joins every save
-  fixLeader(s);
+  toDiamond(s.squad); fixLeader(s);
 }
 function fixLeader(s){ if(!s.squad.some(q=>q.id===s.leader)){ const h=s.squad.find(q=>!UNITS[q.id].minion)||s.squad[0]; s.leader=h?h.id:null; } }
 const NOSAVE=/[?&]nosave\b/.test(location.search);   // test mode: never writes progress anywhere
@@ -2211,7 +2225,8 @@ function howToHTML(){
   return `<div class="card howto"><h3>How combat works</h3><div class="mvlist" style="font-size:13px">
         <p>• Fighters act in <b>speed order</b>. On your fighter's turn, <b>pick one of 4 moves</b>, then pick a target.</p>
         <p>• Your team is 4 heroes or minions. One hero is the <b>Leader</b>: their aura powers up the whole team until they fall.</p>
-        <p>• <b>Melee</b> moves can only reach the front-most enemy in each row. <b>Ranged</b> moves hit anywhere.</p>
+        <p>• Your team stands in a <b>diamond</b>: Vanguard (+15% DEF, enemies aim at it about half the time), Left Flank (+10% SPD), Right Flank (+10% crit), Rear (+20% heals, shields and effects).</p>
+        <p>• <b>Melee</b> moves can't reach the <b>Rear</b> while the Vanguard stands. <b>Ranged</b> moves hit anywhere.</p>
         <p>• Every action builds <b>${WORLD.energyName}</b>. Ultimates spend it.</p>
         <p>• Moves can leave foes <b>AIRBORNE</b>, <b>KNOCKED DOWN</b> or <b>STAGGERED</b>. Allies whose <b>Chase</b> matches that state follow up automatically, which can chain into a combo.</p>
         <p>• Elements: ${Object.values(EL).map(e=>`${e.icon}${e.name} beats ${EL[e.beats].name}`).join(" · ")}</p>
@@ -2243,9 +2258,10 @@ function formationHTML(edit){
   // display: rows top→bottom, columns back(2) → front(0) left→right
   for(let r=0;r<3;r++) for(let dc=0;dc<3;dc++){
     const col=2-dc, slot=r*3+col;
+    if(!POS[slot]){ h+=`<div class="fgap"></div>`; continue; }
     const f=S.squad.find(s=>s.slot===slot);
     if(f){ const d=UNITS[f.id], ld=f.id===S.leader; h+=`<div class="fslot filled ${ld?"lead":""}" data-slot="${slot}">${portraitHTML(d)}${ld?`<b class="crown">${CROWN}</b>`:""}<div class="lbl">${d.name} · Lv${S.owned[f.id].lvl}</div></div>`; }
-    else h+=`<div class="fslot" data-slot="${slot}">${edit?"empty":""}</div>`;
+    else h+=`<div class="fslot" data-slot="${slot}">${edit?POS[slot].name:""}</div>`;
   }
   return h+`</div>`;
 }
@@ -2255,11 +2271,13 @@ function squadHTML(){
   const L=S.leader&&UNITS[S.leader], A=L&&auraFor(S.leader), sel=selFighter&&UNITS[selFighter], selIn=sel&&S.squad.some(q=>q.id===selFighter), full=S.squad.length>=4, swapOnly=sel&&!selIn&&full;
   let cells="";
   for(let r=0;r<3;r++) for(let dc=0;dc<3;dc++){
-    const col=2-dc, slot=r*3+col, f=S.squad.find(q=>q.slot===slot), ld=f&&f.id===S.leader, on=f&&f.id===selFighter;
-    const cls=`r2-cell ${col===0?"front":""} ${f?"f":""} ${ld?"ld":""} ${on?"on":""} ${sel&&!f&&!swapOnly?"open":""} ${swapOnly&&f?"swap":""}`;
+    const col=2-dc, slot=r*3+col;
+    if(!POS[slot]){ cells+=`<span class="r2-gap"></span>`; continue; }
+    const f=S.squad.find(q=>q.slot===slot), ld=f&&f.id===S.leader, on=f&&f.id===selFighter, P=POS[slot], ptag=`<span class="r2-pos" title="${P.name}: ${P.bonus}">${P.short}</span>`;
+    const cls=`r2-cell ps-${P.k} ${col===0?"front":""} ${f?"f":""} ${ld?"ld":""} ${on?"on":""} ${sel&&!f&&!swapOnly?"open":""} ${swapOnly&&f?"swap":""}`;
     if(f){ const d=UNITS[f.id], a=heroArt(f.id);
-      cells+=`<button class="${cls}" data-slot="${slot}" style="--ec:${EL[d.el].color}">${a?`<img src="${a}" alt="">`:`<span class="lt">${d.name[0]}</span>`}<span class="nm">${ld?`<span class="ldt" title="Leader">${CROWN}</span>`:""}<span class="nn">${d.name}</span><small>Lv ${S.owned[f.id].lvl}</small></span></button>`; }
-    else cells+=`<button class="${cls}" data-slot="${slot}" aria-label="Empty slot"><span class="pl">+</span></button>`;
+      cells+=`<button class="${cls}" data-slot="${slot}" style="--ec:${EL[d.el].color}">${a?`<img src="${a}" alt="">`:`<span class="lt">${d.name[0]}</span>`}<span class="nm">${ld?`<span class="ldt" title="Leader">${CROWN}</span>`:""}<span class="nn">${d.name}</span><small>Lv ${S.owned[f.id].lvl}</small></span>${ptag}</button>`; }
+    else cells+=`<button class="${cls}" data-slot="${slot}" aria-label="Empty ${P.name} slot"><span class="pl">+</span><span class="r2-pb">${P.bonus}</span>${ptag}</button>`;
   }
   const ban=k=>{ const u=UNITS[k], ow=S.owned[k], insq=S.squad.some(q=>q.id===k);
     return `<button class="rban ${k===selFighter?"on":""} ${u.minion?"mn":""}" data-f="${k}" style="--ec:${EL[u.el].color}">
@@ -2272,7 +2290,7 @@ function squadHTML(){
   return `${r2hd("Formation",`${S.squad.length}<small>/4</small>`)}<div class="r2 r2-fm" style="--ec:${L?EL[L.el].color:"#ffd51f"}">
    <div class="r2-fm-main">
      <div class="r2-hint">${hint}</div>
-     <div class="r2-grid"><div class="r2-colh"><span>Back</span><span>Mid</span><span class="fr">Front ▸</span></div>${cells}</div>
+     <div class="r2-grid"><div class="r2-colh"><span>Rear</span><span>Flanks</span><span class="fr">Vanguard ▸</span></div>${cells}</div><div class="r2-legend">${SLOTS.map(n=>`<span><b>${POS[n].short}</b> ${POS[n].bonus}</span>`).join("")}</div>
    </div>
    <div class="rlist r2-pick">${ids.map(ban).join("")}</div>
    <div class="r2-fm-foot">
@@ -2338,7 +2356,8 @@ function codexHTML(){
   const E=Object.entries(EL), en=WORLD.energyName;
   const rules=[["⚡","Speed order","Fighters act in <b>speed order</b>. On your turn, pick one of <b>4 moves</b>, then a target."],
     [CROWN,"Leader","Your team is 4 heroes or minions. One hero is the <b>Leader</b>: their aura powers the whole team until they fall."],
-    ["⚔","Melee & ranged","<b>Melee</b> moves only reach the front-most enemy in each row. <b>Ranged</b> moves hit anyone."],
+    ["◆","Formation","Your team stands in a <b>diamond</b>. <b>Vanguard</b>: +15% DEF and enemies aim at it about half the time. <b>Left Flank</b>: +10% SPD. <b>Right Flank</b>: +10% crit chance. <b>Rear</b>: +20% heals, shields and effects."],
+    ["⚔","Melee & ranged","<b>Melee</b> moves can't reach the <b>Rear</b> while the <b>Vanguard</b> stands. <b>Ranged</b> moves hit anyone. Row attacks through the Vanguard pierce to the Rear; column attacks hit both flanks."],
     ["✦",en,`Every action builds <b>${en}</b>. Ultimates spend it.`],
     ["↯","Combos","Moves can leave foes <b>AIRBORNE</b>, <b>KNOCKED DOWN</b> or <b>STAGGERED</b>. Allies whose <b>Chase</b> matches follow up, and chases can chain."],
     ["🧬","Minions evolve","Minions don't use ultimates. Each has an <b>Instinct</b> gauge that fills its own way. When it's full, the minion <b>evolves</b> for the rest of the battle: stronger stats, a heal, +1 Spirit for the team and a <b>signature move</b>."],
@@ -2453,7 +2472,7 @@ const PASSIVES={
     gauge(u){ return {v:u.pv.oath,max:3,on:u.pv.oath>=3,label:u.pv.oath>=3?"SWORN":"OATH"}; }
   }
 };
-function gritUp(u,n){ if(!u.alive||!u.pv||u.pv.grit==null||u.pv.unb) return; u.pv.grit=Math.min(100,u.pv.grit+n);
+function gritUp(u,n){ if(!u.alive||!u.pv||u.pv.grit==null||u.pv.unb) return; if(u.slot===3) n=Math.round(n*1.25); u.pv.grit=Math.min(100,u.pv.grit+n);
   if(u.pv.grit>=100){ u.pv.grit=0; u.pv.unb=1; const h=Math.round(u.maxhp*0.15); u.hp=Math.min(u.maxhp,u.hp+h); float(u,"+"+h,"heal");
     callout(u,"UNBROKEN","Bedrock","#d9a24a"); log(`🪨 ${u.name} is <b>Unbroken</b>: his next attack hits +60% and stuns.`,"c"); const el=$(u.uid); if(el) el.classList.add("unbroken"); }
   updUnit(u); }
@@ -2548,8 +2567,8 @@ function brandAdd(u,t,n,canBurst){ if(!t||!t.alive) return; const cap=u.pv&&u.pv
 /* Bleed: loses 5% max HP (x its multiplier) at the start of each turn. bleedBy = who made it bleed (for Blood Oath) */
 function applyBleed(x,by,turns){ if(!x.alive) return; x.st.bleed=Math.max(x.st.bleed||0,turns); x.st.bleedK=x.st.bleedK||1; x.st.bleedBy=by.uid; float(x,"BLEED","note"); }
 function oathKill(uid,t){ const R=B&&B.units.find(x=>x.uid===uid); if(R&&R.alive) pvCall(R,"kill",t); }
-/* Sovereign Parry: Regalis guards himself and the ally right behind him (same row, one step back) */
-function parryFor(x){ return B.units.find(R=>R.alive&&R.side===x.side&&R.st.parry&&!R.st.stun&&(R===x||(R.row===x.row&&x.col===R.col+1))); }
+/* Sovereign Parry: Regalis guards himself and the allies right behind him (Vanguard covers both flanks, a flank covers the Rear) */
+function parryFor(x){ return B.units.find(R=>R.alive&&R.side===x.side&&R.st.parry&&!R.st.stun&&(R===x||(BEHIND[R.slot]||[]).includes(x.slot))); }
 async function counter(R,a){
   delete R.st.parry; updUnit(R); if(!R.alive||!a.alive||B.over) return;
   log(`↳ ${R.name} parries and ripostes!`,"c"); callout(R,"COUNTER","Riposte","#d4243a"); const prev=B.cur; B.cur=R; updAll();
@@ -2612,7 +2631,7 @@ function pvCall(u,hook,...a){ const p=PV(u); return p&&p[hook]?p[hook](u,...a):u
 function makeUnit(id,lvl,side,slot){
   const d={...UNITS[id]}, st=statsOf(d,lvl);
   return {uid:"u"+(uidc++), id, d, name:d.name, el:d.el, lvl, side, slot, row:Math.floor(slot/3), col:slot%3,
-    maxhp:st.hp, hp:st.hp, atk:st.atk, def:st.def, spd:st.spd, cds:{}, st:{}, shield:0, combo:null, alive:true, pv:{}};
+    maxhp:st.hp, hp:st.hp, atk:st.atk, def:Math.round(st.def*(slot===3?1.15:1)), spd:Math.round(st.spd*(slot===1?1.1:1)), crit:slot===7?0.2:0.1, fxK:slot===5?1.2:1, pos:POS[slot]&&POS[slot].k, cds:{}, st:{}, shield:0, combo:null, alive:true, pv:{}};
 }
 const foesOf = u => B.units.filter(x=>x.side!==u.side && x.alive);
 const alliesOf = u => B.units.filter(x=>x.side===u.side && x.alive);
@@ -2621,7 +2640,7 @@ function effMult(a,t){ if(EL[a].beats===t) return 1.5; if(EL[t].beats===a) retur
 const needsTarget = m => ["single","row","column","ally","splash"].includes(m.area);
 const isSupport = m => ["ally","allies","self"].includes(m.area);
 function usable(u,m){ return !(u.cds[m.name]>0) && (m.cost||0) <= B.energy[u.side]; }
-function frontline(foes){ const r=[]; for(let row=0;row<3;row++){ const inRow=foes.filter(f=>f.row===row).sort((a,b)=>a.col-b.col); if(inRow[0]) r.push(inRow[0]); } return r; }
+function frontline(foes){ const front=foes.filter(f=>f.slot!==5); return (front.length&&foes.some(f=>f.slot===3)) ? front : foes.slice(); }   // melee can't reach the Rear while the Vanguard stands
 function validTargets(u,m){
   if(m.area==="ally") return alliesOf(u);
   const f=foesOf(u); return m.range==="melee" ? frontline(f) : f;
@@ -2632,7 +2651,7 @@ function areaTargets(u,m,t){
     case "single": return [t];
     case "row": return f.filter(x=>x.row===t.row);
     case "column": return f.filter(x=>x.col===t.col);
-    case "splash": return f.filter(x=>Math.abs(x.row-t.row)+Math.abs(x.col-t.col)<=1);   // target + the foes next to it
+    case "splash": return f.filter(x=>x===t||(ADJ[t.slot]||[]).includes(x.slot));   // target + the foes next to it in the diamond
     case "all": return f;
     case "ally": return [t];
     case "allies": return alliesOf(u);
@@ -3615,7 +3634,7 @@ async function takeTurn(u){
   if(u.st.bleed){ const d=Math.round(u.maxhp*0.05*(u.st.bleedK||1)); hurt(u,d); float(u,"-"+d+" 🩸","eff"); log(`${u.name} bleeds for ${d}.`, u.side);
     if(u.alive){ u.st.bleed--; if(!u.st.bleed){ delete u.st.bleed; delete u.st.bleedK; delete u.st.bleedBy; } }
     updUnit(u); await wait(420); if(!u.alive){ log(`${u.name} bleeds out!`,"c"); return; } }
-  if(u.st.burn){ const bl=!!u.st.blue, d=Math.round(u.maxhp*0.06*(bl?2:1)); hurt(u,d); float(u,"-"+d+(bl?" 💙":" 🔥"),"eff"); log(`${u.name} ${bl?"is seared by Blue Flame":"burns"} for ${d}.`, u.side); u.st.burn--; if(!u.st.burn){ delete u.st.burn; delete u.st.blue; } updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
+  if(u.st.burn){ const bl=!!u.st.blue, d=Math.round(u.maxhp*0.06*(bl?2:1)*(u.st.burnK||1)); hurt(u,d); float(u,"-"+d+(bl?" 💙":" 🔥"),"eff"); log(`${u.name} ${bl?"is seared by Blue Flame":"burns"} for ${d}.`, u.side); u.st.burn--; if(!u.st.burn){ delete u.st.burn; delete u.st.blue; delete u.st.burnK; } updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
   if(u.st.stun){ delete u.st.stun; float(u,"STUNNED","note"); log(`${u.name} is stunned and loses the turn.`, u.side); await wait(700); endTurn(u); return; }
   let act;
   if(u.side==="p" && !B.auto) act = await playerChoose(u);
@@ -3641,7 +3660,7 @@ function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
   const rage=B&&B.round>6 ? 1+0.15*(B.round-6) : 1;   // sudden death: fights can't stall forever
   let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a);
-  const crit=Math.random()<0.1; if(crit) d*=1.5;
+  const crit=Math.random()<(a.crit||0.1); if(crit) d*=1.5;
   return {d:Math.max(1,Math.round(d)),eff,crit};
 }
 async function lunge(u){ const el=$(u.uid); if(!el) return; el.classList.add(u.side==="p"?"lunge-p":"lunge-e"); await wait(220); el.classList.remove("lunge-p","lunge-e"); }
@@ -3685,7 +3704,7 @@ async function perform(u,m,t){
   if(u.st.taunt && m.power && needsTarget(m) && m.area!=="ally"){ const R=B.units.find(x=>x.uid===u.st.tauntBy&&x.alive&&x.side!==u.side); if(R&&R!==t){ t=R; float(u,"TAUNTED","note"); } }
   let targets=areaTargets(u,m,t).filter(x=>x&&x.alive);
   if(m.power && !isSupport(m)){ const out=[], guards=new Set();     // Rampart: attacks on allies in Riven's row hit him instead
-    for(const x of targets){ const R=B.units.find(R=>R.alive&&R!==x&&R.side===x.side&&R.st.rampart&&R.row===x.row&&!R.st.stun); if(R) guards.add(R); const y=R||x; if(!out.includes(y)) out.push(y); }
+    for(const x of targets){ const R=B.units.find(R=>R.alive&&R!==x&&R.side===x.side&&R.st.rampart&&(ADJ[R.slot]||[]).includes(x.slot)&&!R.st.stun); if(R) guards.add(R); const y=R||x; if(!out.includes(y)) out.push(y); }
     targets=out; for(const R of guards){ float(R,"INTERCEPT","shield"); log(`🛡 ${R.name} takes the hit for his row!`,R.side); gritUp(R,20); } }
   const rolls=targets.map(x=> x.side!==u.side && m.power ? calc(u,x,m.power,m) : null);
   let parrier=null; const parriedT=[];
@@ -3703,7 +3722,7 @@ async function perform(u,m,t){
     else if(final){
       if(m.combo) x.combo=m.combo;
       if(m.taunt){ x.st.taunt=m.taunt; x.st.tauntBy=u.uid; float(x,"TAUNTED","note"); }
-      if(m.status && Math.random()<m.status.chance){ if(m.status.type==="bleed") applyBleed(x,u,m.status.turns); else { x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); float(x,m.status.type.toUpperCase(),"note"); } }
+      if(m.status && Math.random()<m.status.chance*(u.fxK||1)){ if(m.status.type==="bleed") applyBleed(x,u,m.status.turns); else { x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); if(m.status.type==="burn"&&(u.fxK||1)>1) x.st.burnK=Math.max(x.st.burnK||1,u.fxK); float(x,m.status.type.toUpperCase(),"note"); } }
       if(m.bleedX && x.st.bleed){ x.st.bleedK=Math.min(4,(x.st.bleedK||1)*m.bleedX); x.st.bleed=Math.max(x.st.bleed,2); float(x,"BLEED x"+x.st.bleedK,"crit"); }
       auraHit(u,x);
     }
@@ -3711,10 +3730,10 @@ async function perform(u,m,t){
   };
   let supported=false;
   const onSupport=()=>{ if(supported) return; supported=true;
-    if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ const h=Math.round(u.atk*m.heal*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
+    if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ const h=Math.round(u.atk*m.heal*(u.fxK||1)*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
     if(m.parry){ u.st.parry=1; float(u,"PARRY STANCE","shield"); log(`${u.name} raises his blade.`,u.side); }
     if(m.rampart){ u.st.rampart=1; float(u,"RAMPART","shield"); log(`${u.name}'s greatsword becomes a wall of stone.`,u.side); if(!u._rsh) rampartFx(u); }
-    if(m.shield){ for(const a of targets){ const s=Math.round(u.atk*m.shield*(pvCall(u,"shield",m)||1)); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
+    if(m.shield){ for(const a of targets){ const s=Math.round(u.atk*m.shield*(u.fxK||1)*(pvCall(u,"shield",m)||1)); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
     updAll(); };
   if(cine){ await cinematic(u,m,t,targets,rolls); if(B.over) return; targets.forEach((x,i)=>onHit(i,1,true,true)); await wait(450); }
   else { await animateMove(u,m,t,targets,rolls,{on:onHit,support:onSupport}); if(B.over) return; }
@@ -3776,7 +3795,7 @@ function aiChoose(u){
     if(m.combo && hasChaser(m.combo)) s+=0.5;
     if(m.status) s+=0.3;
     if(m.parry) s+= u.st.parry ? -5 : 0.9+Math.random()*0.3;
-    if(m.rampart) s+= u.st.rampart ? -5 : (allies.some(a=>a!==u&&a.row===u.row) ? 1.1 : 0.4)+Math.random()*0.3;
+    if(m.rampart) s+= u.st.rampart ? -5 : (allies.some(a=>a!==u&&(ADJ[u.slot]||[]).includes(a.slot)) ? 1.1 : 0.4)+Math.random()*0.3;
     if(m.taunt) s+=0.4;
     if(m.bleedX && foesOf(u).some(f=>f.st.bleed)) s+=0.6;
     if(m.execute) s+=foesOf(u).filter(f=>f.hp/f.maxhp<0.3).length*0.4;
@@ -3789,7 +3808,9 @@ function aiChoose(u){
   if(needsTarget(best)){
     const v=validTargets(u,best);
     if(best.area==="ally") t=v.sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];
-    else t=v.map(x=>({x,s:effMult(u.el,x.el)*2 - x.hp/x.maxhp + Math.random()*0.3})).sort((a,b)=>b.s-a.s)[0].x;
+    else { const many=best.area!=="single";   // area attacks: aim where they hit the most fighters
+      t=v.map(x=>({x,s:effMult(u.el,x.el)*2 - x.hp/x.maxhp + (many?areaTargets(u,best,x).length*0.6:0) + Math.random()*0.3})).sort((a,b)=>b.s-a.s)[0].x;
+      const van=v.find(x=>x.slot===3); if(van && t!==van && Math.random()<0.5) t=van; }   // the Vanguard draws attacks
   }
   return {m:best,t};
 }
