@@ -3214,8 +3214,8 @@ async function animateMove(u,m,t,targets,rolls,cb){
     if(a && --a.pend<=0 && a.t>=a.A.dur) endAnim(a); };
   await playAnim(u,name,{ spot: MELEE_ACTS.has(name) ? spotFor(u,primary) : null,
     on:(ev,a)=>{
-      if(ev==="impact") strike(multi?.67:1, !multi);
-      else if(ev==="chase") strike(1,true);
+      if(ev==="impact"){ if(u.d.rig==="torch") for(const i of foes) torchFx(u,targets[i],name==="chase"?"arc":"fist"); strike(multi?.67:1, !multi); }
+      else if(ev==="chase"){ if(u.d.rig==="torch") for(const i of foes) torchFx(u,targets[i],"arc"); strike(1,true); }
       else if(ev==="slam"){ strike(1,true); const [fx,fy]=feet(u); ring(fx,fy,col[0],(m.area==="splash"?230:160)*S,true); sparks(fx,fy-30*S,col[0],m.area==="splash"?40:22,{angle:-Math.PI/2,spread:2.2,speed:420,grav:420,size:13,jit:50*S}); shakeField(m.area==="splash"?22:14); if(m.area==="splash"){ FX.flash=.3; FX.flashCol=col[1]; } }
       else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
@@ -3246,6 +3246,16 @@ async function animateMove(u,m,t,targets,rolls,cb){
     }});
   FX.dimT=0; camReset();
 }
+/* Torch's drawn fire: a flaming fist that streaks into the target, and the rising arc of his uppercut */
+function torchFx(u,x,kind){ const host=$(x.uid)&&$(x.uid).parentNode; if(!host) return; const [cx,cy]=anchorPt(x,"chest"), XS=x.home.S, s=B.speed, flip=u.side!=="p";
+  const F= kind==="fist" ? {src:"art/fx/torch_fist_flame.webp", w:900,h:414, ax:777,ay:204, k:.46, dx:-20, dy:0}
+                         : {src:"art/fx/torch_upper_arc.webp", w:620,h:802, ax:450,ay:157, k:.5,  dx:0,  dy:-40};
+  const W=F.w*F.k*XS, H=F.h*F.k*XS, ox=F.ax*F.k*XS, oy=F.ay*F.k*XS, px=cx+(flip?-1:1)*F.dx*XS, py=cy+F.dy*XS, i=new Image(); i.src=F.src; i.className="fxi";
+  i.style.cssText=`position:absolute;left:${px-ox}px;top:${py-oy}px;width:${W}px;height:${H}px;z-index:150;pointer-events:none;transform-origin:${ox}px ${oy}px;mix-blend-mode:screen;`+(flip?"scale:-1 1;":"");
+  host.appendChild(i);
+  const kf= kind==="fist" ? [{transform:"translateX(-28%) scaleX(.45)",opacity:0},{transform:"translateX(0) scaleX(1)",opacity:1,offset:.22},{transform:"translateX(6%) scaleX(1.06)",opacity:.9,offset:.55},{transform:"translateX(10%) scaleX(1.1)",opacity:0}]
+                          : [{transform:"translateY(26%) scale(.55) rotate(-14deg)",opacity:0},{transform:"translateY(0) scale(1) rotate(0)",opacity:1,offset:.25},{transform:"translateY(-6%) scale(1.05) rotate(3deg)",opacity:.85,offset:.6},{transform:"translateY(-12%) scale(1.1) rotate(5deg)",opacity:0}];
+  i.animate(kf,{duration:(kind==="fist"?520:600)/s,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>i.remove(); }
 /* Blue Sun Rupture: the sun forms over his hands, then flies into the enemy lines and bursts over all of them */
 function odImg(u,src,x,y,w){ const host=($(u.uid)&&$(u.uid).parentNode)||document.createElement("div"), i=new Image(); i.src=src; i.className="fxi";
   i.style.cssText=`position:absolute;left:${x-w/2}px;top:${y-w/2}px;width:${w}px;height:${w}px;z-index:150;pointer-events:none;`; host.appendChild(i); return i; }
