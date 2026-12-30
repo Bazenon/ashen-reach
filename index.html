@@ -1737,6 +1737,9 @@ html{background:#08090e}body{background:transparent!important}
 @keyframes scSlideR{from{opacity:0;translate:60px 0}}
 #scene .sc-st.dim{filter:brightness(.45) saturate(.6);transform:scale(.97);transform-origin:bottom}
 #scene .sc-st img.mirror{filter:grayscale(.85) brightness(.75) sepia(.3) hue-rotate(215deg) saturate(2.2) drop-shadow(0 0 14px #8a5cff) drop-shadow(0 0 3px #b89cff)}
+.unit.mirror .fig img,.unit.mirror .fig canvas{filter:grayscale(.85) brightness(.78) sepia(.3) hue-rotate(215deg) saturate(2.2) drop-shadow(0 0 9px #8a5cff) drop-shadow(0 0 2px #c8b4ff)}
+.unit.hollowing .fig img,.unit.hollowing .fig canvas{filter:saturate(.55) brightness(.9) drop-shadow(0 0 8px rgba(138,92,255,.85))}
+.unit.hollowing.hollowed .fig img,.unit.hollowing.hollowed .fig canvas{filter:saturate(.25) brightness(.85) drop-shadow(0 0 14px #8a5cff) drop-shadow(0 0 3px #d2c2ff)}
 .unit.hollowed .fig{filter:drop-shadow(0 0 10px #8a5cff) drop-shadow(0 0 3px #c8b4ff)}
 #scene .sc-sil{position:relative;height:88%;aspect-ratio:100/220}
 #scene .sc-sil svg{width:100%;height:100%;fill:#0b0912;filter:drop-shadow(0 0 14px var(--sc)) drop-shadow(0 0 3px var(--sc))}
@@ -1841,6 +1844,7 @@ html{background:#08090e}body{background:transparent!important}
 .sm-card .r2-cta[disabled]{background:#3a3744;color:#888}
 .land .sm-in{padding-right:290px;box-sizing:content-box}
 .port .sm-map{border-radius:0}
+body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!important}   /* the story card is pinned on phones: never let it sit over a battle */
 .port .sm-card{position:fixed;left:8px;right:8px;top:auto;bottom:78px;width:auto;max-height:44vh;z-index:40;padding:10px 12px}
 .port .sm-in{margin-bottom:0}
 .port .sm-wrap{padding-bottom:calc(44vh + 30px)}
@@ -2156,6 +2160,29 @@ function toDiamond(list,key="slot"){   // move any old 3x3 positions onto the di
   const used=new Set(list.filter(q=>POS[q[key]]).map(q=>q[key]));
   list.filter(q=>!POS[q[key]]).sort((a,b)=>a[key]%3-b[key]%3).forEach(q=>{ const c=q[key]%3, pref=c===0?[3,1,7,5]:c===1?[1,7,3,5]:[5,1,7,3]; const f=pref.find(n=>!used.has(n)); if(f!=null){ q[key]=f; used.add(f); } });
   return list; }
+/* ======================= MIRRORS & HOLLOWING =======================
+   The Hollow King wakes the reflection a fighter leaves in vaultglass: a MIRROR with the same moves and passive,
+   drained grey with violet light. A Mirror deals +25% damage to the fighter it copies.
+   A HOLLOWING fighter is the real one, partway taken: same kit, half-drained, and the Hollow pushes them further mid-fight. */
+function hollowCopy(src,id,o){ const d=JSON.parse(JSON.stringify(UNITS[src])); delete d.minion; delete d.lead;
+  UNITS[id]=Object.assign(d,{enemy:true, fac:"hollow"},o); return UNITS[id]; }
+hollowCopy("riven","mirror_riven",{ name:"Mirror Riven", title:"The Warden Who Stayed", mirrorOf:"riven", hp:2500, atk:130,
+  lore:"Riven's reflection from the vault's glass: the Warden who stayed the night the seal broke, and opened it." });
+hollowCopy("jex","mirror_jex",{ name:"Mirror Jex", title:"Jex Who Listened", mirrorOf:"jex",
+  lore:"The whisper in the vaultglass, wearing Jex's face." });
+hollowCopy("ember_drone","hollow_drone",{ name:"Hollowed Drone", title:"Construct", tint:"#8f86a8" });
+hollowCopy("torch","torch_hollow",{ name:"Torch", title:"Boss · Hollowing", boss:true, hollowing:true, hp:3200, atk:118, def:66, spd:100,
+  lore:"Torch, with the Hollow King's hand inside his reactor core." });
+hollowCopy("dracnis","dracnis_hollow",{ name:"Dracnis", title:"Hollowing", hollowing:true });
+hollowCopy("kindrix","kindrix_hollow",{ name:"Kindrix", title:"Hollowing", hollowing:true });
+// the boss copy keeps Torch's whole kit, but his attacks are scaled down so a 4-fighter team can survive Overdrive
+UNITS.torch_hollow.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.55).toFixed(2); if(m.odForm&&m.odForm.power) m.odForm.power=+(m.odForm.power*.55).toFixed(2); });
+/* mid-fight story beats for these fighters (called whenever one is hit) */
+function hollowStruck(x){ if(!x.alive||!B) return;
+  if(x.id==="torch_hollow"&&!x._ph&&x.hp<x.maxhp*.5){ x._ph=1; x.atk=Math.round(x.atk*1.15);
+    log(`💜 The Hollow King reaches into Torch's reactor core!`,"c"); float(x,"HOLLOW CORE","crit"); shakeField(16);
+    const el=$(x.uid); if(el) el.classList.add("hollowed"); if(x.pv&&x.pv.heat!=null&&!x.pv.od) heatUp(x,100); }
+  if(x.id==="mirror_riven"&&!x._ph&&x.hp<x.maxhp*.25){ x._ph=1; float(x,"INTO THE GLASS","crit"); log(`💜 Mirror Riven steps back into the vaultglass and is gone.`,"c"); hurt(x,x.hp+x.shield); updUnit(x); setTimeout(()=>{ if(B) checkEnd(); },50); } }
 const MISSIONS = [
   /* recruit:[ids] = these fighters join you the first time you win (Chapter I: Riven gathers the Chainbound). recruitFac = a whole faction joins. bg = painted battle background */
   { chapter:"Chapter I", name:"Wolves at the Gate", bg:"gate", desc:"Riven walks out of the cracked Deepvault alone. Ash wolves are waiting on the road.",
@@ -2170,8 +2197,10 @@ const MISSIONS = [
     enemies:[{u:"ossian",slot:3,lvl:3},{u:"echo",slot:1,lvl:3},{u:"echo",slot:7,lvl:3}], gold:240, xp:130 },
   { chapter:"Chapter II", name:"The Raider Camp", bg:"camp", desc:"The shard trail leads east. Raiders wearing forge brands have dug in at the old mill.",
     enemies:[{u:"brute",slot:3,lvl:3},{u:"wolf",slot:1,lvl:3},{u:"hex",slot:5,lvl:3}], gold:180, xp:100 },
-  { chapter:"Chapter II", name:"The Smoldering Forge", bg:"forge", desc:"Torch's foundry has been overrun by the Hollow. Clear it, and settle things with the Cinderworks.",
-    enemies:[{u:"golem",slot:3,lvl:4},{u:"hex",slot:5,lvl:4},{u:"hex",slot:7,lvl:4},{u:"brute",slot:1,lvl:4}], gold:260, xp:150, recruitFac:"cinderworks" },
+  { chapter:"Chapter II", name:"The Glass Thief", bg:"forge", desc:"Inside Emberfall's shard vault, someone wearing Riven's face is stealing again.",
+    enemies:[{u:"mirror_riven",slot:3,lvl:4},{u:"hollow_drone",slot:1,lvl:4},{u:"hollow_drone",slot:7,lvl:4}], gold:220, xp:120 },
+  { chapter:"Chapter II", name:"Torch, Hollowing", bg:"emberhollow", desc:"The Hollow King has reached into Torch's reactor. Beat him back to himself before it takes him. Boss battle.",
+    enemies:[{u:"torch_hollow",slot:3,lvl:4},{u:"dracnis_hollow",slot:1,lvl:3},{u:"kindrix_hollow",slot:7,lvl:3}], gold:300, xp:170, recruitFac:"cinderworks" },
   { chapter:"Chapter III", name:"Cult of the Static Moon", bg:"chapel", desc:"Hexcallers chant in the drowned chapel on the coast road.",
     enemies:[{u:"hex",slot:5,lvl:4},{u:"hex",slot:7,lvl:4},{u:"brute",slot:3,lvl:4},{u:"wolf",slot:1,lvl:4}], gold:280, xp:160 },
   { chapter:"Chapter III", name:"Brine Coast", bg:"coast", desc:"A drake has nested in the harbour, under the Crimson Court's banners.",
@@ -2347,7 +2376,7 @@ function acctDialog(){
 let S = load();
 function fresh(){
   const owned={}; START.owned.forEach(id=>owned[id]={lvl:1,xp:0});
-  return {v:4, tips:{}, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
+  return {v:5, tips:{}, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned){ migrate(s); return s; } }catch(e){} return fresh(); }
 function migrate(s){
@@ -2370,6 +2399,8 @@ function migrate(s){
     if((s.cleared||0)>=2) s.cleared+=2; s.v=3; }
   if(!(s.v>=4)){   // Chapter I rebuilt (Grey Village + Captain Ossian; the Raider Camp moved to Chapter II): anyone past the Watchpost plays the new Chapter I ending. Fighters you own stay.
     if((s.cleared||0)>3) s.cleared=3; s.v=4; }
+  if(!(s.v>=5)){   // Chapter II gained The Glass Thief before the Torch fight
+    if((s.cleared||0)>=7) s.cleared++; s.v=5; }
   for(const id of Object.keys(s.owned)) if(!UNITS[id]) delete s.owned[id];
   s.squad=s.squad.filter(q=>UNITS[q.id]&&s.owned[q.id]);
   toDiamond(s.squad); fixLeader(s);
@@ -3039,7 +3070,7 @@ function startBattle(i){
   B.units.forEach(x=>pvCall(x,"init")); B.link={};
   (B.perkInit||[]).forEach(u=>{ if(u.d.passive==="reactor"&&u.pv.heat!=null) u.pv.heat=Math.min(100,u.pv.heat+30); if(u.d.evo) u.pv.ins=Math.max(u.pv.ins||0,30); });
   fxPreload(); bgImg(i); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); const od=x.d.rig&&window.SPRITES&&SPRITES[x.d.rig+"_od"]; if(od){ Object.values(od.poses).forEach(q=>cutArt(q.src)); ["art/od/sun.webp","art/od/explode.webp",CUT_BG.torch_od.src].forEach(cutArt); } x.d.moves.forEach(m=>m.art&&cutArt(m.art)); if(PV(x)&&PV(x).art) cutArt(PV(x).art); }
-  $("battle").classList.remove("hidden");
+  $("battle").classList.remove("hidden"); document.body.classList.add("inbattle");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
   $("cam").style.transform=""; ANIMS.clear(); FX.parts.length=FX.projs.length=FX.rings.length=FX.streaks.length=0; FX.stop=FX.shake=FX.flash=FX.dim=FX.dimT=0;
@@ -3089,7 +3120,7 @@ function buildField(){
   B.units.forEach(u=>{
     let x=(u.side==="e"&&FORM.ex?FORM.ex:FORM.x)[u.col]+FORM.skew[u.row]; if(u.side==="e") x=100-x;
     const sc=FORM.s[u.row]*(u.d.boss?1.2:u.id==="golem"?1.12:1);
-    const el=document.createElement("div"); el.className="unit "+u.side; el.id=u.uid;
+    const el=document.createElement("div"); el.className="unit "+u.side+(u.d.mirrorOf?" mirror":"")+(u.d.hollowing?" hollowing":""); el.id=u.uid;
     u.z=10+u.row*4+(u.side==="p"?u.col:2-u.col); u.poseName=null; u.off={x:0,y:0}; u._anim=null; u._ko=false;
     el.style.cssText=`left:${x}%;top:${FORM.y[u.row]}%;--s:${sc};z-index:${u.z}`;
     el.innerHTML=`<div class="ring"></div><div class="fig" style="--d:-${(Math.random()*3).toFixed(2)}s">${figureHTML(u)}</div>`+
@@ -3125,7 +3156,7 @@ function unstackTags(){
 addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 /* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
-const BGS={ grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+const BGS={ emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
@@ -4111,7 +4142,7 @@ function hurt(t,d){
 function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
   const rage=B&&B.round>6 ? 1+0.15*(B.round-6) : 1;   // sudden death: fights can't stall forever
-  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a);
+  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a)*(a.d.mirrorOf&&a.d.mirrorOf===t.id?1.25:1);
   const crit=Math.random()<(a.crit||0.1); if(crit) d*=1.5;
   return {d:Math.max(1,Math.round(d)),eff,crit};
 }
@@ -4307,7 +4338,7 @@ const tieOf=(x,y)=>TIES.find(T=>(T.a===x&&T.b===y)||(T.a===y&&T.b===x));
 const tiesFor=id=>TIES.filter(T=>T.a===id||T.b===id);
 function tieOn(u,otherId){ if(!B||!u) return null; const T=tieOf(u.id,otherId); if(!T) return null;
   const o=B.units.find(x=>x.alive&&x.side===u.side&&x.id===otherId&&x!==u); return o&&u.alive?o:null; }
-function tieStruck(x){ if(x.id==="jex"){ const R=tieOn(x,"riven"); if(R) gritUp(R,10); } }
+function tieStruck(x){ hollowStruck(x); if(x.id==="jex"){ const R=tieOn(x,"riven"); if(R) gritUp(R,10); } }
 function tieK(u,a,kind){
   if(u.id==="seal_keeper"&&a.id==="riven"&&kind==="heal"&&tieOn(u,"riven")) return 1.3;
   if(((u.id==="iron_sentry"&&a.id==="seal_keeper")||(u.id==="seal_keeper"&&a.id==="iron_sentry"))&&tieOn(u,a.id)) return 1.4;
@@ -4463,14 +4494,31 @@ const SCENES={
       {who:"riven", text:"That wasn't me."},
       {who:"torch", side:"r", text:"That's exactly what a thief would say. Come to the Forge, Warden. We'll settle it there."} ] },
   6:{ pre:[
-      {who:"torch", side:"r", text:"Welcome to Emberfall. Before we settle anything: the Hollow got into my forge."},
-      {who:"riven", text:"Then we clear it first. Together."},
-      {who:"torch", side:"r", text:"...Fine. Try to keep up, Warden."} ],
+      {who:"torch", side:"r", text:"Welcome to Emberfall. You've got until we reach the shard vault to prove it wasn't you."},
+      {text:"The vault door is already open. Someone in a Warden's coat is lifting a glowing shard out of its cradle."},
+      {who:"mirror_riven", side:"r", text:"Riven. You're late again. It's becoming a habit."},
+      {who:"torch", side:"r", text:"...There are two of you."},
+      {who:"riven", text:"Now do you believe me?"} ],
     post:[
-      {who:"torch", side:"r", text:"You fight like someone with something to lose."},
-      {who:"riven", text:"Everyone I had is gone. I'm getting them back."},
-      {who:"torch", side:"r", text:"Then we want the same thing. Whoever wears your face took something from me too."},
-      {who:"torch", side:"r", text:"The Cinderworks ride with you, Warden. Until I find out you're lying."} ] },
+      {who:"mirror_riven", side:"r", text:"You can't keep me, Riven. I'm what you leave behind every time you look away."},
+      {who:"mirror_riven", side:"r", text:"Ask your new friend what's burning in his chest. Ask him who put it there."},
+      {text:"The Mirror steps backwards into the vault's glass wall, and is gone."},
+      {who:"torch", side:"r", text:"What did he mean, what's in my... ah. Agh!"},
+      {text:"Torch's reactor flares violet. The flames along his arms go grey."},
+      {who:"jex", text:"Riven, his core! It's the same light as the vault!"},
+      {who:"torch", side:"r", text:"Get away from me. Get them away from me, Warden. Something's inside..."} ] },
+  7:{ pre:[
+      {text:"Torch's reactor howls. Dracnis and Kindrix stand beside him, their eyes turning the same hollow violet."},
+      {who:"hollow", side:"r", text:"A crown shard, burning inside a soldier. The Cinderworks always did make such beautiful things for me."},
+      {who:"riven", text:"Torch! Fight it!"},
+      {who:"torch", side:"r", text:"I... can't... stop... Just hit me, Warden. As hard as you can."} ],
+    post:[
+      {text:"The violet gutters out of Torch's core. Real fire comes back, orange and furious."},
+      {who:"torch", side:"r", text:"My core is a crown shard. My own people built me around his crown, and never told me."},
+      {who:"riven", text:"We all just found out what we were made to guard, Torch."},
+      {who:"torch", side:"r", text:"Then I'm the one who gets to burn it."},
+      {who:"torch", side:"r", text:"The Cinderworks ride with you, Warden. All the way to his throne."},
+      {text:"END OF CHAPTER II · FORGE OF EMBERS"} ] },
 };
 const SCENE_FACING={ torch:-1 };   // drawings whose sprite "facing" doesn't match the way they look in a scene
 function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
@@ -4769,7 +4817,7 @@ function endBattle(win){
   $("ovHub").onclick=()=>{ $("overlay").classList.add("hidden"); closeBattle(); };
   $("ovRetry").onclick=()=>{ $("overlay").classList.add("hidden"); startBattle(B.mi); };
 }
-function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); tab="missions"; storySel=null; renderHub(); }
+function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab="missions"; storySel=null; renderHub(); }
 
 
 /* ---- start screen: shown once each time the game opens ---- */
