@@ -2233,7 +2233,8 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 @media (max-width:760px){ .ln-fig{margin:0 -3.4cqw} .ln-row{bottom:96px} .ln-floor{bottom:88px} .r2-line .r2-info{bottom:60px} .r2-line .r2-nm{font-size:56px} }
 
 /* ---------- HOME LINEUP: spot picker ---------- */
-.ln-editb{position:absolute;right:14px;bottom:58px;z-index:5;height:30px;padding:0 14px;background:#000;color:#fff;border:2px solid var(--y);font:800 italic 12px/1 var(--U);letter-spacing:.08em;text-transform:uppercase;transform:skewX(-12deg);cursor:pointer}
+.ln-tools{position:absolute;right:14px;bottom:58px;z-index:5;display:flex;gap:8px}
+.ln-editb{height:30px;padding:0 14px;background:#000;color:#fff;border:2px solid var(--y);font:800 italic 12px/1 var(--U);letter-spacing:.08em;text-transform:uppercase;transform:skewX(-12deg);cursor:pointer}
 .ln-editb.on{background:var(--y);color:#000}
 .ln-row.edit .ln-fig:not(.ghost){outline:2px dashed rgba(0,0,0,.35);outline-offset:-4px}
 .ln-fig.ghost{width:calc(var(--H)*.26);height:calc(var(--H)*.62);align-self:flex-end;margin:0 3cqw;z-index:6;border:3px dashed rgba(20,18,30,.55);background:rgba(255,255,255,.6);display:grid;place-items:center;color:rgba(20,18,30,.5);font:400 44px/1 var(--H)}
@@ -2254,8 +2255,31 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .ln-opt small{font:600 10px/1 var(--U);color:#ffffff99;text-transform:uppercase;letter-spacing:.06em}
 .ln-opt i{position:absolute;top:4px;right:4px;font:800 italic 9px/1 var(--U);text-transform:uppercase;background:var(--y);color:#000;padding:2px 5px}
 .ln-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-@media (max-height:520px){ #lnDlg .lnbox{padding:12px 14px} #lnDlg h2{font-size:24px;margin-bottom:8px} .ln-opts{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px} .ln-opt .r2-face,.ln-opt .cap-av,.ln-opt .ln-empty{width:44px;height:44px} .ln-editb{bottom:auto;top:calc(4% + 4px);right:66px} }
-@media (max-width:760px){ .ln-editb{bottom:102px} }
+@media (max-height:520px){ #lnDlg .lnbox{padding:12px 14px} #lnDlg h2{font-size:24px;margin-bottom:8px} .ln-opts{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px} .ln-opt .r2-face,.ln-opt .cap-av,.ln-opt .ln-empty{width:44px;height:44px} .ln-tools{top:auto;bottom:calc(13% + 6px);right:12px;flex-direction:column;align-items:flex-end;gap:6px} .ln-editb{height:26px;padding:0 10px;font-size:11px} }
+@media (max-width:760px){ .ln-tools{bottom:102px} }
+
+/* ---------- HOME WALLPAPERS ---------- */
+.r2-line .r2-slab{overflow:hidden}
+.r2-wall{position:absolute;left:0;right:0;top:-9vw;bottom:-9vw;background-size:cover;background-repeat:no-repeat;transform:skewY(7deg)}
+.r2-line.wall-scene .r2-slab,.r2-line.wall-art .r2-slab{background:#0d0f16}
+.r2-line.wall-scene .r2-slab::after,.r2-line.wall-art .r2-slab::after{display:none}
+.r2-line.wall-scene .r2-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 45%,rgba(0,0,0,.5))}
+.r2-line.wall-art .r2-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,0) 45%)}
+.r2-line.wall-scene .ln-word,.r2-line.wall-art .ln-word{color:rgba(255,255,255,.13)}
+.r2-line.wall-scene .ln-fig img{filter:drop-shadow(0 0 1px #000) drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
+.wl-sw{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:800 italic 12px var(--U);text-transform:uppercase;letter-spacing:.08em;color:#fff}
+.wl-tg{min-width:54px;height:26px;background:#000;border:2px solid #ffffff4d;color:#fff;font:800 italic 12px var(--U);text-transform:uppercase;cursor:pointer;transform:skewX(-12deg)}
+.wl-tg.on{background:var(--y);border-color:var(--y);color:#000}
+.wl-h{margin:12px 0 6px;font:800 italic 12px var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.wl-opt{display:flex;flex-direction:column;gap:4px;padding:5px;background:#ffffff0d;border:1px solid #ffffff1f;color:#fff;cursor:pointer;text-align:left;min-width:0}
+.wl-opt:hover{background:#ffffff1c}.wl-opt.on{border-color:var(--y);box-shadow:0 0 0 1px var(--y) inset}
+.wl-opt.lock{opacity:.45;cursor:default}
+.wl-th{display:block;aspect-ratio:16/9;background:#0d0f16 center/cover no-repeat}
+.wl-th.poster{background:linear-gradient(170deg,#f1efe9,#d9d6cf 70%,#bdb9b1)}
+.wl-opt b{font:800 italic 12px/1.1 var(--U);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-opt small{font:600 10px/1 var(--U);color:#ffffff99;text-transform:uppercase}
+@media (max-height:520px){ .wl-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px} .wl-h{margin:8px 0 4px} }
 </style>
 
 </head>
@@ -3096,6 +3120,32 @@ function r2face(id,cls){ const d=UNITS[id], icon=d.ownArt||(d.faceIcon&&!skinOf(
 const r2stars=id=>`<span class="r2-stars">${"★".repeat(UNITS[id].minion?3:5)}</span>`;
 /* Home lineup: your captain in the middle, the leader at their right hand, the rest of the team around them.
    Everyone turns toward the middle. A huge faded word (your captain's name) sits behind them. */
+/* Home wallpapers: the plain poster, a battle scene behind the lineup, or a full illustration (lineup off by default).
+   Close-up art unlocks with its hero. S.wall keeps the pick, S.wallLine the lineup switch (null = the wallpaper's default). */
+const WALLS=[ {id:"poster",name:"Poster",kind:"poster"},
+  {id:"hattori_full",name:"Drawn Blade",kind:"art",src:"art/walls/hattori_full.webp",pos:"50% 28%"},
+  {id:"hattori_panels",name:"Red Edge",kind:"art",src:"art/walls/hattori_panels.webp",pos:"50% 30%"},
+  ...[["hugo_close","Slayer Hugo","hugo"],["moses_close","Moses","moses"],["hattori_close","Hattori","hattori"],["seal_keeper_close","Seal Keeper","seal_keeper"],
+      ["regalis_close","Regalis","regalis"],["torch_od_close","Torch Overdrive","torch"],["jex_evo","Enhanced Jex","jex"],["kindrix_corona","Kindrix","kindrix"],["dracnis_apex","Dracnis","dracnis"]]
+    .map(([f,n,h])=>({id:f,name:n,kind:"art",src:`art/cutin/${f}.webp`,pos:"50% 35%",need:h})),
+  ...[["bg1_gate","Ash Gate"],["bg2_camp","Wolf Camp"],["bg3_chapel","Chapel"],["bg4_coast","Coast"],["bg5_forge","Forge"],["bg6_throne","Throne Room"],
+      ["bg7_mirror","Mirror Hall"],["bg8_keep","Keep"],["bg9_sunken","Sunken Gate"],["bg10_harbour","Harbour"]]
+    .map(([f,n])=>({id:f,name:n,kind:"scene",src:`art/bg/${f}.webp`,pos:"50% 55%"})) ];
+const wallOpen=w=>!w.need||!!S.owned[w.need];
+function wallNow(){ return WALLS.find(w=>w.id===S.wall&&wallOpen(w))||WALLS[0]; }
+function lineOn(){ const w=wallNow(); return S.wallLine==null?w.kind!=="art":!!S.wallLine; }
+function wallHTML(){ const w=wallNow(); return w.kind==="poster"?"":`<div class="r2-wall" style="background-image:url(${w.src});background-position:${w.pos}"></div>`; }
+function wallDialog(){ const box=$("lnBody"), cur=wallNow();
+  const opt=w=>{ const open=wallOpen(w); return `<button class="wl-opt${w.id===cur.id?" on":""}${open?"":" lock"}" ${open?`data-wall="${w.id}"`:"disabled"}>
+      <span class="wl-th ${w.kind}" ${w.src?`style="background-image:url(${w.src});background-position:${w.pos}"`:""}></span><b>${esc(w.name)}</b>${open?"":`<small>Recruit ${esc(UNITS[w.need].name)}</small>`}</button>`; };
+  const grp=(k,t)=>`<h3 class="wl-h">${t}</h3><div class="wl-grid">${WALLS.filter(w=>w.kind===k).map(opt).join("")}</div>`;
+  box.innerHTML=`<small class="ln-k">Home</small><h2>Wallpaper</h2>
+    <div class="wl-sw"><span>Lineup on top</span><button class="wl-tg${lineOn()?" on":""}" data-wline>${lineOn()?"On":"Off"}</button></div>
+    ${grp("poster","Plain")}${grp("art","Full art")}${grp("scene","Battle scenes")}`;
+  box.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{ S.wall=b.dataset.wall; S.wallLine=null; save(); renderHub(); wallDialog(); });
+  box.querySelector("[data-wline]").onclick=()=>{ S.wallLine=!lineOn(); save(); renderHub(); wallDialog(); };
+  $("lnDlg").classList.remove("hidden"); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-wallopen]")) wallDialog(); });
 /* Home lineup: five spots, left to right. "cap" is your captain, "" an empty spot, anything else a hero you own.
    S.homeLine keeps the player's own pick; without it the lineup is your team around your captain. */
 const LN_POS=["far","mid","cap","lead","far"], LN_SIDE=["l","l","c","r","r"];
@@ -3112,8 +3162,9 @@ function lineupHTML(){ const L=lineNow(), C=capOf(S.captain);
     const d=UNITS[v], a=heroArt(v)||d.figFull, I=idleOf(v);
     return a?fig(i,a,I?I.look:"r",d.name):`<button class="ln-fig ${LN_POS[i]} medal" data-lnspot="${i}" style="--ec:${EL[d.el].color}"><span>${d.name[0]}</span></button>`; }).filter(Boolean);
   const mid=L[2]==="cap"?C&&C.name:L[2]&&UNITS[L[2]].name, word=mid||(L.includes("cap")&&C&&C.name)||"Crownfall";
-  return `<div class="ln-word">${esc(word)}</div><div class="ln-floor"></div><div class="ln-row n${row.length}${LN_EDIT?" edit":""}">${row.join("")}</div>
-    <button class="ln-editb${LN_EDIT?" on":""}" data-lnedit>${LN_EDIT?"Done":"Edit lineup"}</button>`; }
+  const on=lineOn();
+  return `${on?`<div class="ln-word">${esc(word)}</div><div class="ln-floor"></div><div class="ln-row n${row.length}${LN_EDIT?" edit":""}">${row.join("")}</div>`:""}
+    <div class="ln-tools"><button class="ln-editb" data-wallopen>Wallpaper</button>${on?`<button class="ln-editb${LN_EDIT?" on":""}" data-lnedit>${LN_EDIT?"Done":"Edit lineup"}</button>`:""}</div>`; }
 /* the spot picker: your captain, an empty spot, or any hero you own. A pick already standing elsewhere swaps places. */
 function lineSpot(i){ const L=lineNow(), cur=L[i], C=capOf(S.captain), box=$("lnBody");
   const ids=Object.keys(S.owned).filter(id=>UNITS[id]).sort((a,b)=>(S.squad.some(q=>q.id===b)-S.squad.some(q=>q.id===a))||(!!UNITS[a].minion-!!UNITS[b].minion)||UNITS[a].name.localeCompare(UNITS[b].name));
@@ -3143,8 +3194,8 @@ function homeHTML(){
   const team=[...S.squad].sort((a,b)=>(b.id===S.leader)-(a.id===S.leader)).map(q=>{ const d=UNITS[q.id];
     return `<div class="r2-tmi ${q.id===S.leader?"ld":""}" style="--ec:${EL[d.el].color}">${r2face(q.id,"r2-face")}<span class="nm">${q.id===S.leader?CROWN:""}${d.name}</span><em>Lv ${S.owned[q.id].lvl}</em></div>`; }).join("");
   return `<div class="r2 r2-home" style="--ec:${e?e.color:"#e0b45a"}">
-    <section class="r2-lead r2-line">
-      <div class="r2-slab"></div>
+    <section class="r2-lead r2-line wall-${wallNow().kind}">
+      <div class="r2-slab">${wallHTML()}</div>
       ${lineupHTML()}
       <button class="r2-swap" data-go="squad" title="Change leader" aria-label="Change leader">⇄</button>
       <button class="r2-capchip" data-capopen title="Change captain">${capAvatar(S.captain,"md")}<span><small>${capOf(S.captain)?"Your captain":"No captain yet"}</small><b>${capOf(S.captain)?esc(capOf(S.captain).name):"Choose one"}</b></span></button>
