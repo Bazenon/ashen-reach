@@ -2283,6 +2283,12 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 @media (max-height:520px){ .wl-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px} .wl-h{margin:8px 0 4px} }
 
 .ln-opt .ln-fface img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:none}
+
+/* captain chip lives in the Your team card, off the wallpaper */
+.r2-rowh{align-items:center;gap:8px}
+.r2-rowh .r2-capchip{position:static;margin-left:auto;padding:3px 10px 3px 4px;top:auto;left:auto;min-width:0}
+.r2-rowh .r2-capchip .cap-av.md{width:26px;height:26px}
+.r2-rowh .r2-capchip small{font-size:8px}.r2-rowh .r2-capchip b{font-size:15px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 
 </head>
@@ -3208,13 +3214,13 @@ function homeHTML(){
   if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
   const ni=Math.min(S.cleared, MISSIONS.length-1), next=MISSIONS[ni], done=S.cleared>=MISSIONS.length, bg=BATTLE_BG[ni];
   const L=S.leader&&UNITS[S.leader], A=L&&auraFor(S.leader), e=L&&EL[L.el];
+  const C=capOf(S.captain), chip=`<button class="r2-capchip" data-capopen title="Change captain">${capAvatar(S.captain,"md")}<span><small>${C?"Captain":"No captain"}</small><b>${C?esc(C.name):"Choose one"}</b></span></button>`;
   const team=[...S.squad].sort((a,b)=>(b.id===S.leader)-(a.id===S.leader)).map(q=>{ const d=UNITS[q.id];
     return `<div class="r2-tmi ${q.id===S.leader?"ld":""}" style="--ec:${EL[d.el].color}">${r2face(q.id,"r2-face")}<span class="nm">${q.id===S.leader?CROWN:""}${d.name}</span><em>Lv ${S.owned[q.id].lvl}</em></div>`; }).join("");
   return `<div class="r2 r2-home" style="--ec:${e?e.color:"#e0b45a"}">
     <section class="r2-lead r2-line wall-${wallNow().kind}">
       <div class="r2-slab">${wallHTML()}</div>
       ${lineupHTML()}
-      <button class="r2-capchip" data-capopen title="Change captain">${capAvatar(S.captain,"md")}<span><small>${capOf(S.captain)?"Your captain":"No captain yet"}</small><b>${capOf(S.captain)?esc(capOf(S.captain).name):"Choose one"}</b></span></button>
       <div class="r2-info"><span class="r2-tagy">${CROWN} Leader</span><div class="r2-nm">${L?L.name:"No Leader"}</div>
         ${L?`<div class="r2-meta"><span class="r2-chip">${L.title}</span><span class="r2-chip" style="background:${e.color}">${e.icon} ${e.name}</span><span class="r2-chip y">Lv ${S.owned[S.leader].lvl}</span></div>`:`<div class="r2-meta"><span class="r2-chip">Pick a Leader in Formation</span></div>`}</div>
     </section>
@@ -3225,7 +3231,7 @@ function homeHTML(){
         <div class="r2-rw"><span class="r2-chip">💰 ${next.gold}</span><span class="r2-chip">✨ ${next.xp} XP</span>${next.recruitFac&&!done?`<span class="r2-chip y">Unlocks: ${FAC[next.recruitFac].name}</span>`:""}${next.recruit&&!done?`<span class="r2-chip y">Joins: ${next.recruit.map(id=>UNITS[id].name).join(", ")}</span>`:""}</div>
         <button class="r2-cta" data-start="${ni}"><span>${done?"↻ Replay":"▶ Play"}</span></button>
       </div>
-      <div class="r2-card r2-team" data-go="squad"><div class="r2-rowh"><small>Your team</small><b>${S.squad.length}<span>/4</span></b></div><div class="r2-tm">${team}</div></div>
+      <div class="r2-card r2-team" data-go="squad"><div class="r2-rowh"><small>Your team</small>${chip}<b>${S.squad.length}<span>/4</span></b></div><div class="r2-tm">${team}</div></div>
     </div>
   </div>`;
 }
@@ -3554,7 +3560,7 @@ function codexHTML(){
 function bindHub(){
   if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ const l=document.querySelector(".rlist"), y=l?[l.scrollTop,l.scrollLeft]:[0,0]; selFighter=b.dataset.pick; renderHub(); const n=document.querySelector(".rlist"); if(n){ n.scrollTop=y[0]; n.scrollLeft=y[1]; } });
-  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ tab=b.dataset.go; selFighter=null; renderHub(); $("main").scrollTop=0; });
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{ if(e.target.closest("[data-capopen]")&&!b.matches("[data-capopen]")) return; tab=b.dataset.go; selFighter=null; renderHub(); $("main").scrollTop=0; });
   document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{ if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull(); storyStart(+b.dataset.start); });
   document.querySelectorAll("[data-practice]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); TRAIN.side="solo"; TRAIN.hero=b.dataset.practice; tab="training"; renderHub(); window.scrollTo(0,0); });
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=e=>{e.stopPropagation(); const id=b.dataset.train,o=S.owned[id],c=o.lvl*60; if(S.gold>=c){S.gold-=c;o.lvl++;o.xp=0;save();renderHub();}});
