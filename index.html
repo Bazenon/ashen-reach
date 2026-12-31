@@ -2280,6 +2280,8 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .wl-opt b{font:800 italic 12px/1.1 var(--U);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-opt small{font:600 10px/1 var(--U);color:#ffffff99;text-transform:uppercase}
 @media (max-height:520px){ .wl-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px} .wl-h{margin:8px 0 4px} }
+
+.ln-opt .ln-fface img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:none}
 </style>
 
 </head>
@@ -3026,7 +3028,10 @@ function battleArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[rig
 const IDLE={ roy:{src:"art/roy/roy_idle.webp", face:{x:.49,y:.12,k:.11}, look:"l"},
   seal_keeper:{src:"art/seal_keeper/seal_keeper.webp", face:{x:.46,y:.10,k:.10}, look:"l"},
   moses:{src:"art/moses/moses.webp", face:{x:.53,y:.11,k:.10}, look:"l"},
-  hattori:{src:"art/hattori/hattori.webp", face:{x:.51,y:.085,k:.09}, look:"r"} };
+  hattori:{src:"art/hattori/hattori.webp", face:{x:.51,y:.085,k:.09}, look:"r"},
+  reisu:{src:"art/reisu/reisu_idle.webp", face:{x:.56,y:.09,k:.11}, look:"r"},
+  hugo:{src:"art/hugo/hugo_idle.webp", face:{x:.57,y:.11,k:.10}, look:"r"},
+  iron_sentry:{src:"art/sentry/sentry_idle.webp", face:{x:.50,y:.18,k:.10}, look:"l"} };
 function idleOf(id){ const I=IDLE[id], d=UNITS[id]; return I&&d&&rigOf(id)===d.rig?I:null; }
 function heroArt(id){ const I=idleOf(id); return I?I.src:battleArt(id); }
 // a hero's other look, shown from the roster: a minion's evolution, Torch's Overdrive
@@ -3035,8 +3040,14 @@ const evoMarkSeen=id=>{ S.evoSeen=Object.assign(S.evoSeen||{},{[id]:1}); save();
 const evoLocked=id=>{ const d=UNITS[id]; return !!(d&&d.evo&&d.evo.lock&&!(S.evoSeen||{})[id]); };
 function altForm(id){ const d=UNITS[id]; if(!d) return null;
   if(d.evo&&d.evo.stand&&!evoLocked(id)) return {btn:"Show "+(d.evo.name.split(" ").pop()), back:"Show Base", src:d.evo.stand, name:d.evo.name, sub:"Evolved form"};
-  const od=d.rig&&window.SPRITES&&SPRITES[d.rig+"_od"]; if(od&&od.poses&&od.poses.base) return {btn:"Show Overdrive", back:"Show Base", src:od.poses.base.src, name:d.name, sub:"Overdrive form"};
+  const od=d.rig&&window.SPRITES&&SPRITES[d.rig+"_od"]; if(od&&od.poses&&od.poses.base) return {btn:"Show Overdrive", back:"Show Base", src:(FORM_IDLE[id]||{}).src||od.poses.base.src, name:d.name, sub:FORM_NAME[id]||"Overdrive form"};
   return null; }
+const FORM_IDLE={ roy:{src:"art/roy/roy_od_idle.webp", look:"l"}, reisu:{src:"art/reisu/reisu_od_idle.webp", look:"r"} };
+const FORM_NAME={ torch:"Overdrive", roy:"Talon Form", reisu:"Crimson Havoc" };
+/* a form a hero you own can stand in on Home: the same one the Roster's form button shows (locked evolutions stay hidden) */
+function homeForm(id){ const d=UNITS[id]; if(!d||!S.owned[id]) return null; const f=altForm(id); if(!f) return null;
+  const isEvo=!!(d.evo&&d.evo.stand&&!evoLocked(id));
+  return { src:f.src, look:(FORM_IDLE[id]||{}).look||"r", name:isEvo?f.name:d.name+" · "+(FORM_NAME[id]||"Overdrive"), face:isEvo?d.evo.img:d.odImg }; }
 function toggleForm(btn,id){ const st=btn.closest(".r2-stage"), d=UNITS[id], f=altForm(id), im=st.querySelector(".r2-st-art"); if(!f||!im) return;
   const on=!st.classList.contains("alt"); if(!im._base) im._base=im.src;
   st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
@@ -3152,16 +3163,18 @@ const LN_POS=["far","mid","cap","lead","far"], LN_SIDE=["l","l","c","r","r"];
 let LN_EDIT=false;
 function lineAuto(){ const sq=[...S.squad].sort((a,b)=>(b.id===S.leader)-(a.id===S.leader)).map(q=>q.id), [ld,m1,m2,m3]=sq; return [m3||"",m1||"","cap",ld||"",m2||""]; }
 function lineNow(){ const L=Array.isArray(S.homeLine)&&S.homeLine.length===5?S.homeLine:lineAuto();
-  return L.map(v=>v==="cap"?"cap":(v&&UNITS[v]&&S.owned[v]?v:"")); }
+  return L.map(v=>v==="cap"?"cap":!v?"":v.endsWith("@form")?(homeForm(v.slice(0,-5))?v:""):(UNITS[v]&&S.owned[v]?v:"")); }
 function lineupHTML(){ const L=lineNow(), C=capOf(S.captain);
   const fig=(i,src,look,title)=>{ const side=LN_SIDE[i], flip=side==="l"?look==="l":side==="r"?look!=="l":false;
     return `<button class="ln-fig ${LN_POS[i]}" data-lnspot="${i}" title="${esc(title)}"><img src="${src}" alt="" style="${flip?"transform:scaleX(-1)":""}"></button>`; };
   const row=L.map((v,i)=>{
     if(v==="cap") return C?fig(i,`art/captains/${C.id}.webp`,CAP_LOOK[C.id],"Captain "+C.name):`<button class="ln-fig ${LN_POS[i]} none" data-lnspot="${i}"><span>?</span><em>Choose your captain</em></button>`;
     if(!v) return LN_EDIT?`<button class="ln-fig ${LN_POS[i]} ghost" data-lnspot="${i}" title="Empty spot"><span>+</span></button>`:"";
+    if(v.endsWith("@form")){ const F=homeForm(v.slice(0,-5)); return fig(i,F.src,F.look,F.name); }
     const d=UNITS[v], a=heroArt(v)||d.figFull, I=idleOf(v);
     return a?fig(i,a,I?I.look:"r",d.name):`<button class="ln-fig ${LN_POS[i]} medal" data-lnspot="${i}" style="--ec:${EL[d.el].color}"><span>${d.name[0]}</span></button>`; }).filter(Boolean);
-  const mid=L[2]==="cap"?C&&C.name:L[2]&&UNITS[L[2]].name, word=mid||(L.includes("cap")&&C&&C.name)||"Crownfall";
+  const nameOf=v=>v==="cap"?C&&C.name:!v?"":v.endsWith("@form")?UNITS[v.slice(0,-5)].name:UNITS[v].name;
+  const mid=nameOf(L[2]), word=mid||(L.includes("cap")&&C&&C.name)||"Crownfall";
   const on=lineOn();
   return `${on?`<div class="ln-word">${esc(word)}</div><div class="ln-floor"></div><div class="ln-row n${row.length}${LN_EDIT?" edit":""}">${row.join("")}</div>`:""}
     <div class="ln-tools"><button class="ln-editb" data-wallopen>Wallpaper</button>${on?`<button class="ln-editb${LN_EDIT?" on":""}" data-lnedit>${LN_EDIT?"Done":"Edit lineup"}</button>`:""}</div>`; }
@@ -3173,7 +3186,9 @@ function lineSpot(i){ const L=lineNow(), cur=L[i], C=capOf(S.captain), box=$("ln
     <div class="ln-opts">
       ${opt("cap",capAvatar(S.captain),C?C.name:"Your captain",C?"Your captain":"Not chosen yet")}
       ${opt("",`<span class="ln-empty">+</span>`,"Empty","Leave this spot open")}
-      ${ids.map(id=>opt(id,r2face(id,"r2-face"),UNITS[id].name,id===S.leader?"Leader":S.squad.some(q=>q.id===id)?"In team":"")).join("")}
+      ${ids.map(id=>{ const F=homeForm(id);
+        return opt(id,r2face(id,"r2-face"),UNITS[id].name,id===S.leader?"Leader":S.squad.some(q=>q.id===id)?"In team":"")
+          +(F?opt(id+"@form",F.face?`<span class="r2-face ln-fface"><img src="${F.face}" alt=""></span>`:r2face(id,"r2-face"),F.name.split(" · ").pop(),UNITS[id].name):""); }).join("")}
     </div>
     <div class="ln-foot"><button class="r2-cta ghost" data-lnreset><span>Use my team</span></button>${C?`<button class="r2-cta ghost" data-capopen><span>Change captain</span></button>`:""}</div>`;
   box.querySelectorAll("[data-lnpick]").forEach(b=>b.onclick=()=>{ const v=b.dataset.lnpick, N=lineNow(), j=v?N.indexOf(v):-1;
