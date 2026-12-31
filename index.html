@@ -140,6 +140,9 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 #stage{z-index:1}
 #fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .unit .fig>*{height:100%;width:auto;animation:breathe 3.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 100%;filter:drop-shadow(0 6px 6px #0008)}
+.unit.heat1 .fig>*{filter:drop-shadow(0 0 5px #ff7a1a99) drop-shadow(0 6px 6px #0008)}
+.unit.heat2 .fig>*{filter:drop-shadow(0 0 8px #ff7a1a) drop-shadow(0 0 14px #ff7a1a66) drop-shadow(0 6px 6px #0008)}
+.unit.heat3 .fig>*{filter:drop-shadow(0 0 9px #ffb347) drop-shadow(0 0 22px #ff6a00aa) drop-shadow(0 6px 6px #0008)}
 .unit.frenzy .fig>*{filter:drop-shadow(0 0 8px #ff2d4a) drop-shadow(0 0 18px #ff2d4a88) drop-shadow(0 6px 6px #0008)}
 .unit .fig>svg{height:86%}
 @keyframes breathe{50%{transform:scaleY(1.02) scaleX(.995)}}
@@ -2213,9 +2216,13 @@ const UNITS = {
   ember_drone:{ name:"Ember Drone", title:"Minion · Construct", el:"fire", minion:true, hp:700, atk:92, def:40, spd:100,
     moves:[ {name:"Spark Shot", kind:"basic", power:0.9, range:"ranged", area:"single", desc:"A small fire bolt."},
             {name:"Cinder Spray", kind:"skill", power:0.8, cd:3, range:"ranged", area:"row", status:{type:"burn",turns:2,chance:.6}, desc:"Sprays a row with embers. 60% chance to burn."} ] },
-  iron_sentry:{ name:"Iron Sentry", title:"Minion · Guard", el:"earth", minion:true, hp:1100, atk:70, def:85, spd:78,
-    moves:[ {name:"Shield Ram", kind:"basic", power:0.9, range:"melee", area:"single", combo:"stagger", desc:"A shield ram that staggers."},
-            {name:"Brace", kind:"skill", shield:1.6, cd:3, area:"ally", desc:"Shields an ally."} ] },
+  iron_sentry:{ name:"Iron Sentry", title:"Minion · Warden Gunner", el:"earth", minion:true, hp:1080, atk:100, def:70, spd:86, passive:"slagcore",
+    rig:"sentry", rigK:.97, img:"art/sentry/sentry_face.webp", ownArt:1,
+    lore:"The last gunner of the Warden Sentry squad. He hauls a slag cannon cast in the barracks furnace, swings it like a hammer when you get too close, and has held the same road for twenty years because nobody told him to stop.",
+    moves:[ {name:"Iron Ram", kind:"basic", anim:"iram", power:1.0, range:"melee", area:"single", combo:"stagger", desc:"Swings the cannon like a sledgehammer into one foe and Staggers it."},
+            {name:"Slag Shot", kind:"skill", anim:"islag", power:0.95, cd:2, range:"ranged", area:"splash", shot:1, status:{type:"burn",turns:2,chance:1}, desc:"Kneels and fires a molten shell at any foe. It bursts on the foes next to it too, and leaves them all Burning. +1 Heat."},
+            {name:"Brace & Cover", kind:"skill", anim:"ibrace", shield:1.5, cd:3, area:"ally", cover:1, desc:"Plants the cannon in front of an ally as a wall: they gain a shield. Then he fires a covering shot at a front-line foe. +1 Heat."} ],
+    chase:{on:"stagger", name:"Breach Round", power:0.9, applies:"knockdown"} },
   jex:{ name:"Jex", title:"Minion · Vault Blade", el:"earth", minion:true, hp:880, atk:118, def:52, spd:122, rig:"jex", rigK:1.1, img:"art/jex/jex_face.webp", passive:"shards",
     lore:"A young Warden who fights with a dagger cut from Deepvault crystal. Quiet, quick, and the first to follow Riven out of the vault.",
     moves:[ {name:"Crystal Throw", kind:"basic", anim:"jthrow", power:1.0, range:"ranged", area:"single", shards:1, desc:"Flicks a crystal dagger at any enemy. Leaves 1 Shard."},
@@ -2379,7 +2386,7 @@ hollowCopy("dracnis","dracnis_hollow",{ name:"Dracnis", title:"Hollowing", hollo
 hollowCopy("kindrix","kindrix_hollow",{ name:"Kindrix", title:"Hollowing", hollowing:true });
 /* Chapter I-II foes built from existing fighters, so they need no new drawings */
 hollowCopy("iron_sentry","hollow_sentry",{ name:"Hollowed Sentry", title:"Fallen Warden", hollowing:true, tint:"#8f86a8",
-  lore:"A Warden construct from the old barracks. It still guards the road; it no longer knows for whom." });
+  lore:"A Warden of the old Sentry squad, hollowed inside his armor. He still guards the road; he no longer knows for whom." });
 hollowCopy("brute","forge_raider",{ name:"Forge Raider", title:"Raider", el:"fire", tint:"#c0612e", fac:null,
   lore:"A road raider wearing a stolen Emberfall brand. The Cinderworks pay for Warden heads now." });
 hollowCopy("brute","forge_warden",{ name:"Forge Warden", title:"Forgemother's Guard", el:"fire", tint:"#e08a3a", fac:"cinderworks", def:70,
@@ -2416,6 +2423,11 @@ hollowCopy("hattori","hattori_rival",{ bossK:1.04, name:"Hattori", title:"Boss �
   retreatAt:.25, retreatTag:"HOUND GOES QUIET", retreatLog:"🩸 Hattori's crimson arm stops glowing. He sits down in the thorns and laughs.",
   lore:"Hattori, following the red thread alone. He thinks anyone else on it works for the Hollow." });
 UNITS.hattori_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
+/* Chapter I: Iron Sentry holds the road on old orders before he joins */
+hollowCopy("iron_sentry","sentry_rival",{ bossK:1.04, name:"Iron Sentry", title:"Boss · The Road Warden", boss:true, hp:3400, atk:96, def:72, spd:84, fac:"chainbound",
+  retreatAt:.25, retreatTag:"STANDS DOWN", retreatLog:"🔥 Iron Sentry plants the cannon in the road and lets it cool.",
+  lore:"Iron Sentry, still obeying an order to let no one near the vault. He doesn't know who really gave it." });
+UNITS.sentry_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
 hollowCopy("hollow_knight","knotwarden",{ bossK:1.06, name:"The Knotwarden", title:"Boss · Vael's Jailer", boss:true, el:"wind", hp:4700, atk:128, def:74, spd:100,
   lore:"Vael's jailer. It ties the bonds between people into knots, and every knot is a lock. It says a brother's love is the strongest lock it has ever tied.",
   moves:[ {name:"Grey Ribbon", kind:"basic", power:1.0, range:"ranged", area:"single", status:{type:"stun",turns:1,chance:.2}, desc:"A grey ribbon lashes out and wraps a foe. 20% to Stun."},
@@ -2448,8 +2460,8 @@ const MISSIONS = [
     enemies:[{u:"wolf",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1}], foeK:.7, gold:100, xp:50, recruit:["jex"] },
   { chapter:"Chapter I", name:"The Cracked Road", bg:"gate", desc:"Riven and Jex follow the road down from the vault. The hollowing has been here first.",
     enemies:[{u:"wolf",slot:3,lvl:1},{u:"wolf",slot:1,lvl:1},{u:"hex",slot:5,lvl:1}], foeK:.8, gold:100, xp:50 },
-  { chapter:"Chapter I", name:"Hollow Scouts", bg:"gate", desc:"Hollow scouts are carrying a shard north, back toward the vault. A voice in the dark knows Riven's name.",
-    enemies:[{u:"hex",slot:3,lvl:2},{u:"wolf",slot:1,lvl:1},{u:"wolf",slot:7,lvl:1}], foeK:.85, gold:110, xp:55, recruit:["iron_sentry"] },
+  { chapter:"Chapter I", name:"The Road Warden", bg:"gate", desc:"An old Warden gunner holds the road north. His orders say no one passes, Riven included. Beat him to make him listen.",
+    enemies:[{u:"sentry_rival",slot:3,lvl:2}], foeK:.85, gold:110, xp:55, recruit:["iron_sentry"] },
   { chapter:"Chapter I", name:"The Shard Runners", bg:"camp", desc:"The scouts that got away are running the shard north. Catch them before the river crossing.",
     enemies:[{u:"hex",slot:3,lvl:2},{u:"hex",slot:1,lvl:2},{u:"wolf",slot:7,lvl:2}], gold:120, xp:60 },
   { chapter:"Chapter I", name:"The Broken Watchpost", bg:"camp", desc:"The old Warden watchpost has been overrun. Someone inside is still keeping the seal-light burning.",
@@ -2642,6 +2654,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/hugo.js"></script>
 <script src="art/hattori.js"></script>
 <script src="art/moses.js"></script>
+<script src="art/sentry.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -3428,6 +3441,15 @@ const PASSIVES={
     after(u,m){ if(m&&m.kind==="ult") B.units.filter(x=>x.alive&&x.side===u.side).forEach(x=>{ x.shield=(x.shield||0)+Math.round(x.maxhp*.15); float(x,"SHIELD","shield"); updUnit(x); });
       if(u.pv.pierce&&m&&m.power){ u.pv.pierce=0; u.pv.g=0; float(u,"GRUDGE SPENT","note"); } updUnit(u); },
     gauge(u){ return {v:u.pv.g,max:5,on:u.pv.g>=5,label:u.pv.g>=5?"FULL GRUDGE":"ANGER"}; } },
+  slagcore:{ name:"Slag Core", icon:"fire",
+    desc:"Every cannon shot adds 1 Heat (max 3) and his cracks glow brighter. At 3 Heat his next Slag Shot becomes Meltdown Shell: it hits every foe in the front line and sets them all Burning. Then he vents to 0 Heat and gains a stone shield worth 10% of his max HP.",
+    init(u){ u.pv={hc:0,slag:null}; },
+    after(u,m){ if(!m||!u.alive) return;
+      if(m.melt){ u.pv.hc=0; if(u.pv.slag) u.d.moves=u.d.moves.map(x=>x===m?u.pv.slag:x); u.pv.slag=null; const sh=Math.round(u.maxhp*.1); u.shield=(u.shield||0)+sh; float(u,"VENT +"+sh+" shield","shield"); log(`💨 ${u.name} vents the core. Stone cools over his skin.`,u.side); }
+      else if(m.shot||m.cover) slagHeat(u);
+      slagGlow(u); updUnit(u); },
+    onChase(u){ slagHeat(u); slagGlow(u); updUnit(u); },
+    gauge(u){ return {v:u.pv.hc,max:3,on:u.pv.hc>=3,label:u.pv.hc>=3?"MELTDOWN READY":"HEAT"}; } },
   hunger:{ name:"Hunger", icon:"fire",
     desc:"Every hit Hattori lands on a Bleeding foe feeds Hound (+25 Hunger). At 100 Hunger he goes into FRENZY for 2 turns: +30% damage and 10% lifesteal. Hound Unchained heals him for 30% of the damage it deals.",
     init(u){ u.pv={h:0,fz:0,_m:null}; },
@@ -3672,6 +3694,13 @@ const leadOf=side=>B&&B.units.find(u=>u.side===side&&u.lead&&u.alive);
 function auraDmg(a){ const L=leadOf(a.side); const A=L&&auraFor(L.id); return A&&A.dmg?A.dmg(L,a)||1:1; }
 function auraAfter(a,m){ const L=leadOf(a.side); const A=L&&auraFor(L.id); if(A&&A.after) A.after(L,a,m); }
 const PV=u=>u&&u.d.passive?PASSIVES[u.d.passive]:null;
+/* Iron Sentry's Slag Core: Heat 0-3; at 3 his Slag Shot is swapped for Meltdown Shell until it fires */
+function slagHeat(u){ if(!u.pv||u.pv.hc>=3) return; u.pv.hc++; float(u,"HEAT "+u.pv.hc,"note");
+  if(u.pv.hc>=3){ const i=u.d.moves.findIndex(x=>x.shot); if(i>=0&&!u.pv.slag){ const sl=u.d.moves[i]; u.pv.slag=sl;
+      const M={name:"Meltdown Shell", kind:"skill", anim:"imelt", power:+(sl.power*1.35).toFixed(2), range:"ranged", area:"front", melt:1, status:{type:"burn",turns:2,chance:1}, desc:"Heat 3. A white-hot shell that hits every foe in the front line and sets them all Burning. Then he vents: Heat drops to 0 and he gains a stone shield."};
+      u.d.moves=u.d.moves.map((x,k)=>k===i?M:x); u.cds[M.name]=0; }
+    float(u,"MELTDOWN READY","crit"); log(`🔥 ${u.name}'s core is white-hot. His next shot is a Meltdown Shell.`,u.side); } }
+function slagGlow(u){ const el=$(u.uid); if(!el) return; for(let k=1;k<=3;k++) el.classList.toggle("heat"+k,u.pv.hc===k); if(spriteOf(u)&&!u._anim) setPose(u,idlePose(u)); }
 function pvCall(u,hook,...a){ const p=PV(u); return p&&p[hook]?p[hook](u,...a):undefined; }
 
 function makeUnit(id,lvl,side,slot){
@@ -3713,6 +3742,7 @@ function areaTargets(u,m,t){
     case "column": return f.filter(x=>x.col===t.col);
     case "splash": return f.filter(x=>x===t||(ADJ[t.slot]||[]).includes(x.slot));   // target + the foes next to it in the diamond
     case "all": return f;
+    case "front": return frontline(f);   // Meltdown Shell: everyone a melee hit could reach
     case "ally": return [t];
     case "allies": return alliesOf(u);
     case "self": return [u];
@@ -3991,6 +4021,12 @@ const RIG_ACTS={
   "hblood@hugo":{ dur:2.5, poses:[[0,"base"],[.04,"bloodcut"],[.26,"bloodready"],[.5,"dash"],[.58,"bloodslash"],[.92,"base"]], ch:{ dx:[[0,0],[.5,0],[.56,-70],[.62,-90],[.8,-40],[.92,0]], dy:[[0,0],[.5,0],[.56,8],[.7,8],[.92,0]], sq:[[0,0],[.04,-.03],[.26,-.06],[.5,-.08],[.58,.06],[.7,0]] }, ev:[[.06,"palm"],[.28,"charge"],[.6,"bloodarc"]] },
   "chase@hugo":{ dur:1.05, trail:1, clampY:1, poses:[[0,"dash"],[.18,"leap"],[.46,"cleaverswing"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.34,1],[.64,1],[.9,0]], dy:[[0,0],[.18,-90],[.36,-50],[.42,0],[.72,-44],[.86,0]], sq:[[0,0],[.42,-.07],[.48,.04],[.56,0]] }, ev:[[.43,"chase"]] },
   /* Moses: draws and cuts, drops on a foe like a slammed door, plants his sword, and calls the wind for two years of anger */
+  // ---- Iron Sentry: the cannon is a hammer up close and a mortar at range ----
+  "iram@sentry":{ dur:1.2, trail:1, poses:[[0,"base"],[.05,"run"],[.26,"ramwind"],[.4,"ram"],[.6,"ramrecover"],[.72,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.06,0],[.3,1],[.66,1],[.9,0]], dy:[[0,0],[.12,-8],[.3,0],[.72,0],[.8,-34],[.9,0]], sq:[[0,0],[.26,-.05],[.4,.06],[.48,0]], rot:[[0,0],[.3,-.04],[.41,.07],[.55,0]] }, ev:[[.42,"impact"]] },
+  "islag@sentry":{ dur:1.25, poses:[[0,"base"],[.06,"kneel"],[.36,"fire"],[.5,"recoil"],[.86,"base"]], ch:{ dx:[[0,0],[.34,0],[.37,-22],[.52,-10],[.8,0]], dy:[[0,0],[.06,6],[.8,0]], sq:[[0,0],[.06,-.05],[.3,-.03],[.37,.05],[.5,0]] }, ev:[[.37,"shell"]] },
+  "ibrace@sentry":{ dur:1.4, poses:[[0,"base"],[.06,"plant"],[.24,"shield"],[.56,"shot2"],[.86,"base"]], ch:{ dy:[[0,0],[.06,10],[.14,0]], sq:[[0,0],[.06,-.06],[.14,.04],[.22,0],[.56,0],[.59,.04],[.66,0]], dx:[[0,0],[.56,0],[.59,-16],[.7,0]] }, ev:[[.1,"plantfx"],[.28,"support"],[.6,"cover"]] },
+  "imelt@sentry":{ dur:2.0, poses:[[0,"base"],[.04,"meltcharge"],[.38,"meltfire"],[.6,"vent"],[.92,"base"]], ch:{ dx:[[0,0],[.37,0],[.4,-40],[.6,-24],[.9,0]], sq:[[0,0],[.04,-.06],[.34,-.08],[.4,.07],[.5,0]], dy:[[0,0],[.04,8],[.36,8],[.42,0]] }, ev:[[.06,"heatup"],[.4,"melt"],[.64,"venting"]] },
+  "chase@sentry":{ dur:1.05, trail:1, poses:[[0,"run"],[.3,"breach"],[.6,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.3,1],[.62,1],[.9,0]], dx:[[0,0],[.3,0],[.33,-30],[.5,0]], dy:[[0,0],[.66,0],[.74,-34],[.86,0]], sq:[[0,0],[.3,-.04],[.34,.05],[.44,0]] }, ev:[[.33,"blast"]] },
   "mrift@moses":{ dur:1.1, trail:1, poses:[[0,"base"],[.06,"run"],[.24,"draw"],[.36,"riftcut"],[.62,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.08,0],[.34,1],[.62,1],[.9,0]], dy:[[0,0],[.14,-10],[.34,0],[.62,0],[.75,-44],[.9,0]], sq:[[0,0],[.08,-.06],[.38,.05],[.46,-.03],[.56,0]] }, ev:[[.39,"hswing"]] },
   "mdoor@moses":{ dur:1.3, trail:1, poses:[[0,"base"],[.05,"run"],[.2,"lunge"],[.3,"leap"],[.4,"dropcut"],[.64,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.1,0],[.36,1],[.64,1],[.92,0]], dy:[[0,0],[.2,-10],[.32,-70],[.4,0],[.64,0],[.77,-44],[.92,0]], sq:[[0,0],[.05,-.06],[.4,.08],[.48,-.05],[.58,0]] }, ev:[[.42,"slam"]] },
   "mguard@moses":{ dur:1.15, poses:[[0,"base"],[.06,"block"],[.3,"plant"],[.9,"base"]], ch:{ sq:[[0,0],[.06,-.05],[.26,-.08],[.32,.05],[.45,0]], dy:[[0,0],[.06,-12],[.28,8],[.36,0]] }, ev:[[.32,"support"]] },
@@ -4069,7 +4105,7 @@ const RIG_ACTS={
       dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
 };
-const MELEE_ACTS=new Set(["mrift","mdoor","hcross","hbite","hswing","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
+const MELEE_ACTS=new Set(["iram","mrift","mdoor","hcross","hbite","hswing","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
 const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
@@ -4208,7 +4244,7 @@ function ghost(u,img){
   const g=tintCanvas(img,u.side); if(!g) return; g.className="ghost"; g.style.cssText=img.style.cssText;
   img.parentNode.insertBefore(g,img); g.animate([{opacity:.55},{opacity:0}],{duration:240/(B?B.speed:1),easing:"ease-out"}).onfinish=()=>g.remove();
 }
-const idlePose=u=> !u.alive ? "kneelR" : (u.st&&(u.st.parry||u.st.rampart)&&spriteOf(u)&&spriteOf(u).poses.shield) ? "shield" : (u.hold&&spriteOf(u)&&spriteOf(u).poses.pull) ? "pull" : (u.pv&&u.pv.unb&&spriteOf(u)&&spriteOf(u).poses.unbroken) ? "unbroken" : (u.hp/u.maxhp<.35 && !(u.pv&&u.pv.form) ? ((spriteOf(u)||{}).lowIdle||"hurt") : "base");
+const idlePose=u=> !u.alive ? "kneelR" : (u.pv&&u.pv.hc>=3&&spriteOf(u)&&spriteOf(u).poses.heat2&&u.hp/u.maxhp>=.35) ? "heat2" : (u.st&&(u.st.parry||u.st.rampart)&&spriteOf(u)&&spriteOf(u).poses.shield) ? "shield" : (u.hold&&spriteOf(u)&&spriteOf(u).poses.pull) ? "pull" : (u.pv&&u.pv.unb&&spriteOf(u)&&spriteOf(u).poses.unbroken) ? "unbroken" : (u.hp/u.maxhp<.35 && !(u.pv&&u.pv.form) ? ((spriteOf(u)||{}).lowIdle||"hurt") : "base");
 
 /* ---- one clock for every animation; freezes briefly on hits ---- */
 const ANIMS=new Set(); let fieldRAF=0, fieldLast=0;
@@ -4465,6 +4501,16 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="charge"){ if(heavy){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,col[0],36,{speed:260,grav:-60,size:14,jit:60*S}); ring(cx,u.home.y,col[0],150*S,true); } }
       else if(ev==="sunform") sunForm(u,a);
       else if(ev==="chain"){ for(const i of foes){ a.pend++; chainFx(u,targets[i],()=>land(i,a,false),!!m.taunt); } }
+      else if(ev==="shell"||ev==="melt"){ const big=ev==="melt", from=anchorPt(u,"fist"); cannonFlash(u,big); if(!foes.length) return;
+        const P=foes.map(i=>targets[i]).includes(primary)?primary:targets[foes[0]]; a.pend++;
+        projectile(from,anchorPt(P,"chest"),"255,140,40",big?30:20,()=>{ foes.forEach(i=>{ const x=targets[i], [hx,hy]=anchorPt(x,"chest"), XS=x.home.S; fxs("burst","fire",hx,hy,(big?270:190)*XS); sparks(hx,hy,"255,150,50",big?22:12,{speed:340,grav:320,size:11}); land(i,null,big); });
+          if(big){ FX.flash=.45; FX.flashCol="255,170,80"; shakeField(20); } if(--a.pend<=0&&a.t>=a.A.dur) endAnim(a); },big?.3:.26,{ball:(big?200:120)*S,el:"fire",arc:big?4:16}); }
+      else if(ev==="blast"){ cannonFlash(u,true); strike(1,true); }
+      else if(ev==="heatup"){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,"255,140,40",28,{speed:200,grav:-80,size:12,jit:60*S}); ring(cx,u.home.y,"255,140,40",140*S,true); }
+      else if(ev==="venting"){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,"225,225,225",26,{angle:-Math.PI/2,spread:2.4,speed:150,grav:-120,size:16,jit:70*S}); }
+      else if(ev==="plantfx"){ const [fx,fy]=feet(u); sparks(fx+u.dir*70*S,fy-6,"190,175,150",14,{angle:-Math.PI/2,spread:2,speed:220,grav:420,size:8}); shakeField(7); }
+      else if(ev==="cover"){ const pool=frontline(foesOf(u)), x=pool[Math.floor(Math.random()*pool.length)]; cannonFlash(u,false);
+        if(x){ a.pend++; projectile(anchorPt(u,"fist"),anchorPt(x,"chest"),"255,140,40",16,()=>{ coverShot(u,x); if(--a.pend<=0&&a.t>=a.A.dur) endAnim(a); },.24,{ball:95*S,el:"fire",arc:10}); } }
       else if(ev==="pommel"){ for(const i of foes){ const [hx,hy]=anchorPt(targets[i],"chest"); sparks(hx,hy,"235,230,220",10,{speed:240,size:8,grav:260}); } shakeField(6); }
       else if(ev==="tagF"){ for(const i of foes){ a.pend++; tagFx(u,targets[i],()=>land(i,a,false)); } }
       else if(ev==="tagall"){ foes.forEach((i,k)=>setTimeout(()=>{ chainFx(u,targets[i],()=>{}); tagFx(u,targets[i],null,true); },k*90/B.speed)); }
@@ -4519,6 +4565,10 @@ async function animateMove(u,m,t,targets,rolls,cb){
     }});
   FX.dimT=0; camReset();
 }
+/* ---- Iron Sentry's effects ---- */
+function cannonFlash(u,big){ const [mx,my]=anchorPt(u,"fist"), S=u.home.S; fxs("burst","fire",mx,my,(big?210:125)*S); sparks(mx,my,"255,170,60",big?22:10,{angle:u.dir>0?0:Math.PI,spread:1.1,speed:big?440:300,grav:120,size:big?12:8}); shakeField(big?10:5); }
+function coverShot(u,x){ if(!B||B.over||!x.alive||!u.alive) return; const r=calc(u,x,.5); hurt(x,r.d,u); hitReact(u,x,false); const [hx,hy]=anchorPt(x,"chest"); fxs("burst","fire",hx,hy,150*x.home.S);
+  float(x,(r.crit?"CRIT ":"")+r.d,r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":""); log(`💥 ${u.name} fires a covering shot at ${x.name}.`,u.side); if(!x.alive) log(`${x.name} is defeated!`,"c"); updUnit(x); }
 /* ---- Riven's effects ---- */
 const RIVEN_SHIELD="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a86"/><stop offset=".55" stop-color="#d63a4e"/><stop offset="1" stop-color="#8e1f30"/></linearGradient><radialGradient id="h" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs>
 <path d="M100 6 L186 32 L178 150 Q164 214 100 252 Q36 214 22 150 L14 32 Z" fill="url(#g)" stroke="#2a0e12" stroke-width="7" stroke-linejoin="round"/>
@@ -5239,7 +5289,7 @@ const TIES=[
    fx:"Seal Keeper's Reel In leaves 1 Shard in the target for Jex."},
   {a:"jex", b:"iron_sentry", name:"Practice Shield",
    story:"Jex learned to throw by aiming at Iron Sentry's shield. Sentry learned exactly where to knock a foe so Jex can't miss.",
-   fx:"Iron Sentry's Shield Ram knocks the target down instead of staggering it, setting up Jex's Skyward Shard."},
+   fx:"Iron Sentry's Iron Ram knocks the target down instead of staggering it, setting up Jex's Skyward Shard."},
   {a:"riven", b:"torch", name:"Iron and Ember", stat:{atk:.08},
    story:"A Warden who carries a broken seal and a fighter built around a crown shard. Neither asked for what they carry.",
    fx:"Riven and Torch each gain +8% ATK."},
@@ -5269,7 +5319,7 @@ function tieK(u,a,kind){
   if(u.id==="seal_keeper"&&a.id==="riven"&&kind==="heal"&&tieOn(u,"riven")) return 1.3;
   if(((u.id==="iron_sentry"&&a.id==="seal_keeper")||(u.id==="seal_keeper"&&a.id==="iron_sentry"))&&tieOn(u,a.id)) return 1.4;
   return 1; }
-function tieCombo(u,m){ if(u.id==="iron_sentry"&&m.name==="Shield Ram"&&tieOn(u,"jex")) return "knockdown"; return null; }
+function tieCombo(u,m){ if(u.id==="iron_sentry"&&m.name==="Iron Ram"&&tieOn(u,"jex")) return "knockdown"; return null; }
 function tieOnHit(u,x,m){ if(u.id==="seal_keeper"&&m.name==="Reel In"&&x.alive){ const J=tieOn(u,"jex"); if(J) pvCall(J,"onHit",x,{shards:1}); } }
 function tiesStart(){ for(const side of ["p","e"]){ const team=B.units.filter(x=>x.side===side), on=TIES.filter(T=>team.some(x=>x.id===T.a)&&team.some(x=>x.id===T.b));
     for(const T of on){ if(T.a==="riven"&&T.b==="iron_sentry"||T.b==="riven"&&T.a==="iron_sentry"){ const I=team.find(x=>x.id==="iron_sentry"); I.def=Math.round(I.def*1.15); }
@@ -5371,22 +5421,22 @@ const SCENES={
   2:{ pre:[
       {who:"jex", text:"Tracks. Two legs, no heartbeat. And they're carrying something that glows."},
       {who:"riven", text:"A shard. Heading north."},
-      {who:"jex", text:"North? That's back toward the vault. Why would thieves run home?"},
+      {text:"A man steps into the road with a cannon on his shoulder. The cracks in his arms glow like a furnace."},
+      {who:"sentry_rival", side:"r", text:"Road's closed. Turn around."},
+      {who:"riven", text:"Sentry. It's me. Riven."},
+      {who:"sentry_rival", side:"r", text:"Last order, three nights ago: let no one near the vault. From Captain Ossian. That means you too."},
+      {who:"riven", text:"Three nights? The seal broke four nights ago."},
+      {who:"sentry_rival", side:"r", text:"Then you can explain that to my cannon."} ],
+    post:[
+      {who:"iron_sentry", side:"r", text:"...You still fight like the Captain taught us. That's a Warden, all right."},
+      {who:"jex", text:"Then the Captain's alive!"},
+      {who:"riven", text:"Or something is using his voice. Sentry, fall in."},
+      {who:"iron_sentry", side:"r", text:"Understood. New commander: Riven. And those scouts got past while we were busy."} ] },
+  3:{ pre:[
       {who:"hollow", side:"r", text:"Riven of the Chainbound. The Warden who wasn't there."},
       {who:"riven", text:"...Who are you?"},
       {who:"hollow", side:"r", text:"Ask your Captain. He has kept me company for three hundred years."},
-      {who:"jex", text:"Riven. What is it talking about?"},
-      {who:"riven", text:"Nothing. Weapons up."} ],
-    post:[
-      {who:"iron_sentry", side:"r", text:"WARDEN SIGNAL. CONFIRMED. ...RIVEN."},
-      {who:"riven", text:"Sentry. You've held this road for twenty years."},
-      {who:"iron_sentry", side:"r", text:"LAST ORDER RECEIVED THREE NIGHTS AGO: 'LET NO ONE NEAR THE VAULT.' SOURCE: CAPTAIN OSSIAN."},
-      {who:"riven", text:"Three nights? The seal broke four nights ago."},
-      {who:"jex", text:"Then the Captain's alive!"},
-      {who:"riven", text:"Or something is using his voice. Sentry, fall in."},
-      {who:"iron_sentry", side:"r", text:"ACKNOWLEDGED. NEW COMMANDER: RIVEN."} ] },
-  3:{ pre:[
-      {who:"iron_sentry", text:"TWO SCOUTS ESCAPED. HEADING NORTH. CARRYING ONE SHARD."},
+      {who:"iron_sentry", text:"Two scouts. Heading north. Carrying one shard."},
       {who:"jex", text:"They'll reach the river crossing before dark."},
       {who:"riven", text:"Then we don't let it get dark. Run."} ],
     post:[
@@ -5394,12 +5444,12 @@ const SCENES={
       {text:"The vaultglass dust doesn't fall. It drifts north, against the wind, toward the vault."},
       {who:"jex", text:"It's going home. Riven, the shards are going HOME."},
       {who:"riven", text:"Something down there is calling them."},
-      {who:"iron_sentry", text:"LIGHT DETECTED. HILLTOP. WARDEN WATCHPOST."},
+      {who:"iron_sentry", text:"Light up on the hill. That's the old Warden watchpost."},
       {who:"riven", text:"The seal-light. Someone's still holding the watchpost."} ] },
   4:{ pre:[
       {who:"jex", text:"Smoke over the watchpost. But the seal-light is still burning."},
       {who:"riven", text:"Then someone is still holding it."},
-      {who:"iron_sentry", text:"GATE IS BARRED. BREACHING."} ],
+      {who:"iron_sentry", text:"Gate's barred. Stand back. I'm knocking."} ],
     post:[
       {who:"seal_keeper", side:"r", text:"Four nights I kept that light burning. I'd stopped believing anyone would come."},
       {who:"riven", text:"You held. That's what Wardens do."},
@@ -5433,11 +5483,11 @@ const SCENES={
       {who:"riven", text:"Then we go through it. Now."} ] },
   6:{ pre:[
       {text:"The Warden barracks. Its sentries stand at their posts, as they have for a hundred years. Their eyes are violet."},
-      {who:"iron_sentry", text:"...UNIT DESIGNATIONS MATCH. THESE ARE MY SQUAD."},
+      {who:"iron_sentry", text:"...Those are Sentry squad markings. That's my old squad in there."},
       {who:"riven", text:"Sentry. You don't have to do this one."},
-      {who:"iron_sentry", text:"NEGATIVE. THEY WOULD WANT A WARDEN TO DO IT. NOT A STRANGER."} ],
+      {who:"iron_sentry", text:"Yes I do. They'd want a Warden to do it. Not a stranger."} ],
     post:[
-      {who:"iron_sentry", text:"SQUAD... RELIEVED OF DUTY."},
+      {who:"iron_sentry", text:"Squad... you're relieved. Get some rest."},
       {who:"jex", text:"Riven. Someone hollowed them on purpose. They were facing the road, not the vault."},
       {who:"riven", text:"Guarding someone from us."},
       {who:"seal_keeper", text:"The village is just below. Riven... be ready for what you see."} ] },
@@ -5462,8 +5512,8 @@ const SCENES={
     post:[
       {text:"Inside, the house is untouched. A wedding dress lies folded on the bed. Mira is gone."},
       {text:"On the table sits a Captain's seal, left where Riven would find it."},
-      {who:"iron_sentry", text:"NEW SIGNAL. SOURCE: CAPTAIN OSSIAN. LOCATION: THE DEEPVAULT SEAL."},
-      {who:"iron_sentry", text:"MESSAGE: 'RIVEN. COME HOME.'"},
+      {who:"iron_sentry", text:"There's a note under the seal. The Captain's hand. It says the Deepvault."},
+      {who:"iron_sentry", text:"'Riven. Come home.'"},
       {who:"riven", text:"He took her. He wants me at the vault."},
       {who:"riven", text:"Good. I have questions for my Captain."} ] },
   9:{ pre:[
@@ -5532,7 +5582,7 @@ const SCENES={
       {who:"torch", side:"r", text:"That's exactly what a thief would say. Run if you like, Warden. My patrols will find you before you see Emberfall."} ] },
   12:{ pre:[
       {text:"The east road climbs into the hills. Smoke from Emberfall's chimneys hangs on the horizon."},
-      {who:"iron_sentry", text:"CINDERWORKS CONSTRUCTS. THREE. WEAPONS HOT."},
+      {who:"iron_sentry", text:"Cinderworks constructs. Three of them. Weapons hot."},
       {who:"riven", text:"They're not hollow. They're just doing their job. Disable them, don't break them."},
       {who:"jex", text:"Tell that to the drones."} ],
     post:[
@@ -5562,7 +5612,7 @@ const SCENES={
   15:{ pre:[
       {text:"Below the forge lies the archive: three hundred years of Cinderworks designs, guarded by constructs older than anyone alive."},
       {who:"jex", text:"If the thief came through here, the old guards would have recorded it."},
-      {who:"iron_sentry", text:"ANCIENT CONSTRUCTS. TWO STILL OBEYING. ONE... HOLLOW."} ],
+      {who:"iron_sentry", text:"Old constructs. Two still following orders. One's gone hollow."} ],
     post:[
       {text:"Behind the last guard, sealed in iron, lies a scroll case stamped with the Cinderworks seal."},
       {who:"jex", text:"Riven. These are forge-plans. For a crown."},
@@ -5929,7 +5979,7 @@ const OATH_SCENE=[
   {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+const SCENE_LOOK={ iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
