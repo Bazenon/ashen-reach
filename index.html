@@ -2163,6 +2163,9 @@ const WORLD = {
     divide:{ name:"The Divide", short:"Divide", el:"wind", hero:"hugo", color:"#3fae8c",
       lore:"The ones the Hollow left behind: people who came home to grey houses and empty beds. Slayer Hugo didn't mean to lead anyone. They followed him anyway.",
       perk:{ name:"Those Who Were Left", desc:"Every member gets +15% speed." } },
+    deepwake:{ name:"The Deepwake", short:"Deepwake", el:"water", hero:"roy", color:"#3b7fd1",
+      lore:"The wardens of the drowned towns on the Brine Coast. They swim out into the storm-tide when everyone else runs from it. Roy leads them because he never comes back in until the last person is out.",
+      perk:{ name:"High Tide", desc:"Every member starts the battle with a shield worth 10% of their max HP, and Roy starts with 2 Tide." } },
     hollow:{ name:"The Hollow Host", short:"Hollow", el:"storm", hero:"king", color:"#7a5cd6", enemy:true,
       lore:"The Hollow King's servants: hollowed beasts, soldiers and cultists, and dark mirrors of the heroes themselves.",
       perk:{ name:"Hollow Hunger", desc:"Every member gets +10% crit chance." } },
@@ -2251,6 +2254,17 @@ const UNITS = {
             {name:"Splitting Gale", kind:"skill", anim:"hsplit", power:1.15, cd:3, range:"ranged", area:"column", combo:"knockdown", desc:"Swings the Chamber Blade off his back and sends a wall of wind through a foe and the one behind it. Knocks them Down."},
             {name:"Sacred Blood Art", kind:"ult", anim:"hblood", cutin:1, power:1.9, cost:5, range:"ranged", area:"all", status:{type:"bleed",turns:2,chance:1}, desc:"Ultimate. Draws his blade across his palm until it burns red, then cuts once through the whole enemy line. Hits every foe and makes them Bleed for 2 turns."} ],
     chase:{on:"knockdown", name:"Second Cut", power:0.9, applies:"launch"} },
+  roy:{ name:"Roy", title:"Tide of the Deepwake", el:"water", hp:1200, atk:134, def:62, spd:110, rig:"roy", rigK:1, img:"art/roy/roy_face.webp", odImg:"art/roy/roy_od_face.webp", passive:"tidewarden",
+    lore:"Roy leads the Deepwake, the wardens of the drowned towns along the Brine Coast. The storm-tide took three of their towns before anyone else noticed it was rising. He fights with a greatsword as tall as he is, and when the tide is high enough, the sea takes him and gives back something with claws.",
+    moves:[ {name:"Rip Current", kind:"basic", anim:"rrip", power:1.05, range:"melee", area:"single", status:{type:"soak",turns:2,chance:1}, desc:"One heavy greatsword cut that Soaks the target for 2 turns.",
+              odForm:{name:"Talon Rend", kind:"basic", anim:"trend", power:1.15, range:"melee", area:"single", desc:"Talon Form. Two fast slashes with the giant claw."}},
+            {name:"Undertow", kind:"skill", anim:"rwave", power:0.85, cd:3, range:"ranged", area:"front", status:{type:"soak",turns:2,chance:1}, combo:"stagger", comboMid:1, desc:"Swings the blade low and a wave rolls across the enemy front line. Soaks everyone it hits and Staggers the foe in the middle.",
+              odForm:{name:"Tail Lash", kind:"skill", anim:"ttail", power:0.95, cd:2, range:"melee", area:"back", desc:"Talon Form. Spins and sweeps his spiked mechanical tail through the enemy back line. If the Vanguard is down, it hits everyone."}},
+            {name:"Still Water", kind:"skill", anim:"rstill", cd:3, area:"self", parry:true, still:1, desc:"Holds the blade flat and waits. The next attack on him is blocked and he counters with the pink edge. The counter Soaks the attacker and gives him 2 Tide.",
+              odForm:{name:"Abyssal Surge", kind:"skill", anim:"tsurge", power:1.1, cd:3, range:"ranged", area:"soaked", drain:.3, desc:"Talon Form. Leaps and drives the claw into the ground. A geyser bursts under every Soaked foe (or his target, if none are Soaked). He heals for 30% of the damage."}},
+            {name:"Deepwake Requiem", kind:"ult", anim:"rreq", cutin:1, power:1.7, cost:5, range:"ranged", area:"all", status:{type:"soak",turns:3,chance:1}, requiem:1, desc:"Ultimate. Drives the greatsword into the ground and calls the sea up behind him, then swings and brings the whole wave down on every foe. Soaks them all for 3 turns. Roy vanishes into the wave and comes out in Talon Form.",
+              odForm:{name:"Maelstrom Maw", kind:"ult", anim:"tmaw", cutin:1, power:1.5, cost:5, range:"ranged", area:"all", soakX:2, execute:.15, maw:1, desc:"Ultimate · Talon Form. Coils the tail, dives claw-first through the enemy line and opens a whirlpool under them. Hits every foe, double damage to Soaked foes, and drags under anyone left below 15% HP. Refills Tide to 5 and Talon Form lasts 1 more turn."}} ],
+    chase:{on:"stagger", name:"Breaker Cut", power:0.85, applies:"knockdown"} },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Bounty Hunter", el:"earth", minion:true, hp:980, atk:104, def:60, spd:102,
     rig:"seal_keeper", get img(){ const s=skinOf("seal_keeper"); return (s&&s.img)||"art/seal_keeper/seal_keeper_face.webp"; }, bustImg:1,
     skins:[{id:"hunter",name:"Bounty Hunter"}, {id:"coat",name:"Zip Coat",rig:"seal_keeper_coat",img:"art/seal_keeper/coat/seal_keeper_coat_face.webp",face:{x:.49,y:.115,k:.085},look:"l",lock:{arenaWins:10}}], ownArt:1, passive:"wanted",
@@ -2424,6 +2438,10 @@ hollowCopy("hattori","hattori_rival",{ bossK:1.04, name:"Hattori", title:"Boss �
   lore:"Hattori, following the red thread alone. He thinks anyone else on it works for the Hollow." });
 UNITS.hattori_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
 /* Chapter I: Iron Sentry holds the road on old orders before he joins */
+hollowCopy("roy","roy_rival",{ bossK:1.04, name:"Roy", title:"Boss · The Deepwake", boss:true, hp:4400, atk:124, def:66, spd:112, fac:"deepwake",
+  retreatAt:.25, retreatTag:"LETS THE TIDE GO", retreatLog:"🌊 Roy drives the greatsword into the flooded stones, and the tide stops rising.",
+  lore:"Roy of the Deepwake, standing in the flooded market. He thinks the shards you carry are what's pulling the tide in." });
+UNITS.roy_rival.moves.forEach(m=>{ for(const x of [m,m.odForm]) if(x&&x.power) x.power=+(x.power*.85).toFixed(2); });
 hollowCopy("iron_sentry","sentry_rival",{ bossK:1.04, name:"Iron Sentry", title:"Boss · The Road Warden", boss:true, hp:3400, atk:96, def:72, spd:84, fac:"chainbound",
   retreatAt:.25, retreatTag:"STANDS DOWN", retreatLog:"🔥 Iron Sentry plants the cannon in the road and lets it cool.",
   lore:"Iron Sentry, still obeying an order to let no one near the vault. He doesn't know who really gave it." });
@@ -2506,8 +2524,8 @@ const MISSIONS = [
     enemies:[{u:"drake",slot:3,lvl:10},{u:"wolf",slot:1,lvl:10},{u:"wolf",slot:7,lvl:10}], gold:270, xp:150 },
   { chapter:"Chapter III", name:"Court Spies", bg:"coast", desc:"The Storm Squires who stole Torch's crown plans are waiting for a ship. Catch them before it comes.",
     enemies:[{u:"court_squire",slot:3,lvl:10},{u:"court_squire",slot:1,lvl:10},{u:"court_squire",slot:7,lvl:10},{u:"hex",slot:5,lvl:9}], gold:280, xp:155, recruit:["storm_squire"] },
-  { chapter:"Chapter III", name:"The Drowned Market", bg:"drowned", desc:"The storm-tide floods the harbour market, and the Hollow rides in on the water.",
-    enemies:[{u:"drake",slot:3,lvl:11},{u:"echo",slot:1,lvl:10},{u:"hollow_drone",slot:7,lvl:10},{u:"echo",slot:5,lvl:10}], gold:290, xp:160 },
+  { chapter:"Chapter III", name:"The Drowned Market", bg:"drowned", desc:"The storm-tide floods the harbour market. In the middle of it, a swordsman of the Deepwake stands in the water and waits for you.",
+    enemies:[{u:"roy_rival",slot:3,lvl:11},{u:"echo",slot:1,lvl:10},{u:"echo",slot:7,lvl:10}], gold:320, xp:180, recruit:["roy"] },
   { chapter:"Chapter III", name:"The Blood Herald's Toll", bg:"keep", desc:"A Blood Herald holds the causeway to the Crimson keep. The toll to pass is a blood oath.",
     enemies:[{u:"court_herald",slot:5,lvl:11},{u:"court_duel",slot:3,lvl:10},{u:"court_squire",slot:1,lvl:10},{u:"court_squire",slot:7,lvl:10}], gold:300, xp:165, recruit:["blood_herald"] },
   { chapter:"Chapter III", name:"The Sealed Gallery", bg:"keep", desc:"Deep in the keep, a locked gallery of royal portraits. One face has been hidden behind a veil for three hundred years.",
@@ -2574,7 +2592,7 @@ const MINIONS=["moses","hattori","ember_drone","iron_sentry","storm_squire","dra
 const FAC=WORLD.factions;
 const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound",  blue:"chainbound", agroth:"chainbound",
   torch:"cinderworks", kindrix:"cinderworks", dracnis:"cinderworks", ember_drone:"cinderworks",
-  hugo:"divide", moses:"divide", hattori:"divide", regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
+  roy:"deepwake", hugo:"divide", moses:"divide", hattori:"divide", regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
 for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
 const facUnits=f=>Object.keys(UNITS).filter(id=>UNITS[id].fac===f&&!UNITS[id].enemy);
 // you start with Riven alone; Chapter I's battles bring the rest of the Chainbound, and the other factions join when you beat them in the story
@@ -2655,6 +2673,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/hattori.js"></script>
 <script src="art/moses.js"></script>
 <script src="art/sentry.js"></script>
+<script src="art/roy.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -3441,6 +3460,22 @@ const PASSIVES={
     after(u,m){ if(m&&m.kind==="ult") B.units.filter(x=>x.alive&&x.side===u.side).forEach(x=>{ x.shield=(x.shield||0)+Math.round(x.maxhp*.15); float(x,"SHIELD","shield"); updUnit(x); });
       if(u.pv.pierce&&m&&m.power){ u.pv.pierce=0; u.pv.g=0; float(u,"GRUDGE SPENT","note"); } updUnit(u); },
     gauge(u){ return {v:u.pv.g,max:5,on:u.pv.g>=5,label:u.pv.g>=5?"FULL GRUDGE":"ANGER"}; } },
+  tidewarden:{ name:"Tidewarden", icon:"shield",
+    desc:"Every attack Roy lands adds 1 Tide, or 2 if it hits a Soaked or Fire foe (max 5). At 5 Tide he enters Talon Form for 3 turns: his moves change and he is 25% faster. Soaked foes deal 20% less Fire damage and take 15% more Water damage.",
+    init(u){ u.pv={tide:0,ft:0,tg:0,rest:0}; },
+    onHit(u,t,m){ if(u.pv.form||!m||!m.power) return; u.pv.tg=Math.max(u.pv.tg||0,(t.st.soak||t.el==="fire")?2:1); },
+    dmg(u,t,m){ if(m) u.pv.dk=m.drain||0; return (m&&m.soakX&&t&&t.st.soak)?m.soakX:1; },
+    dealt(u,x,part){ if(u.pv.dk) u.pv.dh=(u.pv.dh||0)+part*u.pv.dk; },
+    after(u,m){
+      if(u.pv.dh){ const h=Math.round(u.pv.dh); u.pv.dh=0; if(!u.st.noheal&&u.alive){ u.hp=Math.min(u.maxhp,u.hp+h); float(u,"+"+h,"heal"); } }
+      u.pv.dk=0; if(u.pv.tg){ tideUp(u,u.pv.tg); u.pv.tg=0; }
+      if(m&&m.requiem&&!u.pv.form) talonEnter(u,true);
+      else if(m&&m.maw&&u.pv.form){ u.pv.tide=5; u.pv.ft++; float(u,"+1 TALON TURN","note"); log(`🌊 The whirlpool feeds ${u.name}: Talon Form lasts one more turn.`,u.side); }
+      else if(!u.pv.form&&u.pv.tide>=5&&!u.pv.rest) talonEnter(u,false);
+      if(!u.pv.form&&m&&!m.requiem) u.pv.rest=0;
+      updUnit(u); },
+    endTurn(u){ if(!u.pv.form) return; if(u.pv.fresh){ u.pv.fresh=false; return; } if(--u.pv.ft<=0) talonExit(u); },
+    gauge(u){ return u.pv.form?{v:Math.min(3,u.pv.ft),max:3,on:true,label:`TALON · ${u.pv.ft}`}:{v:u.pv.tide,max:5,on:u.pv.tide>=5,label:u.pv.tide>=5?"HIGH TIDE":"TIDE"}; } },
   slagcore:{ name:"Slag Core", icon:"fire",
     desc:"Every cannon shot adds 1 Heat (max 3) and his cracks glow brighter. At 3 Heat his next Slag Shot becomes Meltdown Shell: it hits every foe in the front line and sets them all Burning. Then he vents to 0 Heat and gains a stone shield worth 10% of his max HP.",
     init(u){ u.pv={hc:0,slag:null}; },
@@ -3531,7 +3566,8 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
   const col=ELFX[u.el]||ELFX.fire, S=u.home.S, fg=$(u.uid)&&$(u.uid).querySelector(".fig"), FH=fg?fg.getBoundingClientRect().height:250*S;
   const evoName=()=>{ const N=u._evoNew; if(!N) return; u._evoNew=null; u.name=N.name; if(N.img) u.d.img=N.img; const n=$(u.uid)&&$(u.uid).querySelector(".uname"); if(n&&n.firstChild&&n.firstChild.nodeType===3) n.firstChild.textContent=u.name+" "; };
   if(u.d.rig==="jex"){ await jexEvo(u,FH,evoName); FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll();
-    if(u.side==="p"&&evoLocked(u.id)&&EVO_SCENE[u.id]){ evoMarkSeen(u.id); await new Promise(z=>setTimeout(z,500));
+    if(u.side==="p"&&evoLocked(u.id)&&EVO_SCENE[u.id]&&!B.arena&&!B.units.some(x=>x.side!==u.side&&x.d.boss)){   // the story scene waits for a normal story battle, never a boss fight
+      evoMarkSeen(u.id); await new Promise(z=>setTimeout(z,500));
       await playScene(EVO_SCENE[u.id],(BATTLE_BG[B.mi]||{}).src,"Jex Ascendant"); await revealOne(u.id,true); }
     if(B.pending&&B.pending.u===u) renderMoves(u); return; }
   if(u.d.rig==="dracnis"){ await dracEvo(u,FH,evoName); FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); return; }
@@ -3548,8 +3584,24 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
       const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
       float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } });
   FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
+/* ---- Roy: Tide, Soaked and Talon Form ---- */
+const soakK=(a,t)=>(t&&t.st&&t.st.soak&&a.el==="water"?1.15:1)*(a.st&&a.st.soak&&a.el==="fire"?0.8:1)*(t&&t.st&&t.st.soak&&a.side!==t.side&&(()=>{ const L=leadOf(a.side); return L&&L.id==="roy"&&L.alive; })()?1.1:1);
+function tideUp(u,n){ if(!u.alive||u.pv.form||u.pv.tide==null) return; const was=u.pv.tide; u.pv.tide=Math.min(5,u.pv.tide+n); if(u.pv.tide>was) float(u,`+${u.pv.tide-was} TIDE`,"note"); if(u.pv.tide>=5&&!u.pv.rest&&B) talonEnter(u,false); updUnit(u); }
+function talonEnter(u,wave){ if(u.pv.form||!u.alive) return; u.pv.ft=3; u.pv.tide=0; u.pv.fresh=B.cur===u;
+  log(wave?`🌊 ${u.name} vanishes into the wave and comes out in Talon Form!`:`🌊 High tide! ${u.name} enters Talon Form!`,"c"); odStart(u); }
+function talonExit(u){ u.pv.rest=1; float(u,"TIDE EBBS","note"); log(`${u.name}'s Talon Form ebbs away.`); odEnd(u,true); }
+/* Roy -> TALON FORM: the water swallows him and he comes out armored, with the claw and the mechanical tail */
+async function talonShow(u){ u._odFx=0; const myB=B, S=u.home.S;
+  if(CINE.on) await cutIn(u,{name:"TALON FORM"},{art:SPRITES.roy_od.poses.tready.src,who:u.name}); else await announce("🌊 TALON FORM 🌊");
+  if(B!==myB) return;
+  await playAnim(u,"talonT",{ on:ev=>{ const [cx,cy]=anchorPt(u,"chest"), [fx,fy]=feet(u);
+    if(ev==="swirl"){ FX.dimT=.3; ring(fx,fy,"90,170,255",150*S,true); sparks(fx,fy-30*S,"120,190,255",40,{angle:-Math.PI/2,spread:1.2,speed:380,grav:300,size:13,jit:60*S}); shakeField(8); }
+    else if(ev==="tburst"){ u._odHold=0; FX.flash=.5; FX.flashCol="200,235,255"; FX.dimT=.15;
+      sparks(cx,cy,"120,190,255",50,{speed:420,grav:200,size:15}); sparks(cx,cy,"255,90,170",20,{speed:320,grav:120,size:10}); ring(fx,fy,"90,170,255",200*S,true); shakeField(16);
+      formSwap(u,true); setPose(u,"maelcoil"); float(u,"TALON FORM!","crit"); } } });
+  FX.dimT=0; if(B!==myB) return; u._odHold=0; u.poseName=null; setPose(u,idlePose(u)); const hc=$("hero"); if(hc) hc._u=null; updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
 /* Torch -> OVERDRIVE: grips the reactor, it ignites, a blue burst and a ring of blue fire, fist raised */
-async function odShow(u){ u._odFx=0; const myB=B, S=u.home.S, el=$(u.uid), P=SPRITES[u.d.rig].poses, Q=SPRITES[u.d.rig+"_od"].poses;
+async function odShow(u){ if(u.d.passive==="tidewarden") return talonShow(u); u._odFx=0; const myB=B, S=u.home.S, el=$(u.uid), P=SPRITES[u.d.rig].poses, Q=SPRITES[u.d.rig+"_od"].poses;
   for(const k of ["odT1","odT2","odR"]) if(!Q[k]) Q[k]=P[k];   // the reveal pose plays after the look has switched to the Overdrive rig
   if(CINE.on) await cutIn(u,{name:"OVERDRIVE"},{art:"art/od/torch_odR.webp",who:u.name}); else await announce("🔥 OVERDRIVE 🔥");
   if(B!==myB) return;
@@ -3623,15 +3675,15 @@ function brandAdd(u,t,n,canBurst){ if(!t||!t.alive) return; const cap=u.pv&&u.pv
 function applyBleed(x,by,turns){ if(!x.alive) return; x.st.bleed=Math.max(x.st.bleed||0,turns); x.st.bleedK=x.st.bleedK||1; x.st.bleedBy=by.uid; float(x,"BLEED","note"); }
 function oathKill(uid,t){ const R=B&&B.units.find(x=>x.uid===uid); if(R&&R.alive) pvCall(R,"kill",t); }
 /* Sovereign Parry: Regalis guards himself and the allies right behind him (Vanguard covers both flanks, a flank covers the Rear) */
-function parryFor(x){ return B.units.find(R=>R.alive&&R.side===x.side&&R.st.parry&&!R.st.stun&&(R===x||(BEHIND[R.slot]||[]).includes(x.slot))); }
+function parryFor(x){ return B.units.find(R=>R.alive&&R.side===x.side&&R.st.parry&&!R.st.stun&&(R===x||(!R.st.still&&(BEHIND[R.slot]||[]).includes(x.slot)))); }
 async function counter(R,a){
-  delete R.st.parry; updUnit(R); if(!R.alive||!a.alive||B.over) return;
-  log(`↳ ${R.name} parries and ripostes!`,"c"); callout(R,"COUNTER","Riposte","#d4243a"); const prev=B.cur; B.cur=R; updAll();
-  const mv={name:"Riposte",kind:"basic",area:"single",power:0.9,range:"melee",anim:"counter"};
+  const roy=!!R.st.still; delete R.st.parry; delete R.st.still; updUnit(R); if(!R.alive||!a.alive||B.over) return;
+  log(roy?`↳ ${R.name} turns the blow aside and cuts back!`:`↳ ${R.name} parries and ripostes!`,"c"); callout(R,"COUNTER",roy?"Undercurrent":"Riposte",roy?"#3b7fd1":"#d4243a"); const prev=B.cur; B.cur=R; updAll();
+  const mv=roy?{name:"Undercurrent",kind:"basic",area:"single",power:1.0,range:"melee",anim:"counter"}:{name:"Riposte",kind:"basic",area:"single",power:0.9,range:"melee",anim:"counter"};
   const r=calc(R,a,mv.power,mv); let landed=false;
   const land=()=>{ if(landed) return; landed=true; hurt(a,r.d); hitReact(R,a,false); pvCall(R,"dealt",a,r.d);
-    float(a,(r.crit?"CRIT ":"")+r.d,r.crit?"crit":r.eff>1?"eff":""); if(a.alive) applyBleed(a,R,2); else log(`${a.name} is defeated!`,"c"); updUnit(a); };
-  await animateMove(R,mv,a,[a],[r],{on:()=>land(),support:()=>{}}); land(); updAll(); await wait(220); B.cur=prev; updAll();
+    float(a,(r.crit?"CRIT ":"")+r.d,r.crit?"crit":r.eff>1?"eff":""); if(a.alive){ if(roy){ a.st.soak=Math.max(a.st.soak||0,2); float(a,"SOAKED","note"); } else applyBleed(a,R,2); } else log(`${a.name} is defeated!`,"c"); updUnit(a); };
+  await animateMove(R,mv,a,[a],[r],{on:()=>land(),support:()=>{}}); land(); if(roy&&R.alive) tideUp(R,2); updAll(); await wait(220); B.cur=prev; updAll();
 }
 function heatUp(u,n){ if(!u.alive||u.pv.od) return; u.pv.heat=Math.min(100,u.pv.heat+n);
   if(u.pv.heat>=100){ u.pv.od=2; u.pv.fresh=B.cur===u; if(!(u.d.rig&&SPRITES[u.d.rig]&&SPRITES[u.d.rig].poses.odT1)) float(u,"OVERDRIVE!","crit"); log(`🔥 ${u.name} hits 100 Heat — OVERDRIVE!`,"c"); odStart(u); } }
@@ -3670,6 +3722,8 @@ const LEADS={
 };
 LEADS.riven={ name:"Fault Line", desc:"Chainbound allies deal +10% damage. Riven starts the battle with 30 Grit.",
   dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; } };
+LEADS.roy={ name:"Riptide", desc:"Deepwake allies deal +10% damage. Every attack an ally lands on a Soaked foe deals 10% more.",
+  dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; } };
 LEADS.regalis={ name:"Crimson Decree", desc:"Crimson Court allies deal +10% damage. Every hit an ally lands makes the target Bleed for 1 turn, so every bleeding kill feeds his Blood Oath.",
   dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; },
   hit(L,a,x){ if(a!==L && x.alive && !x.st.bleed){ x.st.bleed=1; x.st.bleedK=1; x.st.bleedBy=L.uid; } } };
@@ -3688,6 +3742,7 @@ function applyBonds(side){ const us=B.units.filter(u=>u.side===side), c=bondCoun
   for(const [f,n] of Object.entries(c)) if(n>=4){ const mem=us.filter(u=>u.d.fac===f); B.perks=B.perks||{}; B.perks[side]=f;
     if(f==="chainbound") mem.forEach(u=>u.shield=(u.shield||0)+Math.round(u.maxhp*.15));
     if(f==="crimson") mem.forEach(u=>u.crit+=.1);
+    if(f==="deepwake") mem.forEach(u=>{ u.shield=(u.shield||0)+Math.round(u.maxhp*.1); if(u.pv&&u.pv.tide!=null) u.pv.tide=Math.max(u.pv.tide,2); });
     if(f==="divide") mem.forEach(u=>u.spd=Math.round(u.spd*1.15));
     if(f==="cinderworks") B.perkInit=(B.perkInit||[]).concat(mem); } }
 const leadOf=side=>B&&B.units.find(u=>u.side===side&&u.lead&&u.alive);
@@ -3743,6 +3798,8 @@ function areaTargets(u,m,t){
     case "splash": return f.filter(x=>x===t||(ADJ[t.slot]||[]).includes(x.slot));   // target + the foes next to it in the diamond
     case "all": return f;
     case "front": return frontline(f);   // Meltdown Shell: everyone a melee hit could reach
+    case "back": { const b=f.filter(x=>x.slot!==3); return b.length&&f.some(x=>x.slot===3)?b:f; }   // Tail Lash: everyone behind the Vanguard
+    case "soaked": { const w=f.filter(x=>x.st.soak); return w.length?w:[t]; }   // Abyssal Surge
     case "ally": return [t];
     case "allies": return alliesOf(u);
     case "self": return [u];
@@ -4027,6 +4084,18 @@ const RIG_ACTS={
   "ibrace@sentry":{ dur:1.4, poses:[[0,"base"],[.06,"plant"],[.24,"shield"],[.56,"shot2"],[.86,"base"]], ch:{ dy:[[0,0],[.06,10],[.14,0]], sq:[[0,0],[.06,-.06],[.14,.04],[.22,0],[.56,0],[.59,.04],[.66,0]], dx:[[0,0],[.56,0],[.59,-16],[.7,0]] }, ev:[[.1,"plantfx"],[.28,"support"],[.6,"cover"]] },
   "imelt@sentry":{ dur:2.0, poses:[[0,"base"],[.04,"meltcharge"],[.38,"meltfire"],[.6,"vent"],[.92,"base"]], ch:{ dx:[[0,0],[.37,0],[.4,-40],[.6,-24],[.9,0]], sq:[[0,0],[.04,-.06],[.34,-.08],[.4,.07],[.5,0]], dy:[[0,0],[.04,8],[.36,8],[.42,0]] }, ev:[[.06,"heatup"],[.4,"melt"],[.64,"venting"]] },
   "chase@sentry":{ dur:1.05, trail:1, poses:[[0,"run"],[.3,"breach"],[.6,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.3,1],[.62,1],[.9,0]], dx:[[0,0],[.3,0],[.33,-30],[.5,0]], dy:[[0,0],[.66,0],[.74,-34],[.86,0]], sq:[[0,0],[.3,-.04],[.34,.05],[.44,0]] }, ev:[[.33,"blast"]] },
+  "rrip@roy":{ dur:1.25, trail:1, poses:[[0,"base"],[.05,"run"],[.26,"windup"],[.38,"slash"],[.56,"follow"],[.72,"run"],[.92,"base"]], ch:{ move:[[0,0],[.06,0],[.3,1],[.68,1],[.9,0]], dy:[[0,0],[.26,-10],[.38,4],[.5,0]], sq:[[0,0],[.26,-.05],[.38,.06],[.5,0]], rot:[[0,0],[.3,-.04],[.4,.06],[.56,0]] }, ev:[[.4,"impact"]] },
+  "rwave@roy":{ dur:1.45, poses:[[0,"base"],[.06,"windup"],[.32,"wave"],[.86,"base"]], ch:{ dx:[[0,0],[.3,0],[.34,-26],[.6,-10],[.84,0]], dy:[[0,0],[.06,-6],[.3,6],[.6,0]], sq:[[0,0],[.06,-.05],[.3,-.04],[.34,.05],[.5,0]] }, ev:[[.34,"undertow"]] },
+  "rstill@roy":{ dur:1.0, poses:[[0,"base"],[.1,"guard"]], ch:{ sq:[[0,0],[.1,-.05],[.3,.02],[.5,0]], dx:[[0,0],[.1,8],[.4,0]] }, ev:[[.3,"stillfx"],[.32,"support"]] },
+  "counter@roy":{ dur:1.05, trail:1, poses:[[0,"guard"],[.1,"run"],[.28,"windup"],[.33,"counter"],[.55,"follow"],[.72,"run"],[.9,"base"]], ch:{ move:[[0,0],[.08,0],[.3,1],[.66,1],[.9,0]], sq:[[0,0],[.28,-.05],[.34,.06],[.5,0]] }, ev:[[.35,"impact"]] },
+  "rreq@roy":{ dur:3.0, poses:[[0,"base"],[.04,"ultcall"],[.42,"ultraise"],[.56,"ultcrash"],[.94,"base"]], ch:{ dx:[[0,0],[.55,0],[.58,-40],[.8,-20],[.94,0]], sq:[[0,0],[.04,-.04],[.42,-.06],[.56,.07],[.7,0]], dy:[[0,0],[.42,-12],[.56,6],[.7,0]] }, ev:[[.08,"tiderise"],[.3,"tiderise"],[.58,"requiem"]] },
+  "talonT@roy":{ dur:1.6, hold:true, poses:[[0,"transform"]], ch:{ sq:[[0,0],[.1,-.06],[.55,-.08],[.62,.08],[.8,0]], dy:[[0,0],[.55,6],[.62,-24],[.8,0]] }, ev:[[.08,"swirl"],[.35,"swirl"],[.6,"tburst"]] },
+  "odOut@roy":{ dur:1.0, hold:true, poses:[[0,"revert"]], ch:{ sq:[[0,0],[.1,-.07],[.25,.03],[.4,0]] } },
+  "trend@roy":{ dur:1.15, trail:1, poses:[[0,"base"],[.04,"run"],[.28,"claw"],[.46,"claw2"],[.66,"run"],[.9,"base"]], ch:{ move:[[0,0],[.05,0],[.28,1],[.66,1],[.88,0]], sq:[[0,0],[.28,.05],[.36,0],[.46,.06],[.56,0]], rot:[[0,0],[.28,.05],[.4,-.03],[.46,.06],[.6,0]] }, ev:[[.3,"impact"],[.48,"chase"]] },
+  "ttail@roy":{ dur:1.2, trail:1, poses:[[0,"base"],[.04,"run"],[.3,"tail"],[.62,"run"],[.9,"base"]], ch:{ move:[[0,0],[.05,0],[.3,1],[.64,1],[.88,0]], rot:[[0,0],[.26,-.08],[.34,.06],[.5,0]], sq:[[0,0],[.3,-.04],[.38,.05],[.5,0]] }, ev:[[.34,"tailsweep"]] },
+  "tsurge@roy":{ dur:1.6, poses:[[0,"base"],[.06,"pounce"],[.3,"surge"],[.86,"base"]], ch:{ dx:[[0,0],[.06,0],[.28,-30],[.3,-30],[.8,0]], dy:[[0,0],[.06,-14],[.2,-110],[.3,0],[.8,0]], sq:[[0,0],[.06,-.06],[.3,.08],[.42,0]] }, ev:[[.31,"geyser"]] },
+  "tmaw@roy":{ dur:3.1, poses:[[0,"base"],[.04,"maelcoil"],[.24,"pounce"],[.36,"maeldive"],[.5,"maelmaw"],[.93,"base"]], ch:{ move:[[0,0],[.24,0],[.36,.35],[.5,1],[.86,1],[.95,0]], dy:[[0,0],[.2,10],[.24,-80],[.3,-2200],[.39,-2200],[.5,0],[.9,0]], sq:[[0,0],[.04,-.05],[.2,-.1],[.25,.1],[.33,0],[.48,.04],[.5,.12],[.62,0]], rot:[[0,0],[.36,0],[.42,.05],[.5,0]] }, ev:[[.06,"coil"],[.18,"coil"],[.24,"leapfx"],[.52,"maw"]] },
+  "chase@roy":{ dur:1.05, trail:1, poses:[[0,"run"],[.26,"windup"],[.36,"slash"],[.6,"run"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.3,1],[.62,1],[.9,0]], sq:[[0,0],[.26,-.05],[.36,.06],[.5,0]] }, ev:[[.38,"chase"]] },
   "mrift@moses":{ dur:1.1, trail:1, poses:[[0,"base"],[.06,"run"],[.24,"draw"],[.36,"riftcut"],[.62,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.08,0],[.34,1],[.62,1],[.9,0]], dy:[[0,0],[.14,-10],[.34,0],[.62,0],[.75,-44],[.9,0]], sq:[[0,0],[.08,-.06],[.38,.05],[.46,-.03],[.56,0]] }, ev:[[.39,"hswing"]] },
   "mdoor@moses":{ dur:1.3, trail:1, poses:[[0,"base"],[.05,"run"],[.2,"lunge"],[.3,"leap"],[.4,"dropcut"],[.64,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.1,0],[.36,1],[.64,1],[.92,0]], dy:[[0,0],[.2,-10],[.32,-70],[.4,0],[.64,0],[.77,-44],[.92,0]], sq:[[0,0],[.05,-.06],[.4,.08],[.48,-.05],[.58,0]] }, ev:[[.42,"slam"]] },
   "mguard@moses":{ dur:1.15, poses:[[0,"base"],[.06,"block"],[.3,"plant"],[.9,"base"]], ch:{ sq:[[0,0],[.06,-.05],[.26,-.08],[.32,.05],[.45,0]], dy:[[0,0],[.06,-12],[.28,8],[.36,0]] }, ev:[[.32,"support"]] },
@@ -4105,7 +4174,7 @@ const RIG_ACTS={
       dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
 };
-const MELEE_ACTS=new Set(["iram","mrift","mdoor","hcross","hbite","hswing","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
+const MELEE_ACTS=new Set(["iram","rrip","trend","ttail","tmaw","mrift","mdoor","hcross","hbite","hswing","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
 const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
@@ -4431,6 +4500,8 @@ const ST_INFO={
   brand:{n:"Ring Brand", d:"Kindrix's mark. At full stacks it bursts for big damage and jumps to the nearest foe.", c:"stacks"},
   shard:{n:"Crystal Shards", d:"Jex's hits deal +5% damage for each Shard. Shard Recall pulls them out for a big hit, and Vaultbreaker shatters them. Up to 5.", c:"stacks"},
   order:{n:"Order", d:"Blue has marked this foe. His allies deal +20% damage to it, and each ally hit builds Blue's Resolve."},
+  soak:{n:"Soaked", d:"Deals 20% less Fire damage and takes 15% more Water damage. Roy gains 2 Tide when he hits it."},
+  still:{n:"Still Water", d:"The next attack on him is blocked and countered."},
   parry:{n:"Parry Stance", d:"The next attack on him or an ally right behind him is blocked, and he strikes back."},
   rampart:{n:"Rampart", d:"Until his next turn, attacks aimed at allies next to him hit him instead."} };
 function stTip(sp){ let tip=$("stTip"); if(!tip){ tip=document.createElement("div"); tip.id="stTip"; document.body.appendChild(tip); }
@@ -4505,6 +4576,19 @@ async function animateMove(u,m,t,targets,rolls,cb){
         const P=foes.map(i=>targets[i]).includes(primary)?primary:targets[foes[0]]; a.pend++;
         projectile(from,anchorPt(P,"chest"),"255,140,40",big?30:20,()=>{ foes.forEach(i=>{ const x=targets[i], [hx,hy]=anchorPt(x,"chest"), XS=x.home.S; fxs("burst","fire",hx,hy,(big?270:190)*XS); sparks(hx,hy,"255,150,50",big?22:12,{speed:340,grav:320,size:11}); land(i,null,big); });
           if(big){ FX.flash=.45; FX.flashCol="255,170,80"; shakeField(20); } if(--a.pend<=0&&a.t>=a.A.dur) endAnim(a); },big?.3:.26,{ball:(big?200:120)*S,el:"fire",arc:big?4:16}); }
+      else if(ev==="undertow"){ const [fx,fy]=feet(u); sparks(fx+u.dir*60*S,fy-12*S,"150,210,255",34,{angle:u.dir>0?0:Math.PI,spread:.45,speed:620,grav:260,size:13,jit:30*S}); shakeField(10);
+        foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ const x=targets[i], [tx,ty]=feet(x), XS=x.home.S; ring(tx,ty,"110,185,255",150*XS,true); sparks(tx,ty-20*XS,"140,205,255",26,{angle:-Math.PI/2,spread:1.5,speed:430,grav:560,size:12,jit:40*XS}); land(i,a,false); },(90+k*120)/B.speed); }); }
+      else if(ev==="stillfx"){ const [fx,fy]=feet(u); ring(fx,fy,"110,185,255",120*S,true); sparks(fx,fy-40*S,"190,230,255",14,{angle:-Math.PI/2,spread:2.4,speed:110,grav:-40,size:9,jit:70*S}); }
+      else if(ev==="tiderise"){ const [fx,fy]=feet(u); FX.dimT=.4; ring(fx,fy,"90,170,255",180*S,true); sparks(fx-u.dir*80*S,fy-20*S,"120,190,255",46,{angle:-Math.PI/2,spread:.9,speed:560,grav:420,size:15,jit:90*S}); shakeField(10); }
+      else if(ev==="requiem"){ FX.flash=.6; FX.flashCol="200,235,255"; shakeField(26); FX.dimT=.2;
+        foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ const x=targets[i], [tx,ty]=feet(x), XS=x.home.S; ring(tx,ty,"90,170,255",210*XS,true); sparks(tx,ty-60*XS,"150,210,255",40,{angle:Math.PI/2,spread:1.2,speed:520,grav:700,size:15,jit:80*XS}); land(i,a,true); },(k*90)/B.speed); }); }
+      else if(ev==="tailsweep"){ strike(1,true); for(const i of foes){ const [hx,hy]=anchorPt(targets[i],"chest"); sparks(hx,hy,"255,90,170",12,{speed:360,grav:300,size:9}); sparks(hx,hy,"140,205,255",16,{speed:300,grav:400,size:11}); } }
+      else if(ev==="geyser"){ const [fx,fy]=feet(u); ring(fx,fy,"90,170,255",170*S,true); sparks(fx,fy-10,"190,180,170",14,{angle:-Math.PI/2,spread:1.8,speed:300,grav:600,size:8}); shakeField(18);
+        foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ const x=targets[i], [tx,ty]=feet(x), XS=x.home.S; ring(tx,ty,"110,185,255",140*XS,true); sparks(tx,ty-10*XS,"150,210,255",44,{angle:-Math.PI/2,spread:.35,speed:720,grav:820,size:14,jit:24*XS}); land(i,a,true); },(140+k*110)/B.speed); }); }
+      else if(ev==="leapfx"){ const [fx,fy]=feet(u); ring(fx,fy,"90,170,255",200*S,true); sparks(fx,fy-10,"140,205,255",40,{angle:-Math.PI/2,spread:.6,speed:760,grav:900,size:14,jit:40*S}); shakeField(12); }
+      else if(ev==="coil"){ const [fx,fy]=feet(u), [cx,cy]=anchorPt(u,"chest"); ring(fx,fy,"90,170,255",170*S,true); sparks(cx,cy,"255,90,170",18,{speed:160,grav:-60,size:10,jit:50*S}); FX.dimT=.4; }
+      else if(ev==="maw"){ const [fx,fy]=feet(u); FX.flash=.55; FX.flashCol="200,235,255"; shakeField(26); ring(fx,fy,"60,130,230",320*S,true); ring(fx,fy,"255,90,170",200*S,true);
+        foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ const x=targets[i], [tx,ty]=feet(x), XS=x.home.S; sparks(tx,ty-30*XS,"120,190,255",30,{speed:380,grav:200,size:13,jit:50*XS}); land(i,a,true); },(120+k*100)/B.speed); }); }
       else if(ev==="blast"){ cannonFlash(u,true); strike(1,true); }
       else if(ev==="heatup"){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,"255,140,40",28,{speed:200,grav:-80,size:12,jit:60*S}); ring(cx,u.home.y,"255,140,40",140*S,true); }
       else if(ev==="venting"){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,"225,225,225",26,{angle:-Math.PI/2,spread:2.4,speed:150,grav:-120,size:16,jit:70*S}); }
@@ -4892,7 +4976,11 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   jex_evo:{src:"art/cutin/jex_evo.webp", w:1800, h:1800, eye:[.40,.47], pos:[.5,.46]},
   blue_wake:{src:"art/cutin/blue_wake.webp", w:1800, h:771, eye:[.55,.45], eye2:[.375,.43], pos:[.5,.44]},
   agroth:{src:"art/cutin/agroth_close.webp", w:1800, h:770, eye:[.482,.432], eye2:[.388,.455], pos:[.5,.42]},
+  roy:{src:"art/cutin/roy_close.webp", w:2000, h:500, eye:[.52,.43], eye2:[.39,.5], pos:[.5,.45]},
+  roy_od:{src:"art/cutin/roy_od_close.webp", w:2000, h:500, eye:[.44,.45], eye2:[.27,.6], pos:[.5,.5]},
   hugo:{src:"art/cutin/hugo_close.webp", w:1800, h:1012, eye:[.395,.285], eye2:[.45,.29], pos:[.5,.3]},
+  roy_rival:{src:"art/cutin/roy_close.webp", w:2000, h:500, eye:[.52,.43], eye2:[.39,.5], pos:[.5,.45]},
+  roy_rival_od:{src:"art/cutin/roy_od_close.webp", w:2000, h:500, eye:[.44,.45], eye2:[.27,.6], pos:[.5,.5]},
   moses:{src:"art/cutin/moses_close.webp", w:1800, h:1012, eye:[.489,.414], pos:[.5,.38]},
   hattori:{src:"art/cutin/hattori_close.webp", w:1800, h:1012, eye:[.395,.41], eye2:[.53,.4], pos:[.5,.38]},
   seal_keeper_coat:{src:"art/cutin/seal_keeper_coat_close.webp", w:1800, h:1012, eye:[.454,.472], pos:[.5,.45]},
@@ -4946,7 +5034,7 @@ function updUnit(u){
   el.querySelector(".hp s").style.width=Math.min(100,u.shield/u.maxhp*100)+"%";
   el.querySelector(".hptext").textContent=`${u.hp}/${u.maxhp}${u.shield?` +${u.shield}🛡`:""}`;
   const pg=el.querySelector(".pvg"); if(pg){ const g=pvCall(u,"gauge"); pg.firstChild.style.width=(g.v/g.max*100)+"%"; pg.classList.toggle("on",g.on); }
-  const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',hollow:"💜",parry:"⚔️",taunt:"⛓️",rampart:"🛡️",wanted:"🎯",sealed:"📜",noheal:"🚫"};
+  const icons={brand:'<b class="brd">◎</b>',shard:'<b class="shd">◆</b>',burn:"🔥",stun:"💫",weaken:"🔻",haste:"💨",bleed:'<img class="sti" src="art/icons/regalis_bleed.webp" alt="">',order:'<img class="sti" src="art/icons/blue_command.webp" alt="">',hollow:"💜",parry:"⚔️",soak:"💧",taunt:"⛓️",rampart:"🛡️",wanted:"🎯",sealed:"📜",noheal:"🚫"};
   shardMark(u,el);
   el.querySelector(".sts").innerHTML=Object.entries(u.st).filter(([k])=>icons[k]).map(([k,v])=>`<span data-st="${k==="burn"&&u.st.blue?"blueburn":k}" data-v="${v}" class="${k==="burn"&&u.st.blue?"bf":""}" title="${k==="burn"&&u.st.blue?"Blue Flame":k} ${v}">${icons[k]}${k==="parry"||k==="rampart"||k==="order"||k==="wanted"||k==="sealed"?"":v}${k==="bleed"&&u.st.bleedK>1?"×"+u.st.bleedK:""}</span>`).join("");
   let cb=el.querySelector(".combo");
@@ -5074,6 +5162,7 @@ function endTurn(u){
   for(const k in u.cds){ if(u.cds[k]>0) u.cds[k]--; }
   if(u.st.weaken){ u.st.weaken--; if(!u.st.weaken) delete u.st.weaken; }
   if(u.st.haste){ u.st.haste--; if(!u.st.haste) delete u.st.haste; }
+  if(u.st.soak){ u.st.soak--; if(!u.st.soak) delete u.st.soak; }
   if(u.st.sealed) delete u.st.sealed;
   if(u.st.noheal){ u.st.noheal--; if(!u.st.noheal) delete u.st.noheal; }
   if(u.st.taunt){ u.st.taunt--; if(!u.st.taunt){ delete u.st.taunt; delete u.st.tauntBy; } }
@@ -5089,7 +5178,7 @@ function hurt(t,d,by){
 function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
   const rage=B&&B.round>6 ? 1+0.15*(B.round-6) : 1;   // sudden death: fights can't stall forever
-  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a)*orderK(a,t)*(a.d.mirrorOf&&a.d.mirrorOf===t.id?1.25:1)*ruleK(a,t);
+  let d=a.atk*(a.st.weaken?0.75:1)*power*(100/(100+t.def))*2.2*(0.92+Math.random()*0.16)*eff*rage*(pvCall(a,"dmg",t,m)||1)*(pvCall(t,"taken",a,m)||1)*auraDmg(a)*orderK(a,t)*(a.d.mirrorOf&&a.d.mirrorOf===t.id?1.25:1)*ruleK(a,t)*soakK(a,t);
   const crit=Math.random()<(a.crit||0.1); if(crit) d*=1.5;
   return {d:Math.max(1,Math.round(d)),eff,crit};
 }
@@ -5158,11 +5247,11 @@ async function perform(u,m,t){
     if(!x.alive) log(`${x.name} is defeated!`,"c");
     else if(final && m.execute && x.hp/x.maxhp<m.execute){ hurt(x,x.hp+x.shield); float(x,"EXECUTED","crit"); log(`${x.name} is executed!`,"c"); }
     else if(final){
-      if(m.combo) x.combo=tieCombo(u,m)||m.combo;
+      if(m.combo&&(!m.comboMid||x===(targets.find(y=>y.slot===3&&y.side!==u.side)||targets.find(y=>y.side!==u.side)))) x.combo=tieCombo(u,m)||m.combo;
       if(m.taunt){ x.st.taunt=m.taunt; x.st.tauntBy=u.uid; float(x,"TAUNTED","note"); }
       if(m.seal){ x.st.sealed=1; float(x,"SEALED","note"); if(x._wanted===u){ x.st.noheal=2; float(x,"NO HEALING","weak"); } }
       if(m.pull&&x.slot!==3) shoves.push([x,3,"PULLED","drags"]); else if(m.push&&x.slot===3) shoves.push([x,5,"KNOCKED BACK","hurls"]);
-      if(m.status && Math.random()<m.status.chance*(u.fxK||1)){ if(m.status.type==="bleed") applyBleed(x,u,m.status.turns); else { x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); if(m.status.type==="burn"&&(u.fxK||1)>1) x.st.burnK=Math.max(x.st.burnK||1,u.fxK); float(x,m.status.type.toUpperCase(),"note"); } }
+      if(m.status && Math.random()<m.status.chance*(u.fxK||1)){ if(m.status.type==="bleed") applyBleed(x,u,m.status.turns); else { x.st[m.status.type]=Math.max(x.st[m.status.type]||0,m.status.turns); if(m.status.type==="burn"&&(u.fxK||1)>1) x.st.burnK=Math.max(x.st.burnK||1,u.fxK); float(x,m.status.type==="soak"?"SOAKED":m.status.type.toUpperCase(),"note"); } }
       if(m.bleedX && x.st.bleed){ x.st.bleedK=Math.min(4,(x.st.bleedK||1)*m.bleedX); x.st.bleed=Math.max(x.st.bleed,2); float(x,"BLEED x"+x.st.bleedK,"crit"); }
       auraHit(u,x);
     }
@@ -5171,7 +5260,7 @@ async function perform(u,m,t){
   let supported=false;
   const onSupport=()=>{ if(supported) return; supported=true;
     if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ if(a.st.noheal){ float(a,"HEAL BLOCKED","weak"); continue; } const h=Math.round(u.atk*m.heal*(u.fxK||1)*tieK(u,a,"heal")*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
-    if(m.parry){ u.st.parry=1; float(u,"PARRY STANCE","shield"); log(`${u.name} raises his blade.`,u.side); }
+    if(m.parry){ u.st.parry=1; if(m.still) u.st.still=1; float(u,m.still?"STILL WATER":"PARRY STANCE","shield"); log(m.still?`${u.name} holds the blade flat and waits.`:`${u.name} raises his blade.`,u.side); }
     if(m.rampart){ u.st.rampart=1; float(u,m.wall?"GUARDING":"RAMPART","shield"); log(m.wall?`${u.name} plants his sword. Nothing gets past him.`:`${u.name}'s greatsword becomes a wall of stone.`,u.side); if(m.wall){ const [fx,fy]=feet(u); ring(fx,fy,"120,240,200",130*u.home.S,true); } else if(!u._rsh) rampartFx(u); }
     if(m.shield){ for(const a of targets){ if(a.st.noheal){ float(a,"SHIELD BLOCKED","weak"); continue; } const s=Math.round(u.atk*m.shield*(u.fxK||1)*tieK(u,a,"shield")*(pvCall(u,"shield",m)||1)); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
     updAll(); };
@@ -5711,11 +5800,20 @@ const SCENES={
   24:{ pre:[
       {text:"The storm-tide comes in at midday, black and silent. It does not stop at the harbour wall."},
       {who:"jex", side:"r", text:"Riven, the water's grey. The Hollow is riding in on it."},
-      {who:"riven", text:"Get the market clear. Everyone off the docks!"} ],
+      {text:"In the middle of the flooded market, a young man in a wave-patterned scarf stands knee-deep in the tide. A greatsword as tall as he is rests on his shoulder."},
+      {who:"roy_rival", side:"r", text:"You're the ones carrying the shards. I can feel them from here. The tide follows them."},
+      {who:"riven", text:"We're taking them back to the vault. Get these people off the docks."},
+      {who:"roy_rival", side:"r", text:"The Deepwake has lost three towns to this tide. I'm not losing a fourth. Put the shards in the sea, or I take them off you."},
+      {who:"riven", text:"Then you'll have to take them."} ],
     post:[
+      {text:"Roy drives the greatsword into the flooded stones. Around him, the tide stops rising."},
+      {who:"roy", side:"r", text:"You held. Most people that tide touches go grey before they can lift a sword."},
+      {who:"riven", text:"If we drop the shards in the sea, the Hollow King just goes fishing. They have to go back in the vault."},
+      {who:"roy", side:"r", text:"...Fine. Then the Deepwake goes where the shards go. If this tide keeps rising, I want to be standing in front of it."},
       {text:"The tide pulls back, leaving the market drowned and the people on the rooftops."},
       {who:"storm_squire", side:"r", text:"Every day it comes in higher. Regalis says his crown will hold it back."},
-      {who:"riven", text:"A crown made from the same shards the Hollow King wants? That's not a wall. That's a door."} ] },
+      {who:"riven", text:"A crown made from the same shards the Hollow King wants? That's not a wall. That's a door."},
+      {text:"Roy joins you."} ] },
   25:{ pre:[
       {text:"A stone causeway runs out to the Crimson keep. A Blood Herald stands in the middle of it, alone."},
       {who:"blood_herald", side:"r", text:"No one crosses to the keep unsworn. The toll is a drop of blood and an oath to the Crown."},
@@ -5979,7 +6077,7 @@ const OATH_SCENE=[
   {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+const SCENE_LOOK={ roy:"r", roy_rival:"r", iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
