@@ -2153,6 +2153,33 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
   .r2-ros .r2-stage{order:0}.r2-ros .r2-blist{order:1}.r2-ros .r2-det{order:2}
   .r2-lead-art{height:340px}
 }
+
+/* captains */
+.cap-av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;background:radial-gradient(circle at 50% 30%,#2b3346,#10131b);box-shadow:0 0 0 2px var(--cc),0 2px 6px #000a}
+.cap-av img{width:100%;height:100%;object-fit:cover;display:block}.cap-av svg{width:62%;height:62%}
+.cap-av.top{width:24px;height:24px;box-shadow:0 0 0 1.5px var(--cc)}.cap-av.xs{width:22px;height:22px;box-shadow:0 0 0 1.5px var(--cc)}.cap-av.md{width:34px;height:34px}.cap-av.lg{width:62px;height:62px;box-shadow:0 0 0 3px var(--cc),0 4px 12px #000c}
+.capbtn{cursor:pointer;color:inherit;font:inherit;gap:7px!important;padding-left:8px!important}.capbtn:hover{filter:brightness(1.2)}
+#capAv{position:relative;display:inline-flex}.cap-new{position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:#ff4458;box-shadow:0 0 0 2px #000}
+.ar-cap{position:relative;background:none;border:0;padding:0;cursor:pointer;flex:none;align-self:center}.ar-cap .ar-badge{position:absolute;right:-6px;bottom:-4px}
+.ar-nm{align-items:center!important}.ar-nm b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-board li{align-items:center}
+#capDlg{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:61;padding:10px}
+#capDlg.hidden{display:none}
+#capDlg .cdbox{position:relative;width:min(880px,96vw);max-height:calc(100dvh - 20px);overflow:auto;background:linear-gradient(160deg,#1a2030,#0d1018);border:1px solid var(--edge);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));padding:18px}
+#capDlg .x{position:absolute;right:12px;top:10px;z-index:2;background:#000a;border:1px solid #fff3;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px}
+#capBody{display:grid;grid-template-columns:minmax(0,40%) 1fr;gap:18px;align-items:center}
+.cd-art{display:block;overflow:hidden;height:min(66dvh,520px);background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--cc) 30%,transparent),transparent 70%)}
+.cd-art img{height:100%;width:100%;min-height:0;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 8px 14px #000c)}
+.cd-info small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.cd-info h2{margin:2px 0 0;font:400 34px/1 var(--H);text-transform:uppercase;color:#fff}
+.cd-t{display:block;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 8px}
+.cd-info p{margin:0 0 12px;color:#cfd3dc;font-size:14px;line-height:1.5}
+.cd-info .cd-note{font-size:12px;color:var(--dim);margin:10px 0}
+.cd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px}
+.cd-grid button{background:none;border:0;padding:3px;cursor:pointer;border-radius:50%;opacity:.7}.cd-grid button.on,.cd-grid button:hover{opacity:1}
+.cd-grid .cap-av{width:100%;height:auto;aspect-ratio:1}.cd-grid button.on .cap-av{box-shadow:0 0 0 3px #fff,0 0 12px var(--cc)}
+@media (max-height:500px){ #capDlg .cdbox{padding:12px 14px} .cd-art{height:calc(100dvh - 50px)} .cd-info h2{font-size:26px} .cd-info p{font-size:13px;margin-bottom:8px} .cd-info .cd-note{margin:6px 0} .cd-grid{gap:4px} }
+@media (max-width:620px) and (orientation:portrait){ #capBody{grid-template-columns:1fr;gap:8px} .cd-art{height:34dvh} .cd-info h2{font-size:28px} }
 </style>
 
 </head>
@@ -2664,7 +2691,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <div id="topbar">
   <div class="logo" id="logo"></div>
   <div class="spacer"></div>
-  <div class="res"><span class="lbl">Captain </span>Lv <b id="plv">1</b></div>
+  <button class="res capbtn" id="capBtn" title="Your captain"><span id="capAv"></span><span class="lbl">Captain </span>Lv <b id="plv">1</b></button>
   <div class="res">💰 <b id="pgold">0</b></div>
   <div class="res">⚔️<span class="lbl"> Story</span> <b id="pprog">0</b></div>
   <button class="res acct" id="acctBtn"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="at">Sign in</span></button>
@@ -2719,6 +2746,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
   </div>
 </div>
 
+<div id="capDlg" class="hidden"><div class="cdbox"><button class="x" id="capX" aria-label="Close">✕</button><div id="capBody"></div></div></div>
 <div id="acct" class="hidden"><div class="box"><button class="x" id="aClose" aria-label="Close">✕</button><div id="aBody"></div></div></div>
 <div id="overlay" class="hidden"><div class="box" id="ovBox"></div></div>
 
@@ -2924,7 +2952,7 @@ function refreshTop(){
   $("logo").innerHTML = CROWN+`<span>${WORLD.title}</span>`; hubBg();
   $("pgold").textContent = S.gold;
   $("pprog").textContent = `${S.cleared}/${MISSIONS.length}`;
-  $("plv").textContent = 1 + S.cleared;
+  $("plv").textContent = 1 + S.cleared; capTop();
   document.title = WORLD.title;
 }
 document.querySelectorAll("#nav button[data-tab]").forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; selFighter=null; renderHub(); });
@@ -3360,6 +3388,29 @@ function bindHub(){
    (or before that table exists) you fight rival captains built around your own level. Win: rating and gold. */
 const ARENA_OPEN=5;   // battles to clear before the Arena opens
 const ARENA={opps:null, board:null, online:false, note:"", busy:false};
+/* CAPTAINS: the player's own face. Cosmetic only, never a fighter (yet). Shown in the top bar, the Arena,
+   on your card for other players, and on the ranking board. Saved as S.captain and inside the arena team as cap. */
+const CAPTAINS=[
+ {id:"cap1",name:"Akuro",title:"The Red Mask",c:"#e3273c",bio:"Grew up in the fighting pits under the Ember Wastes. He wears the red mask so no one remembers the boy who used to lose. Says little, and lets his fists do the talking."},
+ {id:"cap2",name:"Kesh",title:"The Dune Runner",c:"#f2c13a",bio:"A scavenger from the glass deserts who trades in salvaged blades. The yellow scarf was his mother's. The hook was a gift from someone he won't name. Always smiling, never unarmed."},
+ {id:"cap3",name:"Vale",title:"The Quiet Blade",c:"#e0457b",bio:"Walked out of a proud sword school rather than duel his best friend. He still carries the school's blade as a reminder of what it cost. Calm, until someone threatens his crew."},
+ {id:"cap4",name:"Oren",title:"The Crimson Banner",c:"#d8452f",bio:"Leads a band of exiles under a torn red banner. The mask on his shoulder belonged to the warlord he brought down. He carries two swords: one to fight with, one to bury."},
+ {id:"cap5",name:"Kai Arden",title:"The Blue Spark",c:"#3fc6ff",bio:"A runaway courier who learned to fight on the rooftops. Fast, cocky and always late. The staff on his back is an old relay rod that still hums with storm charge."},
+ {id:"cap6",name:"Null",title:"The Faceless",c:"#8fb39a",bio:"No one has ever seen what is under the visor. He turns up at the worst battles, fights, and leaves without a word. Some say the armour walks on its own."},
+ {id:"cap7",name:"Malik",title:"The Frost Breaker",c:"#3f8cff",bio:"A mountain mercenary who wears the jacket of the first rival he beat. The scar came from the second. He collects every debt and forgets none of them."}];
+const capOf=id=>CAPTAINS.find(c=>c.id===id)||null;
+function capAvatar(id,cls=""){ const c=capOf(id); return `<span class="cap-av ${cls}" style="--cc:${c?c.c:"#5a6275"}">${c?`<img src="art/captains/${c.id}_face.webp" alt="${esc(c.name)}">`:`<svg viewBox="0 0 24 24" fill="none" stroke="#c9cfdb" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4.5 21c0-4.2 3.4-6.6 7.5-6.6s7.5 2.4 7.5 6.6"/></svg>`}</span>`; }
+function capTop(){ const b=$("capAv"); if(b) b.innerHTML=capAvatar(S.captain,"top")+(S.captain?"":`<i class="cap-new"></i>`); }
+function capDialog(){ let pick=S.captain||CAPTAINS[0].id; const box=$("capBody"); $("capDlg").classList.remove("hidden");
+  const draw=()=>{ const c=capOf(pick);
+    box.innerHTML=`<div class="cd-art" style="--cc:${c.c}"><img src="art/captains/${c.id}.webp" alt=""></div>
+      <div class="cd-info"><small>Choose your captain</small><h2>${esc(c.name)}</h2><b class="cd-t" style="color:${c.c}">${esc(c.title)}</b><p>${esc(c.bio)}</p>
+        <div class="cd-grid">${CAPTAINS.map(k=>`<button class="${k.id===pick?"on":""}" data-cap="${k.id}" title="${esc(k.name)}">${capAvatar(k.id)}</button>`).join("")}</div>
+        <p class="cd-note">Your captain is the face other players see in the Arena. It doesn't fight.</p>
+        <button class="r2-cta" id="capOk"><span>${S.captain===pick?"Your captain":"Choose "+esc(c.name)}</span></button></div>`;
+    box.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{ pick=b.dataset.cap; draw(); });
+    $("capOk").onclick=()=>{ S.captain=pick; save(); capTop(); $("capDlg").classList.add("hidden"); try{ arenaSync(); }catch(e){} if(typeof renderHub==="function") renderHub(); }; };
+  draw(); }
 function arenaMe(){ if(!S.arena) S.arena={rating:1000,w:0,l:0,name:"Captain "+(1000+Math.floor(Math.random()*9000))}; return S.arena; }
 /* ranks by rating; a season is a calendar month (Season 1 = December 2026). At a new season you get gold and a title
    for the best rank you reached, and your rating moves halfway back to 1000. 5 arena fights a day, plus a first-win bonus. */
@@ -3384,7 +3435,7 @@ function arenaTeam(){ const src=arenaDef()||S.squad; return {squad:src.map(q=>Ob
 // other players' data is untrusted: keep only real fighters, sane levels and diamond slots
 function arenaClean(t){ if(!t||!Array.isArray(t.squad)) return null; const used=new Set();
   const sq=t.squad.filter(q=>q&&UNITS[q.id]&&!UNITS[q.id].enemy&&SLOTS.includes(+q.slot)&&!used.has(+q.slot)&&used.add(+q.slot)).slice(0,4).map(q=>({id:q.id,lvl:Math.max(1,Math.min(99,Math.round(+q.lvl)||1)),slot:+q.slot}));
-  return sq.length?{squad:sq,leader:sq.some(q=>q.id===t.leader)?t.leader:null}:null; }
+  return sq.length?{squad:sq,leader:sq.some(q=>q.id===t.leader)?t.leader:null,cap:capOf(t.cap)?t.cap:null}:null; }
 const teamPow=sq=>sq.reduce((t,q)=>{ const st=statsOf(UNITS[q.id],q.lvl); return t+Math.round(st.hp/5+st.atk*3+st.def*2+st.spd*2); },0);
 function arenaRivals(){ const me=arenaMe(), lv=Math.max(1,Math.round(S.squad.reduce((t,q)=>t+S.owned[q.id].lvl,0)/Math.max(1,S.squad.length)));
   let pool=Object.keys(S.owned).filter(id=>UNITS[id]&&!UNITS[id].enemy); if(pool.length<4) pool=[...new Set([...pool,"wolf","brute","hex","echo","drake"])].filter(id=>UNITS[id]);
@@ -3398,16 +3449,16 @@ function arenaRivals(){ const me=arenaMe(), lv=Math.max(1,Math.round(S.squad.red
     if(f){ const mem=shuffle(pool.filter(id=>UNITS[id].fac===f&&id!==FAC[f].hero)).slice(0,3); ids=[FAC[f].hero,...mem]; tag=FAC[f].short||FAC[f].name; }
     else ids=[]; ids=[...ids,...shuffle(pool.filter(id=>!ids.includes(id)))].slice(0,4);
     const squad=place(ids).map(q=>({...q,lvl:Math.max(1,lv+k)})), ld=f?{id:FAC[f].hero}:squad.find(q=>{ const d=UNITS[q.id]; return d.fac&&FAC[d.fac]&&FAC[d.fac].hero===q.id; });
-    return {id:"rival"+k, name:"Captain "+names[Math.floor(Math.random()*names.length)], tag, rating:Math.max(600,me.rating+k*60+Math.round((Math.random()-.5)*30)), team:{squad,leader:ld?ld.id:null}, rival:1}; }); }
+    return {id:"rival"+k, name:"Captain "+names[Math.floor(Math.random()*names.length)], tag, rating:Math.max(600,me.rating+k*60+Math.round((Math.random()-.5)*30)), team:{squad,leader:ld?ld.id:null,cap:CAPTAINS[Math.floor(Math.random()*CAPTAINS.length)].id}, rival:1}; }); }
 async function arenaSync(){ const me=arenaMe(); if(!CLOUD.user||!CLOUD.sb||!S.squad.length) return false;
-  const {error}=await CLOUD.sb.from("arena").upsert({user_id:CLOUD.user.id, name:me.name, team:arenaTeam(), power:teamPower(), rating:me.rating, wins:me.w, losses:me.l, updated_at:new Date().toISOString()});
+  const {error}=await CLOUD.sb.from("arena").upsert({user_id:CLOUD.user.id, name:me.name, team:Object.assign(arenaTeam(),{cap:S.captain||null}), power:teamPower(), rating:me.rating, wins:me.w, losses:me.l, updated_at:new Date().toISOString()});
   return !error; }
 async function arenaLoad(force){ if(ARENA.busy) return; if(ARENA.opps&&!force) return; ARENA.busy=true; const me=arenaMe(); let opps=null, board=null;
   try{ if(CLOUD.user&&CLOUD.sb){ const ok=await arenaSync();
       if(ok){ const {data}=await CLOUD.sb.from("arena").select("user_id,name,team,rating,wins,losses").neq("user_id",CLOUD.user.id).order("updated_at",{ascending:false}).limit(40);
         const list=(data||[]).map(r=>({id:r.user_id,name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,team:arenaClean(r.team)})).filter(r=>r.team);
         opps=list.sort((a,b)=>Math.abs(a.rating-me.rating)-Math.abs(b.rating-me.rating)).slice(0,8).sort(()=>Math.random()-.5).slice(0,3);
-        const b=await CLOUD.sb.from("arena").select("name,rating,wins,losses,user_id").order("rating",{ascending:false}).limit(10); board=(b.data||[]).map(r=>({name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,w:+r.wins||0,l:+r.losses||0,me:r.user_id===CLOUD.user.id}));
+        const b=await CLOUD.sb.from("arena").select("name,rating,wins,losses,user_id,team").order("rating",{ascending:false}).limit(10); board=(b.data||[]).map(r=>({name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,w:+r.wins||0,l:+r.losses||0,cap:r.team&&capOf(r.team.cap)?r.team.cap:null,me:r.user_id===CLOUD.user.id}));
         const lg=await CLOUD.sb.from("arena_log").select("attacker_name,attacker_won,created_at").eq("defender",CLOUD.user.id).order("created_at",{ascending:false}).limit(8);
         ARENA.log=lg.error?null:(lg.data||[]).map(r=>({name:String(r.attacker_name||"A captain").slice(0,20),won:!!r.attacker_won,at:r.created_at}));
         ARENA.online=true; ARENA.note=opps.length?"Other captains' teams":"No other captains yet: fight rivals until they arrive"; }
@@ -3420,14 +3471,14 @@ function arenaHTML(){ const me=arenaTick();
   if(!ARENA.opps) arenaLoad();
   const faces=(sq,info)=>sq.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)).map(q=>`<span class="ar-f" style="--ec:${EL[UNITS[q.id].el].color}" ${info?`data-foe="${q.id}" data-lv="${q.lvl}" data-sl="${q.slot}" role="button" tabindex="0" title="${esc(UNITS[q.id].name)} Lv ${q.lvl}: tap for info"`:`title="${esc(UNITS[q.id].name)} Lv ${q.lvl}"`}>${r2face(q.id,"r2-face")}<em>${q.lvl}</em></span>`).join("");
   const rk=arRank(me.rating), R=AR_RANKS[rk], N=AR_RANKS[rk+1], pct=N?Math.max(0,Math.min(100,(me.rating-R.min)/(N.min-R.min)*100)):100, out=me.left<=0, fw=me.fw===dayKey();
-  const opp=(o,i)=>{ const ok=arRank(o.rating); return `<div class="ar-op"><div class="ar-nm"><b>${esc(o.name)}</b><span>${rankBadge(ok,"sm")} ${o.rating}${o.rival?" · Rival":""}</span></div>${o.tag?`<small class="ar-tag">${esc(o.tag)} team</small>`:""}<div class="ar-team">${faces(o.team.squad,1)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()} power · tap a fighter for info</div><button class="r2-cta sm" data-arena="${i}" ${out?"disabled":""}><span>${out?"No fights left":"▶ Fight"}</span></button></div>`; };
+  const opp=(o,i)=>{ const ok=arRank(o.rating); return `<div class="ar-op"><div class="ar-nm">${capAvatar(o.team.cap,"md")}<b>${esc(o.name)}</b><span>${rankBadge(ok,"sm")} ${o.rating}${o.rival?" · Rival":""}</span></div>${o.tag?`<small class="ar-tag">${esc(o.tag)} team</small>`:""}<div class="ar-team">${faces(o.team.squad,1)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()} power · tap a fighter for info</div><button class="r2-cta sm" data-arena="${i}" ${out?"disabled":""}><span>${out?"No fights left":"▶ Fight"}</span></button></div>`; };
   const dots=Array.from({length:AR_DAILY},(_,k)=>`<i class="${k<me.left?"on":""}"></i>`).join("");
   const sn=ARENA.seasonNote; ARENA.seasonNote=null;
   const log=ARENA.log;
   return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar">
     ${sn?`<div class="ar-season-end">${icon("crown")}<span>Season over. You finished <b>${esc(sn.t)}</b>: <b>+${sn.g}</b> gold. Your rating moved halfway back to 1000 for the new season.</span></div>`:""}
     <div class="ar-me">
-      <div class="ar-rank">${rankBadge(rk)}<div><small>Captain${me.title?` · ${esc(me.title)}`:""}</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button>
+      <div class="ar-rank"><button class="ar-cap" id="arCap" title="Change captain">${capAvatar(S.captain,"lg")}${rankBadge(rk,"sm")}</button><div><small>Captain${me.title?` · ${esc(me.title)}`:""}</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button>
         <div class="ar-rk"><b style="color:${R.c}">${R.n}</b><span>${me.rating} rating · ${me.w} W · ${me.l} L</span></div>
         <div class="ar-bar"><i style="width:${pct}%;background:${R.c}"></i></div><small class="ar-nx">${N?`${N.min-me.rating} to ${N.n} · +${N.up} gold`:"Top rank"}</small></div></div>
       <div class="ar-day"><small>Fights today</small><div class="ar-dots">${dots}</div><span>${me.left}/${AR_DAILY} left · refills at midnight</span><span class="${fw?"done":""}">${fw?"First win bonus claimed":`First win today: +${AR_FIRSTWIN} gold`}</span></div>
@@ -3439,10 +3490,10 @@ function arenaHTML(){ const me=arenaTick();
     <div class="ar-hd"><b>Opponents</b><em>${esc(ARENA.note||"Looking for captains…")}</em><button class="ar-rf" id="arRefresh">↻ New opponents</button></div>
     <div class="ar-ops">${ARENA.opps?ARENA.opps.map(opp).join(""):`<p class="ar-wait">Looking for captains…</p>`}</div>
     ${ARENA.online?`<div class="ar-hd"><b>Defence log</b><em>Captains who attacked your defence team</em></div>${log==null?`<p class="ar-wait">The defence log isn't set up on the server yet.</p>`:log.length?`<ol class="ar-log">${log.map(r=>`<li class="${r.won?"lost":"held"}">${icon(r.won?"close":"shield")}<b>${esc(r.name)}</b><span>${r.won?"broke your defence":"was held off"}</span><em>${agoTxt(r.at)}</em></li>`).join("")}</ol>`:`<p class="ar-wait">No one has attacked your defence team yet.</p>`}`:`<p class="ar-wait">Sign in to see who attacks your defence team.</p>`}
-    ${ARENA.board&&ARENA.board.length?`<div class="ar-hd"><b>Ranking</b></div><ol class="ar-board">${ARENA.board.map(r=>`<li class="${r.me?"me":""}">${rankBadge(arRank(r.rating),"sm")}<b>${esc(r.name)}</b><span>${r.rating}</span><em>${r.w}W ${r.l}L</em></li>`).join("")}</ol>`:""}
+    ${ARENA.board&&ARENA.board.length?`<div class="ar-hd"><b>Ranking</b></div><ol class="ar-board">${ARENA.board.map(r=>`<li class="${r.me?"me":""}">${rankBadge(arRank(r.rating),"sm")}${capAvatar(r.me?S.captain:r.cap,"xs")}<b>${esc(r.name)}</b><span>${r.rating}</span><em>${r.w}W ${r.l}L</em></li>`).join("")}</ol>`:""}
   </div>`; }
 const agoTxt=t=>{ const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4)); return m<60?`${m||1}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`; };
-function arenaBind(){ const n=$("arName"); if(n) n.onclick=()=>{ const v=prompt("Captain name (shown to other players):",arenaMe().name); if(v==null) return; const t=v.replace(/[<>]/g,"").trim().slice(0,16); if(t){ arenaMe().name=t; save(); arenaSync(); renderHub(); } };
+function arenaBind(){ const ac=$("arCap"); if(ac) ac.onclick=()=>capDialog(); const n=$("arName"); if(n) n.onclick=()=>{ const v=prompt("Captain name (shown to other players):",arenaMe().name); if(v==null) return; const t=v.replace(/[<>]/g,"").trim().slice(0,16); if(t){ arenaMe().name=t; save(); arenaSync(); renderHub(); } };
   const r=$("arRefresh"); if(r) r.onclick=()=>{ ARENA.opps=null; renderHub(); arenaLoad(true); };
   const ds=$("arDefSave"); if(ds) ds.onclick=()=>{ const me=arenaMe(); me.def=S.squad.map(q=>({id:q.id,slot:q.slot})); me.defLead=S.leader||null; save(); arenaSync(); renderHub(); };
   const dl=$("arDefLive"); if(dl) dl.onclick=()=>{ const me=arenaMe(); me.def=null; me.defLead=null; save(); arenaSync(); renderHub(); };
@@ -6738,6 +6789,7 @@ function titleScreen(){
 renderHub();
 if(!/[?&]notitle/.test(location.search)) titleScreen();
 $("acctBtn").onclick=()=>acctDialog();
+$("capBtn").onclick=()=>capDialog(); $("capX").onclick=()=>$("capDlg").classList.add("hidden"); $("capDlg").onclick=e=>{ if(e.target.id==="capDlg") $("capDlg").classList.add("hidden"); };
 $("aClose").onclick=()=>$("acct").classList.add("hidden");
 $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"); };
 cloudInit();
