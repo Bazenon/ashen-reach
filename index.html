@@ -3141,22 +3141,26 @@ const r2stars=id=>`<span class="r2-stars">${"★".repeat(UNITS[id].minion?3:5)}<
 /* Home wallpapers: the plain poster, a battle scene behind the lineup, or a full illustration (lineup off by default).
    Close-up art unlocks with its hero. S.wall keeps the pick, S.wallLine the lineup switch (null = the wallpaper's default). */
 const WALLS=[ {id:"poster",name:"Poster",kind:"poster"},
-  {id:"hattori_full",name:"Drawn Blade",kind:"art",src:"art/walls/hattori_full.webp",pos:"50% 28%"},
-  {id:"hattori_panels",name:"Red Edge",kind:"art",src:"art/walls/hattori_panels.webp",pos:"50% 30%"},
-  {id:"havoc_talon",name:"Havoc vs Talon",kind:"art",src:"art/walls/havoc_talon.webp",pos:"50% 62%"},
+  {id:"hattori_full",name:"Drawn Blade",kind:"art",src:"art/walls/hattori_full.webp",pos:"50% 28%",ch:"Chapter V"},
+  {id:"hattori_panels",name:"Red Edge",kind:"art",src:"art/walls/hattori_panels.webp",pos:"50% 30%",ch:"Chapter V"},
+  {id:"havoc_talon",name:"Havoc vs Talon",kind:"art",src:"art/walls/havoc_talon.webp",pos:"50% 62%",ch:"Chapter III"},
+  {id:"jex_storm",name:"Storm Blades",kind:"art",src:"art/walls/jex_storm.webp",pos:"50% 40%",evo:"jex"},
   ...[["hugo_close","Slayer Hugo","hugo"],["moses_close","Moses","moses"],["hattori_close","Hattori","hattori"],["seal_keeper_close","Seal Keeper","seal_keeper"],
       ["regalis_close","Regalis","regalis"],["torch_od_close","Torch Overdrive","torch"],["jex_evo","Enhanced Jex","jex"],["kindrix_corona","Kindrix","kindrix"],["dracnis_apex","Dracnis","dracnis"]]
     .map(([f,n,h])=>({id:f,name:n,kind:"art",src:`art/cutin/${f}.webp`,pos:"50% 35%",need:h})),
-  ...[["bg1_gate","Ash Gate"],["bg2_camp","Wolf Camp"],["bg3_chapel","Chapel"],["bg4_coast","Coast"],["bg5_forge","Forge"],["bg6_throne","Throne Room"],
-      ["bg7_mirror","Mirror Hall"],["bg8_keep","Keep"],["bg9_sunken","Sunken Gate"],["bg10_harbour","Harbour"]]
-    .map(([f,n])=>({id:f,name:n,kind:"scene",src:`art/bg/${f}.webp`,pos:"50% 55%"})) ];
-const wallOpen=w=>!w.need||!!S.owned[w.need];
+  ...[["bg1_gate","Ash Gate","I"],["bg2_camp","Wolf Camp","I"],["bg5_forge","Forge","II"],["bg4_coast","Coast","III"],["bg3_chapel","Chapel","III"],["bg10_harbour","Harbour","III"],
+      ["bg8_keep","Keep","III"],["bg7_mirror","Mirror Hall","IV"],["bg9_sunken","Sunken Gate","IV"],["bg6_throne","Throne Room","VI"]]
+    .map(([f,n,c])=>({id:f,name:n,kind:"scene",src:`art/bg/${f}.webp`,pos:"50% 55%",ch:"Chapter "+c})) ];
+/* wallpapers unlock by recruiting a hero (need), finishing a story chapter (ch) or seeing a hero's evolution in the story (evo) */
+const chapterDone=c=>{ let last=-1; MISSIONS.forEach((m,i)=>{ if(m.chapter===c) last=i; }); return last>=0&&S.cleared>last; };
+const wallOpen=w=>(!w.need||!!S.owned[w.need])&&(!w.ch||chapterDone(w.ch))&&(!w.evo||!evoLocked(w.evo));
+const wallLock=w=>w.need&&!S.owned[w.need]?"Recruit "+UNITS[w.need].name:w.ch&&!chapterDone(w.ch)?"Finish "+w.ch:w.evo?"Awaken "+UNITS[w.evo].evo.name:"";
 function wallNow(){ return WALLS.find(w=>w.id===S.wall&&wallOpen(w))||WALLS[0]; }
 function lineOn(){ const w=wallNow(); return S.wallLine==null?w.kind!=="art":!!S.wallLine; }
 function wallHTML(){ const w=wallNow(); return w.kind==="poster"?"":`<div class="r2-wall" style="background-image:url(${w.src});background-position:${w.pos}"></div>`; }
 function wallDialog(){ const box=$("lnBody"), cur=wallNow();
   const opt=w=>{ const open=wallOpen(w); return `<button class="wl-opt${w.id===cur.id?" on":""}${open?"":" lock"}" ${open?`data-wall="${w.id}"`:"disabled"}>
-      <span class="wl-th ${w.kind}" ${w.src?`style="background-image:url(${w.src});background-position:${w.pos}"`:""}></span><b>${esc(w.name)}</b>${open?"":`<small>Recruit ${esc(UNITS[w.need].name)}</small>`}</button>`; };
+      <span class="wl-th ${w.kind}" ${w.src?`style="background-image:url(${w.src});background-position:${w.pos}"`:""}></span><b>${esc(w.name)}</b>${open?"":`<small>${esc(wallLock(w))}</small>`}</button>`; };
   const grp=(k,t)=>`<h3 class="wl-h">${t}</h3><div class="wl-grid">${WALLS.filter(w=>w.kind===k).map(opt).join("")}</div>`;
   box.innerHTML=`<h2>Wallpaper</h2>
     <div class="wl-sw"><span>Show lineup</span><button class="wl-tg${lineOn()?" on":""}" data-wline>${lineOn()?"On":"Off"}</button></div>
