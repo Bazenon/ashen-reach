@@ -3034,7 +3034,7 @@ function battleArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[rig
 /* a hero's calm standing drawing (not the battle stance) where one exists, for Home, Roster and face crops. Only in the default outfit. */
 const IDLE={ roy:{src:"art/roy/roy_idle.webp", face:{x:.49,y:.12,k:.11}, look:"l"},
   seal_keeper:{src:"art/seal_keeper/seal_keeper.webp", face:{x:.46,y:.10,k:.10}, look:"l"},
-  moses:{src:"art/moses/moses.webp", face:{x:.53,y:.11,k:.10}, look:"l"},
+  moses:{src:"art/moses/moses_panther_idle.webp", face:{x:.49,y:.165,k:.085}, look:"l"},
   hattori:{src:"art/hattori/hattori.webp", face:{x:.51,y:.085,k:.09}, look:"r"},
   reisu:{src:"art/reisu/reisu_idle.webp", face:{x:.56,y:.09,k:.11}, look:"r"},
   hugo:{src:"art/hugo/hugo_idle.webp", face:{x:.57,y:.11,k:.10}, look:"r"},
@@ -3145,9 +3145,9 @@ const WALLS=[ {id:"poster",name:"Poster",kind:"poster"},
   {id:"hattori_panels",name:"Red Edge",kind:"art",src:"art/walls/hattori_panels.webp",pos:"50% 30%",ch:"Chapter V"},
   {id:"havoc_talon",name:"Havoc vs Talon",kind:"art",src:"art/walls/havoc_talon.webp",pos:"50% 62%",ch:"Chapter III"},
   {id:"jex_storm",name:"Storm Blades",kind:"art",src:"art/walls/jex_storm.webp",pos:"50% 40%",evo:"jex"},
-  ...[["hugo_close","Slayer Hugo","hugo"],["moses_close","Moses","moses"],["hattori_close","Hattori","hattori"],["seal_keeper_close","Seal Keeper","seal_keeper"],
+  ...[["hugo_close","Slayer Hugo","hugo"],["moses_close","Moses","moses"],["moses_panther","Moses & Panther","moses"],["hattori_close","Hattori","hattori"],["seal_keeper_close","Seal Keeper","seal_keeper"],
       ["regalis_close","Regalis","regalis"],["torch_od_close","Torch Overdrive","torch"],["jex_evo","Enhanced Jex","jex"],["kindrix_corona","Kindrix","kindrix"],["dracnis_apex","Dracnis","dracnis"]]
-    .map(([f,n,h])=>({id:f,name:n,kind:"art",src:`art/cutin/${f}.webp`,pos:"50% 35%",need:h})),
+    .map(([f,n,h])=>({id:f,name:n,kind:"art",src:f==="moses_panther"?"art/walls/moses_panther.webp":`art/cutin/${f}.webp`,pos:f==="moses_panther"?"50% 30%":"50% 35%",need:h})),
   ...[["bg1_gate","Ash Gate","I"],["bg2_camp","Wolf Camp","I"],["bg5_forge","Forge","II"],["bg4_coast","Coast","III"],["bg3_chapel","Chapel","III"],["bg10_harbour","Harbour","III"],
       ["bg8_keep","Keep","III"],["bg7_mirror","Mirror Hall","IV"],["bg9_sunken","Sunken Gate","IV"],["bg6_throne","Throne Room","VI"]]
     .map(([f,n,c])=>({id:f,name:n,kind:"scene",src:`art/bg/${f}.webp`,pos:"50% 55%",ch:"Chapter "+c})) ];
