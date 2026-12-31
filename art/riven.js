@@ -23,15 +23,15 @@
   charge:{"w":913,"h":958,"pivot":[556,929],"scale":1.1541,"facing":1,"an":{"head":[627,96],"mouth":[627,141],"chest":[596,303],"fist":[516,470],"sword":[23,748]},"src":"art/riven/riven2_charge.webp"},
   release:{"w":910,"h":964,"pivot":[361,936],"scale":1.247,"facing":1,"an":{"head":[393,184],"mouth":[393,229],"chest":[385,390],"fist":[528,478],"sword":[894,9]},"src":"art/riven/riven2_release.webp"},
   after:{"w":950,"h":850,"pivot":[411,823],"scale":1.1541,"facing":1,"an":{"head":[530,69],"mouth":[530,114],"chest":[483,292],"fist":[236,482],"sword":[936,737]},"src":"art/riven/riven2_after.webp"},
-  leap:{"w":828,"h":1124,"pivot":[420,1124],"scale":1,"facing":1,"an":{"head":[504,290],"mouth":[516,356],"chest":[492,488],"fist":[642,458],"sword":[612,488]},"src":"art/riven/riven_leap.webp"},
+  leap:{"w":748,"h":957,"pivot":[422,932],"scale":1.3717,"facing":1,"an":{"head":[572,293],"mouth":[572,338],"chest":[522,443],"fist":[632,203],"sword":[72,13]},"src":"art/riven/riven2_leap.webp"},
   slam:{"w":842,"h":827,"pivot":[378,727],"scale":1.3592,"facing":1,"an":{"head":[523,163],"mouth":[523,208],"chest":[488,343],"fist":[678,153],"sword":[668,768]},"src":"art/riven/riven2_slam.webp"},
   land:{"w":836,"h":958,"pivot":[420,834],"scale":1,"facing":1,"an":{"head":[439,164],"mouth":[451,230],"chest":[427,362],"fist":[577,332],"sword":[547,362]},"src":"art/riven/riven_land.webp"},
   hurt:{"w":881,"h":1144,"pivot":[477,1140],"scale":1,"facing":1,"an":{"head":[328,140],"mouth":[340,206],"chest":[316,338],"fist":[466,308],"sword":[436,338]},"src":"art/riven/riven_hurt.webp"},
   wounded:{"w":875,"h":889,"pivot":[432,830],"scale":0.9976,"facing":1,"an":{"head":[562,217],"mouth":[562,262],"chest":[492,397],"fist":[772,177],"sword":[762,857]},"src":"art/riven/riven2_wounded.webp"},
-  victory:{"w":833,"h":1170,"pivot":[314,1166],"scale":1,"facing":1,"an":{"head":[307,140],"mouth":[319,206],"chest":[295,338],"fist":[445,308],"sword":[415,338]},"src":"art/riven/riven_victory.webp"},
+  victory:{"w":722,"h":990,"pivot":[374,951],"scale":1.1846,"facing":1,"an":{"head":[374,115],"mouth":[374,160],"chest":[374,305],"fist":[589,190],"sword":[19,55]},"src":"art/riven/riven2_victory.webp"},
   unbroken:{"w":848,"h":1131,"pivot":[368,1126],"scale":1,"facing":1,"an":{"head":[418,172],"mouth":[430,238],"chest":[406,370],"fist":[556,340],"sword":[741,464]},"src":"art/riven/riven_unbroken.webp"},
-  vleap:{"w":825,"h":1487,"pivot":[447,1539],"scale":1,"facing":1,"an":{"head":[611,490],"mouth":[603,539],"chest":[545,670],"fist":[545,440],"sword":[78,63],"guard":[490,245],"btip":[40,38]},"src":"art/riven/riven_vleap.webp"},
-  vcleave:{"w":1034,"h":1016,"pivot":[454,1016],"scale":1,"facing":1,"an":{"head":[577,153],"mouth":[594,214],"chest":[532,315],"fist":[543,604],"sword":[1002,987]},"src":"art/riven/riven_vcleave.webp"}
+  vleap:{"w":763,"h":958,"pivot":[372,929],"scale":1.2096,"facing":1,"an":{"head":[642,232],"mouth":[642,277],"chest":[562,382],"fist":[612,72],"sword":[12,412]},"src":"art/riven/riven2_vleap.webp"},
+  vcleave:{"w":950,"h":895,"pivot":[297,814],"scale":1.247,"facing":1,"an":{"head":[473,162],"mouth":[473,207],"chest":[423,312],"fist":[623,132],"sword":[833,822]},"src":"art/riven/riven2_vcleave.webp"}
  };
  const al={"smear": "cleave", "strike": "cleave", "smearU": "cleave", "upper": "cleave", "smearP": "cleave", "guard": "shield", "cast": "plant", "jump": "leap", "flinch": "hurt", "kneelR": "wounded"};
  for(const k in al) p[k]=p[al[k]];
