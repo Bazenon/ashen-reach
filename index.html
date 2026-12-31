@@ -4253,6 +4253,7 @@ function stepAnim(a,dt){
 function applyXf(u,ox,oy,rot,sq){
   const el=$(u.uid); if(!el) return; const fig=el.querySelector(".fig");
   if(u.popT!=null && u.popT<.6) sq+=(u.popAmt||.05)*Math.exp(-u.popT*13)*Math.cos(u.popT*30);
+  const spq=spriteOf(u); if(spq&&spq.sqK!=null) sq*=spq.sqK;   // big heavy fighters (Riven) barely squash, so they don't look rubbery
   u.off.x=ox; u.off.y=oy;
   el.style.translate=`${ox}px ${oy}px`;
   fig.style.rotate=`${rot}rad`; fig.style.scale=`${1-sq*.6} ${1+sq}`;
