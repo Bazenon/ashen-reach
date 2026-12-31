@@ -1744,7 +1744,7 @@ html{background:#08090e}body{background:transparent!important}
 .r2-ban.on{box-shadow:inset 0 0 0 3px var(--y),0 0 18px rgba(255,213,31,.55),4px 4px 0 rgba(0,0,0,.5)}
 .r2-ban.lk{filter:grayscale(1) brightness(.5);cursor:default}
 .r2-ban .bf{position:absolute;right:-10px;top:0;bottom:0;width:48%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
-.r2-ban .bf img{position:absolute;left:50%;top:40%;height:var(--fh,200%);max-width:none;transform:translate(calc(-1*var(--hx,50%)),calc(-1*var(--hy,12%))) skewX(12deg)}
+.r2-ban .bf img{position:absolute;left:calc(50% + var(--rx,0%));top:40%;height:var(--fh,200%);max-width:none;transform:translate(calc(-1*var(--hx,50%)),calc(-1*var(--hy,12%))) skewX(12deg)}
 .r2-face.pf.own img,.r2-ban .bf.pf.own img{object-position:50% 42%}
 .r2-ban .bf.pf.own.fi img{width:auto;height:112%;left:62%;top:calc(-10% + var(--iy,0%));object-fit:contain;transform:translateX(-50%) skewX(12deg)}   /* roster rows: iconY lifts an icon whose face sits low */
 .mf[data-foe]{cursor:pointer}.mf[data-foe]:hover .r2-face,.mf[data-foe]:focus-visible .r2-face{box-shadow:inset 0 0 0 2px #fff}
@@ -2196,6 +2196,66 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .ov-cap span{font-size:15px;font-style:italic;color:#fff}
 #ovBox{position:relative}
 @media (max-height:520px) and (min-width:600px){ .ov-cap{position:absolute;left:16px;top:14px;max-width:30%;margin:0;justify-content:flex-start;gap:7px} .ov-cap .cap-av.md{width:28px;height:28px} .ov-cap span{font-size:12px} .ov-cap small{font-size:9px} }
+
+/* ---------- HOME LINEUP (captain + team, poster style) ---------- */
+.r2-line .r2-slab{background:linear-gradient(170deg,#f1efe9,#d9d6cf 70%,#bdb9b1);box-shadow:0 8px 0 var(--y)}
+.r2-line .r2-slab::after{background:repeating-linear-gradient(115deg,rgba(0,0,0,.025) 0 2px,transparent 2px 12px)}
+.ln-word{position:absolute;left:0;right:0;top:12%;text-align:center;font:400 clamp(80px,17vw,230px)/.85 var(--H);letter-spacing:.02em;text-transform:uppercase;color:rgba(20,18,30,.13);white-space:nowrap;overflow:hidden;pointer-events:none;transform:skewY(-7deg)}
+.ln-floor{position:absolute;left:4%;right:4%;bottom:46px;height:46px;pointer-events:none;
+  background:radial-gradient(ellipse 22% 60% at 50% 50%,rgba(10,8,16,.55),transparent 70%),radial-gradient(ellipse 18% 45% at 26% 55%,rgba(10,8,16,.4),transparent 70%),radial-gradient(ellipse 18% 45% at 74% 55%,rgba(10,8,16,.4),transparent 70%),radial-gradient(ellipse 14% 35% at 8% 60%,rgba(10,8,16,.3),transparent 70%),radial-gradient(ellipse 14% 35% at 92% 60%,rgba(10,8,16,.3),transparent 70%)}
+.ln-row{position:absolute;left:0;right:0;bottom:56px;top:40px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;container-type:size;--H:min(100cqh,46cqw)}
+.ln-fig{position:relative;height:calc(var(--H)*.8);margin:0 -2.6cqw;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;display:flex;align-items:flex-end;transition:transform .15s}
+.ln-fig img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.28))}
+.ln-fig:hover{transform:translateY(-4px)}
+.ln-fig.cap{height:var(--H);z-index:4}.ln-fig.lead{height:calc(var(--H)*.94);z-index:3}.ln-fig.mid{height:calc(var(--H)*.86);z-index:2}.ln-fig.far{height:calc(var(--H)*.78);z-index:1}
+.ln-fig.far img,.ln-fig.mid img{filter:drop-shadow(3px 4px 0 rgba(0,0,0,.28)) brightness(.93)}
+.ln-fig.medal{width:90px;height:90px;align-self:center;border-radius:50%;background:var(--ec);display:grid;place-items:center;font:400 48px var(--H);color:#fff;margin:0 4px}
+.ln-fig.cap.none{width:120px;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#2a2633}.ln-fig.cap.none span{font:400 90px/1 var(--H);opacity:.35}.ln-fig.cap.none em{font:800 italic 12px var(--U);text-transform:uppercase;letter-spacing:.1em}
+.r2-line .r2-info{bottom:58px}
+.r2-line .r2-nm{font-size:clamp(40px,5vw,62px);color:#fff;-webkit-text-stroke:1.5px #111;text-shadow:4px 4px 0 rgba(0,0,0,.55)}
+@media (min-width:761px){ .ln-row{top:6%;bottom:12%} .ln-floor{bottom:9%} .r2-line .r2-info{bottom:12%} }
+@media (max-height:520px) and (min-width:761px){ .ln-row{top:3%} .r2-line .r2-nm{font-size:44px} .ln-word{top:8%} }
+/* lineup layout: the poster gets the room. PC: full width on top, cards in a row below.
+   Short sideways phones: lineup on the left (wider), cards on the right. */
+.r2-line .r2-info{top:96px;bottom:auto;max-width:46%}
+.r2-line .r2-nm{font-size:clamp(30px,3.6vw,46px)!important;margin:4px 0 6px}
+.ln-word{top:30%}
+@media (min-width:761px) and (min-height:521px){
+  .r2-home{grid-template-columns:1fr;grid-template-rows:auto auto;min-height:0}
+  .r2-line{min-height:min(62vh,560px)}
+  .r2-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.1fr);align-items:stretch;gap:12px}
+  .r2-side>*{margin:0!important}
+  .r2-line .r2-info{top:calc(7% + 52px)}
+  .ln-row{--H:min(100cqh,40cqw)} }
+@media (max-height:520px) and (min-width:761px){
+  .r2-home{grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr)}
+  .r2-line .r2-info{top:calc(4% + 40px)} .r2-line .r2-nm{font-size:30px!important} .r2-line .r2-meta .r2-chip:first-child{display:none} }
+@media (max-width:760px){ .ln-fig{margin:0 -3.4cqw} .ln-row{bottom:96px} .ln-floor{bottom:88px} .r2-line .r2-info{bottom:60px} .r2-line .r2-nm{font-size:56px} }
+
+/* ---------- HOME LINEUP: spot picker ---------- */
+.ln-editb{position:absolute;right:14px;bottom:58px;z-index:5;height:30px;padding:0 14px;background:#000;color:#fff;border:2px solid var(--y);font:800 italic 12px/1 var(--U);letter-spacing:.08em;text-transform:uppercase;transform:skewX(-12deg);cursor:pointer}
+.ln-editb.on{background:var(--y);color:#000}
+.ln-row.edit .ln-fig:not(.ghost){outline:2px dashed rgba(0,0,0,.35);outline-offset:-4px}
+.ln-fig.ghost{width:calc(var(--H)*.26);height:calc(var(--H)*.62);align-self:flex-end;margin:0 3cqw;z-index:6;border:3px dashed rgba(20,18,30,.55);background:rgba(255,255,255,.6);display:grid;place-items:center;color:rgba(20,18,30,.5);font:400 44px/1 var(--H)}
+.ln-fig.none{width:calc(var(--H)*.3);flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#2a2633;margin:0 6px}.ln-fig.none span{font:400 90px/1 var(--H);opacity:.35}.ln-fig.none em{font:800 italic 12px var(--U);text-transform:uppercase;letter-spacing:.1em;text-align:center}
+#lnDlg{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:61;padding:10px}
+#lnDlg.hidden{display:none}
+#lnDlg .lnbox{position:relative;width:min(760px,96vw);max-height:calc(100dvh - 20px);overflow:auto;background:linear-gradient(160deg,#1a2030,#0d1018);border:1px solid var(--edge);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));padding:18px}
+#lnDlg .x{position:absolute;right:12px;top:10px;z-index:2;background:#000a;border:1px solid #fff3;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px}
+#lnDlg .ln-k{font:800 italic 11px var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
+#lnDlg h2{margin:2px 0 12px;font:400 30px/1 var(--H);text-transform:uppercase;color:#fff}
+.ln-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.ln-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:#ffffff0d;border:1px solid #ffffff1f;color:#fff;cursor:pointer;min-width:0}
+.ln-opt:hover{background:#ffffff1c}.ln-opt.on{border-color:var(--y);box-shadow:0 0 0 1px var(--y) inset;background:#f2c13a1f}
+.ln-opt .r2-face,.ln-opt .cap-av,.ln-opt .ln-empty{width:56px;height:56px;flex:none}
+.ln-opt .r2-face{position:relative;overflow:hidden;display:block;border-radius:6px;background:#0005}
+.ln-opt .ln-empty{display:grid;place-items:center;border:2px dashed #ffffff4d;border-radius:50%;font:400 30px/1 var(--H);color:#ffffff80}
+.ln-opt b{font:800 italic 12px/1.1 var(--U);text-transform:uppercase;letter-spacing:.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln-opt small{font:600 10px/1 var(--U);color:#ffffff99;text-transform:uppercase;letter-spacing:.06em}
+.ln-opt i{position:absolute;top:4px;right:4px;font:800 italic 9px/1 var(--U);text-transform:uppercase;background:var(--y);color:#000;padding:2px 5px}
+.ln-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media (max-height:520px){ #lnDlg .lnbox{padding:12px 14px} #lnDlg h2{font-size:24px;margin-bottom:8px} .ln-opts{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px} .ln-opt .r2-face,.ln-opt .cap-av,.ln-opt .ln-empty{width:44px;height:44px} .ln-editb{bottom:auto;top:calc(4% + 4px);right:66px} }
+@media (max-width:760px){ .ln-editb{bottom:102px} }
 </style>
 
 </head>
@@ -2329,7 +2389,7 @@ const UNITS = {
     moves:[ {name:"Cleaver Sweep", kind:"basic", anim:"asweep", power:0.75, range:"melee", area:"row", desc:"One wide swing of the great cleaver that hits the enemy's whole row."},
             {name:"Mountain Fall", kind:"skill", anim:"afall", cutin:1, power:1.45, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Leaps and drives the cleaver straight down on one foe for heavy damage. Knocks them Down."} ],
     chase:{on:"stagger", name:"Heavy Toll", power:0.9, applies:"launch"} },
-  hugo:{ name:"Slayer Hugo", title:"Eldest of the Divide", el:"wind", hp:1180, atk:138, def:58, spd:118, rig:"hugo", rigK:1.05, img:"art/hugo/hugo_face.webp", passive:"eldest",
+  hugo:{ name:"Slayer Hugo", title:"Eldest of the Divide", el:"wind", hp:1180, atk:138, def:58, spd:118, rig:"hugo", rigK:1.05, img:"art/hugo/hugo_face.webp", faceIcon:1, passive:"eldest",
     lore:"Harl the smith's eldest son. He was away the night the seal broke and came home to a grey village, his father hollowed and his little brother Bram gone. He carries the Chamber Blade his father forged, two katanas, and very few words.",
     moves:[ {name:"Gale Draw", kind:"basic", anim:"hgale", power:1.0, range:"ranged", area:"single", desc:"A quick-draw cut so fast it throws a slice of wind across the field into one foe."},
             {name:"Twin Severance", kind:"skill", anim:"hcross", power:0.8, cd:3, range:"ranged", area:"row", combo:"stagger", desc:"Dashes through a whole row, crossing both katanas as he passes. Hits every foe in the row and Staggers them."},
@@ -2762,6 +2822,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
   </div>
 </div>
 
+<div id="lnDlg" class="hidden"><div class="lnbox"><button class="x" id="lnX" aria-label="Close">✕</button><div id="lnBody"></div></div></div>
 <div id="capDlg" class="hidden"><div class="cdbox"><button class="x" id="capX" aria-label="Close">✕</button><div id="capBody"></div></div></div>
 <div id="acct" class="hidden"><div class="box"><button class="x" id="aClose" aria-label="Close">✕</button><div id="aBody"></div></div></div>
 <div id="overlay" class="hidden"><div class="box" id="ovBox"></div></div>
@@ -2936,7 +2997,14 @@ addEventListener("DOMContentLoaded",()=>emoTree(document.body)); if(document.bod
 const SKIN_REWARDS=()=>Object.keys(UNITS).flatMap(id=>(UNITS[id].skins||[]).filter(s=>s.lock).map(s=>({id,s})));
 function rigOf(id){ const s=skinOf(id), d=UNITS[id]; return (s&&s.rig&&window.SPRITES&&SPRITES[s.rig])?s.rig:d.rig; }
 function setSkin(id,k){ const s=(UNITS[id].skins||[]).find(x=>x.id===k); if(!skinOpen(s)) return; S.skins=Object.assign({},S.skins,{[id]:k}); save(); renderHub(); }
-function heroArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[rigOf(id)]; return sp?sp.poses.base.src:(d.stand||null); }
+function battleArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[rigOf(id)]; return sp?sp.poses.base.src:(d.stand||null); }
+/* a hero's calm standing drawing (not the battle stance) where one exists, for Home, Roster and face crops. Only in the default outfit. */
+const IDLE={ roy:{src:"art/roy/roy_idle.webp", face:{x:.49,y:.12,k:.11}, look:"l"},
+  seal_keeper:{src:"art/seal_keeper/seal_keeper.webp", face:{x:.46,y:.10,k:.10}, look:"l"},
+  moses:{src:"art/moses/moses.webp", face:{x:.53,y:.11,k:.10}, look:"l"},
+  hattori:{src:"art/hattori/hattori.webp", face:{x:.51,y:.085,k:.09}, look:"r"} };
+function idleOf(id){ const I=IDLE[id], d=UNITS[id]; return I&&d&&rigOf(id)===d.rig?I:null; }
+function heroArt(id){ const I=idleOf(id); return I?I.src:battleArt(id); }
 // a hero's other look, shown from the roster: a minion's evolution, Torch's Overdrive
 // an evolution marked lock:1 stays hidden until the story shows it the first time (S.evoSeen)
 const evoMarkSeen=id=>{ S.evoSeen=Object.assign(S.evoSeen||{},{[id]:1}); save(); };   // separate function: inside evoShow "S" is the screen scale
@@ -3019,11 +3087,55 @@ Object.entries(ENEMY_ART).forEach(([k,[x,y,hk,s]])=>{ (ART_FOR[k]||[k]).forEach(
   delete d.rig; delete d.odImg; delete d.bustImg; d.stand=`art/enemies/${k}.webp`; d.img=`art/enemies/${k}_face.webp`; d.figK=s; d.ownArt=1;
   FACES[id]={x,y,k:hk}; }); });
 function faceVars(id){ if(UNITS[id].figFace) return "--fh:100%;--hx:50%;--hy:50%"; const d=UNITS[id], sk=skinOf(id), p=d.rig&&window.SPRITES&&SPRITES[rigOf(id)]&&SPRITES[rigOf(id)].poses.base, an=p&&p.an;
-  const F=(sk&&sk.face)||FACES[id]||FACES[UNITS[id].mirrorOf]||d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
+  const I=idleOf(id), F=(I&&I.face)||(sk&&sk.face)||FACES[id]||FACES[UNITS[id].mirrorOf]||d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
   return `--fh:${(52/k).toFixed(0)}%;--hx:${(hx*100).toFixed(1)}%;--hy:${(hy*100).toFixed(1)}%`; }
-function r2face(id,cls){ const d=UNITS[id], full=d.ownArt?null:heroArt(id), a=full||d.img;   // the enemy drawings use their square face icon
-  return a?`<span class="${cls} ${full?"":"pf"}${d.ownArt?" own":""}${d.ownArt&&!d.enemy?" fi":""}" style="${faceVars(id)}${d.iconY?`;--iy:${d.iconY}%`:""}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
+/* roster rows: push a few portraits right so the face clears the fade on the left of the picture */
+const ROW_NUDGE={ riven:14, regalis:12, jex:14, agroth:14 };
+function r2face(id,cls){ const d=UNITS[id], icon=d.ownArt||(d.faceIcon&&!skinOf(id)?.rig), full=icon?null:heroArt(id), a=full||d.img;   // the enemy drawings use their square face icon
+  return a?`<span class="${cls} ${full?"":"pf"}${icon?" own":""}${icon&&!d.enemy?" fi":""}" style="${faceVars(id)}${d.iconY?`;--iy:${d.iconY}%`:""}${ROW_NUDGE[id]?`;--rx:${ROW_NUDGE[id]}%`:""}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
 const r2stars=id=>`<span class="r2-stars">${"★".repeat(UNITS[id].minion?3:5)}</span>`;
+/* Home lineup: your captain in the middle, the leader at their right hand, the rest of the team around them.
+   Everyone turns toward the middle. A huge faded word (your captain's name) sits behind them. */
+/* Home lineup: five spots, left to right. "cap" is your captain, "" an empty spot, anything else a hero you own.
+   S.homeLine keeps the player's own pick; without it the lineup is your team around your captain. */
+const LN_POS=["far","mid","cap","lead","far"], LN_SIDE=["l","l","c","r","r"];
+let LN_EDIT=false;
+function lineAuto(){ const sq=[...S.squad].sort((a,b)=>(b.id===S.leader)-(a.id===S.leader)).map(q=>q.id), [ld,m1,m2,m3]=sq; return [m3||"",m1||"","cap",ld||"",m2||""]; }
+function lineNow(){ const L=Array.isArray(S.homeLine)&&S.homeLine.length===5?S.homeLine:lineAuto();
+  return L.map(v=>v==="cap"?"cap":(v&&UNITS[v]&&S.owned[v]?v:"")); }
+function lineupHTML(){ const L=lineNow(), C=capOf(S.captain);
+  const fig=(i,src,look,title)=>{ const side=LN_SIDE[i], flip=side==="l"?look==="l":side==="r"?look!=="l":false;
+    return `<button class="ln-fig ${LN_POS[i]}" data-lnspot="${i}" title="${esc(title)}"><img src="${src}" alt="" style="${flip?"transform:scaleX(-1)":""}"></button>`; };
+  const row=L.map((v,i)=>{
+    if(v==="cap") return C?fig(i,`art/captains/${C.id}.webp`,CAP_LOOK[C.id],"Captain "+C.name):`<button class="ln-fig ${LN_POS[i]} none" data-lnspot="${i}"><span>?</span><em>Choose your captain</em></button>`;
+    if(!v) return LN_EDIT?`<button class="ln-fig ${LN_POS[i]} ghost" data-lnspot="${i}" title="Empty spot"><span>+</span></button>`:"";
+    const d=UNITS[v], a=heroArt(v)||d.figFull, I=idleOf(v);
+    return a?fig(i,a,I?I.look:"r",d.name):`<button class="ln-fig ${LN_POS[i]} medal" data-lnspot="${i}" style="--ec:${EL[d.el].color}"><span>${d.name[0]}</span></button>`; }).filter(Boolean);
+  const mid=L[2]==="cap"?C&&C.name:L[2]&&UNITS[L[2]].name, word=mid||(L.includes("cap")&&C&&C.name)||"Crownfall";
+  return `<div class="ln-word">${esc(word)}</div><div class="ln-floor"></div><div class="ln-row n${row.length}${LN_EDIT?" edit":""}">${row.join("")}</div>
+    <button class="ln-editb${LN_EDIT?" on":""}" data-lnedit>${LN_EDIT?"Done":"Edit lineup"}</button>`; }
+/* the spot picker: your captain, an empty spot, or any hero you own. A pick already standing elsewhere swaps places. */
+function lineSpot(i){ const L=lineNow(), cur=L[i], C=capOf(S.captain), box=$("lnBody");
+  const ids=Object.keys(S.owned).filter(id=>UNITS[id]).sort((a,b)=>(S.squad.some(q=>q.id===b)-S.squad.some(q=>q.id===a))||(!!UNITS[a].minion-!!UNITS[b].minion)||UNITS[a].name.localeCompare(UNITS[b].name));
+  const opt=(v,face,name,sub)=>`<button class="ln-opt${v===cur?" on":""}" data-lnpick="${v}">${face}<b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:""}${v&&v!==cur&&L.includes(v)?`<i>Swap</i>`:""}</button>`;
+  box.innerHTML=`<small class="ln-k">Home lineup · spot ${i+1} of 5</small><h2>Who stands here?</h2>
+    <div class="ln-opts">
+      ${opt("cap",capAvatar(S.captain),C?C.name:"Your captain",C?"Your captain":"Not chosen yet")}
+      ${opt("",`<span class="ln-empty">+</span>`,"Empty","Leave this spot open")}
+      ${ids.map(id=>opt(id,r2face(id,"r2-face"),UNITS[id].name,id===S.leader?"Leader":S.squad.some(q=>q.id===id)?"In team":"")).join("")}
+    </div>
+    <div class="ln-foot"><button class="r2-cta ghost" data-lnreset><span>Use my team</span></button>${C?`<button class="r2-cta ghost" data-capopen><span>Change captain</span></button>`:""}</div>`;
+  box.querySelectorAll("[data-lnpick]").forEach(b=>b.onclick=()=>{ const v=b.dataset.lnpick, N=lineNow(), j=v?N.indexOf(v):-1;
+    if(v==="cap"&&!S.captain){ lineClose(); capDialog(); return; }
+    if(j>=0&&j!==i) N[j]=N[i]; N[i]=v; S.homeLine=N; save(); lineClose(); renderHub(); });
+  box.querySelector("[data-lnreset]").onclick=()=>{ delete S.homeLine; save(); lineClose(); renderHub(); };
+  $("lnDlg").classList.remove("hidden"); }
+function lineClose(){ $("lnDlg").classList.add("hidden"); }
+document.addEventListener("click",e=>{
+  if(e.target.closest("#lnDlg [data-capopen]")) lineClose();
+  if(e.target.closest("[data-lnedit]")){ LN_EDIT=!LN_EDIT; renderHub(); return; }
+  const b=e.target.closest("[data-lnspot]"); if(b){ lineSpot(+b.dataset.lnspot); return; }
+  if(e.target.id==="lnDlg"||e.target.closest("#lnX")) lineClose(); });
 function homeHTML(){
   if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
   const ni=Math.min(S.cleared, MISSIONS.length-1), next=MISSIONS[ni], done=S.cleared>=MISSIONS.length, bg=BATTLE_BG[ni];
@@ -3031,10 +3143,9 @@ function homeHTML(){
   const team=[...S.squad].sort((a,b)=>(b.id===S.leader)-(a.id===S.leader)).map(q=>{ const d=UNITS[q.id];
     return `<div class="r2-tmi ${q.id===S.leader?"ld":""}" style="--ec:${EL[d.el].color}">${r2face(q.id,"r2-face")}<span class="nm">${q.id===S.leader?CROWN:""}${d.name}</span><em>Lv ${S.owned[q.id].lvl}</em></div>`; }).join("");
   return `<div class="r2 r2-home" style="--ec:${e?e.color:"#e0b45a"}">
-    <section class="r2-lead">
+    <section class="r2-lead r2-line">
       <div class="r2-slab"></div>
-      ${capOf(S.captain)?`<img class="r2-cap-art" src="art/captains/${S.captain}.webp" alt="" style="${CAP_LOOK[S.captain]==="l"?"transform:scaleX(-1)":""}">`:""}
-      ${L?artHTML(S.leader,"r2-lead-art"):""}
+      ${lineupHTML()}
       <button class="r2-swap" data-go="squad" title="Change leader" aria-label="Change leader">⇄</button>
       <button class="r2-capchip" data-capopen title="Change captain">${capAvatar(S.captain,"md")}<span><small>${capOf(S.captain)?"Your captain":"No captain yet"}</small><b>${capOf(S.captain)?esc(capOf(S.captain).name):"Choose one"}</b></span></button>
       <div class="r2-info"><span class="r2-tagy">${CROWN} Leader</span><div class="r2-nm">${L?L.name:"No Leader"}</div>
@@ -3254,7 +3365,7 @@ function squadHTML(){
     if(!POS[slot]){ cells+=`<span class="r2-gap"></span>`; continue; }
     const f=S.squad.find(q=>q.slot===slot), ld=f&&f.id===S.leader, on=f&&f.id===selFighter, P=POS[slot], ptag=`<span class="r2-pos" title="${P.name}: ${P.bonus}">${P.short}</span>`;
     const cls=`r2-cell ps-${P.k} ${col===0?"front":""} ${f?"f":""} ${ld?"ld":""} ${on?"on":""} ${sel&&!f&&!swapOnly?"open":""} ${swapOnly&&f?"swap":""}`;
-    if(f){ const d=UNITS[f.id], fi=d.ownArt&&!d.enemy&&d.img, a=fi||heroArt(f.id)||d.figFull;   // heroes with a drawn face icon show it, the same size as the others
+    if(f){ const d=UNITS[f.id], fi=(d.ownArt||d.faceIcon)&&!d.enemy&&d.img, a=fi||heroArt(f.id)||d.figFull;   // heroes with a drawn face icon show it, the same size as the others
       cells+=`<button class="${cls}" data-slot="${slot}" style="--ec:${EL[d.el].color}">${a?`<img src="${a}" alt=""${fi?' class="fi"':heroArt(f.id)?"":' class="fg"'}>`:`<span class="lt">${d.name[0]}</span>`}<span class="nm">${ld?`<span class="ldt" title="Leader">${CROWN}</span>`:""}<span class="nn">${d.name}</span><small>Lv ${S.owned[f.id].lvl}</small></span>${ptag}</button>`; }
     else cells+=`<button class="${cls}" data-slot="${slot}" aria-label="Empty ${P.name} slot"><span class="pl">+</span><span class="r2-pb">${P.bonus}</span>${ptag}</button>`;
   }
@@ -3483,6 +3594,7 @@ CAPTAINS.forEach(c=>{ const K=CAP_KIT[c.id], [hx,hy]=CAP_HEAD[c.id], fl=CAP_LOOK
     retreatAt:.2, retreatTag:"YIELDS", retreatLog:`${c.name} lowers their weapon. "Enough. You win."`, lore:c.bio });
   UNITS[c.id+"_boss"].moves.forEach(m=>{ if(m.power) m.power=+(m.power*.82).toFixed(2); });   // tougher than Chapter V bosses: 2 actions once the crew is down
   FACES[c.id+"_boss"]=FACES[c.id]; });
+UNITS.cap6.iconY=-6;   // Null: his face icon sits low in the roster row
 /* Chapter VI. "@rcapN" stands for the Nth captain who isn't yours, so the story always uses the other six. */
 CHAPTERS["Chapter VI"]={ title:"The Captains' Ring", color:"#f2c13a", blurb:"The north road is closed. The Captains' Ring wants to see what kind of captain marches on Vael's door, and an old rival offers to vouch for you." };
 const CH6=[
@@ -6570,7 +6682,7 @@ function sceneWho(k){ if(!k) return null; if(k==="me"||/^rcap\d$/.test(k)) retur
   if(SPEAKERS[k]&&SPEAKERS[k].art){ const P=SPEAKERS[k]; return {name:P.name, art:P.art, look:P.look, color:P.color}; }
   if(SPEAKERS[k]&&SPEAKERS[k].mirror){ const W=sceneWho(SPEAKERS[k].mirror); return W&&Object.assign(W,{name:SPEAKERS[k].name,color:SPEAKERS[k].color,mirror:1}); }
   const d=UNITS[k]; if(!d) return null; const sp=d.rig&&window.SPRITES&&SPRITES[rigOf(k)], b=sp&&sp.poses.base, sk=skinOf(k);
-  const art=d.story||heroArt(k), fig=!art&&!d.rig&&{d, name:d.name, el:d.el, side:"p", uid:"sc_"+k, id:k};   // no drawing yet: use the battle figure
+  const art=d.story||battleArt(k), fig=!art&&!d.rig&&{d, name:d.name, el:d.el, side:"p", uid:"sc_"+k, id:k};   // no drawing yet: use the battle figure
   return {name:d.name, art, fig:fig&&figureHTML(fig), arts:SCENE_ART[k], look:(sk&&sk.look)||SCENE_LOOK[k]||(b&&b.facing===1?"l":"r"), color:(FAC[d.fac]||{}).color||EL[d.el].color}; }
 function playScene(lines,bg,title){
   if(!lines||!lines.length) return Promise.resolve();
