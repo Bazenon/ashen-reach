@@ -972,6 +972,8 @@ body{background:none}
 .rban.mn .rb-txt b{font-size:14px}
 .rb-txt em{font-style:normal;font-family:Rajdhani,sans-serif;font-weight:700;font-size:13px;color:#f2d58f;letter-spacing:.06em;text-shadow:0 1px 2px #000}
 .rb-cost{color:#9fd0ff}
+.ico{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.17em;flex:none;overflow:visible}
+.float .ico{width:1em;height:1em}.res .ico{width:1.15em;height:1.15em;margin-right:2px}
 .ar{display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
 .tr-note{margin:0;color:#aaa6bb;font-size:13px}
 .tr-seg{display:flex;flex-wrap:wrap;gap:6px}.tr-seg button{background:#1a1726;border:1px solid #35304a;color:#d8d4e6;padding:7px 12px;font:700 13px/1 var(--U);text-transform:uppercase;letter-spacing:.04em;transform:skewX(-10deg)}
@@ -996,6 +998,21 @@ body{background:none}
 .ar-op{display:flex;flex-direction:column;gap:7px;background:rgba(14,12,20,.92);border:1px solid rgba(255,255,255,.1);padding:10px}
 .ar-nm{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.ar-nm b{font:400 20px/1 var(--H);color:#fff;text-transform:uppercase}.ar-nm span{font-size:12px;color:#9fd0ff}
 .ar-pw{font-size:12px;color:#aaa6bb}.ar-op .r2-cta{height:38px;font-size:20px}.ar-wait{color:#8d89a0}
+.ar-f[data-foe]{cursor:pointer}.ar-f[data-foe]:hover,.ar-f[data-foe]:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.ar-badge{width:40px;height:40px;flex:none;filter:drop-shadow(0 2px 3px #0008)}.ar-badge.sm{width:16px;height:16px;vertical-align:-3px;filter:none}
+.ar-me{align-items:stretch}.ar-rank{display:flex;gap:10px;align-items:flex-start;flex:1.4;min-width:240px}.ar-rank>div{flex:1;min-width:0}
+.ar-rk{display:flex;gap:8px;align-items:baseline;margin-top:4px;font-size:12px;color:#aaa6bb}.ar-rk b{font:800 italic 15px/1 var(--U);text-transform:uppercase;letter-spacing:.06em}
+.ar-bar{height:6px;background:#2a2638;margin:5px 0 3px}.ar-bar i{display:block;height:100%}.ar-nx{font-size:11px;color:#8d89a0}
+.ar-day,.ar-season{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#aaa6bb;min-width:150px;flex:1;border-left:1px solid rgba(255,255,255,.08);padding-left:14px}
+.ar-day .done{color:#7be08a}.ar-dots{display:flex;gap:4px}.ar-dots i{width:16px;height:6px;background:#2a2638;transform:skewX(-20deg)}.ar-dots i.on{background:var(--y)}
+.ar-sr{display:flex;gap:8px;flex-wrap:wrap}.ar-sr span{display:flex;align-items:center;gap:2px;opacity:.45}.ar-sr span.on{opacity:1;color:#fff}.ar-season em{font-style:normal;font-size:11px;color:#8d89a0}
+.ar-def{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:rgba(14,12,20,.92);border:1px solid rgba(255,255,255,.1);padding:10px 14px}
+.ar-def>div:first-child{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#aaa6bb;min-width:170px}.ar-def small{font:800 italic 11px/1 var(--U);letter-spacing:.12em;color:var(--y);text-transform:uppercase}
+.ar-db{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.ar-tag{font-size:11px;color:#9fd0ff;text-transform:uppercase;letter-spacing:.06em;margin-top:-4px}
+.ar-season-end{display:flex;gap:10px;align-items:center;background:linear-gradient(90deg,#3a2f17,#1c1830);border:1px solid var(--y);padding:10px 14px;font-size:13px;color:#fff}.ar-season-end .ico{width:28px;height:28px}
+.ar-log{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px;color:#cfd3dc}.ar-log li{display:flex;gap:8px;align-items:center}.ar-log li b{color:#fff}.ar-log li em{margin-left:auto;font-style:normal;opacity:.6}
+.ar-log li.held .ico{color:#7be08a}.ar-log li.lost .ico{color:#ff6b6b}.ar-up{display:inline-flex;gap:6px;align-items:center}
+.ar-board li{align-items:center}
 .ar-board{margin:0;padding:0 0 0 22px;display:grid;gap:3px;font-size:13px;color:#cfd3dc}.ar-board li{display:flex;gap:10px}.ar-board li b{flex:1}.ar-board li.me{color:var(--y)}.ar-board em{font-style:normal;opacity:.7}
 .r2-cost{margin-left:10px;font-size:.6em;color:#9fd0ff;vertical-align:middle}.r2-cost small{opacity:.7}.r2-cost.over{color:#ff6b7d}
 .rb-in{position:absolute;right:14px;top:6px;z-index:3;transform:skewX(9deg);font-family:Rajdhani,sans-serif;font-weight:700;font-size:10px;letter-spacing:.14em;background:rgba(7,9,13,.75);border:1px solid var(--edge);color:#ffe2a0;padding:1px 6px;border-radius:5px}
@@ -2478,10 +2495,10 @@ hollowCopy("hattori","hattori_rival",{ bossK:1.04, name:"Hattori", title:"Boss �
   lore:"Hattori, following the red thread alone. He thinks anyone else on it works for the Hollow." });
 UNITS.hattori_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
 /* Chapter I: Iron Sentry holds the road on old orders before he joins */
-hollowCopy("reisu","reisu_rival",{ bossK:1.08, name:"Reisu", title:"Boss · Frame Zero", boss:true, hp:6000, atk:122, def:64, spd:106,
+hollowCopy("reisu","reisu_rival",{ bossK:1.08, name:"Reisu", title:"Boss · Frame Zero", boss:true, bossActs:2, hp:13000, atk:155, def:64, spd:118,
   retreatAt:.12, retreatTag:"THE ARMOR BREAKS", retreatLog:"🟥 Reisu's crimson armor shatters. He stays down on one knee, leaning on the greatsword.",
   lore:"Reisu, Frame Zero, alone in the grey halls of Emberfall. He has come for the half of his shard that burns in Torch's chest." });
-UNITS.reisu_rival.moves.forEach(m=>{ for(const x of [m,m.halfForm,m.odForm]) if(x&&x.power) x.power=+(x.power*.8).toFixed(2); });
+UNITS.reisu_rival.moves.forEach(m=>{ for(const x of [m,m.halfForm,m.odForm]){ if(x&&x.power) x.power=+(x.power*1.05).toFixed(2); if(x&&x.selfCost) x.selfCost=.05; } });
 hollowCopy("roy","roy_rival",{ bossK:1.04, name:"Roy", title:"Boss · The Deepwake", boss:true, hp:4400, atk:124, def:66, spd:112, fac:"deepwake",
   retreatAt:.25, retreatTag:"LETS THE TIDE GO", retreatLog:"🌊 Roy drives the greatsword into the flooded stones, and the tide stops rising.",
   lore:"Roy of the Deepwake, standing in the flooded market. He thinks the shards you carry are what's pulling the tide in." });
@@ -2857,6 +2874,21 @@ function bigName(n){ const t=(n+" ").toUpperCase().repeat(4); return `<div class
 function skinOpen(s){ if(!s||!s.lock) return true; let w=0; try{ w=(S.arena&&S.arena.w)||0; }catch(e){} return w>=s.lock.arenaWins; }
 function skinOf(id){ const d=UNITS[id]; if(!d||!d.skins) return null; let k; try{ k=(S.skins||{})[id]; }catch(e){} const s=d.skins.find(s=>s.id===k); return s&&skinOpen(s)?s:d.skins[0]; }
 // every locked outfit, for the arena's reward list
+const ICONS={"gold": "<circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#f2c13a\" stroke=\"#8a5a06\" stroke-width=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"#ffd95e\" stroke=\"#b07a10\" stroke-width=\"1.2\"/><path d=\"M12 8.6l1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z\" fill=\"#b07a10\"/>", "xp": "<path d=\"M12 1.8l2.4 7.8 7.8 2.4-7.8 2.4L12 22.2l-2.4-7.8L1.8 12l7.8-2.4z\" fill=\"#8fd6ff\"/><path d=\"M12 7l1 4 4 1-4 1-1 4-1-4-4-1 4-1z\" fill=\"#fff\"/>", "up": "<rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"4.5\" fill=\"#2f9e5b\"/><path d=\"M12 17.2V7.4M7.6 11.6 12 7.2l4.4 4.4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "play": "<path d=\"M7 4.6v14.8a1 1 0 0 0 1.5.9l11.6-7.4a1 1 0 0 0 0-1.8L8.5 3.7A1 1 0 0 0 7 4.6z\" fill=\"currentColor\"/>", "next": "<path d=\"M9 5l7 7-7 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "replay": "<path d=\"M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 3.8v4.6h4.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "lock": "<rect x=\"4.5\" y=\"10.5\" width=\"15\" height=\"10.5\" rx=\"2.2\" fill=\"currentColor\"/><path d=\"M8 10.5V7.6a4 4 0 0 1 8 0v2.9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "check": "<path d=\"M4.5 12.5l4.8 4.8L19.5 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "close": "<path d=\"M6 6l12 12M18 6L6 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", "swap": "<path d=\"M4 8h15l-4-4M20 16H5l4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\"/>", "gem": "<path d=\"M12 2.5l8.5 9.5-8.5 9.5L3.5 12z\" fill=\"#7fc4ff\"/><path d=\"M12 2.5l8.5 9.5H3.5z\" fill=\"#b9e0ff\"/><path d=\"M12 2.5v19\" stroke=\"#4f93d6\" stroke-width=\"1\"/>", "swords": "<path d=\"M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "sword": "<path d=\"M20.5 3.5v4l-10 10-4-4 10-10zM8.5 15.5l-3 3M4 17l3 3M3 21l1.5-1.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "shield": "<path d=\"M12 2.6l8 3.2v6.1c0 4.8-3.3 8.3-8 9.6-4.7-1.3-8-4.8-8-9.6V5.8z\" fill=\"#8fb3d9\" stroke=\"#3d5f86\" stroke-width=\"1.4\"/><path d=\"M12 5.2v14.1c3.3-1.1 5.6-3.8 5.6-7.4V7.5z\" fill=\"#c3d8ee\"/>", "fire": "<path d=\"M12 1.8c1 3.6 6.3 6 6.3 12A6.3 6.3 0 0 1 12 20.2a6.3 6.3 0 0 1-6.3-6.4c0-3 1.6-5 3.1-6.5.1 2.2 1 3.6 2.3 4.1-.6-3.7.2-7 .9-9.6z\" fill=\"#ff5a2e\" stroke=\"#2a1408\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M12 20.2a3 3 0 0 1-3-3c0-1.9 1.5-2.8 3-4.6 1.5 1.8 3 2.7 3 4.6a3 3 0 0 1-3 3z\" fill=\"#ffd25e\"/>", "blueflame": "<path d=\"M12 1.8c1 3.6 6.3 6 6.3 12A6.3 6.3 0 0 1 12 20.2a6.3 6.3 0 0 1-6.3-6.4c0-3 1.6-5 3.1-6.5.1 2.2 1 3.6 2.3 4.1-.6-3.7.2-7 .9-9.6z\" fill=\"#3d8bff\" stroke=\"#0b1f45\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M12 20.2a3 3 0 0 1-3-3c0-1.9 1.5-2.8 3-4.6 1.5 1.8 3 2.7 3 4.6a3 3 0 0 1-3 3z\" fill=\"#bfe1ff\"/>", "wind": "<path d=\"M3 8.5h11.5a3 3 0 1 0-3-3M3 12.5h16a3 3 0 1 1-3 3M3 16.5h8\" fill=\"none\" stroke=\"#06281d\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M3 8.5h11.5a3 3 0 1 0-3-3M3 12.5h16a3 3 0 1 1-3 3M3 16.5h8\" fill=\"none\" stroke=\"#7ff0c8\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "earth": "<path d=\"M1.8 20.5 8.6 7.8l3.8 6.2 2.6-3.6 7.2 10.1z\" fill=\"#d9a866\" stroke=\"#2a1408\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M8.6 7.8l2.3 3.8-1.3-.7-1 1.4-1.2-1.6z\" fill=\"#f3e2c4\"/><path d=\"M15 10.4l1.8 2.5-1-.4-.9.9z\" fill=\"#f3e2c4\"/>", "storm": "<path d=\"M13.8 1.8 4.6 13.6h6.2L9.2 22.2l10.2-12.6h-6.4z\" fill=\"#ffe14d\" stroke=\"#3a2a00\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>", "water": "<path d=\"M12 2.4c3.9 5 6.6 8.5 6.6 12.2a6.6 6.6 0 0 1-13.2 0c0-3.7 2.7-7.2 6.6-12.2z\" fill=\"#5aa8ff\" stroke=\"#0b2547\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M8.6 14.4a3.4 3.4 0 0 0 2.6 3.6\" fill=\"none\" stroke=\"#bfe0ff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>", "blood": "<path d=\"M12 2.4c3.9 5 6.6 8.5 6.6 12.2a6.6 6.6 0 0 1-13.2 0c0-3.7 2.7-7.2 6.6-12.2z\" fill=\"#e0203e\" stroke=\"#3d0010\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M8.6 14.4a3.4 3.4 0 0 0 2.6 3.6\" fill=\"none\" stroke=\"#ff8a9b\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>", "hollow": "<circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#9b6bff\"/><circle cx=\"12\" cy=\"12\" r=\"5.6\" fill=\"#2a1650\"/><circle cx=\"13.6\" cy=\"10.4\" r=\"1.6\" fill=\"#d8c6ff\"/>", "havoc": "<path d=\"M12 2l8.6 5v10L12 22l-8.6-5V7z\" fill=\"#e3273c\"/><path d=\"M12 2l8.6 5L12 12 3.4 7z\" fill=\"#ff6d7d\"/><path d=\"M12 12v10\" stroke=\"#8f0f1f\" stroke-width=\"1.2\"/>", "wave": "<path d=\"M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M5 12c.4-4.6 3.6-8 8-8 2.4 0 4 1.2 4.6 2.6-3.2-.4-5.4 1.6-5.6 5.4\" fill=\"none\" stroke=\"#4aa3ff\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "stun": "<path d=\"M12 12.6a.6.6 0 1 0 0-1.2 2.6 2.6 0 1 0 2.6 2.6 4.8 4.8 0 1 0-4.8 4.8 7 7 0 1 0-7-7\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "weaken": "<path d=\"M3.5 6.5h17L12 20z\" fill=\"#e5484d\"/><path d=\"M12 9.5v4.5\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "haste": "<path d=\"M5 5l7 7-7 7M12 5l7 7-7 7\" fill=\"none\" stroke=\"#6fe3ff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "chain": "<path d=\"M10 14l4-4M8.3 10.6l-2.1 2.1a3.6 3.6 0 0 0 5.1 5.1l2.1-2.1M15.7 13.4l2.1-2.1a3.6 3.6 0 0 0-5.1-5.1l-2.1 2.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "wanted": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"#ff5a5a\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"4.6\" fill=\"none\" stroke=\"#ff5a5a\" stroke-width=\"2\"/><path d=\"M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5\" stroke=\"#ff5a5a\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "seal": "<rect x=\"4\" y=\"3\" width=\"13\" height=\"18\" rx=\"1.6\" fill=\"#e8d9b0\"/><path d=\"M7 7.5h7M7 11h7M7 14.5h4\" stroke=\"#8a7445\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"17\" cy=\"17\" r=\"4.2\" fill=\"#c8102e\"/><path d=\"M15.4 17h3.2\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>", "noheal": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"#ff5a5a\" stroke-width=\"2.2\"/><path d=\"M12 7.5v9M7.5 12h9\" stroke=\"#7be08a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M5.6 5.6l12.8 12.8\" stroke=\"#ff5a5a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "evolve": "<path d=\"M7 2.5c0 6.5 10 6 10 12.5 0 3-1.5 5-2.3 6.5M17 2.5c0 6.5-10 6-10 12.5 0 3 1.5 5 2.3 6.5\" fill=\"none\" stroke=\"#7be08a\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M8.6 6h6.8M8 18h8M9.5 10.3h5\" stroke=\"#bff3c6\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>", "tie": "<circle cx=\"8.8\" cy=\"12\" r=\"5.6\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2.2\"/><circle cx=\"15.2\" cy=\"12\" r=\"5.6\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2.2\"/>", "crown": "<path d=\"M3 18.5h18l1.2-11-5.7 4.2L12 4.2l-4.5 7.5L1.8 7.5z\" fill=\"#f2c13a\" stroke=\"#8a5a06\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><rect x=\"3\" y=\"18.5\" width=\"18\" height=\"2.6\" rx=\".8\" fill=\"#c9951c\"/>", "burst": "<path d=\"M12 1.5l2.2 6 5.8-2.6-2.6 5.8 6 2.2-6 2.2 2.6 5.8-5.8-2.6-2.2 6-2.2-6-5.8 2.6 2.6-5.8-6-2.2 6-2.2-2.6-5.8 5.8 2.6z\" fill=\"#ff8a2e\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"#ffe07a\"/>", "bell": "<path d=\"M6 16.5v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "horn": "<path d=\"M3 10v4h4l8 5V5l-8 5zM18 9a4.5 4.5 0 0 1 0 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "dagger": "<path d=\"M19.5 4.5 9 15l-1.8-1.8L17.7 2.7zM6 12l6 6M7.5 16.5l-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "shard": "<path d=\"M12 2.5l6 8-6 11-6-11z\" fill=\"#5fc8ff\"/><path d=\"M12 2.5l6 8H6z\" fill=\"#b5e7ff\"/>", "rock": "<path d=\"M3.5 17.5l2.2-7.6 5.6-4.4 6.4 2.2 3 6.4-2.4 5.4H6z\" fill=\"#9c7a52\"/><path d=\"M5.7 9.9l5.6-4.4 6.4 2.2-5.3 2.6z\" fill=\"#c9a77a\"/>", "party": "<path d=\"M3 21l4.5-12 7.5 7.5zM14 3l.6 2M19 8l2-.6M17 4.5l-1.5 1.5M13.5 9.5C15 8 17 8 18.5 9.5\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "gift": "<rect x=\"4\" y=\"10.5\" width=\"16\" height=\"10\" rx=\"1.4\" fill=\"#e3273c\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" fill=\"#ff5a6a\"/><path d=\"M12 7v13.5\" stroke=\"#ffd23f\" stroke-width=\"2.2\"/><path d=\"M12 7c-1.8-3.4-5.6-3.6-5.6-1.3S12 7 12 7zm0 0c1.8-3.4 5.6-3.6 5.6-1.3S12 7 12 7z\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"1.8\"/>", "mirror": "<ellipse cx=\"12\" cy=\"10\" rx=\"6.4\" ry=\"7.6\" fill=\"#b9a6ff\" stroke=\"#6b52c9\" stroke-width=\"1.6\"/><path d=\"M9.4 6.6c-1 1-1.4 2.4-1.2 3.8\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M12 17.6V22M9 22h6\" stroke=\"#6b52c9\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "warn": "<path d=\"M12 2.8 22.2 20.5H1.8z\" fill=\"#ffb02e\" stroke=\"#8a5a06\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M12 9.5v5\" stroke=\"#3a2600\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"17.4\" r=\"1.2\" fill=\"#3a2600\"/>", "skull": "<path fill-rule=\"evenodd\" d=\"M12 2.5a8.5 8.5 0 0 0-8.5 8.5c0 2.9 1.4 4.9 3.2 6.2V21h10.6v-3.8c1.8-1.3 3.2-3.3 3.2-6.2A8.5 8.5 0 0 0 12 2.5zM8.6 9.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6.8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 14.2l-1.3 2.3h2.6z\" fill=\"currentColor\"/>", "phone": "<rect x=\"6.5\" y=\"2\" width=\"11\" height=\"20\" rx=\"2.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10.5 18.5h3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "expand": "<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "spark": "<path d=\"M12 2.5l2.1 7.4 7.4 2.1-7.4 2.1L12 21.5l-2.1-7.4L2.5 12l7.4-2.1z\" fill=\"currentColor\"/>", "combo": "<path d=\"M13 2.5 5 13h6l-1.5 8.5L19 10h-6.3z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "heal": "<rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"5\" fill=\"#2f9e5b\"/><path d=\"M12 7v10M7 12h10\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>", "area": "<circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\"/><path d=\"M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.5 2.5M16.2 16.2l2.5 2.5M5.3 18.7l2.5-2.5M16.2 7.8l2.5-2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "fist": "<path d=\"M7 11V7.5a1.6 1.6 0 0 1 3.2 0V10M10.2 9.5V6.6a1.6 1.6 0 0 1 3.2 0v3M13.4 9.5V7.4a1.6 1.6 0 0 1 3.2 0v3.4M16.6 10.4a1.6 1.6 0 0 1 3.2 0V14a7 7 0 0 1-7 7h-1.4A6.4 6.4 0 0 1 5 14.6V12a2 2 0 0 1 2-2h3.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "arrow": "<path d=\"M4 20 19.5 4.5M19.5 4.5h-6.5M19.5 4.5V11M4 20l3-.6M4 20l.6-3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "formation": "<rect x=\"9.5\" y=\"2.5\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 12 5)\" fill=\"currentColor\"/><rect x=\"9.5\" y=\"16.5\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 12 19)\" fill=\"currentColor\"/><rect x=\"2.5\" y=\"9.5\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 5 12)\" fill=\"currentColor\"/><rect x=\"16.5\" y=\"9.5\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 19 12)\" fill=\"currentColor\"/>", "bolt": "<path d=\"M13.8 1.8 4.6 13.6h6.2L9.2 22.2l10.2-12.6h-6.4z\" fill=\"currentColor\"/>"};
+const EMO_ICON={"💰": "gold", "✨": "xp", "⬆": "up", "▶": "play", "▸": "next", "↻": "replay", "🔒": "lock", "✔": "check", "✓": "check", "✕": "close", "⇄": "swap", "↔": "swap", "◎": "target", "◆": "gem", "🔷": "shard", "⚔": "swords", "🗡": "dagger", "🛡": "shield", "🔥": "fire", "💙": "blueflame", "🌀": "wind", "⛰": "earth", "⚡": "storm", "💧": "water", "🩸": "blood", "💜": "hollow", "🟥": "havoc", "🌊": "wave", "💫": "stun", "🔻": "weaken", "💨": "haste", "⛓": "chain", "🎯": "wanted", "📜": "seal", "🚫": "noheal", "🧬": "evolve", "🤝": "tie", "👑": "crown", "💥": "burst", "🔔": "bell", "📯": "horn", "🪨": "rock", "🎉": "party", "🎁": "gift", "🪞": "mirror", "⚠": "warn", "☠": "skull", "📱": "phone", "⛶": "expand", "✦": "spark", "↯": "combo", "✸": "burst", "✚": "heal", "⛨": "shield", "✺": "area", "✊": "fist", "➶": "arrow"};
+/* ---- drawn icons in place of emoji: every emoji the game writes on screen (menus, battle log, pop-ups, results)
+   is swapped for its drawn icon as it appears, so new text needs nothing extra. Element names, prompts and tooltips keep plain text. ---- */
+const icon=(n,cls="")=>ICONS[n]?`<svg class="ico ico-${n}${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`:"";
+const EMO_RX=new RegExp("("+Object.keys(EMO_ICON).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\uFE0F?","g"), EMO_TEST=new RegExp(EMO_RX.source);
+const EMO_SKIP="script,style,textarea,option,select,title,svg";
+function emoText(n){ if(!n.parentNode||!EMO_TEST.test(n.data)) return; const p=n.parentElement; if(!p||p.closest(EMO_SKIP)) return;
+  const tmp=document.createElement("span"); tmp.innerHTML=n.data.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(EMO_RX,(_,e)=>icon(EMO_ICON[e]));
+  const f=document.createDocumentFragment(); while(tmp.firstChild) f.appendChild(tmp.firstChild); n.parentNode.replaceChild(f,n); }
+function emoTree(el){ if(el.nodeType===3) return emoText(el); if(el.nodeType!==1||el.closest&&el.closest(EMO_SKIP)) return;
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), list=[]; let t; while((t=w.nextNode())) if(EMO_TEST.test(t.data)) list.push(t); list.forEach(emoText); }
+new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="characterData") emoText(m.target); else m.addedNodes.forEach(emoTree); } })
+  .observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+addEventListener("DOMContentLoaded",()=>emoTree(document.body)); if(document.body) emoTree(document.body);
 const SKIN_REWARDS=()=>Object.keys(UNITS).flatMap(id=>(UNITS[id].skins||[]).filter(s=>s.lock).map(s=>({id,s})));
 function rigOf(id){ const s=skinOf(id), d=UNITS[id]; return (s&&s.rig&&window.SPRITES&&SPRITES[s.rig])?s.rig:d.rig; }
 function setSkin(id,k){ const s=(UNITS[id].skins||[]).find(x=>x.id===k); if(!skinOpen(s)) return; S.skins=Object.assign({},S.skins,{[id]:k}); save(); renderHub(); }
@@ -3329,17 +3361,44 @@ function bindHub(){
 const ARENA_OPEN=5;   // battles to clear before the Arena opens
 const ARENA={opps:null, board:null, online:false, note:"", busy:false};
 function arenaMe(){ if(!S.arena) S.arena={rating:1000,w:0,l:0,name:"Captain "+(1000+Math.floor(Math.random()*9000))}; return S.arena; }
-function arenaTeam(){ return {squad:S.squad.map(q=>Object.assign({id:q.id,lvl:S.owned[q.id].lvl,slot:q.slot},skinOf(q.id)&&skinOf(q.id)!==UNITS[q.id].skins[0]?{skin:skinOf(q.id).id}:{})), leader:S.leader||null}; }
+/* ranks by rating; a season is a calendar month (Season 1 = December 2026). At a new season you get gold and a title
+   for the best rank you reached, and your rating moves halfway back to 1000. 5 arena fights a day, plus a first-win bonus. */
+const AR_RANKS=[{n:"Bronze",min:0,c:"#c98a4b",up:0,end:100},{n:"Silver",min:1100,c:"#cfd8e3",up:150,end:250},{n:"Gold",min:1250,c:"#f2c13a",up:300,end:500},{n:"Crown",min:1450,c:"#ff4458",up:600,end:1000}];
+const AR_DAILY=5, AR_FIRSTWIN=100, AR_S1=2026*12+11;
+const arRank=r=>AR_RANKS.reduce((i,k,j)=>r>=k.min?j:i,0);
+const seasonId=()=>{ const d=new Date(); return d.getFullYear()*12+d.getMonth(); };
+const seasonDays=()=>{ const d=new Date(), e=new Date(d.getFullYear(),d.getMonth()+1,1); return Math.max(1,Math.ceil((e-d)/864e5)); };
+const dayKey=()=>{ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
+function rankBadge(i,cls=""){ const R=AR_RANKS[i], pips=[0,1,2].slice(0,Math.min(i,3)).map(k=>`<path d="M8 ${13.4-k*3.2}l4 2.4 4-2.4" fill="none" stroke="#1b1424" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  return `<svg class="ar-badge ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l8.4 3.1v6.8c0 5.1-3.5 8.9-8.4 10.6-4.9-1.7-8.4-5.5-8.4-10.6V4.9z" fill="${R.c}" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/><path d="M12 3.6v17c3.8-1.6 6.6-4.8 6.6-9V6.1z" fill="#fff" fill-opacity=".22"/>${i===3?`<path d="M7.2 13.6h9.6l.7-5.2-3 2.1L12 6.6l-2.5 3.9-3-2.1z" fill="#1b1424"/>`:pips||`<circle cx="12" cy="11.5" r="2.4" fill="#1b1424"/>`}</svg>`; }
+function arenaTick(){ const me=arenaMe(), sid=seasonId();
+  if(me.season==null){ me.season=sid; me.best=arRank(me.rating); }
+  else if(me.season!==sid){ const b=me.best||0, g=AR_RANKS[b].end, t=`Season ${me.season-AR_S1+1} ${AR_RANKS[b].n}`;
+    S.gold+=g; me.titles=[...(me.titles||[]),t]; me.title=t; me.rating=Math.round(1000+(me.rating-1000)/2); me.season=sid; me.best=arRank(me.rating);
+    ARENA.seasonNote={t,g}; save(); }
+  if(me.day!==dayKey()){ me.day=dayKey(); me.left=AR_DAILY; }
+  return me; }
+// your defence team: a saved copy of a Formation, or (default) whatever your Formation is right now
+function arenaDef(){ const me=arenaMe(), d=(me.def||[]).filter(q=>S.owned[q.id]&&UNITS[q.id]); return d.length?d:null; }
+function arenaTeam(){ const src=arenaDef()||S.squad; return {squad:src.map(q=>Object.assign({id:q.id,lvl:S.owned[q.id].lvl,slot:q.slot},skinOf(q.id)&&skinOf(q.id)!==UNITS[q.id].skins[0]?{skin:skinOf(q.id).id}:{})), leader:arenaDef()?(arenaMe().defLead&&arenaDef().some(q=>q.id===arenaMe().defLead)?arenaMe().defLead:null):(S.leader||null)}; }
 // other players' data is untrusted: keep only real fighters, sane levels and diamond slots
 function arenaClean(t){ if(!t||!Array.isArray(t.squad)) return null; const used=new Set();
   const sq=t.squad.filter(q=>q&&UNITS[q.id]&&!UNITS[q.id].enemy&&SLOTS.includes(+q.slot)&&!used.has(+q.slot)&&used.add(+q.slot)).slice(0,4).map(q=>({id:q.id,lvl:Math.max(1,Math.min(99,Math.round(+q.lvl)||1)),slot:+q.slot}));
   return sq.length?{squad:sq,leader:sq.some(q=>q.id===t.leader)?t.leader:null}:null; }
 const teamPow=sq=>sq.reduce((t,q)=>{ const st=statsOf(UNITS[q.id],q.lvl); return t+Math.round(st.hp/5+st.atk*3+st.def*2+st.spd*2); },0);
 function arenaRivals(){ const me=arenaMe(), lv=Math.max(1,Math.round(S.squad.reduce((t,q)=>t+S.owned[q.id].lvl,0)/Math.max(1,S.squad.length)));
-  const pool=[...new Set([...Object.keys(S.owned),"wolf","brute","hex","echo","drake"])].filter(id=>UNITS[id]), names=["Captain Vey","Captain Orrin","Captain Sable","Captain Lark","Captain Mire","Captain Thane","Captain Iska","Captain Brann"];
-  return [-1,0,1].map(k=>{ const ids=pool.slice().sort(()=>Math.random()-.5).slice(0,4), sl=SLOTS.slice().sort(()=>Math.random()-.5);
-    const squad=ids.map((id,j)=>({id,lvl:Math.max(1,lv+k),slot:sl[j]})), ld=squad.find(q=>{ const d=UNITS[q.id]; return d.fac&&FAC[d.fac]&&FAC[d.fac].hero===q.id; });
-    return {id:"rival"+k, name:names[Math.floor(Math.random()*names.length)], rating:Math.max(600,me.rating+k*60+Math.round((Math.random()-.5)*30)), team:{squad,leader:ld?ld.id:null}, rival:1}; }); }
+  let pool=Object.keys(S.owned).filter(id=>UNITS[id]&&!UNITS[id].enemy); if(pool.length<4) pool=[...new Set([...pool,"wolf","brute","hex","echo","drake"])].filter(id=>UNITS[id]);
+  const names=["Vey","Orrin","Sable","Lark","Mire","Thane","Iska","Brann","Corvin","Hale"], shuffle=a=>a.slice().sort(()=>Math.random()-.5);
+  const facs=Object.keys(FAC).filter(f=>pool.includes(FAC[f].hero)&&pool.filter(id=>UNITS[id].fac===f).length>=2);
+  // slots by role: the toughest fighter takes the Vanguard (3), the most fragile stands at the Rear (5), the rest on the flanks
+  const place=ids=>{ const tough=id=>{ const st=statsOf(UNITS[id],lv); return st.hp/5+st.def*2; }, o=ids.slice().sort((x,y)=>tough(y)-tough(x));
+    return [[o[0],3],[o[1],1],[o[2],7],[o[3],5]].filter(p=>p[0]).map(([id,slot])=>({id,lvl:Math.max(1,lv),slot})); };
+  return [-1,0,1].map(k=>{ let ids, tag="";
+    const f=facs.length&&Math.random()<.6?facs[Math.floor(Math.random()*facs.length)]:null;
+    if(f){ const mem=shuffle(pool.filter(id=>UNITS[id].fac===f&&id!==FAC[f].hero)).slice(0,3); ids=[FAC[f].hero,...mem]; tag=FAC[f].short||FAC[f].name; }
+    else ids=[]; ids=[...ids,...shuffle(pool.filter(id=>!ids.includes(id)))].slice(0,4);
+    const squad=place(ids).map(q=>({...q,lvl:Math.max(1,lv+k)})), ld=f?{id:FAC[f].hero}:squad.find(q=>{ const d=UNITS[q.id]; return d.fac&&FAC[d.fac]&&FAC[d.fac].hero===q.id; });
+    return {id:"rival"+k, name:"Captain "+names[Math.floor(Math.random()*names.length)], tag, rating:Math.max(600,me.rating+k*60+Math.round((Math.random()-.5)*30)), team:{squad,leader:ld?ld.id:null}, rival:1}; }); }
 async function arenaSync(){ const me=arenaMe(); if(!CLOUD.user||!CLOUD.sb||!S.squad.length) return false;
   const {error}=await CLOUD.sb.from("arena").upsert({user_id:CLOUD.user.id, name:me.name, team:arenaTeam(), power:teamPower(), rating:me.rating, wins:me.w, losses:me.l, updated_at:new Date().toISOString()});
   return !error; }
@@ -3349,30 +3408,50 @@ async function arenaLoad(force){ if(ARENA.busy) return; if(ARENA.opps&&!force) r
         const list=(data||[]).map(r=>({id:r.user_id,name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,team:arenaClean(r.team)})).filter(r=>r.team);
         opps=list.sort((a,b)=>Math.abs(a.rating-me.rating)-Math.abs(b.rating-me.rating)).slice(0,8).sort(()=>Math.random()-.5).slice(0,3);
         const b=await CLOUD.sb.from("arena").select("name,rating,wins,losses,user_id").order("rating",{ascending:false}).limit(10); board=(b.data||[]).map(r=>({name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,w:+r.wins||0,l:+r.losses||0,me:r.user_id===CLOUD.user.id}));
+        const lg=await CLOUD.sb.from("arena_log").select("attacker_name,attacker_won,created_at").eq("defender",CLOUD.user.id).order("created_at",{ascending:false}).limit(8);
+        ARENA.log=lg.error?null:(lg.data||[]).map(r=>({name:String(r.attacker_name||"A captain").slice(0,20),won:!!r.attacker_won,at:r.created_at}));
         ARENA.online=true; ARENA.note=opps.length?"Other captains' teams":"No other captains yet: fight rivals until they arrive"; }
       else { ARENA.online=false; ARENA.note="Online arena isn't set up yet: fighting rival captains"; } }
     else { ARENA.online=false; ARENA.note="Sign in to fight other players' teams. For now: rival captains"; } }catch(e){ ARENA.online=false; ARENA.note="Couldn't reach the online arena: fighting rival captains"; }
   if(!opps||opps.length<3) opps=[...(opps||[]),...arenaRivals()].slice(0,3);
   ARENA.opps=opps; ARENA.board=board; ARENA.busy=false; if(tab==="arena") renderHub(); }
-function arenaHTML(){ const me=arenaMe();
+function arenaHTML(){ const me=arenaTick();
   if(S.cleared<ARENA_OPEN) return `${r2hd("Arena","")}<div class="r2 ar"><div class="ar-lock">⚔<b>The Arena opens after story battle ${ARENA_OPEN}</b><p>Clear ${ARENA_OPEN-S.cleared} more story ${ARENA_OPEN-S.cleared>1?"battles":"battle"} to fight other captains' teams.</p></div></div>`;
   if(!ARENA.opps) arenaLoad();
-  const faces=sq=>sq.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)).map(q=>`<span class="ar-f" style="--ec:${EL[UNITS[q.id].el].color}" title="${esc(UNITS[q.id].name)} Lv ${q.lvl}">${r2face(q.id,"r2-face")}<em>${q.lvl}</em></span>`).join("");
-  const opp=(o,i)=>`<div class="ar-op"><div class="ar-nm"><b>${esc(o.name)}</b><span>◆ ${o.rating}${o.rival?" · Rival":""}</span></div><div class="ar-team">${faces(o.team.squad)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()}</div><button class="r2-cta sm" data-arena="${i}"><span>▶ Fight</span></button></div>`;
+  const faces=(sq,info)=>sq.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)).map(q=>`<span class="ar-f" style="--ec:${EL[UNITS[q.id].el].color}" ${info?`data-foe="${q.id}" data-lv="${q.lvl}" data-sl="${q.slot}" role="button" tabindex="0" title="${esc(UNITS[q.id].name)} Lv ${q.lvl}: tap for info"`:`title="${esc(UNITS[q.id].name)} Lv ${q.lvl}"`}>${r2face(q.id,"r2-face")}<em>${q.lvl}</em></span>`).join("");
+  const rk=arRank(me.rating), R=AR_RANKS[rk], N=AR_RANKS[rk+1], pct=N?Math.max(0,Math.min(100,(me.rating-R.min)/(N.min-R.min)*100)):100, out=me.left<=0, fw=me.fw===dayKey();
+  const opp=(o,i)=>{ const ok=arRank(o.rating); return `<div class="ar-op"><div class="ar-nm"><b>${esc(o.name)}</b><span>${rankBadge(ok,"sm")} ${o.rating}${o.rival?" · Rival":""}</span></div>${o.tag?`<small class="ar-tag">${esc(o.tag)} team</small>`:""}<div class="ar-team">${faces(o.team.squad,1)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()} power · tap a fighter for info</div><button class="r2-cta sm" data-arena="${i}" ${out?"disabled":""}><span>${out?"No fights left":"▶ Fight"}</span></button></div>`; };
+  const dots=Array.from({length:AR_DAILY},(_,k)=>`<i class="${k<me.left?"on":""}"></i>`).join("");
+  const sn=ARENA.seasonNote; ARENA.seasonNote=null;
+  const log=ARENA.log;
   return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar">
-    <div class="ar-me"><div><small>Captain</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button></div><div class="ar-rec"><span>◆ <b>${me.rating}</b> rating</span><span><b>${me.w}</b> W · <b>${me.l}</b> L</span><span>Your Formation is your defence team</span></div><div class="ar-team">${faces(arenaTeam().squad)}</div></div>
+    ${sn?`<div class="ar-season-end">${icon("crown")}<span>Season over. You finished <b>${esc(sn.t)}</b>: <b>+${sn.g}</b> gold. Your rating moved halfway back to 1000 for the new season.</span></div>`:""}
+    <div class="ar-me">
+      <div class="ar-rank">${rankBadge(rk)}<div><small>Captain${me.title?` · ${esc(me.title)}`:""}</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button>
+        <div class="ar-rk"><b style="color:${R.c}">${R.n}</b><span>${me.rating} rating · ${me.w} W · ${me.l} L</span></div>
+        <div class="ar-bar"><i style="width:${pct}%;background:${R.c}"></i></div><small class="ar-nx">${N?`${N.min-me.rating} to ${N.n} · +${N.up} gold`:"Top rank"}</small></div></div>
+      <div class="ar-day"><small>Fights today</small><div class="ar-dots">${dots}</div><span>${me.left}/${AR_DAILY} left · refills at midnight</span><span class="${fw?"done":""}">${fw?"First win bonus claimed":`First win today: +${AR_FIRSTWIN} gold`}</span></div>
+      <div class="ar-season"><small>Season ${seasonId()-AR_S1+1}</small><span>Ends in <b>${seasonDays()}</b> ${seasonDays()===1?"day":"days"}</span><div class="ar-sr">${AR_RANKS.map((k,j)=>`<span class="${j<=(me.best||0)?"on":""}">${rankBadge(j,"sm")}${k.end}</span>`).join("")}</div><em>Season-end gold for your best rank</em></div>
+    </div>
+    <div class="ar-def"><div><small>Defence team</small><span>${arenaDef()?"Saved team: other captains fight this":"Your Formation, as it is now"}</span></div><div class="ar-team">${faces(arenaTeam().squad)}</div>
+      <div class="ar-db"><button class="ar-rf" id="arDefSave">${icon("shield")} Save Formation as defence</button>${arenaDef()?`<button class="ar-rf" id="arDefLive">Use live Formation</button>`:""}</div></div>
     ${SKIN_REWARDS().length?`<div class="ar-rw"><b>Rewards</b>${SKIN_REWARDS().map(({id,s})=>{ const w=Math.min(me.w,s.lock.arenaWins), ok=w>=s.lock.arenaWins; return `<div class="it ${ok?"done":""}"><img src="${s.img}" alt=""><span><b>${s.name}</b> outfit for ${UNITS[id].name} · ${ok?"Unlocked: pick it on his Roster page":`Win ${s.lock.arenaWins} battles`}</span>${ok?"":`<span class="bar"><i style="width:${w/s.lock.arenaWins*100}%"></i></span><span>${w}/${s.lock.arenaWins}</span>`}</div>`; }).join("")}</div>`:""}
     <div class="ar-hd"><b>Opponents</b><em>${esc(ARENA.note||"Looking for captains…")}</em><button class="ar-rf" id="arRefresh">↻ New opponents</button></div>
     <div class="ar-ops">${ARENA.opps?ARENA.opps.map(opp).join(""):`<p class="ar-wait">Looking for captains…</p>`}</div>
-    ${ARENA.board&&ARENA.board.length?`<div class="ar-hd"><b>Ranking</b></div><ol class="ar-board">${ARENA.board.map(r=>`<li class="${r.me?"me":""}"><b>${esc(r.name)}</b><span>◆ ${r.rating}</span><em>${r.w}W ${r.l}L</em></li>`).join("")}</ol>`:""}
+    ${ARENA.online?`<div class="ar-hd"><b>Defence log</b><em>Captains who attacked your defence team</em></div>${log==null?`<p class="ar-wait">The defence log isn't set up on the server yet.</p>`:log.length?`<ol class="ar-log">${log.map(r=>`<li class="${r.won?"lost":"held"}">${icon(r.won?"close":"shield")}<b>${esc(r.name)}</b><span>${r.won?"broke your defence":"was held off"}</span><em>${agoTxt(r.at)}</em></li>`).join("")}</ol>`:`<p class="ar-wait">No one has attacked your defence team yet.</p>`}`:`<p class="ar-wait">Sign in to see who attacks your defence team.</p>`}
+    ${ARENA.board&&ARENA.board.length?`<div class="ar-hd"><b>Ranking</b></div><ol class="ar-board">${ARENA.board.map(r=>`<li class="${r.me?"me":""}">${rankBadge(arRank(r.rating),"sm")}<b>${esc(r.name)}</b><span>${r.rating}</span><em>${r.w}W ${r.l}L</em></li>`).join("")}</ol>`:""}
   </div>`; }
+const agoTxt=t=>{ const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4)); return m<60?`${m||1}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`; };
 function arenaBind(){ const n=$("arName"); if(n) n.onclick=()=>{ const v=prompt("Captain name (shown to other players):",arenaMe().name); if(v==null) return; const t=v.replace(/[<>]/g,"").trim().slice(0,16); if(t){ arenaMe().name=t; save(); arenaSync(); renderHub(); } };
   const r=$("arRefresh"); if(r) r.onclick=()=>{ ARENA.opps=null; renderHub(); arenaLoad(true); };
+  const ds=$("arDefSave"); if(ds) ds.onclick=()=>{ const me=arenaMe(); me.def=S.squad.map(q=>({id:q.id,slot:q.slot})); me.defLead=S.leader||null; save(); arenaSync(); renderHub(); };
+  const dl=$("arDefLive"); if(dl) dl.onclick=()=>{ const me=arenaMe(); me.def=null; me.defLead=null; save(); arenaSync(); renderHub(); };
   document.querySelectorAll("[data-arena]").forEach(b=>b.onclick=()=>{ const o=ARENA.opps&&ARENA.opps[+b.dataset.arena]; if(o) arenaStart(o); }); }
-function arenaStart(o){ if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
+function arenaStart(o){ const me=arenaTick(); if(me.left<=0){ alert(`No arena fights left today. You get ${AR_DAILY} more at midnight. Training is always open.`); tab="arena"; renderHub(); return; }
+  if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
   if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull();
   const bgi=Math.max(0,MISSIONS.findIndex(m=>m.bg==="chapel")), ms={chapter:"Arena", name:o.name, enemies:o.team.squad.map(q=>({u:q.id,lvl:q.lvl,slot:q.slot,skin:q.skin})), leadE:o.team.leader, gold:0, xp:0};
-  CINE.on=CINE.on; startBattle(bgi,{ms,arena:o}); }
+  me.left--; save(); CINE.on=CINE.on; startBattle(bgi,{ms,arena:o}); }
 /* ---- Training: practice fights that give nothing and save nothing. Your Formation or one hero, against training golems
    (one, or a full team of four, of any element) or any story battle's enemies you have reached. ---- */
 const TRAIN={ side:"team", hero:null, foe:"one", el:"earth", mi:0, spirit:true, nocd:false, fight:false };
@@ -3419,13 +3498,16 @@ function trainEnd(win){ const T=B.training;
   $("ovRetry").onclick=()=>{ $("overlay").classList.add("hidden"); Object.assign(TRAIN,T); trainStart(); }; }
 function arenaEnd(win){ const me=arenaMe(), o=B.arena, ex=1/(1+Math.pow(10,(o.rating-me.rating)/400)), d=Math.round(32*((win?1:0)-ex)), gold=win?60+Math.max(0,Math.round((o.rating-800)/10)):15;
   const lockedB=SKIN_REWARDS().filter(r=>!skinOpen(r.s)); me.rating=Math.max(0,me.rating+d); win?me.w++:me.l++; S.gold+=gold; const opened=lockedB.filter(r=>skinOpen(r.s));
+  const nr=arRank(me.rating), ups=[]; for(let j=(me.best||0)+1;j<=nr;j++){ ups.push(AR_RANKS[j]); S.gold+=AR_RANKS[j].up; } me.best=Math.max(me.best||0,nr);
+  const first=win&&me.fw!==dayKey(); if(first){ me.fw=dayKey(); S.gold+=AR_FIRSTWIN; }
+  if(!o.rival&&CLOUD.user&&CLOUD.sb) CLOUD.sb.from("arena_log").insert({defender:o.id, attacker_name:me.name, attacker_won:!!win}).then(()=>{},()=>{});
   const xp=win?40:10; S.squad.forEach(s=>{ const ow=S.owned[s.id]; ow.xp+=xp; while(ow.xp>=xpNeed(ow.lvl)){ ow.xp-=xpNeed(ow.lvl); ow.lvl++; } });
   save(); arenaSync(); ARENA.opps=null;
-  $("ovBox").innerHTML=`<h2 ${win?"":`style="color:var(--red)"`}>${win?"Victory":"Defeat"}</h2><div class="rw">◆ Rating <b>${d>=0?"+":""}${d}</b> → ${me.rating}<br>💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${opened.map(r=>`<br>🎁 New outfit unlocked: <b>${r.s.name}</b> for ${UNITS[r.id].name}. Pick it on his Roster page.`).join("")}</div>
-    <div class="ov-row"><button class="btn" id="ovArena">Back to Arena</button> <button class="btn ghost" id="ovRetry">Fight again</button></div>`;
+  $("ovBox").innerHTML=`<h2 ${win?"":`style="color:var(--red)"`}>${win?"Victory":"Defeat"}</h2><div class="rw">◆ Rating <b>${d>=0?"+":""}${d}</b> → ${me.rating}<br>💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?`<br>${icon("gold")} <b>+${AR_FIRSTWIN}</b> first win of the day`:""}${ups.map(k=>`<br><span class="ar-up">${rankBadge(AR_RANKS.indexOf(k),"sm")} Rank up: <b style="color:${k.c}">${k.n}</b> · ${icon("gold")} <b>+${k.up}</b></span>`).join("")}${opened.map(r=>`<br>🎁 New outfit unlocked: <b>${r.s.name}</b> for ${UNITS[r.id].name}. Pick it on his Roster page.`).join("")}<br><small>${me.left} arena ${me.left===1?"fight":"fights"} left today</small></div>
+    <div class="ov-row"><button class="btn" id="ovArena">${win?"Next opponent":"Back to Arena"}</button>${!win&&me.left>0?` <button class="btn ghost" id="ovRetry">Rematch</button>`:""}</div>`;
   $("overlay").classList.remove("hidden");
   $("ovArena").onclick=()=>{ $("overlay").classList.add("hidden"); leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab="arena"; renderHub(); };
-  $("ovRetry").onclick=()=>{ $("overlay").classList.add("hidden"); arenaStart(o); }; }
+  const rt=$("ovRetry"); if(rt) rt.onclick=()=>{ $("overlay").classList.add("hidden"); arenaStart(o); }; }
 
 /* ======================= BATTLE ENGINE ======================= */
 let B=null, uidc=0;
@@ -3560,7 +3642,8 @@ const PASSIVES={
     desc:"Reisu builds Havoc when he is hit (more from big hits) and a little when he attacks. At 50 Havoc the armor takes his arm: Half Havoc, 15% faster, with the katana. At 100 it takes all of him: Crimson Havoc for 3 turns, 25% faster, with new moves, but the armor burns 5% of his max HP every turn (it can't kill him). Then the armor breaks off and Havoc resets. With Torch on the team, each one's form change charges the other.",
     init(u){ u.pv={havoc:(B.perks&&B.perks[u.side]==="framezero")?25:0,stage:0,look:0,ft:0,spdB:u.spd,hpm:u.maxhp,scar:0}; },
     struck(u){ const P=u.pv; const lost=Math.max(0,P.hpm-u.hp); P.hpm=u.hp;
-      if(u.d.boss){ if(P.stage<1&&u.hp<u.maxhp*.66) P.havoc=Math.max(P.havoc,49); if(P.stage<2&&u.hp<u.maxhp*.33) P.havoc=Math.max(P.havoc,99); }
+      if(u.d.boss){ // the boss changes form at set points of his health: Half Havoc at 66%, Crimson Havoc at 33%
+        if(P.stage<1&&u.hp<u.maxhp*.66){ P.havoc=49; havocUp(u,1); } else if(P.stage<2&&u.hp<u.maxhp*.33){ P.havoc=99; havocUp(u,1); } return; }
       havocUp(u,10+Math.round(lost/u.maxhp*80)); },
     taken(u){ return u.pv.scar?.7:1; },
     dmg(u,t,m){ return (m&&m.pierceDef&&t)?(100+t.def)/100:1; },
@@ -3569,10 +3652,10 @@ const PASSIVES={
       else P.scar=0;
       if(m.selfCost&&u.alive){ const c=Math.min(u.hp-1,Math.round(u.maxhp*m.selfCost)); if(c>0){ u.hp-=c; float(u,"-"+c,"weak"); } }
       if(m.frame&&P.stage<2){ log(`🟥 ${u.name} stops holding the armor back.`,"c"); P.havoc=100; stageTo(u,2); }
-      else if(m.power&&P.stage<2) havocUp(u,6);
+      else if(m.power&&P.stage<2&&!u.d.boss) havocUp(u,6);
       P.hpm=u.hp; updUnit(u); },
-    endTurn(u){ const P=u.pv; if(P.stage!==2) return;
-      const d=Math.min(u.hp-1,Math.round(u.maxhp*.05)); if(d>0){ u.hp-=d; float(u,"-"+d+" ARMOR BURN","weak"); } P.hpm=u.hp;
+    endTurn(u){ const P=u.pv; if(P.stage!==2||u._again) return;
+      const d=Math.min(u.hp-1,Math.round(u.maxhp*(u.d.boss?.02:.05))); if(d>0){ u.hp-=d; float(u,"-"+d+" ARMOR BURN","weak"); } P.hpm=u.hp;
       if(P.fresh){ P.fresh=false; return; } if(--P.ft<=0) stageTo(u,0); },
     gauge(u){ const P=u.pv; return P.stage===2?{v:Math.min(3,P.ft),max:3,on:true,label:`CRIMSON · ${Math.min(P.ft,9)}`}:{v:P.havoc,max:100,on:P.havoc>=50,label:P.stage===1?"HALF HAVOC":"HAVOC"}; } },
   tidewarden:{ name:"Tidewarden", icon:"shield",
@@ -5118,7 +5201,7 @@ function unitCard(u){ const d=u.d, p=PV(u), E=d.evo, mvKind=m=>m.kind==="ult"?`U
    ${d.chase?`<div class="tsec"><b style="color:var(--gold)">Chase · ${d.chase.name}</b><p>On ${WORLD.comboStates[d.chase.on]} → ${WORLD.comboStates[d.chase.applies]}</p></div>`:""}`; }
 // before a fight: tap an enemy on the mission card to read its card, built from a stand-in fighter at that mission's level
 function foeCard(id,lv,slot){ const u=makeUnit(id,lv,"e",slot||3); u.preview=1; return unitCard(u); }
-document.addEventListener("click",e=>{ const m=e.target.closest&&e.target.closest(".mf[data-foe]"); if(!m||(B&&!$("battle").classList.contains("hidden"))) return; e.stopPropagation();
+document.addEventListener("click",e=>{ const m=e.target.closest&&e.target.closest(".mf[data-foe],.ar-f[data-foe]"); if(!m||(B&&!$("battle").classList.contains("hidden"))) return; e.stopPropagation();
   const t=$("tip"); if(!t._home){ t._home=t.parentElement; document.body.appendChild(t); } t.classList.add("out"); showTip(foeCard(m.dataset.foe,+m.dataset.lv,+m.dataset.sl)); });
 /* ---- camera push-in ---- */
 function camSet(z,fx,fy,dur){
@@ -5304,20 +5387,24 @@ async function runBattle(){
       if(checkEnd()) return;
       while(u._extra && u.alive){ u._extra=0; callout(u,"EXTRA TURN","Afterburn","#ff3f8e"); log(`🔥 ${u.name}'s Afterburn ignites: <b>extra turn!</b>`,"c"); if(u.pv&&u.d.evo) instinct(u,25); await evoPending(); await wait(500);
         await takeTurn(u); if(me.over || B!==me) return; if(checkEnd()) return; }
+      // a boss fighting a whole team alone acts more than once a round (bossActs), so 1 vs 4 is still a real fight
+      for(let k=1;k<(u.d.bossActs||1)&&u.alive&&alliesOf(u).length===1&&foesOf(u).length>=2;k++){ await wait(350); callout(u,"RELENTLESS","Acts again","#e3273c"); log(`${u.name} doesn't wait for an opening: <b>he acts again!</b>`,"c"); await wait(450);
+        await takeTurn(u,true); if(me.over || B!==me) return; if(checkEnd()) return; }
     }
   }
 }
-async function takeTurn(u){
+async function takeTurn(u,again){
+  u._again=!!again;   // a boss's extra action: no second burn/bleed tick, debuffs on him don't wear off twice
   wantedCheck();   // Seal Keeper posts a bounty if he has none
   if(u.hold){ const r=releaseHold(u); if(r) await r; }   // Riven recalls the chain before he acts again
   const myB=B;
   B.cur=u; updAll();
   if(u.st.rampart){ delete u.st.rampart; rampartOff(u); updUnit(u); }
   // start-of-turn effects
-  if(u.st.bleed){ const d=Math.round(u.maxhp*0.05*(u.st.bleedK||1)); hurt(u,d); float(u,"-"+d+" 🩸","eff"); log(`${u.name} bleeds for ${d}.`, u.side);
+  if(u.st.bleed&&!again){ const d=Math.round(u.maxhp*0.05*(u.st.bleedK||1)); hurt(u,d); float(u,"-"+d+" 🩸","eff"); log(`${u.name} bleeds for ${d}.`, u.side);
     if(u.alive){ u.st.bleed--; if(!u.st.bleed){ delete u.st.bleed; delete u.st.bleedK; delete u.st.bleedBy; } }
     updUnit(u); await wait(420); if(!u.alive){ log(`${u.name} bleeds out!`,"c"); return; } }
-  if(u.st.burn){ const bl=!!u.st.blue, d=Math.round(u.maxhp*0.06*(bl?2:1)*(u.st.burnK||1)); hurt(u,d); float(u,"-"+d+(bl?" 💙":" 🔥"),"eff"); log(`${u.name} ${bl?"is seared by Blue Flame":"burns"} for ${d}.`, u.side); u.st.burn--; if(!u.st.burn){ delete u.st.burn; delete u.st.blue; delete u.st.burnK; } updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
+  if(u.st.burn&&!again){ const bl=!!u.st.blue, d=Math.round(u.maxhp*0.06*(bl?2:1)*(u.st.burnK||1)); hurt(u,d); float(u,"-"+d+(bl?" 💙":" 🔥"),"eff"); log(`${u.name} ${bl?"is seared by Blue Flame":"burns"} for ${d}.`, u.side); u.st.burn--; if(!u.st.burn){ delete u.st.burn; delete u.st.blue; delete u.st.burnK; } updUnit(u); await wait(450); if(!u.alive){ log(`${u.name} is defeated!`,"c"); return; } }
   if(B.ms.whisper&&!B._wh){ const R=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="riven"), J=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="jex");
     const MJ=B.units.find(x=>x.id==="mirror_jex"); if(R&&J&&(R.hp<R.maxhp*.5||B.round>=2||!MJ||!MJ.alive||MJ.hp<MJ.maxhp*.5)){ B._wh=1; await whisperEvent(R,J); if(myB!==B||B.over) return; } }
   if(B.ms.oath&&!B._oathAsk&&u.side==="p"){ const O=B.units.find(x=>x.alive&&x.id==="mirror_boss"), R=B.units.find(x=>x.alive&&x.side==="p"&&x.id==="riven");
@@ -5339,11 +5426,11 @@ function endTurn(u){
   pvCall(u,"endTurn");
   if(B._duoJust) B._duoJust=false; else { const r=duoOf(u); if(r) linkUp(u.side,r.D,15); }
   for(const k in u.cds){ if(u.cds[k]>0) u.cds[k]--; }
-  if(u.st.weaken){ u.st.weaken--; if(!u.st.weaken) delete u.st.weaken; }
+  if(u.st.weaken&&!u._again){ u.st.weaken--; if(!u.st.weaken) delete u.st.weaken; }
   if(u.st.haste){ u.st.haste--; if(!u.st.haste) delete u.st.haste; }
   if(u.st.soak){ u.st.soak--; if(!u.st.soak) delete u.st.soak; }
   if(u.st.sealed) delete u.st.sealed;
-  if(u.st.noheal){ u.st.noheal--; if(!u.st.noheal) delete u.st.noheal; }
+  if(u.st.noheal&&!u._again){ u.st.noheal--; if(!u.st.noheal) delete u.st.noheal; }
   if(u.st.taunt){ u.st.taunt--; if(!u.st.taunt){ delete u.st.taunt; delete u.st.tauntBy; } }
   B.energy[u.side]=Math.min(WORLD.energyMax, B.energy[u.side]+1);
   if(B.training&&u.side==="p"){ if(B.training.nocd) u.cds={}; if(B.training.spirit) B.energy.p=WORLD.energyMax; }
@@ -5508,7 +5595,11 @@ function aiChoose0(u){
     if(!usable(u,m)) continue;
     if(validTargets(u,m).length===0 && needsTarget(m)) continue;
     let s=m.power||0;
-    if(["row","column","splash"].includes(m.area)) s*=1.5;
+    if(["row","column","splash","front"].includes(m.area)) s*=1.5;
+    if(m.kind==="skill"&&m.power) s+=0.25;   // a fighter with a skill ready uses it rather than his plain attack
+    if(m.scar) s+= foesOf(u).length>=3 ? 1.0 : 0.2;
+    if(m.selfCost) s-= u.hp<u.maxhp*.35 ? 5 : m.selfCost*8;   // moves that cost his own HP: not when he is low
+    if(m.frame&&u.d.boss) s-=9;   // the Reisu boss changes form at set health points, not by his Frame Zero ultimate   // Scar Tissue: 30% less damage until his next move
     if(m.area==="all") s*=Math.min(2.5, foesOf(u).length*0.7);
     if(m.heal||m.shield) s += hurtA.length ? 2.5 + hurtA.length*0.5 : (m.power?0:0.1);
     if(m.combo && hasChaser(m.combo)) s+=0.5;
@@ -6273,7 +6364,7 @@ const OATH_SCENE=[
   {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ reisu:"l", reisu_rival:"l", roy:"r", roy_rival:"r", iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+const SCENE_LOOK={ reisu:"r", reisu_rival:"r", roy:"r", roy_rival:"r", iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
