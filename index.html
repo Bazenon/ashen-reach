@@ -3886,7 +3886,7 @@ const RIG_ACTS={
   "stag@seal_keeper":{ dur:.95, poses:[[0,"base"],[.06,"tag"],[.8,"base"]], ch:{ dx:[[0,0],[.06,10],[.3,-14],[.6,0]], sq:[[0,0],[.06,-.03],[.3,.03],[.5,0]], rot:[[0,0],[.3,-.04],[.55,0]] }, ev:[[.32,"tagF"]] },
   "svault@seal_keeper":{ dur:1.3, trail:1, clampY:1, poses:[[0,"base"],[.04,"zip"],[.3,"vault1"],[.45,"vault2"],[.64,"back"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.3,1],[.64,1],[.9,0]], dx:[[0,0],[.3,30],[.45,-30],[.55,0]], dy:[[0,0],[.3,0],[.36,-70],[.45,-40],[.52,0],[.72,-50],[.84,0]], sq:[[0,0],[.3,-.05],[.36,.05],[.45,-.05],[.52,0]], rot:[[0,0],[.3,.06],[.45,-.06],[.56,0]] }, ev:[[.47,"impact"]] },
   "chase@seal_keeper":{ dur:1.05, trail:1, poses:[[0,"ride"],[.4,"reelhit"],[.62,"back"],[.88,"base"]], ch:{ move:[[0,0],[.04,0],[.34,1],[.62,1],[.88,0]], dx:[[0,0],[.34,0],[.4,-30],[.5,0]], dy:[[0,0],[.06,-16],[.32,-16],[.38,0],[.7,-50],[.82,0]], sq:[[0,0],[.38,-.06],[.44,.04],[.52,0]], rot:[[0,0],[.06,-.05],[.32,-.05],[.4,.06],[.55,0]] }, ev:[[.41,"chase"]] },
-  "scall@seal_keeper":{ dur:2.3, poses:[[0,"base"],[.04,"call1"],[.26,"call2"],[.5,"call3"],[.9,"base"]], ch:{ dx:[[0,0],[.04,10],[.24,10],[.3,-40],[.46,-20],[.5,0]], dy:[[0,0],[.04,8],[.24,8],[.28,-60],[.44,-40],[.5,0]], sq:[[0,0],[.04,-.06],[.24,-.07],[.28,.06],[.5,0],[.62,-.03],[.66,.03],[.72,0]] }, ev:[[.05,"charge"],[.3,"tagall"],[.66,"snap"]] },
+  "scall@seal_keeper":{ dur:2.3, poses:[[0,"base"],[.04,"call1"],[.26,"call2"],[.5,"call3"],[.9,"base"]], ch:{ dx:[[0,0],[.04,10],[.24,10],[.3,-40],[.46,-20],[.5,0]], dy:[[0,0],[.04,8],[.24,8],[.28,-60],[.44,-40],[.5,0]], sq:[[0,0],[.04,-.06],[.24,-.07],[.28,.06],[.5,0],[.62,-.03],[.66,.03],[.72,0]] }, ev:[[.05,"charge"],[.3,"tagall"],[.33,"spin"],[.66,"snap"]] },
   "chase@blue":{ dur:1.0, trail:1, poses:[[0,"dash"],[.27,"windup"],[.38,"slash"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.1,0],[.3,1],[.66,1],[.9,0]], dx:[[0,0],[.1,30],[.3,0],[.38,-60],[.55,0]],
      dy:[[0,0],[.14,-60],[.3,-20],[.4,0],[.66,0],[.78,-45],[.9,0]], sq:[[0,0],[.1,-.07],[.36,.06],[.42,-.06],[.52,0]], rot:[[0,0],[.3,-.12],[.4,.2],[.62,0]] }, ev:[[.4,"chase"]] },
   "jthrow@jex":{ dur:.8, poses:[[0,"base"],[.06,"windup"],[.3,"throw"],[.66,"base"]], ch:{ dx:[[0,0],[.18,10],[.32,-16],[.6,0]], sq:[[0,0],[.18,-.03],[.32,.03],[.5,0]] }, ev:[[.32,"knifeF"]] },
@@ -4350,6 +4350,7 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="pommel"){ for(const i of foes){ const [hx,hy]=anchorPt(targets[i],"chest"); sparks(hx,hy,"235,230,220",10,{speed:240,size:8,grav:260}); } shakeField(6); }
       else if(ev==="tagF"){ for(const i of foes){ a.pend++; tagFx(u,targets[i],()=>land(i,a,false)); } }
       else if(ev==="tagall"){ foes.forEach((i,k)=>setTimeout(()=>{ chainFx(u,targets[i],()=>{}); tagFx(u,targets[i],null,true); },k*90/B.speed)); }
+      else if(ev==="spin"){ serverSpin(u,foes.map(i=>targets[i])); }
       else if(ev==="snap"){ const [hx,hy]=anchorPt(u,"fist"); sparks(hx,hy,"255,235,190",14,{speed:200,grav:0,size:10}); foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ tagBlow(targets[i]); land(i,a,true); },(120+k*70)/B.speed); }); }
       else if(ev==="rshield") rampartFx(u);
       else if(ev==="vcharge") verdictCharge(u,a);
@@ -4415,6 +4416,17 @@ function tagFx(u,x,done,stay){ const host=$(u.uid)&&$(u.uid).parentNode; if(!hos
   const mv=t.animate([{transform:"translate(0,0) rotate(-200deg) scale(.6)"},{transform:`translate(${bx-ax}px,${by-ay}px) rotate(${(Math.random()-.5)*30}deg) scale(1)`}],{duration:(stay?300:260)/s,easing:"cubic-bezier(.3,.8,.4,1)",fill:"forwards"});
   mv.onfinish=()=>{ sparks(bx,by,"255,220,150",8,{speed:160,grav:120,size:7}); if(!stay) t.animate([{opacity:1},{opacity:0}],{duration:420/s,delay:250/s,fill:"forwards"}).onfinish=()=>t.remove(); done&&done(); }; }
 function tagBlow(x){ const [bx,by]=anchorPt(x,"chest"); (x._tags||[]).forEach(t=>t.remove()); x._tags=null; fxs("burst","earth",bx,by,220*x.home.S); sparks(bx,by,"255,210,120",18,{speed:340,size:11,grav:200}); ring(bx,x.home.y,"255,200,120",150*x.home.S,true); }
+// Last Call: the Server spins out through every foe and back to his shoulder (outfits with a spin drawing only)
+function serverSpin(u,xs){ const sp=spriteOf(u), host=$(u.uid)&&$(u.uid).parentNode; if(!sp||!sp.spin||!host||!xs.length) return;
+  const s=B.speed, S=u.home.S, [ax,ay]=anchorPt(u,"chest"), W=230*S, H=W*sp.spin.h/sp.spin.w, F=u.side==="p"?1:-1;
+  const pts=xs.map(x=>anchorPt(x,"chest")).sort((p,q)=>Math.abs(p[0]-ax)-Math.abs(q[0]-ax));
+  const t=document.createElement("img"); t.src=sp.spin.src; t.alt=""; t.className="fxi";
+  t.style.cssText=`position:absolute;left:${ax}px;top:${ay}px;width:${W}px;height:${H}px;margin:${-H/2}px 0 0 ${-W/2}px;z-index:155;pointer-events:none;filter:drop-shadow(0 0 8px rgba(190,230,255,.7));`;
+  host.appendChild(t);
+  const n=pts.length, out=pts.map((p,k)=>({transform:`translate(${p[0]-ax}px,${p[1]-ay}px) scaleX(${F}) rotate(${(k+1)*300}deg)`,offset:.12+.5*(k+1)/n}));
+  const kf=[{transform:`translate(0,0) scaleX(${F}) rotate(0deg) scale(.4)`,opacity:0,offset:0},{transform:`translate(0,${-20*S}px) scaleX(${F}) rotate(60deg)`,opacity:1,offset:.1},...out,{transform:`translate(0,${-30*S}px) scaleX(${F}) rotate(${(n+2)*300}deg)`,opacity:1,offset:.94},{transform:`translate(0,${-30*S}px) scaleX(${F}) rotate(${(n+2)*300+40}deg) scale(.5)`,opacity:0,offset:1}];
+  t.animate(kf,{duration:(420+170*n)/s,easing:"linear",fill:"forwards"}).onfinish=()=>t.remove();
+  pts.forEach((p,k)=>setTimeout(()=>{ sparks(p[0],p[1],"210,235,255",10,{speed:260,grav:60,size:8}); shakeField&&shakeField(4); },((420+170*n)*(.12+.5*(k+1)/n))/s)); }
 function markPose(u){ const sp=spriteOf(u); if(!sp||!sp.poses.mark||u._anim) return; setPose(u,"mark"); setTimeout(()=>{ if(u.alive&&!u._anim&&u.poseName==="mark") setPose(u,"base"); },1200); }
 function chainFx(u,x,done,keep){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done(); return; } const s=B.speed, [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(x,"chest"), L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax), th=Math.max(10,16*u.home.S);
   const c=document.createElement("div"); c.className="fxi";

@@ -15,4 +15,4 @@
   call3:{"w": 731, "h": 1000, "pivot": [366, 1000], "scale": 1, "facing": 1, "an": {"head": [399, 114], "chest": [387, 330], "fist": [552, 267], "sword": [527, 101], "mouth": [399, 142]}, "src": "art/seal_keeper/seal_keeper_call3.webp"},
   base:{"w": 731, "h": 1006, "pivot": [361, 1006], "scale": 1, "facing": 1, "an": {"head": [318, 126], "chest": [323, 305], "fist": [438, 547], "sword": [552, 126], "mouth": [318, 155]}, "src": "art/seal_keeper/seal_keeper_ready.webp"},
   charge:{"w": 733, "h": 805, "pivot": [327, 805], "scale": 1, "facing": 1, "an": {"head": [437, 172], "chest": [399, 299], "fist": [590, 108], "sword": [361, 440], "mouth": [437, 200]}, "src": "art/seal_keeper/seal_keeper_call1.webp"} };
-  window.SPRITES=window.SPRITES||{}; SPRITES.seal_keeper={ref:845,poses:p,idle:"ready"}; })();
+  window.SPRITES=window.SPRITES||{}; SPRITES.seal_keeper={ref:845,poses:p,idle:"ready",spin:{src:"art/seal_keeper/seal_keeper_server_spin.webp",w:900,h:560}}; })();
