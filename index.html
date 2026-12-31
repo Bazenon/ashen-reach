@@ -140,6 +140,7 @@ h1,h2,h3,.title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.04em
 #stage{z-index:1}
 #fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .unit .fig>*{height:100%;width:auto;animation:breathe 3.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 100%;filter:drop-shadow(0 6px 6px #0008)}
+.unit.frenzy .fig>*{filter:drop-shadow(0 0 8px #ff2d4a) drop-shadow(0 0 18px #ff2d4a88) drop-shadow(0 6px 6px #0008)}
 .unit .fig>svg{height:86%}
 @keyframes breathe{50%{transform:scaleY(1.02) scaleX(.995)}}
 .unit .fig>.flm{position:absolute;height:auto;pointer-events:none;mix-blend-mode:screen;filter:none;background-repeat:no-repeat;
@@ -2258,11 +2259,22 @@ const UNITS = {
   blood_herald:{ name:"Blood Herald", title:"Minion · Royal Herald", el:"storm", minion:true, hp:780, atk:100, def:48, spd:104,
     moves:[ {name:"Static Bolt", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"A crackling bolt."},
             {name:"Decree of Ruin", kind:"skill", power:.8, cd:3, range:"ranged", area:"row", status:{type:"weaken",turns:2,chance:.7}, desc:"Reads out a curse on a whole row. 70% chance to weaken."} ] },
-  moses:{ name:"Moses", title:"Minion · The One-Eyed Guard", el:"wind", minion:true, hp:860, atk:108, def:52, spd:114,
-    stand:"art/moses/moses.webp", img:"art/moses/moses_face.webp", ownArt:1, figK:1.27,
+  moses:{ name:"Moses", title:"Minion · The One-Eyed Guard", el:"wind", minion:true, hp:940, atk:106, def:58, spd:112, passive:"grudge",
+    rig:"moses", rigK:1.04, story:"art/moses/moses_story.webp", img:"art/moses/moses_face.webp", ownArt:1,
     lore:"He lost an eye the night the seal broke, holding a mill door shut with his back while the Hollow clawed at it. Everyone inside lived. He is still angry about all of it, and he would do it again tomorrow.",
-    moves:[ {name:"Rift Cut", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A short, hard draw-cut."},
-            {name:"Held Door", kind:"skill", power:1.2, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Shoulders a foe off its feet the way he held the mill door. Knocks it Down, which sets up Slayer Hugo's Second Cut."} ] },
+    moves:[ {name:"Rift Cut", kind:"basic", anim:"mrift", power:1.0, range:"melee", area:"single", desc:"A short, hard draw-cut on one foe."},
+            {name:"Held Door", kind:"skill", anim:"mdoor", power:1.2, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Shoulders a foe off its feet the way he held the mill door. Knocks it Down, which sets up Slayer Hugo's Second Cut."},
+            {name:"Not Through Me", kind:"skill", anim:"mguard", shield:1.6, cd:4, area:"self", rampart:true, wall:"wind", desc:"Plants his sword in the ground. Gains a shield, and until his next turn every attack aimed at an ally next to him hits him instead."},
+            {name:"Two Years Angry", kind:"ult", anim:"mangry", cutin:1, power:1.5, cost:5, range:"ranged", area:"all", desc:"Ultimate. Cuts through every foe in one burst of wind. Every ally gets a shield worth 15% of their max HP, and he deals +10% damage for each ally below half HP."} ],
+    chase:{on:"stagger", name:"Door Slam", power:0.85, applies:"knockdown"} },
+  hattori:{ name:"Hattori", title:"Minion · The Hound", el:"wind", minion:true, hp:900, atk:116, def:50, spd:118, passive:"hunger",
+    rig:"hattori", rigK:1.08, img:"art/hattori/hattori_face.webp", ownArt:1,
+    lore:"The Hollow took his right arm the night the seal broke. It grew back crimson, clawed, and hungry. He named it Hound. It's the only thing he got back, so he lets it eat.",
+    moves:[ {name:"Hound Bite", kind:"basic", anim:"hbite", power:1.0, range:"melee", area:"single", desc:"The crimson arm claws one foe."},
+            {name:"Off the Leash", kind:"skill", anim:"hleash", power:0.9, cd:3, range:"ranged", area:"single", pull:1, status:{type:"bleed",turns:2,chance:1}, desc:"Hound stretches across the field, grabs a foe and drags it to the front. It Bleeds for 2 turns."},
+            {name:"Reckless Swing", kind:"skill", anim:"hswing", power:0.95, cd:3, range:"melee", area:"row", combo:"stagger", recoil:.05, desc:"Rips the big sword off his back and swings it through a whole row, Staggering them. He takes 5% of his max HP in recoil."},
+            {name:"Hound Unchained", kind:"ult", anim:"hunchain", cutin:1, power:1.7, cost:5, range:"ranged", area:"all", status:{type:"bleed",turns:2,chance:1}, drain:.3, desc:"Ultimate. Hound swells to giant size and tears through every foe, making them Bleed. He heals 30% of the damage dealt."} ],
+    chase:{on:"launch", name:"Hound's Leap", power:0.9, applies:"knockdown"} },
   storm_squire:{ name:"Storm Squire", title:"Minion · Royal Guard", el:"storm", minion:true, hp:800, atk:100, def:50, spd:112,
     moves:[ {name:"Spear Thrust", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick spear thrust."},
             {name:"Static Lunge", kind:"skill", power:1.15, cd:2, range:"melee", area:"single", combo:"stagger", desc:"A charged lunge that staggers."} ] },
@@ -2400,6 +2412,10 @@ hollowCopy("hugo","hugo_rival",{ bossK:1.04, name:"Slayer Hugo", title:"Boss · 
   retreatAt:.25, retreatTag:"LOWERS HIS BLADE", retreatLog:"🌀 Slayer Hugo plants the Chamber Blade and stops. He doesn't say why.",
   lore:"Slayer Hugo, hunting the Warden he blames for his father." });
 UNITS.hugo_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
+hollowCopy("hattori","hattori_rival",{ bossK:1.04, name:"Hattori", title:"Boss · The Hound", boss:true, hp:3700, atk:120, def:56, spd:118, fac:"divide",
+  retreatAt:.25, retreatTag:"HOUND GOES QUIET", retreatLog:"🩸 Hattori's crimson arm stops glowing. He sits down in the thorns and laughs.",
+  lore:"Hattori, following the red thread alone. He thinks anyone else on it works for the Hollow." });
+UNITS.hattori_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
 hollowCopy("hollow_knight","knotwarden",{ bossK:1.06, name:"The Knotwarden", title:"Boss · Vael's Jailer", boss:true, el:"wind", hp:4700, atk:128, def:74, spd:100,
   lore:"Vael's jailer. It ties the bonds between people into knots, and every knot is a lock. It says a brother's love is the strongest lock it has ever tied.",
   moves:[ {name:"Grey Ribbon", kind:"basic", power:1.0, range:"ranged", area:"single", status:{type:"stun",turns:1,chance:.2}, desc:"A grey ribbon lashes out and wraps a foe. 20% to Stun."},
@@ -2529,8 +2545,8 @@ const MISSIONS = [
     enemies:[{u:"wolf",slot:3,lvl:18},{u:"wolf",slot:1,lvl:18},{u:"hollow_sentry",slot:7,lvl:17},{u:"hex",slot:5,lvl:17}], hpK:1.92, atkK:1.42, gold:610, xp:325 },
   { chapter:"Chapter V", name:"Those Who Were Left", bg:"camp", desc:"Survivors from the valley are holed up in an old mill. The Hollow found them first.",
     enemies:[{u:"echo",slot:3,lvl:18},{u:"echo",slot:1,lvl:18},{u:"hollow_knight",slot:7,lvl:18},{u:"drake",slot:5,lvl:17}], hpK:1.95, atkK:1.44, gold:620, xp:330, recruit:["moses"] },
-  { chapter:"Chapter V", name:"The Red Thread", bg:"greyroad", desc:"Bram's ribbon was only the start. A red thread runs north from it, tied thorn to thorn, and every knot has a guard.",
-    enemies:[{u:"hollow_knight",slot:3,lvl:19},{u:"hollow_knight",slot:1,lvl:18},{u:"shade",slot:7,lvl:18},{u:"shade",slot:5,lvl:18}], hpK:1.98, atkK:1.46, gold:640, xp:340 },
+  { chapter:"Chapter V", name:"The Red Thread", bg:"greyroad", desc:"A red thread runs north from Bram's ribbon. Someone else is already following it, and he thinks you work for the Hollow. Boss battle.",
+    enemies:[{u:"hattori_rival",slot:3,lvl:19},{u:"echo",slot:1,lvl:18},{u:"echo",slot:7,lvl:18}], gold:660, xp:345, recruit:["hattori"] },
   { chapter:"Chapter V", name:"The Knotwarden", bg:"vault", need:["hugo"], desc:"At the end of the thread, Vael's jailer waits with a cage on its back. Boss battle. Hugo must fight.",
     enemies:[{u:"knotwarden",slot:3,lvl:19},{u:"shade",slot:1,lvl:18},{u:"shade",slot:7,lvl:18}], gold:760, xp:400 },
 ];
@@ -2542,11 +2558,11 @@ const CHAPTERS={
   "Chapter III":{ title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow is swallowing the Brine Coast, the Crimson Court is gathering crown shards, and its king has a secret three hundred years old." },
   "Chapter V":  { title:"The Divide",        color:"#3fae8c", blurb:"Someone is cutting down the Hollow ahead of the team. He wears a mask, carries his father's blade, and he is hunting Riven." },
   "Chapter IV": { title:"The Mirror Road",    color:"#9b6bff", blurb:"A road of vaultglass runs north to the Hollow's door. The Mirrors are hunting the team, and one of them wears Riven's face." } };
-const MINIONS=["moses","ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","blue","agroth","seal_keeper","court_duelist","blood_herald"];
+const MINIONS=["moses","hattori","ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","blue","agroth","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
 const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound",  blue:"chainbound", agroth:"chainbound",
   torch:"cinderworks", kindrix:"cinderworks", dracnis:"cinderworks", ember_drone:"cinderworks",
-  hugo:"divide", moses:"divide", regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
+  hugo:"divide", moses:"divide", hattori:"divide", regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
 for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
 const facUnits=f=>Object.keys(UNITS).filter(id=>UNITS[id].fac===f&&!UNITS[id].enemy);
 // you start with Riven alone; Chapter I's battles bring the rest of the Chainbound, and the other factions join when you beat them in the story
@@ -2624,6 +2640,8 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/seal_keeper.js"></script>
 <script src="art/seal_keeper_coat.js"></script>
 <script src="art/hugo.js"></script>
+<script src="art/hattori.js"></script>
+<script src="art/moses.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -2830,7 +2848,7 @@ function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
   return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
 /* where each drawing's head is (centre x, centre y, head height; fractions of the full drawing). Set by eye from a gridded sheet so every
    roster card, face icon and map medal frames the fighters the same way. Add every new drawing here. */
-const FACES={ hugo:{x:.58,y:.13,k:.09}, moses:{x:.53,y:.11,k:.1}, seal_keeper:{x:.44,y:.125,k:.085}, riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
+const FACES={ hugo:{x:.58,y:.13,k:.09}, moses:{x:.53,y:.11,k:.1}, hattori:{x:.51,y:.085,k:.09}, seal_keeper:{x:.44,y:.125,k:.085}, riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
   dracnis:{x:.44,y:.20,k:.14}, kindrix:{x:.49,y:.19,k:.19} };
 /* the enemy drawings (art/enemies): flipped to face east like every fighter, with the head marked for face icons.
    [head x, head y, head height, size in battle]. */
@@ -3402,6 +3420,25 @@ const PASSIVES={
     dmg(u){ return u.pv.rage?1.25:1; },
     after(u,m){ if(u.pv.rage&&m&&m.power){ u.pv.rage--; updUnit(u); } },
     gauge(u){ return {v:u.pv.used&&!u.pv.rage?0:100,max:100,on:!!u.pv.rage,nonum:1,label:u.pv.rage?"PROTECTIVE":u.pv.used?"GUARD SPENT":"WATCHING"}; } },
+  grudge:{ name:"Grudge", icon:"shield",
+    desc:"Moses gains 1 Grudge each time an ally is hit (max 5). Each Grudge gives +6% damage. At 5 Grudge his next attack goes straight through shields, then his Grudge resets.",
+    init(u){ u.pv={g:0,pierce:0}; },
+    dmg(u,t,m){ if(m&&u.pv.g>=5) u.pv.pierce=1; let k=1+0.06*u.pv.g;
+      if(m&&m.kind==="ult"){ const al=B.units.filter(x=>x.alive&&x.side===u.side&&x!==u&&x.hp<x.maxhp*.5).length; k*=1+0.1*al; } return k; },
+    after(u,m){ if(m&&m.kind==="ult") B.units.filter(x=>x.alive&&x.side===u.side).forEach(x=>{ x.shield=(x.shield||0)+Math.round(x.maxhp*.15); float(x,"SHIELD","shield"); updUnit(x); });
+      if(u.pv.pierce&&m&&m.power){ u.pv.pierce=0; u.pv.g=0; float(u,"GRUDGE SPENT","note"); } updUnit(u); },
+    gauge(u){ return {v:u.pv.g,max:5,on:u.pv.g>=5,label:u.pv.g>=5?"FULL GRUDGE":"ANGER"}; } },
+  hunger:{ name:"Hunger", icon:"fire",
+    desc:"Every hit Hattori lands on a Bleeding foe feeds Hound (+25 Hunger). At 100 Hunger he goes into FRENZY for 2 turns: +30% damage and 10% lifesteal. Hound Unchained heals him for 30% of the damage it deals.",
+    init(u){ u.pv={h:0,fz:0,_m:null}; },
+    dmg(u,t,m){ u.pv._m=m||null; return u.pv.fz?1.3:1; },
+    dealt(u,t,d){ if(!u.alive) return; let ls=(u.pv.fz?0.1:0)+(u.pv._m&&u.pv._m.drain||0); const hl=Math.round(d*ls); if(hl>0){ u.hp=Math.min(u.maxhp,u.hp+hl); float(u,"+"+hl,"heal"); }
+      if(t&&t.st&&t.st.bleed&&!u.pv.fz){ u.pv.h=Math.min(100,u.pv.h+25); if(u.pv.h>=100){ u.pv.fz=2; u.pv.h=0; float(u,"FRENZY","crit"); log(`🩸 Hound has eaten enough. ${u.name} goes into a FRENZY!`,u.side); const el=$(u.uid); if(el) el.classList.add("frenzy"); } }
+      updUnit(u); },
+    after(u,m){ if(m&&m.recoil&&u.alive){ const r=Math.min(u.hp-1,Math.round(u.maxhp*m.recoil)); if(r>0){ u.hp-=r; float(u,"-"+r,"dmg"); } } u.pv._m=null; updUnit(u); },
+    endTurn(u){ if(u.pv.fz&&--u.pv.fz<=0){ u.pv.fz=0; const el=$(u.uid); if(el) el.classList.remove("frenzy"); updUnit(u); } },
+    onChase(u,t){ if(t&&t.alive) applyBleed(t,u,2); },
+    gauge(u){ return {v:u.pv.fz?100:u.pv.h,max:100,on:!!u.pv.fz,label:u.pv.fz?"FRENZY":"FED"}; } },
   oath:{ name:"Blood Oath", icon:"storm", art:"art/icons/regalis_blood_oath.webp",
     desc:"Each time an enemy he made Bleed is defeated, Regalis swears an Oath (max 3). Each Oath gives +10% damage and 5% lifesteal. At 3 Oaths his visor blazes.",
     init(u){ u.pv={oath:0}; },
@@ -3727,7 +3764,7 @@ const unitK=u=>u.d.boss?(u.d.bossK||1.2):u.id==="golem"?1.12:1;
 function figureHTML(u){
   const d=u.d;
   if(spriteOf(u)) return `<img class="pose" alt="">`;
-  if(d.stand) return `<img class="st" src="${d.stand}" alt=""${d.figK?` style="height:${d.figK*100}%"`:""}>`;   // figK: size for art with wide poses
+  if(d.stand){ const st=(d.figK?`height:${d.figK*100}%;`:"")+(d.sink?`translate:0 ${d.sink}%;`:""); return `<img class="st" src="${d.stand}" alt=""${st?` style="${st}"`:""}>`; }   // sink: feet drawn above the bottom edge sit down onto the shadow   // figK: size for art with wide poses
   const c=d.tint||EL[u.el].color, g="g"+u.uid, eye=u.side==="e"?"#ff4a3a":"#bfe8ff";
   const grad=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14161d"/></linearGradient></defs>`;
   if(BEASTS.has(u.id)) return `<svg viewBox="0 0 160 200">${grad}
@@ -3953,6 +3990,18 @@ const RIG_ACTS={
   "hsplit@hugo":{ dur:1.35, poses:[[0,"base"],[.05,"cleaverup"],[.36,"cleaverswing"],[.76,"base"]], ch:{ dx:[[0,0],[.05,10],[.34,10],[.38,-30],[.6,0]], sq:[[0,0],[.05,-.04],[.34,-.07],[.38,.06],[.52,0]], rot:[[0,0],[.34,.04],[.4,-.05],[.56,0]] }, ev:[[.39,"galecol"]] },
   "hblood@hugo":{ dur:2.5, poses:[[0,"base"],[.04,"bloodcut"],[.26,"bloodready"],[.5,"dash"],[.58,"bloodslash"],[.92,"base"]], ch:{ dx:[[0,0],[.5,0],[.56,-70],[.62,-90],[.8,-40],[.92,0]], dy:[[0,0],[.5,0],[.56,8],[.7,8],[.92,0]], sq:[[0,0],[.04,-.03],[.26,-.06],[.5,-.08],[.58,.06],[.7,0]] }, ev:[[.06,"palm"],[.28,"charge"],[.6,"bloodarc"]] },
   "chase@hugo":{ dur:1.05, trail:1, clampY:1, poses:[[0,"dash"],[.18,"leap"],[.46,"cleaverswing"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.34,1],[.64,1],[.9,0]], dy:[[0,0],[.18,-90],[.36,-50],[.42,0],[.72,-44],[.86,0]], sq:[[0,0],[.42,-.07],[.48,.04],[.56,0]] }, ev:[[.43,"chase"]] },
+  /* Moses: draws and cuts, drops on a foe like a slammed door, plants his sword, and calls the wind for two years of anger */
+  "mrift@moses":{ dur:1.1, trail:1, poses:[[0,"base"],[.06,"run"],[.24,"draw"],[.36,"riftcut"],[.62,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.08,0],[.34,1],[.62,1],[.9,0]], dy:[[0,0],[.14,-10],[.34,0],[.62,0],[.75,-44],[.9,0]], sq:[[0,0],[.08,-.06],[.38,.05],[.46,-.03],[.56,0]] }, ev:[[.39,"hswing"]] },
+  "mdoor@moses":{ dur:1.3, trail:1, poses:[[0,"base"],[.05,"run"],[.2,"lunge"],[.3,"leap"],[.4,"dropcut"],[.64,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.1,0],[.36,1],[.64,1],[.92,0]], dy:[[0,0],[.2,-10],[.32,-70],[.4,0],[.64,0],[.77,-44],[.92,0]], sq:[[0,0],[.05,-.06],[.4,.08],[.48,-.05],[.58,0]] }, ev:[[.42,"slam"]] },
+  "mguard@moses":{ dur:1.15, poses:[[0,"base"],[.06,"block"],[.3,"plant"],[.9,"base"]], ch:{ sq:[[0,0],[.06,-.05],[.26,-.08],[.32,.05],[.45,0]], dy:[[0,0],[.06,-12],[.28,8],[.36,0]] }, ev:[[.32,"support"]] },
+  "mangry@moses":{ dur:2.5, poses:[[0,"base"],[.04,"windcharge"],[.24,"gather"],[.44,"leap"],[.52,"upswing"],[.6,"windslash"],[.92,"base"]], ch:{ dx:[[0,0],[.44,0],[.52,-50],[.8,-50],[.92,0]], dy:[[0,0],[.42,0],[.48,-60],[.56,-30],[.62,0]], sq:[[0,0],[.04,-.03],[.24,-.06],[.42,-.08],[.6,.07],[.72,0]] }, ev:[[.06,"charge"],[.26,"charge"],[.6,"galecol"]] },
+  "chase@moses":{ dur:1.05, trail:1, clampY:1, poses:[[0,"dash"],[.16,"leap"],[.4,"dropcut"],[.62,"land"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.36,1],[.62,1],[.9,0]], dy:[[0,0],[.16,-90],[.34,-50],[.4,0],[.62,0],[.72,-30],[.84,0]], sq:[[0,0],[.4,-.07],[.46,.05],[.54,0]] }, ev:[[.42,"chase"]] },
+  /* Hattori: Hound claws, stretches across the field, rips the big sword out recklessly, and swells to giant size */
+  "hbite@hattori":{ dur:1.05, trail:1, poses:[[0,"base"],[.06,"dash"],[.24,"leap"],[.36,"claw"],[.62,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.08,0],[.34,1],[.62,1],[.9,0]], dy:[[0,0],[.14,-14],[.34,0],[.62,0],[.75,-44],[.9,0]], sq:[[0,0],[.08,-.07],[.36,.06],[.44,-.04],[.56,0]] }, ev:[[.4,"hclaw"]] },
+  "hleash@hattori":{ dur:1.3, poses:[[0,"base"],[.05,"guard"],[.2,"reach"],[.62,"guard"],[.9,"base"]], ch:{ dx:[[0,0],[.05,8],[.2,-20],[.6,-20],[.7,10],[.88,0]], sq:[[0,0],[.05,-.04],[.2,.04],[.62,-.04],[.75,0]] }, ev:[[.23,"hleash"]] },
+  "hswing@hattori":{ dur:1.4, trail:1, poses:[[0,"base"],[.05,"grip"],[.2,"dash"],[.36,"swingup"],[.47,"downslash"],[.66,"jumpback"],[.92,"base"]], ch:{ move:[[0,0],[.2,0],[.36,1],[.66,1],[.92,0]], dy:[[0,0],[.22,-16],[.36,0],[.66,0],[.79,-46],[.92,0]], sq:[[0,0],[.05,-.05],[.36,-.06],[.5,.07],[.58,0]], rot:[[0,0],[.36,-.04],[.47,.06],[.56,0]] }, ev:[[.49,"hswing"],[.6,"recoil"]] },
+  "hunchain@hattori":{ dur:2.5, poses:[[0,"base"],[.04,"strain"],[.3,"crouch"],[.44,"dash"],[.5,"leap"],[.58,"unchained"],[.92,"base"]], ch:{ dx:[[0,0],[.46,0],[.54,-60],[.8,-60],[.92,0]], dy:[[0,0],[.3,8],[.46,-10],[.56,0]], sq:[[0,0],[.04,-.03],[.28,-.07],[.32,.03],[.46,-.08],[.56,.07],[.7,0]] }, ev:[[.06,"hsteam"],[.3,"hsteam"],[.6,"hunchain"]] },
+  "chase@hattori":{ dur:1.05, trail:1, clampY:1, poses:[[0,"crouch"],[.12,"leap"],[.38,"punch"],[.62,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.06,0],[.36,1],[.62,1],[.9,0]], dy:[[0,0],[.12,-90],[.3,-50],[.38,0],[.62,0],[.75,-44],[.9,0]], sq:[[0,0],[.38,-.07],[.44,.05],[.52,0]] }, ev:[[.4,"chase"]] },
   "chase@blue":{ dur:1.0, trail:1, poses:[[0,"dash"],[.27,"windup"],[.38,"slash"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.1,0],[.3,1],[.66,1],[.9,0]], dx:[[0,0],[.1,30],[.3,0],[.38,-60],[.55,0]],
      dy:[[0,0],[.14,-60],[.3,-20],[.4,0],[.66,0],[.78,-45],[.9,0]], sq:[[0,0],[.1,-.07],[.36,.06],[.42,-.06],[.52,0]], rot:[[0,0],[.3,-.12],[.4,.2],[.62,0]] }, ev:[[.4,"chase"]] },
   "jthrow@jex":{ dur:.8, poses:[[0,"base"],[.06,"windup"],[.3,"throw"],[.66,"base"]], ch:{ dx:[[0,0],[.18,10],[.32,-16],[.6,0]], sq:[[0,0],[.18,-.03],[.32,.03],[.5,0]] }, ev:[[.32,"knifeF"]] },
@@ -4020,7 +4069,7 @@ const RIG_ACTS={
       dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
 };
-const MELEE_ACTS=new Set(["hcross","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
+const MELEE_ACTS=new Set(["mrift","mdoor","hcross","hbite","hswing","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
 const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
@@ -4059,6 +4108,8 @@ const FLAMES={ torch:{
     flinch:{src:"art/flames/torch_flinch.webp",n:10,fps:14,pad:50},
     recover:{src:"art/flames/torch_recover.webp",n:10,fps:14,pad:50},
 } };
+FLAMES.hattori={ ready:{src:"art/flames/hattori_ready.webp",n:8,fps:3.5,pad:40} };   // the Hound arm stays alive while he waits
+FLAMES.hattori_rival=FLAMES.hattori;
 function setFlames(u,el,p,name,K){
   const F=(u.pv&&u.pv.form)?null:(FLAMES[u.id]||{})[name]; let f=el.querySelector(".fig .flm");
   if(!F){ if(f) f.remove(); return; }
@@ -4422,6 +4473,12 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="xcut"){ for(const i of foes){ const [hx,hy]=anchorPt(targets[i],"chest"), XS=targets[i].home.S; fxs("slash","wind",hx,hy,190*XS,{flip:side<0,rot:.7}); fxs("slash","wind",hx,hy,190*XS,{flip:side<0,rot:-.7,delay:.05}); } strike(1,true); }
       else if(ev==="palm"){ const [hx,hy]=anchorPt(u,"fist"); sparks(hx,hy,"255,50,60",18,{speed:120,grav:260,size:8}); }
       else if(ev==="bloodarc"){ const xs=foes.map(i=>targets[i]); foes.forEach(()=>a.pend++); bloodArc(u,xs,k=>land(foes[k],a,true)); FX.flash=.45; FX.flashCol="255,60,70"; shakeField(16); }
+      else if(ev==="hclaw"){ for(const i of foes) houndClaw(targets[i],side); strike(1,true); }
+      else if(ev==="hleash"){ for(const i of foes){ a.pend++; houndReach(u,targets[i],()=>{ houndClaw(targets[i],side,1); land(i,a,false); }); } }
+      else if(ev==="hswing"){ for(const i of foes){ const [hx,hy]=anchorPt(targets[i],"chest"), XS=targets[i].home.S; fxs("slash","wind",hx,hy,240*XS,{flip:side<0,rot:.5}); sparks(hx,hy,"235,240,235",10,{speed:300,grav:220,size:9}); } strike(1,true); }
+      else if(ev==="recoil"){ const [hx,hy]=anchorPt(u,"chest"); sparks(hx,hy,"255,60,70",10,{speed:200,grav:260,size:8}); }
+      else if(ev==="hsteam"){ const [hx,hy]=anchorPt(u,"fist"); sparks(hx,hy,"255,60,70",22,{speed:160,grav:-40,size:10,jit:30*S}); }
+      else if(ev==="hunchain"){ const xs=foes.map(i=>targets[i]); foes.forEach(()=>a.pend++); bloodArc(u,xs,k=>{ houndClaw(xs[k],side,1); land(foes[k],a,true); }); FX.flash=.45; FX.flashCol="255,40,60"; shakeField(18); }
       else if(ev==="snap"){ const [hx,hy]=anchorPt(u,"fist"); sparks(hx,hy,"255,235,190",14,{speed:200,grav:0,size:10}); foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ tagBlow(targets[i]); land(i,a,true); },(120+k*70)/B.speed); }); }
       else if(ev==="rshield") rampartFx(u);
       else if(ev==="vcharge") verdictCharge(u,a);
@@ -4498,6 +4555,8 @@ function serverSpin(u,xs){ const sp=spriteOf(u), host=$(u.uid)&&$(u.uid).parentN
   const kf=[{transform:`translate(0,0) scaleX(${F}) rotate(0deg) scale(.4)`,opacity:0,offset:0},{transform:`translate(0,${-20*S}px) scaleX(${F}) rotate(60deg)`,opacity:1,offset:.1},...out,{transform:`translate(0,${-30*S}px) scaleX(${F}) rotate(${(n+2)*300}deg)`,opacity:1,offset:.94},{transform:`translate(0,${-30*S}px) scaleX(${F}) rotate(${(n+2)*300+40}deg) scale(.5)`,opacity:0,offset:1}];
   t.animate(kf,{duration:(420+170*n)/s,easing:"linear",fill:"forwards"}).onfinish=()=>t.remove();
   pts.forEach((p,k)=>setTimeout(()=>{ sparks(p[0],p[1],"210,235,255",10,{speed:260,grav:60,size:8}); shakeField&&shakeField(4); },((420+170*n)*(.12+.5*(k+1)/n))/s)); }
+/* Moses's Grudge: every hit on an ally makes him angrier */
+function grudgeUp(t){ for(const g of B.units) if(g.alive&&g!==t&&g.side===t.side&&g.d.passive==="grudge"&&g.pv&&g.pv.g<5){ g.pv.g++; if(g.pv.g>=5) float(g,"FULL GRUDGE","crit"); updUnit(g); } }
 /* Slayer Hugo's Eldest Brother: the first ally to drop low gets him in front of them */
 function eldestCheck(t){ if(!B) return; const h=B.units.find(u=>u.alive&&u!==t&&u.side===t.side&&u.d.passive==="eldest"&&u.pv&&!u.pv.used); if(!h) return;
   h.pv.used=1; h.pv.rage=2; t.shield=(t.shield||0)+Math.round(h.maxhp*.2); float(t,"GUARDED","heal"); float(h,"ELDEST BROTHER","crit");
@@ -4510,6 +4569,17 @@ function galeFx(u,x,done,big){ const host=$(u.uid)&&$(u.uid).parentNode; if(!hos
   host.appendChild(c);
   const mv=c.animate([{transform:`translate(0,0) scale(.5,.7)`,opacity:0},{transform:`translate(${(bx-ax)*.15}px,${(by-ay)*.15}px) scale(1)`,opacity:1,offset:.15},{transform:`translate(${bx-ax}px,${by-ay}px) scale(1.1)`,opacity:1}],{duration:(big?320:240)/s,easing:"cubic-bezier(.4,.1,.6,1)",fill:"forwards"});
   mv.onfinish=()=>{ c.remove(); fxs("slash","wind",bx,by,(big?240:170)*x.home.S,{flip:d<0,rot:(Math.random()-.5)*.6}); sparks(bx,by,"200,255,230",big?16:10,{speed:300,grav:60,size:9}); done&&done(); }; }
+/* Hound's claw: three crimson rakes across a foe */
+function houndClaw(x,side,big){ const [hx,hy]=anchorPt(x,"chest"), XS=x.home.S; [-1,0,1].forEach((o,k)=>fxs("slash","fire",hx+o*16*XS,hy+o*20*XS,(big?200:165)*XS,{flip:side<0,rot:.9,delay:k*.035}));
+  sparks(hx,hy,"255,50,70",big?16:10,{speed:300,grav:240,size:9}); }
+/* Off the Leash: the crimson arm stretches from his shoulder all the way to the foe, then snaps back */
+function houndReach(u,x,done){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done(); return; } const s=B.speed, [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(x,"chest"), L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax), th=Math.max(12,22*u.home.S);
+  const c=document.createElement("div"); c.className="fxi";
+  c.style.cssText=`position:absolute;left:${ax}px;top:${ay-th/2}px;width:${L}px;height:${th}px;z-index:150;pointer-events:none;transform-origin:0 50%;transform:rotate(${ang}rad) scaleX(0);border-radius:${th}px;
+    background:linear-gradient(180deg,#ff8a95 0,#e0283e 40%,#8a0f22 100%);box-shadow:0 0 ${th*.6}px rgba(255,40,60,.9);`;
+  host.appendChild(c);
+  c.animate([{transform:`rotate(${ang}rad) scaleX(0)`},{transform:`rotate(${ang}rad) scaleX(1)`}],{duration:220/s,easing:"cubic-bezier(.3,.9,.4,1)",fill:"forwards"}).onfinish=()=>{ sparks(bx,by,"255,60,70",16,{speed:300,grav:200,size:9}); done();
+    c.animate([{transform:`rotate(${ang}rad) scaleX(1)`},{transform:`rotate(${ang}rad) scaleX(1.02)`,offset:.3},{transform:`rotate(${ang}rad) scaleX(0)`}],{duration:380/s,easing:"cubic-bezier(.6,0,.4,1)",fill:"forwards"}).onfinish=()=>c.remove(); }; }
 /* Sacred Blood Art: one red arc swept across the whole enemy line */
 function bloodArc(u,xs,each){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host||!xs.length) return; const s=B.speed, pts=xs.map(x=>anchorPt(x,"chest")), d=u.side==="p"?1:-1;
   const x0=Math.min(...pts.map(p=>p[0]))-60, x1=Math.max(...pts.map(p=>p[0]))+60, y0=Math.min(...pts.map(p=>p[1]))-90, y1=Math.max(...pts.map(p=>p[1]))+90;
@@ -4772,6 +4842,8 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   blue_wake:{src:"art/cutin/blue_wake.webp", w:1800, h:771, eye:[.55,.45], eye2:[.375,.43], pos:[.5,.44]},
   agroth:{src:"art/cutin/agroth_close.webp", w:1800, h:770, eye:[.482,.432], eye2:[.388,.455], pos:[.5,.42]},
   hugo:{src:"art/cutin/hugo_close.webp", w:1800, h:1012, eye:[.395,.285], eye2:[.45,.29], pos:[.5,.3]},
+  moses:{src:"art/cutin/moses_close.webp", w:1800, h:1012, eye:[.489,.414], pos:[.5,.38]},
+  hattori:{src:"art/cutin/hattori_close.webp", w:1800, h:1012, eye:[.395,.41], eye2:[.53,.4], pos:[.5,.38]},
   seal_keeper_coat:{src:"art/cutin/seal_keeper_coat_close.webp", w:1800, h:1012, eye:[.454,.472], pos:[.5,.45]},
   seal_keeper:{src:"art/cutin/seal_keeper_close.webp", w:1800, h:1012, eye:[.523,.35], eye2:[.573,.35], pos:[.5,.38]},
   riven:{src:"art/cutin/riven_close.webp", w:1800, h:450, eye:[.535,.5], pos:[.5,.45]} };
@@ -4957,8 +5029,9 @@ function endTurn(u){
   B.energy[u.side]=Math.min(WORLD.energyMax, B.energy[u.side]+1);
   B.cur=null; updAll();
 }
-function hurt(t,d){
-  if(t.shield>0){ const a=Math.min(t.shield,d); t.shield-=a; d-=a; }
+function hurt(t,d,by){
+  if(t.shield>0&&!(by&&by.pv&&by.pv.pierce)){ const a=Math.min(t.shield,d); t.shield-=a; d-=a; }
+  if(d>0&&t.alive&&B) grudgeUp(t);
   if(d>0&&t.alive&&t.hp-d>0&&t.hp-d<t.maxhp*.3) eldestCheck(t);
   t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ const by=t.st.bleed&&t.st.bleedBy; if(by) setTimeout(()=>oathKill(by,t),0); if(t._wanted) setTimeout(()=>wantedPaid(t),0); t.alive=false; t.combo=null; t.st={}; if(t._rsh) rampartOff(t); t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
 }
@@ -5027,7 +5100,7 @@ async function perform(u,m,t){
   const onHit=(i,frac,final,heavy)=>{
     const x=targets[i], r=rolls[i]; if(!r||!x.alive) return;
     const done=dealt.get(x)||0, part=final ? r.d-done : Math.round(r.d*frac); if(part<=0) return;
-    dealt.set(x,done+part); hurt(x,part); hitReact(u,x,heavy); pvCall(u,"dealt",x,part);
+    dealt.set(x,done+part); hurt(x,part,u); hitReact(u,x,heavy); pvCall(u,"dealt",x,part);
     if(!done){ pvCall(u,"onHit",x,m); orderAlly(u,x); tieOnHit(u,x,m); if(x.alive){ pvCall(x,"struck",u); tieStruck(x); } ruleThorns(u,x,m); }
     if(r.eff>1) eff=1.5; else if(r.eff<1 && eff===1) eff=0.75;
     float(x,(r.crit&&!done?"CRIT ":"")+part, r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":"");
@@ -5048,7 +5121,7 @@ async function perform(u,m,t){
   const onSupport=()=>{ if(supported) return; supported=true;
     if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ if(a.st.noheal){ float(a,"HEAL BLOCKED","weak"); continue; } const h=Math.round(u.atk*m.heal*(u.fxK||1)*tieK(u,a,"heal")*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); } }
     if(m.parry){ u.st.parry=1; float(u,"PARRY STANCE","shield"); log(`${u.name} raises his blade.`,u.side); }
-    if(m.rampart){ u.st.rampart=1; float(u,"RAMPART","shield"); log(`${u.name}'s greatsword becomes a wall of stone.`,u.side); if(!u._rsh) rampartFx(u); }
+    if(m.rampart){ u.st.rampart=1; float(u,m.wall?"GUARDING":"RAMPART","shield"); log(m.wall?`${u.name} plants his sword. Nothing gets past him.`:`${u.name}'s greatsword becomes a wall of stone.`,u.side); if(m.wall){ const [fx,fy]=feet(u); ring(fx,fy,"120,240,200",130*u.home.S,true); } else if(!u._rsh) rampartFx(u); }
     if(m.shield){ for(const a of targets){ if(a.st.noheal){ float(a,"SHIELD BLOCKED","weak"); continue; } const s=Math.round(u.atk*m.shield*(u.fxK||1)*tieK(u,a,"shield")*(pvCall(u,"shield",m)||1)); a.shield=Math.min(a.maxhp,a.shield+s); float(a,"+"+s+" shield","shield"); } }
     updAll(); };
   if(cine){ await cinematic(u,m,t,targets,rolls); if(B.over) return; targets.forEach((x,i)=>onHit(i,1,true,true)); await wait(450); }
@@ -5084,7 +5157,7 @@ async function chain(attacker){
     B.cur=al; updAll();
     log(`↳ ${al.name} chases with ${ch.name}!`,"c"); callout(al,"FOLLOW-UP",ch.name,"#e0a53a");
     const r=calc(al,tg,ch.power); let landed=false;
-    const land=()=>{ if(landed) return; landed=true; hurt(tg,r.d); hitReact(al,tg,false); pvCall(al,"dealt",tg,r.d); if(ch.shards&&tg.alive) pvCall(al,"onHit",tg,{shards:ch.shards}); orderAlly(al,tg); if(al.d.passive==="command"&&tg.alive) orderOn(al,tg); pvCall(al,"onChase"); if(tg.alive){ pvCall(tg,"struck",al); tieStruck(tg); }
+    const land=()=>{ if(landed) return; landed=true; hurt(tg,r.d,al); hitReact(al,tg,false); pvCall(al,"dealt",tg,r.d); if(ch.shards&&tg.alive) pvCall(al,"onHit",tg,{shards:ch.shards}); orderAlly(al,tg); if(al.d.passive==="command"&&tg.alive) orderOn(al,tg); pvCall(al,"onChase",tg); if(tg.alive){ pvCall(tg,"struck",al); tieStruck(tg); }
       float(tg,(r.crit?"CRIT ":"")+r.d, r.crit?"crit":r.eff>1?"eff":"");
       if(!tg.alive) log(`${tg.name} is defeated!`,"c"); else if(ch.applies) tg.combo=ch.applies; updUnit(tg); };
     const mv={kind:"basic", area:"single", power:ch.power, range:(spriteOf(al)||al.d.moves[0].range==="melee")?"melee":"ranged", anim:spriteOf(al)?"chase":null};
@@ -5228,7 +5301,7 @@ async function performDuo(u,m){
   await duoCut(J,R,m); updAll();
   const mkOn=(att,targets,rolls,fin)=>{ const dealt=new Map();
     const f=(i,frac,final)=>{ const x=targets[i], r=rolls[i]; if(!r||!x.alive) return; const done=dealt.get(x)||0, part=final?r.d-done:Math.round(r.d*frac); if(part<=0) return;
-      dealt.set(x,done+part); hurt(x,part); hitReact(att,x,true); pvCall(att,"dealt",x,part); if(!done&&x.alive){ pvCall(x,"struck",att); tieStruck(x); }
+      dealt.set(x,done+part); hurt(x,part,att); hitReact(att,x,true); pvCall(att,"dealt",x,part); if(!done&&x.alive){ pvCall(x,"struck",att); tieStruck(x); }
       float(x,(r.crit&&!done?"CRIT ":"")+part, r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":"");
       if(!x.alive) log(`${x.name} is defeated!`,"c"); else if(final&&fin) fin(x); updUnit(x); };
     f.rest=()=>targets.forEach((x,i)=>{ if(rolls[i]&&x.alive&&(dealt.get(x)||0)<rolls[i].d) f(i,1,true); }); return f; };
@@ -5801,37 +5874,46 @@ const SCENES={
       {who:"hugo", side:"r", text:"Bram's. My little brother. He tied it on his wrist so he wouldn't lose it."} ],
     post:[
       {text:"Hugo unties the ribbon from the thorns. Then he takes off his mask, for the first time since he came home."},
-      {who:"hugo_open", side:"r", text:"He tied it on tight. He didn't lose it. Somebody took it off him and left it here for me to find."},
+      {who:"hugo_open", text:"He tied it on tight. He didn't lose it. Somebody took it off him and left it here for me to find."},
       {who:"riven", text:"Bait."},
-      {who:"hugo_open", side:"r", text:"Good. Then I'll take it."} ] },
+      {who:"hugo_open", text:"Good. Then I'll take it."} ] },
   47:{ pre:[
       {text:"The ribbon's trail leads to an old mill. Smoke, voices, a door barred from the inside."},
       {who:"survivor", side:"r", text:"Go away! We've got nothing left for you!"},
-      {who:"hugo_open", side:"r", text:"I'm Harl's son. Open the door."},
+      {who:"hugo_open", text:"I'm Harl's son. Open the door."},
       {text:"The Hollow reach the mill at the same time they do."} ],
     post:[
       {text:"The door opens. Behind it, a dozen people from the valley, and in front of them a young man with one eye, a katana, and a face like he's been angry for two years."},
       {who:"moses", side:"r", text:"I held that door all night when it started. I'm not holding it for you."},
-      {who:"hugo_open", side:"r", text:"You don't have to. Walk with us instead."},
+      {who:"hugo_open", text:"You don't have to. Walk with us instead."},
       {who:"moses", side:"r", text:"...Everyone here lost someone. Every one of us. You'd better be going somewhere worth it."},
       {text:"MOSES JOINS · THE DIVIDE IS FORMED"} ] },
   48:{ pre:[
-      {text:"From the thorn bush, a red thread runs north, tied from one thorn to the next. Each knot is pulled tight, the way you'd tie off a wound."},
-      {who:"moses", side:"r", text:"Somebody wants us to follow it."},
-      {who:"hugo_open", side:"r", text:"Then we follow it."} ],
+      {text:"From the thorn bush, a red thread runs north, tied from one thorn to the next. Halfway along it, a man in a yellow coat is crouched over a heap of cut-down Hollow. His right arm is crimson, clawed, and glowing."},
+      {who:"hattori", side:"r", text:"More of you. You've been following the thread too. Funny. So were they."},
+      {who:"hugo_open", text:"It's my brother's thread. We're following it to him."},
+      {who:"hattori", side:"r", text:"Everybody says something like that. Hound doesn't believe you."},
+      {who:"moses", text:"Then Hound can find out the hard way."} ],
     post:[
+      {text:"The crimson arm goes dim. Hattori sits down in the thorns and starts laughing."},
+      {who:"hattori", side:"r", text:"Fine. You hit too hard to be lying."},
+      {who:"moses", text:"What happened to your arm?"},
+      {who:"hattori", side:"r", text:"The Hollow took it the night the seal broke. It grew back like this. I called it Hound. It's the only thing that came back, so I let it eat."},
+      {who:"hugo_open", text:"Everyone on this road lost something. Walk with us."},
+      {who:"hattori", side:"r", text:"...Sure. I was going into the Deepvault alone anyway. This is funnier."},
+      {text:"HATTORI JOINS THE DIVIDE"},
       {text:"The thread ends at the mouth of the Deepvault, where all of this started. Something tall is waiting in the doorway, wrapped in grey ribbons, with a cage on its back."},
       {who:"knotwarden", side:"r", text:"Harl's eldest. You came for your brother. They always come for the ones they love. That's what makes the knot hold."} ] },
   49:{ pre:[
       {text:"There is a faint light in the cage on the Knotwarden's back, and a ribbon tied around the bars."},
       {who:"knotwarden", side:"r", text:"Every bond between two people is a thread. I tie them into locks for my master. A brother's love is the strongest lock I have ever tied."},
-      {who:"hugo_open", side:"r", text:"Untie him."},
+      {who:"hugo_open", text:"Untie him."},
       {who:"knotwarden", side:"r", text:"Only Vael can. You could always cut it. But you might cut him with it."} ],
     post:[
       {text:"The Knotwarden comes apart, ribbon by ribbon. The cage on its back falls open. Inside there is only the light, and it goes out."},
       {who:"knotwarden", side:"r", text:"You're late, smith's son. I sent the boy on to my master this morning. That light was only to make you hurry."},
       {text:"Hugo unties the ribbon from the bars and knots it around his own wrist, tight."},
-      {who:"hugo_open", side:"r", text:"Then I'm the key."},
+      {who:"hugo_open", text:"Then I'm the key."},
       {who:"riven", text:"North, then. To Vael's door."},
       {text:"END OF CHAPTER V · THE DIVIDE"} ] },
 };
@@ -5846,7 +5928,7 @@ const OATH_SCENE=[
   {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ hugo:"r", moses:"l", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+const SCENE_LOOK={ hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
@@ -5855,7 +5937,7 @@ function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) retur
   if(SPEAKERS[k]&&SPEAKERS[k].art){ const P=SPEAKERS[k]; return {name:P.name, art:P.art, look:P.look, color:P.color}; }
   if(SPEAKERS[k]&&SPEAKERS[k].mirror){ const W=sceneWho(SPEAKERS[k].mirror); return W&&Object.assign(W,{name:SPEAKERS[k].name,color:SPEAKERS[k].color,mirror:1}); }
   const d=UNITS[k]; if(!d) return null; const sp=d.rig&&window.SPRITES&&SPRITES[rigOf(k)], b=sp&&sp.poses.base, sk=skinOf(k);
-  const art=heroArt(k), fig=!art&&!d.rig&&{d, name:d.name, el:d.el, side:"p", uid:"sc_"+k, id:k};   // no drawing yet: use the battle figure
+  const art=d.story||heroArt(k), fig=!art&&!d.rig&&{d, name:d.name, el:d.el, side:"p", uid:"sc_"+k, id:k};   // no drawing yet: use the battle figure
   return {name:d.name, art, fig:fig&&figureHTML(fig), arts:SCENE_ART[k], look:(sk&&sk.look)||SCENE_LOOK[k]||(b&&b.facing===1?"l":"r"), color:(FAC[d.fac]||{}).color||EL[d.el].color}; }
 function playScene(lines,bg,title){
   if(!lines||!lines.length) return Promise.resolve();
