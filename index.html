@@ -2189,6 +2189,13 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .r2-capchip:hover{background:#000}
 @media (min-width:761px){ .r2-cap-art{height:72%;bottom:9%;right:30%} .r2-capchip{top:7%} }
 @media (max-height:520px) and (min-width:761px){ .r2-cap-art{height:70%} .r2-capchip{top:4%;padding:3px 10px 3px 4px} .r2-capchip .cap-av.md{width:28px;height:28px} .r2-capchip b{font-size:17px} }
+
+/* captain's line on the victory / defeat screen */
+.ov-cap{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px auto 10px;max-width:440px;text-align:left}
+.ov-cap div{display:flex;flex-direction:column;line-height:1.2}.ov-cap small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.ov-cap span{font-size:15px;font-style:italic;color:#fff}
+#ovBox{position:relative}
+@media (max-height:520px) and (min-width:600px){ .ov-cap{position:absolute;left:16px;top:14px;max-width:30%;margin:0;justify-content:flex-start;gap:7px} .ov-cap .cap-av.md{width:28px;height:28px} .ov-cap span{font-size:12px} .ov-cap small{font-size:9px} }
 </style>
 
 </head>
@@ -3402,13 +3409,13 @@ const ARENA={opps:null, board:null, online:false, note:"", busy:false};
 /* CAPTAINS: the player's own face. Cosmetic only, never a fighter (yet). Shown in the top bar, the Arena,
    on your card for other players, and on the ranking board. Saved as S.captain and inside the arena team as cap. */
 const CAPTAINS=[
- {id:"cap1",intro:"I heard the vault's bell from the Ember Wastes. Looks like I'm the only one who came.",cameo:"So you're the captain the Ring won't shut up about. Funny. You don't look like much.",name:"Akuro",title:"The Red Mask",c:"#e3273c",bio:"Grew up in the fighting pits under the Ember Wastes. He wears the red mask so no one remembers the boy who used to lose. Says little, and lets his fists do the talking."},
- {id:"cap2",intro:"Easy, Warden. I came for the bell, not for you. Though you look like you could use a hand.",cameo:"Hey there, rival! Found anything shiny on this road? No? Me neither. Yet.",name:"Kesh",title:"The Dune Runner",c:"#f2c13a",bio:"A scavenger from the glass deserts who trades in salvaged blades. The yellow scarf was his mother's. The hook was a gift from someone he won't name. Always smiling, never unarmed."},
- {id:"cap3",intro:"The bell rang three times. The old oath says a captain answers. So here I am.",cameo:"We meet again. I won't hold back in the Ring, so please don't hold back either.",name:"Vale",title:"The Quiet Blade",c:"#e0457b",bio:"Walked out of a proud sword school rather than duel his best friend. He still carries the school's blade as a reminder of what it cost. Calm, until someone threatens his crew."},
- {id:"cap4",intro:"I've followed bells into worse places than this. Where's the fight?",cameo:"Your banner's still flying, I see. Good. I'd hate to win against a team that's already broken.",name:"Oren",title:"The Crimson Banner",c:"#d8452f",bio:"Leads a band of exiles under a torn red banner. The mask on his shoulder belonged to the warlord he brought down. He carries two swords: one to fight with, one to bury."},
- {id:"cap5",intro:"Sorry, sorry, I'm late! I ran the whole way when the bell went off. What did I miss?",cameo:"Ha, you again! Bet I get to the next shard first. Loser buys dinner.",name:"Kai Arden",title:"The Blue Spark",c:"#3fc6ff",bio:"A runaway courier who learned to fight on the rooftops. Fast, cocky and always late. The staff on his back is an old relay rod that still hums with storm charge."},
- {id:"cap6",intro:"...The bell rang. I came.",cameo:"...You are still walking. Good. Stay that way.",name:"Null",title:"The Faceless",c:"#8fb39a",bio:"No one has ever seen what is under the visor. He turns up at the worst battles, fights, and leaves without a word. Some say the armour walks on its own."},
- {id:"cap7",intro:"The bell's a debt, Warden. Every captain owes it once. I'm here to pay mine.",cameo:"You owe me a rematch, captain. Don't think I forgot.",name:"Malik",title:"The Frost Breaker",c:"#3f8cff",bio:"A mountain mercenary who wears the jacket of the first rival he beat. The scar came from the second. He collects every debt and forgets none of them."}];
+ {id:"cap1",win:["Good. Again.", "That's how the pits taught me.", "Nobody remembers the loser. Let's not be him."],lose:["Get up. We go again.", "I've lost worse. I always came back."],intro:"I heard the vault's bell from the Ember Wastes. Looks like I'm the only one who came.",cameo:"So you're the captain the Ring won't shut up about. Funny. You don't look like much.",name:"Akuro",title:"The Red Mask",c:"#e3273c",bio:"Grew up in the fighting pits under the Ember Wastes. He wears the red mask so no one remembers the boy who used to lose. Says little, and lets his fists do the talking."},
+ {id:"cap2",win:["Ha! Anything shiny on them?", "Easy money.", "That one's going in the stories."],lose:["Okay, that went badly. New plan!", "We grab what we can and try again."],intro:"Easy, Warden. I came for the bell, not for you. Though you look like you could use a hand.",cameo:"Hey there, rival! Found anything shiny on this road? No? Me neither. Yet.",name:"Kesh",title:"The Dune Runner",c:"#f2c13a",bio:"A scavenger from the glass deserts who trades in salvaged blades. The yellow scarf was his mother's. The hook was a gift from someone he won't name. Always smiling, never unarmed."},
+ {id:"cap3",win:["Clean work. Thank you, everyone.", "No wasted moves. Well done.", "Rest while you can."],lose:["A loss is a lesson. Let's learn it.", "Breathe. Then we try again, calmer."],intro:"The bell rang three times. The old oath says a captain answers. So here I am.",cameo:"We meet again. I won't hold back in the Ring, so please don't hold back either.",name:"Vale",title:"The Quiet Blade",c:"#e0457b",bio:"Walked out of a proud sword school rather than duel his best friend. He still carries the school's blade as a reminder of what it cost. Calm, until someone threatens his crew."},
+ {id:"cap4",win:["The banner still flies.", "Another one for the march.", "Raise the flag. We move on."],lose:["Regroup under the banner.", "We've been knocked down before. We get up."],intro:"I've followed bells into worse places than this. Where's the fight?",cameo:"Your banner's still flying, I see. Good. I'd hate to win against a team that's already broken.",name:"Oren",title:"The Crimson Banner",c:"#d8452f",bio:"Leads a band of exiles under a torn red banner. The mask on his shoulder belonged to the warlord he brought down. He carries two swords: one to fight with, one to bury."},
+ {id:"cap5",win:["Told you I'd get here in time!", "Fast and loud. My favourite.", "Next delivery!"],lose:["Ow. Okay. Faster next time.", "I was only a little bit late..."],intro:"Sorry, sorry, I'm late! I ran the whole way when the bell went off. What did I miss?",cameo:"Ha, you again! Bet I get to the next shard first. Loser buys dinner.",name:"Kai Arden",title:"The Blue Spark",c:"#3fc6ff",bio:"A runaway courier who learned to fight on the rooftops. Fast, cocky and always late. The staff on his back is an old relay rod that still hums with storm charge."},
+ {id:"cap6",win:["...Done.", "...Good.", "...Move on."],lose:["...Again.", "...Not over."],intro:"...The bell rang. I came.",cameo:"...You are still walking. Good. Stay that way.",name:"Null",title:"The Faceless",c:"#8fb39a",bio:"No one has ever seen what is under the visor. He turns up at the worst battles, fights, and leaves without a word. Some say the armour walks on its own."},
+ {id:"cap7",win:["Debt paid.", "They owed us that one.", "Mark it down. We're even."],lose:["I'm adding that to their bill.", "We'll collect. Count on it."],intro:"The bell's a debt, Warden. Every captain owes it once. I'm here to pay mine.",cameo:"You owe me a rematch, captain. Don't think I forgot.",name:"Malik",title:"The Frost Breaker",c:"#3f8cff",bio:"A mountain mercenary who wears the jacket of the first rival he beat. The scar came from the second. He collects every debt and forgets none of them."}];
 const capOf=id=>CAPTAINS.find(c=>c.id===id)||null;
 const CAP_LOOK={cap1:"l",cap2:"l",cap3:"l",cap4:"r",cap5:"l",cap6:"r",cap7:"l"};
 /* story speakers: "me" is the player's captain, "rcap1".."rcap6" are the other captains in a fixed order */
@@ -3417,10 +3424,96 @@ function capSpeaker(k){ let c=null;
   else { const n=+k.slice(4)-1, rest=CAPTAINS.filter(x=>x.id!==(S.captain||CAPTAINS[0].id)); c=rest[n%rest.length]; }
   return {name:k==="me"?"Captain "+c.name:c.name, art:`art/captains/${c.id}.webp`, look:CAP_LOOK[c.id]||"l", color:c.c, cap:c}; }
 const capLine=(k,f)=>{ const W=capSpeaker(k); return W.cap[f]; };
+/* ===== CAPTAINS AS FIGHTERS: every captain is a boss first (Chapter VI) and joins you when beaten.
+   The player's own captain stays their face and never fights. Battle drawings face east (capN_east). ===== */
+WORLD.factions.ring={ name:"The Captains' Ring", short:"Ring", el:"wind", hero:"cap4", color:"#f2c13a",
+  lore:"Every captain who answers a bell belongs to the Ring. They settle who marches where by testing their teams against each other, and they close roads when they don't like the answer.",
+  perk:{ name:"Ring Law", desc:"Every member gets +12% DEF." } };
+const CAP_HEAD={cap1:[353,139],cap2:[416,200],cap3:[403,151],cap4:[403,139],cap5:[403,151],cap6:[277,214],cap7:[353,176]};
+const CAP_KIT={
+ cap1:{el:"fire", role:"Pit Brawler", hp:1250, atk:136, def:64, spd:112, moves:[
+   {name:"Pit Jab", kind:"basic", power:1.0, range:"melee", area:"single", combo:"stagger", desc:"A fast, mean jab. Staggers the target."},
+   {name:"Red Mask Rush", kind:"skill", power:1.3, cd:2, range:"melee", area:"single", status:{type:"burn",turns:2,chance:.6}, desc:"Charges in with burning fists. 60% chance to Burn."},
+   {name:"Grudge Guard", kind:"skill", shield:1.4, cd:4, area:"self", desc:"Raises his guard. Gains a shield."},
+   {name:"Last Round", kind:"ult", power:2.6, cost:5, range:"melee", area:"single", combo:"knockdown", desc:"Ultimate. Everything he has, in one punch. Knocks the target Down."} ],
+   chase:{on:"knockdown", name:"Pit Hook", power:0.8, applies:"launch"} },
+ cap2:{el:"wind", role:"Dune Runner", hp:1100, atk:128, def:54, spd:128, moves:[
+   {name:"Hook Slash", kind:"basic", power:0.95, range:"melee", area:"single", status:{type:"bleed",turns:2,chance:.4}, desc:"A hooked cut. 40% chance to Bleed."},
+   {name:"Dune Toss", kind:"skill", power:1.0, cd:2, range:"ranged", area:"single", combo:"launch", desc:"Hurls his hook at any enemy, even the back row, and yanks it into the air."},
+   {name:"Scarf Spin", kind:"skill", power:0.8, cd:3, range:"melee", area:"row", desc:"Spins through a whole row, scarf and hook flying."},
+   {name:"Glass Storm", kind:"ult", power:1.6, cost:5, range:"ranged", area:"all", desc:"Ultimate. Kicks up a storm of desert glass that cuts every foe."} ],
+   chase:{on:"stagger", name:"Snag", power:0.7, applies:"launch"} },
+ cap3:{el:"water", role:"Quiet Blade", hp:1150, atk:140, def:58, spd:120, moves:[
+   {name:"Quiet Cut", kind:"basic", power:1.05, range:"melee", area:"single", desc:"A single, perfect cut."},
+   {name:"Calm Water", kind:"skill", power:1.35, cd:2, range:"melee", area:"single", combo:"stagger", desc:"Waits for the opening, then strikes. Staggers."},
+   {name:"Still Stance", kind:"skill", shield:1.2, cd:3, area:"self", desc:"Lowers the blade and waits. Gains a shield."},
+   {name:"Tide Draw", kind:"ult", power:2.2, cost:5, range:"ranged", area:"column", desc:"Ultimate. One draw-cut that runs like a wave down a whole column."} ],
+   chase:{on:"launch", name:"Falling Cut", power:0.85, applies:"stagger"} },
+ cap4:{el:"earth", role:"Banner Captain", hp:1450, atk:120, def:82, spd:96, moves:[
+   {name:"Banner Strike", kind:"basic", power:1.0, range:"melee", area:"single", combo:"stagger", desc:"Hits with the banner pole. Staggers."},
+   {name:"Two Blades", kind:"skill", power:1.15, cd:2, range:"melee", area:"row", desc:"Draws both swords and cuts through a whole row."},
+   {name:"Hold the Banner", kind:"skill", shield:1.6, cd:4, area:"self", rampart:true, desc:"Plants the banner. Gains a shield, and until his next turn every attack aimed at an ally next to him hits him instead."},
+   {name:"Exiles' March", kind:"ult", power:1.8, cost:5, range:"melee", area:"front", status:{type:"weaken",turns:2,chance:.6}, desc:"Ultimate. Leads the charge into the enemy front line. 60% chance to Weaken."} ],
+   chase:{on:"knockdown", name:"Banner Drive", power:0.8, applies:"stagger"} },
+ cap5:{el:"storm", role:"Rooftop Courier", hp:1050, atk:132, def:50, spd:138, moves:[
+   {name:"Relay Jab", kind:"basic", power:0.95, range:"melee", area:"single", combo:"launch", desc:"A quick staff jab that pops the target into the air."},
+   {name:"Rooftop Dash", kind:"skill", power:1.15, cd:2, range:"ranged", area:"single", status:{type:"stun",turns:1,chance:.25}, desc:"Leaps to any enemy, even the back row. 25% chance to Stun."},
+   {name:"Spark Relay", kind:"skill", power:0.7, cd:3, range:"ranged", area:"row", desc:"Storm charge jumps from foe to foe along a row."},
+   {name:"Late Delivery", kind:"ult", power:2.2, cost:5, range:"ranged", area:"single", status:{type:"stun",turns:1,chance:.6}, desc:"Ultimate. Arrives late, but arrives hard. 60% chance to Stun."} ],
+   chase:{on:"knockdown", name:"Spark Kick", power:0.75, applies:"launch"} },
+ cap6:{el:"wind", role:"The Faceless", hp:1100, atk:142, def:56, spd:124, moves:[
+   {name:"Smoke Cut", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A cut from inside the smoke."},
+   {name:"Faceless Step", kind:"skill", power:1.3, cd:2, range:"ranged", area:"single", status:{type:"weaken",turns:2,chance:.5}, desc:"Steps out of nowhere behind any enemy. 50% chance to Weaken."},
+   {name:"Ghost Blade", kind:"skill", power:0.95, cd:3, range:"ranged", area:"back", desc:"Hits the enemy back line."},
+   {name:"Unseen", kind:"ult", power:2.5, cost:5, range:"ranged", area:"single", status:{type:"bleed",turns:3,chance:.8}, desc:"Ultimate. Nobody sees the cut. 80% chance to Bleed."} ],
+   chase:{on:"stagger", name:"Shadow Cut", power:0.8, applies:"knockdown"} },
+ cap7:{el:"earth", role:"Frost Breaker", hp:1350, atk:130, def:72, spd:104, moves:[
+   {name:"Frost Hook", kind:"basic", power:1.0, range:"melee", area:"single", combo:"knockdown", desc:"A hooked blade to the legs. Knocks the target Down."},
+   {name:"Debt Collector", kind:"skill", power:1.25, cd:2, range:"melee", area:"single", status:{type:"weaken",turns:2,chance:.6}, desc:"Collects what he's owed. 60% chance to Weaken."},
+   {name:"Twin Blades", kind:"skill", power:0.85, cd:3, range:"melee", area:"row", status:{type:"bleed",turns:2,chance:.4}, desc:"Both blades through a row. 40% chance to Bleed."},
+   {name:"Avalanche", kind:"ult", power:1.7, cost:5, range:"ranged", area:"all", combo:"knockdown", desc:"Ultimate. Brings the mountain down on every foe and knocks them Down."} ],
+   chase:{on:"launch", name:"Ice Slam", power:0.85, applies:"knockdown"} } };
+const CAP_BOSS={cap1:[4400,126,64,112],cap2:[4000,122,54,126],cap3:[4200,128,58,118],cap4:[4800,118,80,96],cap5:[3900,124,50,132],cap6:[4100,130,56,122],cap7:[4600,122,70,104]};
+CAPTAINS.forEach(c=>{ const K=CAP_KIT[c.id], [hx,hy]=CAP_HEAD[c.id], fl=CAP_LOOK[c.id]==="l";
+  UNITS[c.id]=Object.assign({ name:c.name, title:c.title, el:K.el, hp:K.hp, atk:K.atk, def:K.def, spd:K.spd, fac:"ring", captain:1,
+    stand:`art/captains/${c.id}_east.webp`, img:`art/captains/${c.id}_face.webp`, figK:1.05, ownArt:1, lore:c.bio, moves:K.moves, chase:K.chase });
+  FACES[c.id]={x:fl?1-hx/756:hx/756, y:hy/1344, k:.085};
+  const [hp,atk,df,spd]=CAP_BOSS[c.id];
+  hollowCopy(c.id,c.id+"_boss",{ fac:"ring", boss:true, bossK:1.04, bossActs:2, title:"Boss · "+c.title, hp, atk, def:df, spd,
+    retreatAt:.2, retreatTag:"YIELDS", retreatLog:`${c.name} lowers their weapon. "Enough. You win."`, lore:c.bio });
+  UNITS[c.id+"_boss"].moves.forEach(m=>{ if(m.power) m.power=+(m.power*.82).toFixed(2); });   // tougher than Chapter V bosses: 2 actions once the crew is down
+  FACES[c.id+"_boss"]=FACES[c.id]; });
+/* Chapter VI. "@rcapN" stands for the Nth captain who isn't yours, so the story always uses the other six. */
+CHAPTERS["Chapter VI"]={ title:"The Captains' Ring", color:"#f2c13a", blurb:"The north road is closed. The Captains' Ring wants to see what kind of captain marches on Vael's door, and an old rival offers to vouch for you." };
+const CH6=[
+ { chapter:"Chapter VI", name:"The Closed Road", bg:"camp", desc:"A wall of carts hung with red ribbons blocks the pass north. {rcap2} won't let anyone through without a fight. Boss battle. Win and {rcap2} joins you.",
+   enemies:[{u:"@rcap2",slot:3,lvl:20},{u:"forge_raider",slot:1,lvl:19},{u:"forge_raider",slot:7,lvl:19}], hpK:1.9, atkK:1.45, gold:780, xp:410, recruit:["@rcap2"] },
+ { chapter:"Chapter VI", name:"Ring Guards", bg:"keep", desc:"{rcap1} knows a shortcut through the Ring's camp. The guards are supposed to look the other way.",
+   enemies:[{u:"brute",slot:3,lvl:20},{u:"forge_warden",slot:1,lvl:20},{u:"forge_raider",slot:7,lvl:20},{u:"hex",slot:5,lvl:19}], hpK:2.0, atkK:1.46, gold:790, xp:415 },
+ { chapter:"Chapter VI", name:"The Banner Field", bg:"greyroad", desc:"Every captain's banner flies over an empty field. {rcap3} waits under them. Boss battle. Win and {rcap3} joins you.",
+   enemies:[{u:"@rcap3",slot:3,lvl:21},{u:"forge_warden",slot:1,lvl:20},{u:"forge_warden",slot:7,lvl:20}], hpK:1.9, atkK:1.45, gold:800, xp:420, recruit:["@rcap3"] },
+ { chapter:"Chapter VI", name:"Ambush at the Pass", bg:"sunken", desc:"{rcap1} leads the team down an old smugglers' pass, straight into a Hollow ambush.",
+   enemies:[{u:"hollow_knight",slot:3,lvl:21},{u:"shade",slot:1,lvl:21},{u:"shade",slot:7,lvl:21},{u:"hex",slot:5,lvl:20}], hpK:2.02, atkK:1.48, gold:810, xp:425 },
+ { chapter:"Chapter VI", name:"The Ring's Judge", bg:"keepstorm", desc:"By Ring law, no captain goes north without beating the Judge's team. This year the Judge is {rcap4}. Boss battle. Win and {rcap4} joins you.",
+   enemies:[{u:"@rcap4",slot:3,lvl:22},{u:"brute",slot:1,lvl:21},{u:"brute",slot:7,lvl:21}], hpK:1.9, atkK:1.45, gold:830, xp:435, recruit:["@rcap4"] },
+ { chapter:"Chapter VI", name:"Double Challenge", bg:"keep", desc:"{rcap5} and {rcap6} have been told your team sold out the Ring. They want to settle it the Ring way: both at once. Boss battle. Win and both join you.",
+   enemies:[{u:"@rcap5",slot:1,lvl:22},{u:"@rcap6",slot:7,lvl:22},{u:"forge_warden",slot:3,lvl:21}], hpK:1.9, atkK:1.45, gold:850, xp:445, recruit:["@rcap5","@rcap6"] },
+ { chapter:"Chapter VI", name:"Sold Out", bg:"emberhollow", desc:"The Ring's camp is burning. In the smoke stands {rcap1}, holding a shard that glows hollow violet. Boss battle.",
+   enemies:[{u:"@rcap1",slot:3,lvl:23},{u:"shade",slot:1,lvl:22},{u:"shade",slot:7,lvl:22},{u:"hex",slot:5,lvl:22}], hpK:2.1, atkK:1.5, gold:900, xp:470, recruit:["@rcap1"] } ];
+CH6.forEach(m=>{ m._tpl=JSON.parse(JSON.stringify(m)); MISSIONS.push(m); });
+let CAP_RESOLVED=null;
+function capResolve(){ const me=S&&S.captain||CAPTAINS[0].id; if(CAP_RESOLVED===me) return; CAP_RESOLVED=me;
+  const rest=CAPTAINS.filter(c=>c.id!==me), id=k=>rest[(+k.slice(4)-1)%rest.length].id, nm=t=>t.replace(/\{(rcap\d)\}/g,(x,k)=>capOf(id(k)).name);
+  MISSIONS.forEach(m=>{ const T=m._tpl; if(!T) return; m.name=nm(T.name); m.desc=nm(T.desc);
+    m.enemies=T.enemies.map(e=>Object.assign({},e,{u:e.u[0]==="@"?id(e.u.slice(1))+"_boss":e.u}));
+    if(T.recruit) m.recruit=T.recruit.map(r=>r[0]==="@"?id(r.slice(1)):r); }); }
+function capQuip(win){ const c=capOf(S.captain); if(!c) return ""; const L=win?c.win:c.lose, t=L[Math.floor(Math.random()*L.length)];
+  return `<div class="ov-cap">${capAvatar(c.id,"md")}<div><small>Captain ${esc(c.name)}</small><span>"${esc(t)}"</span></div></div>`; }
+
 function capAvatar(id,cls=""){ const c=capOf(id); return `<span class="cap-av ${cls}" style="--cc:${c?c.c:"#5a6275"}">${c?`<img src="art/captains/${c.id}_face.webp" alt="${esc(c.name)}">`:`<svg viewBox="0 0 24 24" fill="none" stroke="#c9cfdb" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4.5 21c0-4.2 3.4-6.6 7.5-6.6s7.5 2.4 7.5 6.6"/></svg>`}</span>`; }
-function capTop(){ const b=$("capAv"); if(b) b.innerHTML=capAvatar(S.captain,"top")+(S.captain?"":`<i class="cap-new"></i>`); }
+function capTop(){ capResolve(); const b=$("capAv"); if(b) b.innerHTML=capAvatar(S.captain,"top")+(S.captain?"":`<i class="cap-new"></i>`); }
 let CAP_RES=null;
-function capDialog(first){ let pick=S.captain||CAPTAINS[0].id; const box=$("capBody"); $("capDlg").classList.remove("hidden"); $("capDlg").classList.toggle("first",!!first);
+function capDialog(first){ CAP_RESOLVED=null; let pick=S.captain||CAPTAINS[0].id; const box=$("capBody"); $("capDlg").classList.remove("hidden"); $("capDlg").classList.toggle("first",!!first);
   const draw=()=>{ const c=capOf(pick);
     box.innerHTML=`<div class="cd-art" style="--cc:${c.c}"><img src="art/captains/${c.id}.webp" alt=""></div>
       <div class="cd-info"><small>${first?"Before you set out: choose your captain":"Choose your captain"}</small><h2>${esc(c.name)}</h2><b class="cd-t" style="color:${c.c}">${esc(c.title)}</b><p>${esc(c.bio)}</p>
@@ -4042,6 +4135,7 @@ function applyBonds(side){ const us=B.units.filter(u=>u.side===side), c=bondCoun
     if(f==="crimson") mem.forEach(u=>u.crit+=.1);
     if(f==="deepwake") mem.forEach(u=>{ u.shield=(u.shield||0)+Math.round(u.maxhp*.1); if(u.pv&&u.pv.tide!=null) u.pv.tide=Math.max(u.pv.tide,2); });
     if(f==="divide") mem.forEach(u=>u.spd=Math.round(u.spd*1.15));
+    if(f==="ring") mem.forEach(u=>u.def=Math.round(u.def*1.12));
     if(f==="cinderworks") B.perkInit=(B.perkInit||[]).concat(mem); } }
 const leadOf=side=>B&&B.units.find(u=>u.side===side&&u.lead&&u.alive);
 function auraDmg(a){ const L=leadOf(a.side); const A=L&&auraFor(L.id); return A&&A.dmg?A.dmg(L,a)||1:1; }
@@ -6463,6 +6557,10 @@ const OATH_SCENE=[
   {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
+
+/* your captain's call before every boss fight: slipped in before the boss's last line */
+Object.entries({"2": "He's a Warden on old orders. Don't break him. Just get past that cannon.", "9": "Watch his chains. When he pulls them back, he's about to swing wide.", "18": "He hits twice for everyone else's once. Keep the Vanguard up and don't give him an opening.", "19": "You heard him. Hit hard, hit fast, and get that thing out of his core.", "24": "He fights like the tide: he pulls back, then crashes in. Hold the line when he does.", "29": "That crown is feeding on him. Break his guard before it finishes the job.", "39": "It knows how you fight. So fight different.", "42": "Masked, fast, angry. Don't trade blows one-on-one. Make him fight all of us.", "48": "The Hound bites back hardest when he's hurt. Finish it clean.", "49": "Cut the ribbons, not the cage. Whatever's in there might still be someone."}).forEach(([i,t])=>{ const p=SCENES[i]&&SCENES[i].pre; if(p&&p.length) p.splice(p.length-1,0,{who:"me",text:t}); });
+Object.assign(SCENES,{"50": {"pre": [{"text": "CHAPTER VI · THE CAPTAINS' RING"}, {"text": "The road north to Vael's door runs through a narrow pass. Someone has built a wall of carts across it, hung with red ribbons."}, {"who": "riven", "text": "A barricade. Hollow?"}, {"who": "me", "side": "r", "text": "Worse. The Ring. Captains close a road when they want to see who's strong enough to use it."}, {"who": "rcap2", "side": "r", "text": "@cameo"}, {"who": "rcap2", "side": "r", "text": "Nobody goes north without the Ring's word. Beat my team, and you'll have mine."}, {"who": "me", "text": "Fine by me. Line up."}], "post": [{"who": "rcap2", "side": "r", "text": "...Okay. You're the real thing. My word is yours, and so is my blade."}, {"who": "rcap1", "side": "r", "text": "Not bad! I told everyone this captain was worth watching."}, {"who": "me", "text": "{rcap1}? What are you doing up here?"}, {"who": "rcap1", "side": "r", "text": "The Ring's split. Half the captains want the north road shut forever. I can get you to the ones who matter. Trust me."}]}, "51": {"pre": [{"who": "rcap1", "side": "r", "text": "Shortcut through the Ring's camp. The guards owe me money. They'll look the other way."}, {"text": "They do not look the other way."}, {"who": "jex", "text": "...You said they owed you money."}, {"who": "rcap1", "side": "r", "text": "I said they owed me. I didn't say they knew it."}], "post": [{"who": "rcap1", "side": "r", "text": "Okay, okay. That one's on me. The Banner Field is next. {rcap3} holds it."}]}, "52": {"pre": [{"text": "Banners of every captain in the Ring snap in the wind over an empty field. One captain waits under them."}, {"who": "rcap3", "side": "r", "text": "@cameo"}, {"who": "rcap3", "side": "r", "text": "The Ring sent me to stop you. Honestly, I'd rather see what you've got."}], "post": [{"who": "rcap3", "side": "r", "text": "Good fight. Here's something for free: be careful who you trust in the Ring. Somebody's been selling our routes to the Hollow."}, {"who": "me", "text": "Who?"}, {"who": "rcap3", "side": "r", "text": "If I knew, they'd already be in a cage."}, {"who": "rcap1", "side": "r", "text": "Come on, the pass is this way. We're losing light."}]}, "53": {"pre": [{"who": "rcap1", "side": "r", "text": "The old smugglers' pass. Nobody uses it anymore. We'll be at the Judge's tent by dawn."}, {"who": "jex", "text": "Riven... the glass in these rocks. It's whispering again."}, {"text": "Shapes step out of the rock walls on both sides. The Hollow was waiting for them."}], "post": [{"who": "riven", "text": "They knew we'd come this way."}, {"who": "me", "text": "Only one person knew we'd come this way."}, {"who": "rcap1", "side": "r", "text": "Hey. Look at me. I fought them too. If I wanted you dead, I'd have just walked off."}, {"who": "me", "text": "...Let's go see the Judge."}]}, "54": {"pre": [{"text": "The Ring's Judge holds the last gate before the north. By Ring law, every captain who wants through must beat the Judge's team."}, {"who": "rcap4", "side": "r", "text": "@cameo"}, {"who": "rcap4", "side": "r", "text": "I'm the Judge this year. Lucky me. Show me your team, captain."}], "post": [{"who": "rcap4", "side": "r", "text": "You pass. And here's my verdict on something else: the Hollow had a map of that smugglers' pass. Someone in the Ring drew it."}, {"who": "riven", "text": "{rcap1} took us that way."}, {"who": "rcap1", "side": "r", "text": "...I need to check on something. Back soon."}, {"text": "{rcap1} slips away into the dark before anyone can answer."}]}, "55": {"pre": [{"text": "The gate is open, but two captains stand in it. Someone has told them the team sold out the Ring."}, {"who": "rcap5", "side": "r", "text": "@cameo"}, {"who": "rcap6", "side": "r", "text": "@cameo"}, {"who": "me", "text": "We didn't sell anyone out. Someone sold us."}, {"who": "rcap5", "side": "r", "text": "Then prove it the Ring way. Both of us. At once."}], "post": [{"who": "rcap6", "side": "r", "text": "...A traitor fights to win. You fought to keep your people standing."}, {"who": "rcap5", "side": "r", "text": "Then who sold us? ...Wait. Where's {rcap1}?"}, {"text": "Behind them, the Ring's camp goes up in violet fire."}]}, "56": {"pre": [{"text": "The camp is burning. In the middle of the smoke stands {rcap1}, holding a shard that glows hollow violet."}, {"who": "rcap1", "side": "r", "text": "Don't look at me like that. Vael's people came to me with a deal. One shard, and they leave my crew alone. Forever."}, {"who": "me", "text": "And the Ring? The captains you sold out?"}, {"who": "rcap1", "side": "r", "text": "Every captain looks out for their own crew. You'd have done the same."}, {"who": "me", "text": "No. I wouldn't."}, {"who": "rcap1", "side": "r", "text": "Then let's find out which of us is right."}], "post": [{"text": "The shard cracks in {rcap1}'s hand. The violet light leaks out of it and is gone."}, {"who": "rcap1", "side": "r", "text": "...They were never going to leave my crew alone, were they?"}, {"who": "me", "text": "No. But we can still go and get them back."}, {"who": "rcap1", "side": "r", "text": "After all this? You'd still take me?"}, {"who": "riven", "text": "We've all walked out of a vault we shouldn't have. Get up."}, {"text": "END OF CHAPTER VI · THE CAPTAINS' RING"}]}});
 const SCENE_LOOK={ reisu:"r", reisu_rival:"r", roy:"r", roy_rival:"r", iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
@@ -6501,7 +6599,7 @@ function playScene(lines,bg,title){
       ["l","r"].forEach(sd=>st[sd].classList.toggle("dim",!L.who||sd!==side));
       const W=sceneWho(L.who); box.classList.toggle("narr",!W); box.classList.toggle("r",side==="r");
       nm.textContent=W?W.name:""; nm.style.setProperty("--sc",W?W.color:"#e0b45a");
-      full=L.text==="@intro"||L.text==="@cameo"?capLine(L.who,L.text.slice(1)):L.text; tx.textContent=""; let n=0; typing=setInterval(()=>{ n+=2; tx.textContent=full.slice(0,n); if(n>=full.length) finish(); },18); };
+      full=L.text==="@intro"||L.text==="@cameo"?capLine(L.who,L.text.slice(1)):L.text.replace(/\{(rcap\d|me)\}/g,(x,k)=>capSpeaker(k).name); tx.textContent=""; let n=0; typing=setInterval(()=>{ n+=2; tx.textContent=full.slice(0,n); if(n>=full.length) finish(); },18); };
     const end=()=>{ finish(); o.classList.add("out"); setTimeout(()=>{ o.remove(); res(); },260); };
     o.onclick=e=>{ if(e.target.closest(".sc-skip")){ end(); return; } next(); };
     next();
@@ -6518,7 +6616,7 @@ function revealOne(id,evo){ return new Promise(res=>{ const d=UNITS[id]; if(!d){
     o.onclick=()=>{ if(!ok) return; o.classList.add("out"); setTimeout(()=>{ o.remove(); res(); },260); }; }); }
 async function revealFighters(ids){ for(const id of ids) await revealOne(id); }
 /* story battles: the opening scene plays before a battle you haven't won yet; the closing scene after the first win */
-async function storyStart(i){ const sc=SCENES[i], C=CHAPTERS[MISSIONS[i].chapter];
+async function storyStart(i){ capResolve(); const sc=SCENES[i], C=CHAPTERS[MISSIONS[i].chapter];
   const ms=MISSIONS[i], miss=(ms.need||[]).filter(id=>!S.squad.some(s=>s.id===id));
   if(miss.length){ alert(`${miss.map(id=>UNITS[id].name).join(" and ")} must be in your team for this battle. Add ${miss.length>1?"them":UNITS[miss[0]].name} in Formation first.`); tab="squad"; renderHub(); return; }
   if(!ms.solo&&squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
@@ -6789,8 +6887,8 @@ function endBattle(win){
         if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${nw.map(id=>UNITS[id].name).join(", ")} ${nw.length>1?"join":"joins"} your team!</div>`; }
       if(ms.recruitFac){ const F=FAC[ms.recruitFac], nw=facUnits(ms.recruitFac).filter(id=>!S.owned[id]); B._new.push(...nw.sort((a,b)=>!!UNITS[a].minion-!!UNITS[b].minion)); nw.forEach(id=>S.owned[id]={lvl:Math.max(1,ms.enemies[0].lvl-1),xp:0}); if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${F.name} join you: ${nw.map(id=>UNITS[id].name).join(", ")}!</div>`; } }
     save();
-    html=`<h2>Victory</h2>${starBox}<div class="rw">💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?"":" (replay)"}<br>${ups.map(x=>`⬆ ${x}`).join("<br>")}${rec}</div>`;
-  } else html=`<h2 style="color:var(--red)">Defeat</h2><div class="rw">Train your fighters, rethink your formation, or exploit element weaknesses and try again.</div>`;
+    html=`<h2>Victory</h2>${capQuip(1)}${starBox}<div class="rw">💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?"":" (replay)"}<br>${ups.map(x=>`⬆ ${x}`).join("<br>")}${rec}</div>`;
+  } else html=`<h2 style="color:var(--red)">Defeat</h2>${capQuip(0)}<div class="rw">Train your fighters, rethink your formation, or exploit element weaknesses and try again.</div>`;
   const nx=win&&B.mi+1<MISSIONS.length&&B.mi+1<=S.cleared?B.mi+1:-1;
   html+=`${nx>=0?`<button class="btn ov-next" id="ovNext"><small>Next battle</small><b>${MISSIONS[nx].name} ▶</b></button>`:""}<div class="ov-row"><button class="btn ${nx>=0?"ghost":""}" id="ovHub">Return to Hub</button> <button class="btn ghost" id="ovRetry">${win?"Fight again":"Retry"}</button></div>`;
   $("ovBox").innerHTML=html;
