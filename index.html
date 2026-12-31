@@ -2166,6 +2166,9 @@ const WORLD = {
     deepwake:{ name:"The Deepwake", short:"Deepwake", el:"water", hero:"roy", color:"#3b7fd1",
       lore:"The wardens of the drowned towns on the Brine Coast. They swim out into the storm-tide when everyone else runs from it. Roy leads them because he never comes back in until the last person is out.",
       perk:{ name:"High Tide", desc:"Every member starts the battle with a shield worth 10% of their max HP, and Roy starts with 2 Tide." } },
+    framezero:{ name:"Frame Zero", short:"Frame Zero", el:"fire", hero:"reisu", color:"#c8202f",
+      lore:"A faction of one. The Cinderworks wanted an army of living frames. They got one man who walked out halfway made, and he has never asked anyone to walk with him.",
+      perk:{ name:"All I Need", desc:"Reisu counts as a full four-member faction on his own, so he always has the top faction bond. He starts every battle with 25 Havoc." } },
     hollow:{ name:"The Hollow Host", short:"Hollow", el:"storm", hero:"king", color:"#7a5cd6", enemy:true,
       lore:"The Hollow King's servants: hollowed beasts, soldiers and cultists, and dark mirrors of the heroes themselves.",
       perk:{ name:"Hollow Hunger", desc:"Every member gets +10% crit chance." } },
@@ -2265,6 +2268,20 @@ const UNITS = {
             {name:"Deepwake Requiem", kind:"ult", anim:"rreq", cutin:1, power:1.7, cost:5, range:"ranged", area:"all", status:{type:"soak",turns:3,chance:1}, requiem:1, desc:"Ultimate. Drives the greatsword into the ground and calls the sea up behind him, then swings and brings the whole wave down on every foe. Soaks them all for 3 turns. Roy vanishes into the wave and comes out in Talon Form.",
               odForm:{name:"Maelstrom Maw", kind:"ult", anim:"tmaw", cutin:1, power:1.5, cost:5, range:"ranged", area:"all", soakX:2, execute:.15, maw:1, desc:"Ultimate · Talon Form. Coils the tail, dives claw-first through the enemy line and opens a whirlpool under them. Hits every foe, double damage to Soaked foes, and drags under anyone left below 15% HP. Refills Tide to 5 and Talon Form lasts 1 more turn."}} ],
     chase:{on:"stagger", name:"Breaker Cut", power:0.85, applies:"knockdown"} },
+  reisu:{ name:"Reisu", title:"Frame Zero", el:"fire", hp:1080, atk:128, def:58, spd:104, rig:"reisu", rigK:1, img:"art/reisu/reisu_face.webp", halfImg:"art/reisu/reisu_half_face.webp", odImg:"art/reisu/reisu_od_face.webp", passive:"havoccore",
+    lore:"Years ago a young smith built a suit of armor in his own forge, around a crown shard he found in the ash, and called it Crimson Havoc. The Cinderworks took him to make it obey: their first living battle frame, Frame Zero. He tore free halfway through, with one arm still armored, one eye gone, and only half the shard. From the other half, they built Torch. He walks alone. All he needs is his sword and his armor.",
+    moves:[ {name:"Chain Cleaver", kind:"basic", anim:"zcleave", power:1.1, range:"melee", area:"single", desc:"Brings the chained greatsword down on one foe.",
+              halfForm:{name:"Iai Cut", kind:"basic", anim:"ziai", power:1.15, range:"melee", area:"single", desc:"Half Havoc. A lightning-fast quick-draw slash."},
+              odForm:{name:"Havoc Claw", kind:"basic", anim:"zclaw", power:1.2, range:"melee", area:"single", desc:"Crimson Havoc. A fast double rake with the armored claws."}},
+            {name:"Dream Breaker", kind:"skill", anim:"zsweep", power:0.9, cd:3, range:"melee", area:"front", desc:"Swings the greatsword in a wide flat circle through the whole enemy front line.",
+              halfForm:{name:"Red Line", kind:"skill", anim:"zline", power:1.0, cd:2, range:"melee", area:"splash", desc:"Half Havoc. Dashes through the enemy line with one cut. Hits the target and the foes next to it."},
+              odForm:{name:"Rend Protocol", kind:"skill", anim:"zrend", power:1.3, cd:2, range:"melee", area:"single", pierceDef:1, desc:"Crimson Havoc. A spear-hand thrust that goes straight through armor: ignores the target's Defense."}},
+            {name:"Scar Tissue", kind:"skill", anim:"ztaunt", cd:3, area:"self", scar:1, desc:"Plants the sword and dares them. Every foe is Taunted into attacking him on their next turn, and he takes 30% less damage until he acts again. Getting hit is how he builds Havoc.",
+              odForm:{name:"Overheat", kind:"skill", anim:"zheat", power:1.9, cd:3, range:"melee", area:"single", selfCost:.12, desc:"Crimson Havoc. Overheats his own armor and drives it into one foe. Huge damage, but it burns 12% of his max HP (it can't kill him)."}},
+            {name:"Frame Zero", kind:"ult", anim:"zframe", cutin:1, power:1.5, cost:4, range:"melee", area:"single", frame:1, desc:"Ultimate. Stops holding the armor back. A crushing greatsword blow, then the armor takes all of him at once: straight into Crimson Havoc.",
+              halfForm:{name:"Half Measure", kind:"ult", anim:"zhalf", cutin:1, power:1.35, cost:4, range:"melee", area:"front", execute:.15, desc:"Ultimate · Half Havoc. A flurry of katana cuts through the whole front line. Foes left below 15% HP are cut down."},
+              odForm:{name:"Hope Breaker", kind:"ult", anim:"zhope", cutin:1, power:1.8, cost:5, range:"ranged", area:"all", desc:"Ultimate · Crimson Havoc. Calls the greatsword into his claws and brings it down on every foe at once."}} ],
+    chase:{on:"knockdown", name:"Chain Hook", power:0.8, applies:"stagger"} },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Bounty Hunter", el:"earth", minion:true, hp:980, atk:104, def:60, spd:102,
     rig:"seal_keeper", get img(){ const s=skinOf("seal_keeper"); return (s&&s.img)||"art/seal_keeper/seal_keeper_face.webp"; }, bustImg:1,
     skins:[{id:"hunter",name:"Bounty Hunter"}, {id:"coat",name:"Zip Coat",rig:"seal_keeper_coat",img:"art/seal_keeper/coat/seal_keeper_coat_face.webp",face:{x:.49,y:.115,k:.085},look:"l",lock:{arenaWins:10}}], ownArt:1, passive:"wanted",
@@ -2438,6 +2455,10 @@ hollowCopy("hattori","hattori_rival",{ bossK:1.04, name:"Hattori", title:"Boss �
   lore:"Hattori, following the red thread alone. He thinks anyone else on it works for the Hollow." });
 UNITS.hattori_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
 /* Chapter I: Iron Sentry holds the road on old orders before he joins */
+hollowCopy("reisu","reisu_rival",{ bossK:1.08, name:"Reisu", title:"Boss · Frame Zero", boss:true, hp:6000, atk:122, def:64, spd:106,
+  retreatAt:.12, retreatTag:"THE ARMOR BREAKS", retreatLog:"🟥 Reisu's crimson armor shatters. He stays down on one knee, leaning on the greatsword.",
+  lore:"Reisu, Frame Zero, alone in the grey halls of Emberfall. He has come for the half of his shard that burns in Torch's chest." });
+UNITS.reisu_rival.moves.forEach(m=>{ for(const x of [m,m.halfForm,m.odForm]) if(x&&x.power) x.power=+(x.power*.8).toFixed(2); });
 hollowCopy("roy","roy_rival",{ bossK:1.04, name:"Roy", title:"Boss · The Deepwake", boss:true, hp:4400, atk:124, def:66, spd:112, fac:"deepwake",
   retreatAt:.25, retreatTag:"LETS THE TIDE GO", retreatLog:"🌊 Roy drives the greatsword into the flooded stones, and the tide stops rising.",
   lore:"Roy of the Deepwake, standing in the flooded market. He thinks the shards you carry are what's pulling the tide in." });
@@ -2511,8 +2532,8 @@ const MISSIONS = [
     enemies:[{u:"forge_warden",slot:3,lvl:9},{u:"cinder_drone",slot:1,lvl:8},{u:"cinder_drone",slot:7,lvl:8},{u:"forge_warden",slot:5,lvl:8}], gold:220, xp:120 },
   { chapter:"Chapter II", name:"The Glass Thief", bg:"forge", desc:"Inside Emberfall's shard vault, someone wearing Riven's face is stealing again.",
     enemies:[{u:"mirror_riven",slot:3,lvl:8},{u:"hollow_drone",slot:1,lvl:7},{u:"hollow_drone",slot:7,lvl:7}], gold:230, xp:125 },
-  { chapter:"Chapter II", name:"Embers Gone Grey", bg:"emberhollow", desc:"Torch has fled into the heart of the forge. Behind him, Emberfall is going grey.",
-    enemies:[{u:"echo",slot:3,lvl:9},{u:"hollow_drone",slot:1,lvl:9},{u:"hollow_drone",slot:7,lvl:9},{u:"forge_raider",slot:5,lvl:8}], gold:240, xp:130 },
+  { chapter:"Chapter II", name:"Embers Gone Grey", bg:"emberhollow", desc:"Torch has fled into the heart of the forge. In the grey halls behind him, a lone swordsman is hunting him. He fights alone. Boss battle.",
+    enemies:[{u:"reisu_rival",slot:3,lvl:10}], gold:300, xp:170, recruit:["reisu"] },
   { chapter:"Chapter II", name:"Torch, Hollowing", bg:"emberhollow", desc:"The Hollow King has reached into Torch's reactor. Beat him back to himself before it takes him. Boss battle.",
     enemies:[{u:"torch_hollow",slot:3,lvl:9},{u:"dracnis_hollow",slot:1,lvl:8},{u:"kindrix_hollow",slot:7,lvl:8}], gold:340, xp:190, recruitFac:"cinderworks" },
   /* ---- Chapter III: Storm on the Coast (Crimson Court). Regalis is the boss and does NOT join: he leaves with the half-crown (season plan) ---- */
@@ -2592,7 +2613,7 @@ const MINIONS=["moses","hattori","ember_drone","iron_sentry","storm_squire","dra
 const FAC=WORLD.factions;
 const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound",  blue:"chainbound", agroth:"chainbound",
   torch:"cinderworks", kindrix:"cinderworks", dracnis:"cinderworks", ember_drone:"cinderworks",
-  roy:"deepwake", hugo:"divide", moses:"divide", hattori:"divide", regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
+  roy:"deepwake", reisu:"framezero", hugo:"divide", moses:"divide", hattori:"divide", regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
 for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
 const facUnits=f=>Object.keys(UNITS).filter(id=>UNITS[id].fac===f&&!UNITS[id].enemy);
 // you start with Riven alone; Chapter I's battles bring the rest of the Chainbound, and the other factions join when you beat them in the story
@@ -2674,6 +2695,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/moses.js"></script>
 <script src="art/sentry.js"></script>
 <script src="art/roy.js"></script>
+<script src="art/reisu.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -3460,9 +3482,28 @@ const PASSIVES={
     after(u,m){ if(m&&m.kind==="ult") B.units.filter(x=>x.alive&&x.side===u.side).forEach(x=>{ x.shield=(x.shield||0)+Math.round(x.maxhp*.15); float(x,"SHIELD","shield"); updUnit(x); });
       if(u.pv.pierce&&m&&m.power){ u.pv.pierce=0; u.pv.g=0; float(u,"GRUDGE SPENT","note"); } updUnit(u); },
     gauge(u){ return {v:u.pv.g,max:5,on:u.pv.g>=5,label:u.pv.g>=5?"FULL GRUDGE":"ANGER"}; } },
+  havoccore:{ name:"Havoc Core", icon:"shield",
+    desc:"Reisu builds Havoc when he is hit (more from big hits) and a little when he attacks. At 50 Havoc the armor takes his arm: Half Havoc, 15% faster, with the katana. At 100 it takes all of him: Crimson Havoc for 3 turns, 25% faster, with new moves, but the armor burns 5% of his max HP every turn (it can't kill him). Then the armor breaks off and Havoc resets. With Torch on the team, each one's form change charges the other.",
+    init(u){ u.pv={havoc:(B.perks&&B.perks[u.side]==="framezero")?25:0,stage:0,look:0,ft:0,spdB:u.spd,hpm:u.maxhp,scar:0}; },
+    struck(u){ const P=u.pv; const lost=Math.max(0,P.hpm-u.hp); P.hpm=u.hp;
+      if(u.d.boss){ if(P.stage<1&&u.hp<u.maxhp*.66) P.havoc=Math.max(P.havoc,49); if(P.stage<2&&u.hp<u.maxhp*.33) P.havoc=Math.max(P.havoc,99); }
+      havocUp(u,10+Math.round(lost/u.maxhp*80)); },
+    taken(u){ return u.pv.scar?.7:1; },
+    dmg(u,t,m){ return (m&&m.pierceDef&&t)?(100+t.def)/100:1; },
+    after(u,m){ const P=u.pv; if(!m) return;
+      if(m.scar){ P.scar=1; for(const x of foesOf(u)){ x.st.taunt=1; x.st.tauntBy=u.uid; float(x,"TAUNTED","note"); } log(`${u.name} plants the greatsword. "Come on, then."`,u.side); }
+      else P.scar=0;
+      if(m.selfCost&&u.alive){ const c=Math.min(u.hp-1,Math.round(u.maxhp*m.selfCost)); if(c>0){ u.hp-=c; float(u,"-"+c,"weak"); } }
+      if(m.frame&&P.stage<2){ log(`🟥 ${u.name} stops holding the armor back.`,"c"); P.havoc=100; stageTo(u,2); }
+      else if(m.power&&P.stage<2) havocUp(u,6);
+      P.hpm=u.hp; updUnit(u); },
+    endTurn(u){ const P=u.pv; if(P.stage!==2) return;
+      const d=Math.min(u.hp-1,Math.round(u.maxhp*.05)); if(d>0){ u.hp-=d; float(u,"-"+d+" ARMOR BURN","weak"); } P.hpm=u.hp;
+      if(P.fresh){ P.fresh=false; return; } if(--P.ft<=0) stageTo(u,0); },
+    gauge(u){ const P=u.pv; return P.stage===2?{v:Math.min(3,P.ft),max:3,on:true,label:`CRIMSON · ${Math.min(P.ft,9)}`}:{v:P.havoc,max:100,on:P.havoc>=50,label:P.stage===1?"HALF HAVOC":"HAVOC"}; } },
   tidewarden:{ name:"Tidewarden", icon:"shield",
     desc:"Every attack Roy lands adds 1 Tide, or 2 if it hits a Soaked or Fire foe (max 5). At 5 Tide he enters Talon Form for 3 turns: his moves change and he is 25% faster. Soaked foes deal 20% less Fire damage and take 15% more Water damage.",
-    init(u){ u.pv={tide:0,ft:0,tg:0,rest:0}; },
+    init(u){ u.pv={tide:(B.perks&&B.perks[u.side]==="deepwake")?2:0,ft:0,tg:0,rest:0}; },
     onHit(u,t,m){ if(u.pv.form||!m||!m.power) return; u.pv.tg=Math.max(u.pv.tg||0,(t.st.soak||t.el==="fire")?2:1); },
     dmg(u,t,m){ if(m) u.pv.dk=m.drain||0; return (m&&m.soakX&&t&&t.st.soak)?m.soakX:1; },
     dealt(u,x,part){ if(u.pv.dk) u.pv.dh=(u.pv.dh||0)+part*u.pv.dk; },
@@ -3558,6 +3599,7 @@ const comboed=t=>!!(t&&(t.combo||t.st.burn||t.st.stun));
 /* drawn evolution sequence (Kindrix): cut-in, then charge → transform → burst → reveal */
 async function evoPending(){ if(!B) return;
   for(const x of B.units) if(x._wakeFx){ x._wakeFx=0; if(x.alive) await cutIn(x,{name:"BROTHER WAKES"},{bg:"blue_wake",who:x.name}); }
+  for(const x of B.units) if(x._hvFx!=null){ if(x.alive) await havocShow(x); else x._hvFx=null; }
   for(const x of B.units) if(x._odFx){ if(x.alive&&x.pv.form) await odShow(x); else { x._odFx=0; x._odHold=0; } }
   for(const x of B.units) if(x._evoFx){ if(x.alive) await evoShow(x); else { x._evoFx=0; x._evoHold=0; if(x._evoNew){ x.name=x._evoNew.name; if(x._evoNew.img) x.d.img=x._evoNew.img; x._evoNew=null; } } } }
 async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.evo;
@@ -3584,6 +3626,32 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
       const el=$(u.uid); if(el){ el.classList.add("evo","evoflash"); setTimeout(()=>el.classList.remove("evoflash"),1300); }
       float(u,"EVOLVED!","crit"); const hc=$("hero"); if(hc) hc._u=null; updAll(); } } });
   FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); }
+/* ---- Reisu: Havoc, Half Havoc and Crimson Havoc ---- */
+function havocUp(u,n){ const P=u.pv; if(!u.alive||P.havoc==null||P.stage===2||n<=0) return; const was=P.havoc; P.havoc=Math.min(100,P.havoc+n);
+  if(P.havoc>was) float(u,`+${P.havoc-was} HAVOC`,"note");
+  if(P.havoc>=100) stageTo(u,2); else if(P.havoc>=50&&P.stage===0) stageTo(u,1); updUnit(u); }
+function stageTo(u,s){ const P=u.pv; if(!u.alive||P.stage===s) return; P.stage=s; P.form=s===2;
+  u.d.moves=UNITS[u.id].moves.map(m=>s===1?(m.halfForm||m):s===2?(m.odForm||m):m);
+  u.spd=Math.round(P.spdB*(s===1?1.15:s===2?1.25:1));
+  if(s===2){ P.ft=u.d.boss?99:3; P.fresh=B.cur===u; P.havoc=100; log(`🟥 The armor takes all of ${u.name}. CRIMSON HAVOC!`,"c");
+    const T=B.units.find(x=>x.side===u.side&&x.alive&&x.d.passive==="reactor"&&x.pv&&!x.pv.od); if(T){ log(`🔥 The two halves of the shard answer each other. ${T.name} feels it.`,"c"); heatUp(T,30); } }
+  else if(s===1) log(`🟥 The armor climbs ${u.name}'s arm. Half Havoc!`,"c");
+  else { P.havoc=0; float(u,"THE ARMOR BREAKS","note"); log(`${u.name}'s crimson armor cracks and falls away.`); }
+  u._hvFx=s; updUnit(u); if(B.pending&&B.pending.u===u) renderMoves(u); }
+async function havocShow(u){ const to=u._hvFx, P=u.pv, from=P.look, myB=B, S=u.home.S; u._hvFx=null; if(to===from) return;
+  const look=(n,pose)=>{ P.look=n; u.poseName=null; setPose(u,pose); const hc=$("hero"); if(hc) hc._u=null; updAll(); };
+  const crackle=()=>{ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,"255,60,70",22,{speed:260,grav:60,size:11,jit:60*S}); sparks(cx,cy,"90,230,255",8,{speed:200,grav:0,size:8,jit:40*S}); FX.dimT=.35; };
+  if(to===0){ await playAnim(u,"zrevert",{on:ev=>{ if(ev==="shatter"){ const [cx,cy]=anchorPt(u,"chest"), [fx,fy]=feet(u);
+      sparks(cx,cy,"220,40,55",40,{speed:340,grav:520,size:14,jit:50*S}); sparks(cx,cy,"200,200,210",16,{angle:-Math.PI/2,spread:1.2,speed:140,grav:-80,size:16,jit:40*S}); ring(fx,fy,"220,40,55",150*S,true); shakeField(10); } } });
+    if(B!==myB) return; look(0,idlePose(u)); return; }
+  if(CINE.on) await cutIn(u,{name:to===2?"CRIMSON HAVOC":"HALF HAVOC"},{art:(to===2?SPRITES.reisu_od.poses.cready:SPRITES.reisu_half.poses.hready).src,who:u.name}); else await announce(to===2?"🟥 CRIMSON HAVOC 🟥":"🟥 HALF HAVOC 🟥");
+  if(B!==myB) return;
+  if(from===0) await playAnim(u,"havocT1",{on:ev=>{ if(ev==="crackle") crackle(); else if(ev==="hburst"){ const [cx,cy]=anchorPt(u,"chest"); FX.flash=.4; FX.flashCol="255,200,200"; FX.dimT=.15;
+      sparks(cx,cy,"255,60,70",36,{speed:380,grav:200,size:13}); ring(u.home.x,u.home.y,"255,60,70",160*S,true); shakeField(12); look(1,"hready"); if(to===1) float(u,"HALF HAVOC!","crit"); } } });
+  if(B!==myB) return;
+  if(to===2) await playAnim(u,"havocT2",{on:ev=>{ if(ev==="crackle") crackle(); else if(ev==="cburst"){ const [cx,cy]=anchorPt(u,"chest"), [fx,fy]=feet(u); FX.flash=.6; FX.flashCol="255,210,210"; FX.dimT=.15;
+      sparks(cx,cy,"255,50,60",54,{speed:460,grav:200,size:16}); sparks(cx,cy,"90,230,255",22,{speed:340,grav:120,size:10}); ring(fx,fy,"255,50,60",220*S,true); shakeField(18); look(2,"cready"); float(u,"CRIMSON HAVOC!","crit"); } } });
+  FX.dimT=0; if(B!==myB) return; look(P.stage===2?2:P.stage,idlePose(u)); if(B.pending&&B.pending.u===u) renderMoves(u); }
 /* ---- Roy: Tide, Soaked and Talon Form ---- */
 const soakK=(a,t)=>(t&&t.st&&t.st.soak&&a.el==="water"?1.15:1)*(a.st&&a.st.soak&&a.el==="fire"?0.8:1)*(t&&t.st&&t.st.soak&&a.side!==t.side&&(()=>{ const L=leadOf(a.side); return L&&L.id==="roy"&&L.alive; })()?1.1:1);
 function tideUp(u,n){ if(!u.alive||u.pv.form||u.pv.tide==null) return; const was=u.pv.tide; u.pv.tide=Math.min(5,u.pv.tide+n); if(u.pv.tide>was) float(u,`+${u.pv.tide-was} TIDE`,"note"); if(u.pv.tide>=5&&!u.pv.rest&&B) talonEnter(u,false); updUnit(u); }
@@ -3686,7 +3754,7 @@ async function counter(R,a){
   await animateMove(R,mv,a,[a],[r],{on:()=>land(),support:()=>{}}); land(); if(roy&&R.alive) tideUp(R,2); updAll(); await wait(220); B.cur=prev; updAll();
 }
 function heatUp(u,n){ if(!u.alive||u.pv.od) return; u.pv.heat=Math.min(100,u.pv.heat+n);
-  if(u.pv.heat>=100){ u.pv.od=2; u.pv.fresh=B.cur===u; if(!(u.d.rig&&SPRITES[u.d.rig]&&SPRITES[u.d.rig].poses.odT1)) float(u,"OVERDRIVE!","crit"); log(`🔥 ${u.name} hits 100 Heat — OVERDRIVE!`,"c"); odStart(u); } }
+  if(u.pv.heat>=100){ u.pv.od=2; u.pv.fresh=B.cur===u; if(!(u.d.rig&&SPRITES[u.d.rig]&&SPRITES[u.d.rig].poses.odT1)) float(u,"OVERDRIVE!","crit"); log(`🔥 ${u.name} hits 100 Heat — OVERDRIVE!`,"c"); odStart(u); const Z=B.units.find(x=>x.side===u.side&&x.alive&&x.d.passive==="havoccore"); if(Z){ log(`🟥 The two halves of the shard answer each other. ${Z.name} feels it.`,"c"); havocUp(Z,30); } } }
 /* ---- Overdrive form: rules swap at once, the look swaps with a flash (in) or a burnout (out) ---- */
 const BLUE=["90,170,255","215,238,255"];
 function odStart(u){
@@ -3724,6 +3792,8 @@ LEADS.riven={ name:"Fault Line", desc:"Chainbound allies deal +10% damage. Riven
   dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; } };
 LEADS.roy={ name:"Riptide", desc:"Deepwake allies deal +10% damage. Every attack an ally lands on a Soaked foe deals 10% more.",
   dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; } };
+LEADS.reisu={ name:"Lone Blade", desc:"Allies get nothing from him. Reisu deals +15% damage for every ally that has fallen.",
+  dmg(L,a){ if(a!==L) return 1; return 1+.15*B.units.filter(x=>x.side===L.side&&x!==L&&!x.alive&&!x.d.minion).length; } };
 LEADS.regalis={ name:"Crimson Decree", desc:"Crimson Court allies deal +10% damage. Every hit an ally lands makes the target Bleed for 1 turn, so every bleeding kill feeds his Blood Oath.",
   dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; },
   hit(L,a,x){ if(a!==L && x.alive && !x.st.bleed){ x.st.bleed=1; x.st.bleedK=1; x.st.bleedBy=L.uid; } } };
@@ -3734,7 +3804,7 @@ function auraFor(id){ const d=UNITS[id], F=d.fac&&FAC[d.fac], e=EL[d.el];
     :{ name:`Banner of ${e.name}`, desc:`${e.name} allies deal +10% damage.`, dmg(L,a){ return a.el===L.el?1.1:1; } }); }
 /* Faction Bond: count each faction on a side. 2 / 3 / 4 members: +8% / +15% / +20% HP and ATK.
    A full faction (all 4) also gets its perk. */
-function bondCount(ids){ const c={}; ids.forEach(id=>{ const f=UNITS[id]&&UNITS[id].fac; if(f&&f!=="hollow") c[f]=(c[f]||0)+1; }); return c; }
+function bondCount(ids){ const c={}; ids.forEach(id=>{ const f=UNITS[id]&&UNITS[id].fac; if(f&&f!=="hollow") c[f]=(c[f]||0)+(f==="framezero"?4:1); }); return c; }
 function bondPct(n){ return WORLD.bond[Math.min(4,n)]||0; }
 function applyBonds(side){ const us=B.units.filter(u=>u.side===side), c=bondCount(us.map(u=>u.id));
   for(const u of us){ const n=c[u.d.fac]||0, k=bondPct(n); u.bond=n; if(!k) continue;
@@ -4084,6 +4154,21 @@ const RIG_ACTS={
   "ibrace@sentry":{ dur:1.4, poses:[[0,"base"],[.06,"plant"],[.24,"shield"],[.56,"shot2"],[.86,"base"]], ch:{ dy:[[0,0],[.06,10],[.14,0]], sq:[[0,0],[.06,-.06],[.14,.04],[.22,0],[.56,0],[.59,.04],[.66,0]], dx:[[0,0],[.56,0],[.59,-16],[.7,0]] }, ev:[[.1,"plantfx"],[.28,"support"],[.6,"cover"]] },
   "imelt@sentry":{ dur:2.0, poses:[[0,"base"],[.04,"meltcharge"],[.38,"meltfire"],[.6,"vent"],[.92,"base"]], ch:{ dx:[[0,0],[.37,0],[.4,-40],[.6,-24],[.9,0]], sq:[[0,0],[.04,-.06],[.34,-.08],[.4,.07],[.5,0]], dy:[[0,0],[.04,8],[.36,8],[.42,0]] }, ev:[[.06,"heatup"],[.4,"melt"],[.64,"venting"]] },
   "chase@sentry":{ dur:1.05, trail:1, poses:[[0,"run"],[.3,"breach"],[.6,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.3,1],[.62,1],[.9,0]], dx:[[0,0],[.3,0],[.33,-30],[.5,0]], dy:[[0,0],[.66,0],[.74,-34],[.86,0]], sq:[[0,0],[.3,-.04],[.34,.05],[.44,0]] }, ev:[[.33,"blast"]] },
+  "zcleave@reisu":{ dur:1.25, trail:1, poses:[[0,"base"],[.05,"run"],[.24,"windup"],[.38,"cleave"],[.66,"run"],[.92,"base"]], ch:{ move:[[0,0],[.06,0],[.3,1],[.66,1],[.9,0]], dy:[[0,0],[.24,-10],[.38,4],[.5,0]], sq:[[0,0],[.24,-.05],[.38,.07],[.5,0]] }, ev:[[.4,"impact"]] },
+  "zsweep@reisu":{ dur:1.3, trail:1, poses:[[0,"base"],[.05,"run"],[.24,"windup"],[.38,"sweep"],[.68,"run"],[.92,"base"]], ch:{ move:[[0,0],[.06,0],[.3,1],[.68,1],[.9,0]], sq:[[0,0],[.24,-.05],[.38,.06],[.5,0]], rot:[[0,0],[.34,-.04],[.42,.04],[.56,0]] }, ev:[[.4,"dream"]] },
+  "ztaunt@reisu":{ dur:1.1, poses:[[0,"base"],[.08,"taunt"]], ch:{ sq:[[0,0],[.08,-.05],[.3,.03],[.5,0]], dy:[[0,0],[.08,-8],[.2,4],[.34,0]] }, ev:[[.18,"scarfx"],[.34,"support"]] },
+  "zframe@reisu":{ dur:1.6, trail:1, poses:[[0,"base"],[.05,"run"],[.22,"windup"],[.4,"cleave"],[.72,"run"],[.92,"base"]], ch:{ move:[[0,0],[.06,0],[.3,1],[.7,1],[.9,0]], dy:[[0,0],[.22,-16],[.4,6],[.52,0]], sq:[[0,0],[.22,-.06],[.4,.08],[.52,0]] }, ev:[[.12,"framefx"],[.3,"framefx"],[.42,"impact"]] },
+  "ziai@reisu":{ dur:1.2, trail:1, poses:[[0,"base"],[.04,"run"],[.24,"windup"],[.36,"slash"],[.64,"run"],[.9,"base"]], ch:{ move:[[0,0],[.05,0],[.24,1],[.64,1],[.88,0]], sq:[[0,0],[.24,-.06],[.36,.06],[.48,0]] }, ev:[[.37,"impact"]] },
+  "zline@reisu":{ dur:1.15, trail:1, poses:[[0,"base"],[.04,"windup"],[.18,"run"],[.34,"slash"],[.64,"run"],[.9,"base"]], ch:{ move:[[0,0],[.16,0],[.32,1.15],[.64,1.15],[.88,0]], sq:[[0,0],[.16,-.05],[.34,.05],[.46,0]] }, ev:[[.35,"redline"]] },
+  "zhalf@reisu":{ dur:2.0, trail:1, poses:[[0,"base"],[.04,"run"],[.16,"windup"],[.28,"flurry"],[.66,"slash"],[.8,"run"],[.93,"base"]], ch:{ move:[[0,0],[.05,0],[.2,1],[.78,1],[.92,0]], sq:[[0,0],[.28,.04],[.34,-.03],[.42,.04],[.5,-.03],[.66,.06],[.76,0]] }, ev:[[.32,"impact"],[.42,"impact"],[.52,"impact"],[.67,"impact"]] },
+  "zclaw@reisu":{ dur:1.1, trail:1, poses:[[0,"base"],[.04,"run"],[.28,"claw"],[.62,"run"],[.9,"base"]], ch:{ move:[[0,0],[.05,0],[.26,1],[.62,1],[.88,0]], sq:[[0,0],[.28,.06],[.4,0]], rot:[[0,0],[.28,.05],[.4,-.03],[.54,0]] }, ev:[[.3,"impact"]] },
+  "zrend@reisu":{ dur:1.15, trail:1, poses:[[0,"base"],[.04,"run"],[.28,"rend"],[.64,"run"],[.9,"base"]], ch:{ move:[[0,0],[.05,0],[.26,1],[.64,1],[.88,0]], sq:[[0,0],[.28,.07],[.42,0]], dx:[[0,0],[.26,0],[.3,14],[.4,0]] }, ev:[[.3,"rendfx"]] },
+  "zheat@reisu":{ dur:1.7, trail:1, poses:[[0,"base"],[.04,"overheat"],[.36,"run"],[.5,"rend"],[.76,"run"],[.93,"base"]], ch:{ move:[[0,0],[.36,0],[.48,1],[.76,1],[.92,0]], sq:[[0,0],[.04,-.06],[.3,-.08],[.36,.04],[.5,.08],[.62,0]] }, ev:[[.08,"heatfx"],[.22,"heatfx"],[.52,"impact"]] },
+  "zhope@reisu":{ dur:3.0, poses:[[0,"base"],[.04,"ultcall"],[.46,"ultcrash"],[.94,"base"]], ch:{ dx:[[0,0],[.44,0],[.48,40],[.8,20],[.94,0]], dy:[[0,0],[.42,-26],[.46,8],[.6,0]], sq:[[0,0],[.04,-.04],[.42,-.06],[.46,.08],[.6,0]] }, ev:[[.1,"callsword"],[.3,"callsword"],[.48,"hope"]] },
+  "havocT1@reisu":{ dur:1.5, hold:true, poses:[[0,"transform1"]], ch:{ sq:[[0,0],[.1,-.06],[.55,-.07],[.62,.06],[.8,0]] }, ev:[[.1,"crackle"],[.35,"crackle"],[.6,"hburst"]] },
+  "havocT2@reisu":{ dur:1.6, hold:true, poses:[[0,"transform2"]], ch:{ sq:[[0,0],[.1,-.06],[.55,-.08],[.62,.08],[.8,0]], dy:[[0,0],[.55,6],[.62,-20],[.8,0]] }, ev:[[.1,"crackle"],[.35,"crackle"],[.6,"cburst"]] },
+  "zrevert@reisu":{ dur:1.1, hold:true, poses:[[0,"revert"]], ch:{ sq:[[0,0],[.1,-.07],[.25,.03],[.4,0]] }, ev:[[.08,"shatter"]] },
+  "chase@reisu":{ dur:1.05, trail:1, poses:[[0,"run"],[.26,"windup"],[.36,"slash"],[.6,"run"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.3,1],[.62,1],[.9,0]], sq:[[0,0],[.26,-.05],[.36,.06],[.5,0]] }, ev:[[.38,"chase"]] },
   "rrip@roy":{ dur:1.25, trail:1, poses:[[0,"base"],[.05,"run"],[.26,"windup"],[.38,"slash"],[.56,"follow"],[.72,"run"],[.92,"base"]], ch:{ move:[[0,0],[.06,0],[.3,1],[.68,1],[.9,0]], dy:[[0,0],[.26,-10],[.38,4],[.5,0]], sq:[[0,0],[.26,-.05],[.38,.06],[.5,0]], rot:[[0,0],[.3,-.04],[.4,.06],[.56,0]] }, ev:[[.4,"impact"]] },
   "rwave@roy":{ dur:1.45, poses:[[0,"base"],[.06,"windup"],[.32,"wave"],[.86,"base"]], ch:{ dx:[[0,0],[.3,0],[.34,-26],[.6,-10],[.84,0]], dy:[[0,0],[.06,-6],[.3,6],[.6,0]], sq:[[0,0],[.06,-.05],[.3,-.04],[.34,.05],[.5,0]] }, ev:[[.34,"undertow"]] },
   "rstill@roy":{ dur:1.0, poses:[[0,"base"],[.1,"guard"]], ch:{ sq:[[0,0],[.1,-.05],[.3,.02],[.5,0]], dx:[[0,0],[.1,8],[.4,0]] }, ev:[[.3,"stillfx"],[.32,"support"]] },
@@ -4174,11 +4259,11 @@ const RIG_ACTS={
       dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
 };
-const MELEE_ACTS=new Set(["iram","rrip","trend","ttail","tmaw","mrift","mdoor","hcross","hbite","hswing","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
+const MELEE_ACTS=new Set(["iram","zcleave","zsweep","zframe","ziai","zline","zhalf","zclaw","zrend","zheat","rrip","trend","ttail","tmaw","mrift","mdoor","hcross","hbite","hswing","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
-const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
-const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&!u._odHold&&SPRITES[u.d.rig+"_od"])||(u.pv&&u.pv.evo&&!u._evoHold&&SPRITES[u.d.rig+"_evo"])||SPRITES[u.skinRig||u.d.rig]);
+const faceOf=u=>(u&&u.pv&&u.pv.look!=null&&[u.d.img,u.d.halfImg,u.d.odImg][u.pv.look])||(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
+const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.look!=null&&SPRITES[u.d.rig+["","_half","_od"][u.pv.look]])||(u.pv&&u.pv.form&&!u._odHold&&SPRITES[u.d.rig+"_od"])||(u.pv&&u.pv.evo&&!u._evoHold&&SPRITES[u.d.rig+"_evo"])||SPRITES[u.skinRig||u.d.rig]);
 
 /* ---- geometry: field pixels ---- */
 function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeight}; }
@@ -4576,6 +4661,16 @@ async function animateMove(u,m,t,targets,rolls,cb){
         const P=foes.map(i=>targets[i]).includes(primary)?primary:targets[foes[0]]; a.pend++;
         projectile(from,anchorPt(P,"chest"),"255,140,40",big?30:20,()=>{ foes.forEach(i=>{ const x=targets[i], [hx,hy]=anchorPt(x,"chest"), XS=x.home.S; fxs("burst","fire",hx,hy,(big?270:190)*XS); sparks(hx,hy,"255,150,50",big?22:12,{speed:340,grav:320,size:11}); land(i,null,big); });
           if(big){ FX.flash=.45; FX.flashCol="255,170,80"; shakeField(20); } if(--a.pend<=0&&a.t>=a.A.dur) endAnim(a); },big?.3:.26,{ball:(big?200:120)*S,el:"fire",arc:big?4:16}); }
+      else if(ev==="dream"){ strike(1,true); for(const i of foes){ const [hx,hy]=anchorPt(targets[i],"chest"); sparks(hx,hy,"255,60,70",14,{angle:u.dir>0?0:Math.PI,spread:.6,speed:420,grav:200,size:10}); } }
+      else if(ev==="scarfx"){ const [fx,fy]=feet(u), [cx,cy]=anchorPt(u,"chest"); ring(fx,fy,"220,40,55",150*S,true); sparks(cx,cy,"255,70,80",18,{speed:180,grav:-40,size:9,jit:40*S}); shakeField(8);
+        for(const x of foesOf(u)){ const [hx,hy]=anchorPt(x,"head"); sparks(hx,hy,"255,90,90",8,{angle:-Math.PI/2,spread:1,speed:120,grav:-60,size:8}); } }
+      else if(ev==="framefx"){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.4; sparks(cx,cy,"255,50,60",26,{speed:220,grav:-30,size:12,jit:70*S}); sparks(cx,cy,"90,230,255",8,{speed:160,grav:0,size:8,jit:50*S}); }
+      else if(ev==="redline"){ const [cx,cy]=anchorPt(u,"chest"); sparks(cx,cy,"255,50,60",30,{angle:u.dir>0?Math.PI:0,spread:.15,speed:640,grav:0,size:11,jit:10*S}); strike(1,true); }
+      else if(ev==="rendfx"){ const x=primary; if(x){ const [hx,hy]=anchorPt(x,"chest"); ring(hx,hy,"90,230,255",120*x.home.S,false); sparks(hx,hy,"90,230,255",22,{angle:u.dir>0?0:Math.PI,spread:.5,speed:520,grav:0,size:10}); } strike(1,true); }
+      else if(ev==="heatfx"){ const [cx,cy]=anchorPt(u,"chest"); FX.dimT=.3; sparks(cx,cy,"255,140,40",28,{speed:240,grav:-60,size:12,jit:60*S}); sparks(cx,cy-30*S,"220,220,230",14,{angle:-Math.PI/2,spread:1.4,speed:200,grav:-90,size:18,jit:40*S}); shakeField(6); }
+      else if(ev==="callsword"){ const [hx,hy]=anchorPt(u,"fist"); FX.dimT=.45; sparks(hx,hy,"255,60,70",30,{speed:260,grav:0,size:10,jit:40*S}); sparks(hx,hy-60*S,"255,220,120",10,{angle:Math.PI/2,spread:.4,speed:300,grav:0,size:8}); shakeField(6); }
+      else if(ev==="hope"){ FX.flash=.6; FX.flashCol="255,210,190"; shakeField(28); FX.dimT=.2; const [fx,fy]=feet(u); ring(fx,fy,"255,50,60",300*S,true);
+        foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ const x=targets[i], [tx,ty]=feet(x), XS=x.home.S; ring(tx,ty,"255,60,70",190*XS,true); sparks(tx,ty-30*XS,"255,70,80",36,{angle:-Math.PI/2,spread:1.1,speed:480,grav:620,size:14,jit:60*XS}); sparks(tx,ty-10,"170,150,130",14,{angle:-Math.PI/2,spread:1.6,speed:300,grav:700,size:8}); land(i,a,true); },(90+k*90)/B.speed); }); }
       else if(ev==="undertow"){ const [fx,fy]=feet(u); sparks(fx+u.dir*60*S,fy-12*S,"150,210,255",34,{angle:u.dir>0?0:Math.PI,spread:.45,speed:620,grav:260,size:13,jit:30*S}); shakeField(10);
         foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ const x=targets[i], [tx,ty]=feet(x), XS=x.home.S; ring(tx,ty,"110,185,255",150*XS,true); sparks(tx,ty-20*XS,"140,205,255",26,{angle:-Math.PI/2,spread:1.5,speed:430,grav:560,size:12,jit:40*XS}); land(i,a,false); },(90+k*120)/B.speed); }); }
       else if(ev==="stillfx"){ const [fx,fy]=feet(u); ring(fx,fy,"110,185,255",120*S,true); sparks(fx,fy-40*S,"190,230,255",14,{angle:-Math.PI/2,spread:2.4,speed:110,grav:-40,size:9,jit:70*S}); }
@@ -4978,6 +5073,10 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   agroth:{src:"art/cutin/agroth_close.webp", w:1800, h:770, eye:[.482,.432], eye2:[.388,.455], pos:[.5,.42]},
   roy:{src:"art/cutin/roy_close.webp", w:2000, h:500, eye:[.52,.43], eye2:[.39,.5], pos:[.5,.45]},
   roy_od:{src:"art/cutin/roy_od_close.webp", w:2000, h:500, eye:[.44,.45], eye2:[.27,.6], pos:[.5,.5]},
+  reisu:{src:"art/cutin/reisu_close.webp", w:2000, h:500, eye:[.555,.43], eye2:[.435,.48], pos:[.5,.45]},
+  reisu_od:{src:"art/cutin/reisu_od_close.webp", w:2000, h:500, eye:[.545,.51], eye2:[.45,.51], pos:[.5,.5]},
+  reisu_rival:{src:"art/cutin/reisu_close.webp", w:2000, h:500, eye:[.555,.43], eye2:[.435,.48], pos:[.5,.45]},
+  reisu_rival_od:{src:"art/cutin/reisu_od_close.webp", w:2000, h:500, eye:[.545,.51], eye2:[.45,.51], pos:[.5,.5]},
   hugo:{src:"art/cutin/hugo_close.webp", w:1800, h:1012, eye:[.395,.285], eye2:[.45,.29], pos:[.5,.3]},
   roy_rival:{src:"art/cutin/roy_close.webp", w:2000, h:500, eye:[.52,.43], eye2:[.39,.5], pos:[.5,.45]},
   roy_rival_od:{src:"art/cutin/roy_od_close.webp", w:2000, h:500, eye:[.44,.45], eye2:[.27,.6], pos:[.5,.5]},
@@ -5741,8 +5840,23 @@ const SCENES={
       {who:"forgemother", side:"r", text:"It's the core. We put a crown shard in him to keep it from the Wardens. We knew one day the crown would reach for it."},
       {who:"riven", text:"You knew, and you never told him?"},
       {who:"forgemother", side:"r", text:"Bring him back, Warden. Please."},
-      {who:"jex", text:"Then we go through all of it. Every grey hall, to the heart."} ],
+      {who:"jex", text:"Then we go through all of it. Every grey hall, to the heart."},
+      {text:"Out of the grey smoke walks a man in a black fur-collared coat, a slab of a greatsword on his shoulder. One eye is covered. The other is red."},
+      {who:"reisu_rival", side:"r", text:"Out of my way. The thing in that forge is carrying half of something that belongs to me."},
+      {who:"forgemother", text:"...Frame Zero. We buried your file. You were supposed to be dead."},
+      {who:"reisu_rival", side:"r", text:"I walked out of your foundry halfway made. You kept the other half of my shard and built a soldier around it. Now the Hollow King is reaching for it. I'm cutting it out before he gets it."},
+      {who:"riven", text:"Torch is still in there. Cut that shard out and you kill him."},
+      {who:"reisu_rival", side:"r", text:"Then he dies. I don't need an army for this. All I need is my sword and my armor."},
+      {who:"jex", text:"He's coming at all of us. Alone."},
+      {who:"reisu_rival", side:"r", text:"That's how I like it."} ],
     post:[
+      {text:"Reisu's crimson armor cracks and falls away in red dust. He stays on one knee, leaning on the greatsword."},
+      {who:"reisu", side:"r", text:"Four of you, and you still wouldn't let me past. All for a soldier who never asked to be built."},
+      {who:"forgemother", text:"He doesn't know, Reisu. Torch has never known he was made from you."},
+      {who:"reisu", side:"r", text:"...Then he's just one more thing your foundry made and lied to. Same as me."},
+      {who:"riven", text:"Help us bring him back. Then you two can settle the shard."},
+      {who:"reisu", side:"r", text:"The shard stays in him. For now. I don't fight with anyone, Warden. But I'll fight next to you."},
+      {text:"Reisu joins you. He walks alone."},
       {text:"At the door to the forge's heart stand Dracnis and Kindrix, Torch's own. Their eyes are turning violet."},
       {who:"jex", text:"They're hollowing too. Like him."},
       {who:"seal_keeper", text:"They followed him in. They always follow him."},
@@ -6077,7 +6191,7 @@ const OATH_SCENE=[
   {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ roy:"r", roy_rival:"r", iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+const SCENE_LOOK={ reisu:"l", reisu_rival:"l", roy:"r", roy_rival:"r", iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
