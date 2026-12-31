@@ -2156,6 +2156,9 @@ const WORLD = {
     crimson:{ name:"The Crimson Court", short:"Crimson Court", el:"storm", hero:"regalis", color:"#c8344a",
       lore:"The last royal bloodline, sure the crown is theirs by right. In Crimson Coronation, Regalis crowns himself with his shard.",
       perk:{ name:"Royal Blood", desc:"Every member gets +10% crit chance." } },
+    divide:{ name:"The Divide", short:"Divide", el:"wind", hero:"hugo", color:"#3fae8c",
+      lore:"The ones the Hollow left behind: people who came home to grey houses and empty beds. Slayer Hugo didn't mean to lead anyone. They followed him anyway.",
+      perk:{ name:"Those Who Were Left", desc:"Every member gets +15% speed." } },
     hollow:{ name:"The Hollow Host", short:"Hollow", el:"storm", hero:"king", color:"#7a5cd6", enemy:true,
       lore:"The Hollow King's servants: hollowed beasts, soldiers and cultists, and dark mirrors of the heroes themselves.",
       perk:{ name:"Hollow Hunger", desc:"Every member gets +10% crit chance." } },
@@ -2212,7 +2215,7 @@ const UNITS = {
   iron_sentry:{ name:"Iron Sentry", title:"Minion · Guard", el:"earth", minion:true, hp:1100, atk:70, def:85, spd:78,
     moves:[ {name:"Shield Ram", kind:"basic", power:0.9, range:"melee", area:"single", combo:"stagger", desc:"A shield ram that staggers."},
             {name:"Brace", kind:"skill", shield:1.6, cd:3, area:"ally", desc:"Shields an ally."} ] },
-  jex:{ name:"Jex", title:"Minion · Vault Blade", el:"earth", minion:true, hp:880, atk:118, def:52, spd:122, rig:"jex", img:"art/jex/jex_face.webp", passive:"shards",
+  jex:{ name:"Jex", title:"Minion · Vault Blade", el:"earth", minion:true, hp:880, atk:118, def:52, spd:122, rig:"jex", rigK:1.1, img:"art/jex/jex_face.webp", passive:"shards",
     lore:"A young Warden who fights with a dagger cut from Deepvault crystal. Quiet, quick, and the first to follow Riven out of the vault.",
     moves:[ {name:"Crystal Throw", kind:"basic", anim:"jthrow", power:1.0, range:"ranged", area:"single", shards:1, desc:"Flicks a crystal dagger at any enemy. Leaves 1 Shard."},
             {name:"Pinning Volley", kind:"skill", anim:"jvolley", power:1.2, cd:2, range:"ranged", area:"single", combo:"knockdown", shards:3, desc:"Three crystal daggers in a row at any enemy. Knocks them down and leaves 3 Shards."},
@@ -2233,6 +2236,13 @@ const UNITS = {
     moves:[ {name:"Cleaver Sweep", kind:"basic", anim:"asweep", power:0.75, range:"melee", area:"row", desc:"One wide swing of the great cleaver that hits the enemy's whole row."},
             {name:"Mountain Fall", kind:"skill", anim:"afall", cutin:1, power:1.45, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Leaps and drives the cleaver straight down on one foe for heavy damage. Knocks them Down."} ],
     chase:{on:"stagger", name:"Heavy Toll", power:0.9, applies:"launch"} },
+  hugo:{ name:"Slayer Hugo", title:"Eldest of the Divide", el:"wind", hp:1180, atk:138, def:58, spd:118, rig:"hugo", rigK:1.05, img:"art/hugo/hugo_face.webp", passive:"eldest",
+    lore:"Harl the smith's eldest son. He was away the night the seal broke and came home to a grey village, his father hollowed and his little brother Bram gone. He carries the Chamber Blade his father forged, two katanas, and very few words.",
+    moves:[ {name:"Gale Draw", kind:"basic", anim:"hgale", power:1.0, range:"ranged", area:"single", desc:"A quick-draw cut so fast it throws a slice of wind across the field into one foe."},
+            {name:"Twin Severance", kind:"skill", anim:"hcross", power:0.8, cd:3, range:"ranged", area:"row", combo:"stagger", desc:"Dashes through a whole row, crossing both katanas as he passes. Hits every foe in the row and Staggers them."},
+            {name:"Splitting Gale", kind:"skill", anim:"hsplit", power:1.15, cd:3, range:"ranged", area:"column", combo:"knockdown", desc:"Swings the Chamber Blade off his back and sends a wall of wind through a foe and the one behind it. Knocks them Down."},
+            {name:"Sacred Blood Art", kind:"ult", anim:"hblood", cutin:1, power:1.9, cost:5, range:"ranged", area:"all", status:{type:"bleed",turns:2,chance:1}, desc:"Ultimate. Draws his blade across his palm until it burns red, then cuts once through the whole enemy line. Hits every foe and makes them Bleed for 2 turns."} ],
+    chase:{on:"knockdown", name:"Second Cut", power:0.9, applies:"launch"} },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Bounty Hunter", el:"earth", minion:true, hp:980, atk:104, def:60, spd:102,
     rig:"seal_keeper", get img(){ const s=skinOf("seal_keeper"); return (s&&s.img)||"art/seal_keeper/seal_keeper_face.webp"; }, bustImg:1,
     skins:[{id:"hunter",name:"Bounty Hunter"}, {id:"coat",name:"Zip Coat",rig:"seal_keeper_coat",img:"art/seal_keeper/coat/seal_keeper_coat_face.webp",face:{x:.49,y:.115,k:.085},look:"l",lock:{arenaWins:10}}], ownArt:1, passive:"wanted",
@@ -2248,6 +2258,11 @@ const UNITS = {
   blood_herald:{ name:"Blood Herald", title:"Minion · Royal Herald", el:"storm", minion:true, hp:780, atk:100, def:48, spd:104,
     moves:[ {name:"Static Bolt", kind:"basic", power:0.95, range:"ranged", area:"single", desc:"A crackling bolt."},
             {name:"Decree of Ruin", kind:"skill", power:.8, cd:3, range:"ranged", area:"row", status:{type:"weaken",turns:2,chance:.7}, desc:"Reads out a curse on a whole row. 70% chance to weaken."} ] },
+  moses:{ name:"Moses", title:"Minion · The One-Eyed Guard", el:"wind", minion:true, hp:860, atk:108, def:52, spd:114,
+    stand:"art/moses/moses.webp", img:"art/moses/moses_face.webp", ownArt:1, figK:1.27,
+    lore:"He lost an eye the night the seal broke, holding a mill door shut with his back while the Hollow clawed at it. Everyone inside lived. He is still angry about all of it, and he would do it again tomorrow.",
+    moves:[ {name:"Rift Cut", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A short, hard draw-cut."},
+            {name:"Held Door", kind:"skill", power:1.2, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Shoulders a foe off its feet the way he held the mill door. Knocks it Down, which sets up Slayer Hugo's Second Cut."} ] },
   storm_squire:{ name:"Storm Squire", title:"Minion · Royal Guard", el:"storm", minion:true, hp:800, atk:100, def:50, spd:112,
     moves:[ {name:"Spear Thrust", kind:"basic", power:1.0, range:"melee", area:"single", desc:"A quick spear thrust."},
             {name:"Static Lunge", kind:"skill", power:1.15, cd:2, range:"melee", area:"single", combo:"stagger", desc:"A charged lunge that staggers."} ] },
@@ -2380,6 +2395,18 @@ UNITS.mirror_torch.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.55).toFixed
 hollowCopy("riven","mirror_boss",{ bossK:1.06, name:"Mirror Riven", title:"Boss · The Warden Who Stayed", mirrorOf:"riven", evo:null, boss:true, hp:4200, atk:126, def:84, spd:96,
   lore:"Riven's reflection, carrying Ossian's chain. The Warden who kept the oath, and opened the vault." });
 UNITS.mirror_boss.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
+/* Chapter V: Slayer Hugo hunts Riven, then his own revenge comes for him wearing his face */
+hollowCopy("hugo","hugo_rival",{ bossK:1.04, name:"Slayer Hugo", title:"Boss · The Slayer", boss:true, hp:3900, atk:118, def:62, spd:116, fac:"divide",
+  retreatAt:.25, retreatTag:"LOWERS HIS BLADE", retreatLog:"🌀 Slayer Hugo plants the Chamber Blade and stops. He doesn't say why.",
+  lore:"Slayer Hugo, hunting the Warden he blames for his father." });
+UNITS.hugo_rival.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
+hollowCopy("hollow_knight","knotwarden",{ bossK:1.06, name:"The Knotwarden", title:"Boss · Vael's Jailer", boss:true, el:"wind", hp:4700, atk:128, def:74, spd:100,
+  lore:"Vael's jailer. It ties the bonds between people into knots, and every knot is a lock. It says a brother's love is the strongest lock it has ever tied.",
+  moves:[ {name:"Grey Ribbon", kind:"basic", power:1.0, range:"ranged", area:"single", status:{type:"stun",turns:1,chance:.2}, desc:"A grey ribbon lashes out and wraps a foe. 20% to Stun."},
+          {name:"Tie the Knot", kind:"skill", power:.75, cd:3, range:"ranged", area:"row", status:{type:"weaken",turns:2,chance:.8}, desc:"Ties a whole row together. 80% to Weaken."},
+          {name:"Lock of Vows", kind:"skill", power:1.3, cd:4, range:"ranged", area:"single", status:{type:"stun",turns:1,chance:.6}, desc:"Knots a foe's bond into a lock. 60% to Stun."},
+          {name:"Bound Guard", kind:"skill", shield:1.3, cd:4, area:"self", desc:"Wraps itself in ribbons."} ] });
+UNITS.knotwarden.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
 /* formation breakers: enemies that drag, shove or reach past your Vanguard */
 const mvSet=(id,name,o)=>{ const m=UNITS[id]&&UNITS[id].moves.find(x=>x.name===name); if(m) Object.assign(m,o); };
 mvSet("hex","Hex Bolt",{pull:1, desc:"A storm bolt that hooks the target and drags it into your Vanguard."});
@@ -2485,6 +2512,27 @@ const MISSIONS = [
     enemies:[{u:"hollow_knight",slot:3,lvl:15},{u:"hollow_knight",slot:1,lvl:15},{u:"shade",slot:7,lvl:15},{u:"drake",slot:5,lvl:15}], hpK:1.8, atkK:1.35, gold:520, xp:280 },
   { chapter:"Chapter IV", name:"Mirror Riven", bg:"sunken", need:["riven"], oath:1, desc:"At the bottom of the stairs, the Mirror waits with Ossian's chain: Riven's face, Riven's sword, Riven's voice. Boss battle. Riven must fight.",
     enemies:[{u:"mirror_boss",slot:3,lvl:16},{u:"shade",slot:1,lvl:15},{u:"shade",slot:7,lvl:15}], gold:650, xp:340 },
+  /* ---- Chapter V: The Divide. Slayer Hugo, Harl the smith's eldest son, hunts Riven for his father, learns the truth and turns on the Hollow ---- */
+  { chapter:"Chapter V", name:"What Climbs the Stairs", bg:"sunken", desc:"Something is climbing up out of the Sunken Gate. Hold the top of the stairs.",
+    enemies:[{u:"hollow_knight",slot:3,lvl:16},{u:"echo",slot:1,lvl:16},{u:"echo",slot:7,lvl:16},{u:"hex",slot:5,lvl:15}], hpK:1.8, atkK:1.35, gold:540, xp:290 },
+  { chapter:"Chapter V", name:"Clean Cuts", bg:"mirror", desc:"All down the glass road, Hollow lie cut in half with single clean strokes. Someone is hunting ahead of you.",
+    enemies:[{u:"shade",slot:3,lvl:16},{u:"wolf",slot:1,lvl:16},{u:"wolf",slot:7,lvl:16},{u:"hex",slot:5,lvl:16}], hpK:1.82, atkK:1.36, gold:550, xp:295 },
+  { chapter:"Chapter V", name:"The Slayer", bg:"mirror", need:["riven"], desc:"A masked swordsman drops onto the road in front of Riven. He has been looking for him. Boss battle. Riven must fight.",
+    enemies:[{u:"hugo_rival",slot:3,lvl:17},{u:"wolf",slot:1,lvl:16},{u:"wolf",slot:7,lvl:16}], gold:620, xp:330, recruit:["hugo"] },
+  { chapter:"Chapter V", name:"Back to the Grey", bg:"grey", desc:"The Slayer's trail runs south, home, to the grey village under the vault. The hollowed have come back too.",
+    enemies:[{u:"echo",slot:3,lvl:17},{u:"echo",slot:1,lvl:17},{u:"hollow_sentry",slot:7,lvl:17},{u:"echo",slot:5,lvl:16}], hpK:1.85, atkK:1.38, gold:560, xp:300 },
+  { chapter:"Chapter V", name:"Harl's Forge", bg:"greyforge", desc:"The smithy at the end of the street has gone dark. Inside, the Slayer is fighting alone, and losing.",
+    enemies:[{u:"hollow_knight",slot:3,lvl:17},{u:"brute",slot:1,lvl:17},{u:"brute",slot:7,lvl:17},{u:"hollow_drone",slot:5,lvl:16}], hpK:1.88, atkK:1.4, gold:570, xp:305 },
+  { chapter:"Chapter V", name:"The Keeper's Word", bg:"greyforge", desc:"Seal Keeper has to tell the Slayer what he told the team. The Hollow won't wait for them to finish.",
+    enemies:[{u:"shade",slot:3,lvl:17},{u:"shade",slot:1,lvl:17},{u:"echo",slot:7,lvl:17},{u:"hex",slot:5,lvl:17}], hpK:1.9, atkK:1.4, gold:600, xp:320 },
+  { chapter:"Chapter V", name:"The Ribbon", bg:"greyroad", desc:"North of the village, the road where the wedding party fled. Something red is caught on a thorn bush.",
+    enemies:[{u:"wolf",slot:3,lvl:18},{u:"wolf",slot:1,lvl:18},{u:"hollow_sentry",slot:7,lvl:17},{u:"hex",slot:5,lvl:17}], hpK:1.92, atkK:1.42, gold:610, xp:325 },
+  { chapter:"Chapter V", name:"Those Who Were Left", bg:"camp", desc:"Survivors from the valley are holed up in an old mill. The Hollow found them first.",
+    enemies:[{u:"echo",slot:3,lvl:18},{u:"echo",slot:1,lvl:18},{u:"hollow_knight",slot:7,lvl:18},{u:"drake",slot:5,lvl:17}], hpK:1.95, atkK:1.44, gold:620, xp:330, recruit:["moses"] },
+  { chapter:"Chapter V", name:"The Red Thread", bg:"greyroad", desc:"Bram's ribbon was only the start. A red thread runs north from it, tied thorn to thorn, and every knot has a guard.",
+    enemies:[{u:"hollow_knight",slot:3,lvl:19},{u:"hollow_knight",slot:1,lvl:18},{u:"shade",slot:7,lvl:18},{u:"shade",slot:5,lvl:18}], hpK:1.98, atkK:1.46, gold:640, xp:340 },
+  { chapter:"Chapter V", name:"The Knotwarden", bg:"vault", need:["hugo"], desc:"At the end of the thread, Vael's jailer waits with a cage on its back. Boss battle. Hugo must fight.",
+    enemies:[{u:"knotwarden",slot:3,lvl:19},{u:"shade",slot:1,lvl:18},{u:"shade",slot:7,lvl:18}], gold:760, xp:400 },
 ];
 
 /* Story chapters: one region of the journey map each. The battles in a chapter are the MISSIONS with that chapter name, in order. */
@@ -2492,12 +2540,13 @@ const CHAPTERS={
   "Chapter I":  { title:"The Broken Seal",   color:"#c08a4a", blurb:"The Deepvault's seal has cracked and the Wardens have vanished. Riven gathers who is left, and learns what the vault was really guarding." },
   "Chapter II": { title:"Forge of Embers",    color:"#d9553a", blurb:"The shard trail leads east to Emberfall, where the Cinderworks are sure a Warden robbed them." },
   "Chapter III":{ title:"Storm on the Coast", color:"#c8344a", blurb:"The Hollow is swallowing the Brine Coast, the Crimson Court is gathering crown shards, and its king has a secret three hundred years old." },
+  "Chapter V":  { title:"The Divide",        color:"#3fae8c", blurb:"Someone is cutting down the Hollow ahead of the team. He wears a mask, carries his father's blade, and he is hunting Riven." },
   "Chapter IV": { title:"The Mirror Road",    color:"#9b6bff", blurb:"A road of vaultglass runs north to the Hollow's door. The Mirrors are hunting the team, and one of them wears Riven's face." } };
-const MINIONS=["ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","blue","agroth","seal_keeper","court_duelist","blood_herald"];
+const MINIONS=["moses","ember_drone","iron_sentry","storm_squire","dracnis","kindrix","jex","blue","agroth","seal_keeper","court_duelist","blood_herald"];
 const FAC=WORLD.factions;
 const FAC_OF={ riven:"chainbound", iron_sentry:"chainbound", jex:"chainbound",  blue:"chainbound", agroth:"chainbound",
   torch:"cinderworks", kindrix:"cinderworks", dracnis:"cinderworks", ember_drone:"cinderworks",
-  regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
+  hugo:"divide", moses:"divide", regalis:"crimson", seal_keeper:"crimson", storm_squire:"crimson", court_duelist:"crimson", blood_herald:"crimson" };
 for(const [id,d] of Object.entries(UNITS)) d.fac=FAC_OF[id]||(d.enemy?"hollow":null);
 const facUnits=f=>Object.keys(UNITS).filter(id=>UNITS[id].fac===f&&!UNITS[id].enemy);
 // you start with Riven alone; Chapter I's battles bring the rest of the Chainbound, and the other factions join when you beat them in the story
@@ -2574,6 +2623,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/agroth.js"></script>
 <script src="art/seal_keeper.js"></script>
 <script src="art/seal_keeper_coat.js"></script>
+<script src="art/hugo.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -2780,7 +2830,7 @@ function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
   return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
 /* where each drawing's head is (centre x, centre y, head height; fractions of the full drawing). Set by eye from a gridded sheet so every
    roster card, face icon and map medal frames the fighters the same way. Add every new drawing here. */
-const FACES={ seal_keeper:{x:.44,y:.125,k:.085}, riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
+const FACES={ hugo:{x:.58,y:.13,k:.09}, moses:{x:.53,y:.11,k:.1}, seal_keeper:{x:.44,y:.125,k:.085}, riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
   dracnis:{x:.44,y:.20,k:.14}, kindrix:{x:.49,y:.19,k:.19} };
 /* the enemy drawings (art/enemies): flipped to face east like every fighter, with the head marked for face icons.
    [head x, head y, head height, size in battle]. */
@@ -2791,7 +2841,7 @@ const ENEMY_ART={ forge_raider:[.44,.07,.10,1], forge_warden:[.38,.08,.10,1.03],
   shade:[.42,.11,.09,1], hollow_knight:[.46,.10,.10,1.03], golem:[.55,.17,.14,1.15] };
 /* drawn for Chapter V (not in a battle yet): forgemother_hollow, ossian_echo, vael_prince, vael_crowned, hollow_crown */
 // enemies only: the Court three's recruit versions (and the Ember Drone helper) keep placeholders until their own art is drawn
-const ART_FOR={ court_duelist:["court_duel"], blood_herald:["court_herald"], storm_squire:["court_squire"] };
+const ART_FOR={ hollow_knight:["hollow_knight","knotwarden"], court_duelist:["court_duel"], blood_herald:["court_herald"], storm_squire:["court_squire"] };
 Object.entries(ENEMY_ART).forEach(([k,[x,y,hk,s]])=>{ (ART_FOR[k]||[k]).forEach(id=>{ const d=UNITS[id]; if(!d) return;
   delete d.rig; delete d.odImg; delete d.bustImg; d.stand=`art/enemies/${k}.webp`; d.img=`art/enemies/${k}_face.webp`; d.figK=s; d.ownArt=1;
   FACES[id]={x,y,k:hk}; }); });
@@ -3346,6 +3396,12 @@ const PASSIVES={
     onHit(u,t,m){ u.pv._ult=!!(m&&m.kind==="ult"); },
     after(u){ setTimeout(()=>{ if(u.pv) u.pv._ult=false; },60); },
     gauge(u){ const w=B&&B.units.find(x=>x._wanted===u&&x.alive); return {v:w?100:0,max:100,on:false,nonum:1,label:u.pv.paid?`BOUNTIES ×${u.pv.paid}`:"BOUNTY POSTED"}; } },
+  eldest:{ name:"Eldest Brother", icon:"shield",
+    desc:"Once per battle, the first time an ally drops below 30% HP, Hugo steps in front of them: they get a shield worth 20% of Hugo's max HP, and his next 2 attacks deal +25% damage.",
+    init(u){ u.pv={used:0,rage:0}; },
+    dmg(u){ return u.pv.rage?1.25:1; },
+    after(u,m){ if(u.pv.rage&&m&&m.power){ u.pv.rage--; updUnit(u); } },
+    gauge(u){ return {v:u.pv.used&&!u.pv.rage?0:100,max:100,on:!!u.pv.rage,nonum:1,label:u.pv.rage?"PROTECTIVE":u.pv.used?"GUARD SPENT":"WATCHING"}; } },
   oath:{ name:"Blood Oath", icon:"storm", art:"art/icons/regalis_blood_oath.webp",
     desc:"Each time an enemy he made Bleed is defeated, Regalis swears an Oath (max 3). Each Oath gives +10% damage and 5% lifesteal. At 3 Oaths his visor blazes.",
     init(u){ u.pv={oath:0}; },
@@ -3573,6 +3629,7 @@ function applyBonds(side){ const us=B.units.filter(u=>u.side===side), c=bondCoun
   for(const [f,n] of Object.entries(c)) if(n>=4){ const mem=us.filter(u=>u.d.fac===f); B.perks=B.perks||{}; B.perks[side]=f;
     if(f==="chainbound") mem.forEach(u=>u.shield=(u.shield||0)+Math.round(u.maxhp*.15));
     if(f==="crimson") mem.forEach(u=>u.crit+=.1);
+    if(f==="divide") mem.forEach(u=>u.spd=Math.round(u.spd*1.15));
     if(f==="cinderworks") B.perkInit=(B.perkInit||[]).concat(mem); } }
 const leadOf=side=>B&&B.units.find(u=>u.side===side&&u.lead&&u.alive);
 function auraDmg(a){ const L=leadOf(a.side); const A=L&&auraFor(L.id); return A&&A.dmg?A.dmg(L,a)||1:1; }
@@ -3744,6 +3801,8 @@ addEventListener("resize",()=>{ if(B && !$("battle").classList.contains("hidden"
 addEventListener("orientationchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },300));
 /* painted battle backgrounds, one per mission (index into MISSIONS). hz = where the floor meets the back of the scene, 0..1 of the height */
 const BGS={ mirror:{src:"art/bg/bg7_mirror.webp",hz:.36},
+  greyforge:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"grayscale(.85) brightness(.66) contrast(1.08)"},
+  greyroad:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"grayscale(.7) brightness(.74) hue-rotate(120deg) saturate(.8)"},
   mirrorfire:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"hue-rotate(215deg) saturate(.9) brightness(.62)"},
   sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
@@ -3887,6 +3946,13 @@ const RIG_ACTS={
   "svault@seal_keeper":{ dur:1.3, trail:1, clampY:1, poses:[[0,"base"],[.04,"zip"],[.3,"vault1"],[.45,"vault2"],[.64,"back"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.3,1],[.64,1],[.9,0]], dx:[[0,0],[.3,30],[.45,-30],[.55,0]], dy:[[0,0],[.3,0],[.36,-70],[.45,-40],[.52,0],[.72,-50],[.84,0]], sq:[[0,0],[.3,-.05],[.36,.05],[.45,-.05],[.52,0]], rot:[[0,0],[.3,.06],[.45,-.06],[.56,0]] }, ev:[[.47,"impact"]] },
   "chase@seal_keeper":{ dur:1.05, trail:1, poses:[[0,"ride"],[.4,"reelhit"],[.62,"back"],[.88,"base"]], ch:{ move:[[0,0],[.04,0],[.34,1],[.62,1],[.88,0]], dx:[[0,0],[.34,0],[.4,-30],[.5,0]], dy:[[0,0],[.06,-16],[.32,-16],[.38,0],[.7,-50],[.82,0]], sq:[[0,0],[.38,-.06],[.44,.04],[.52,0]], rot:[[0,0],[.06,-.05],[.32,-.05],[.4,.06],[.55,0]] }, ev:[[.41,"chase"]] },
   "scall@seal_keeper":{ dur:2.3, poses:[[0,"base"],[.04,"call1"],[.26,"call2"],[.5,"call3"],[.9,"base"]], ch:{ dx:[[0,0],[.04,10],[.24,10],[.3,-40],[.46,-20],[.5,0]], dy:[[0,0],[.04,8],[.24,8],[.28,-60],[.44,-40],[.5,0]], sq:[[0,0],[.04,-.06],[.24,-.07],[.28,.06],[.5,0],[.62,-.03],[.66,.03],[.72,0]] }, ev:[[.05,"charge"],[.3,"tagall"],[.33,"spin"],[.66,"snap"]] },
+  /* Slayer Hugo: quick-draw wind cuts, a dash through a whole row, the Chamber Blade, and one red cut across everything */
+  "hgale@hugo":{ dur:1.0, poses:[[0,"base"],[.05,"draw"],[.32,"drawcut"],[.82,"base"]], ch:{ dx:[[0,0],[.05,6],[.3,6],[.34,-22],[.6,0]], sq:[[0,0],[.05,-.05],[.3,-.06],[.34,.04],[.5,0]] }, ev:[[.35,"gale"]] },
+  "hcross@hugo":{ dur:1.25, trail:1, poses:[[0,"base"],[.06,"draw"],[.16,"dash"],[.38,"crosscut"],[.7,"jumpback"],[.95,"base"]], ch:{ move:[[0,0],[.16,0],[.38,1],[.72,1],[.94,0]], dx:[[0,0],[.14,30],[.36,0],[.44,-70],[.6,-20],[.7,0]],
+     dy:[[0,0],[.2,-16],[.38,0],[.72,0],[.83,-46],[.94,0]], sq:[[0,0],[.14,-.08],[.4,.06],[.46,-.06],[.6,0]], rot:[[0,0],[.16,.08],[.4,-.1],[.5,0]] }, ev:[[.42,"xcut"]] },
+  "hsplit@hugo":{ dur:1.35, poses:[[0,"base"],[.05,"cleaverup"],[.36,"cleaverswing"],[.76,"base"]], ch:{ dx:[[0,0],[.05,10],[.34,10],[.38,-30],[.6,0]], sq:[[0,0],[.05,-.04],[.34,-.07],[.38,.06],[.52,0]], rot:[[0,0],[.34,.04],[.4,-.05],[.56,0]] }, ev:[[.39,"galecol"]] },
+  "hblood@hugo":{ dur:2.5, poses:[[0,"base"],[.04,"bloodcut"],[.26,"bloodready"],[.5,"dash"],[.58,"bloodslash"],[.92,"base"]], ch:{ dx:[[0,0],[.5,0],[.56,-70],[.62,-90],[.8,-40],[.92,0]], dy:[[0,0],[.5,0],[.56,8],[.7,8],[.92,0]], sq:[[0,0],[.04,-.03],[.26,-.06],[.5,-.08],[.58,.06],[.7,0]] }, ev:[[.06,"palm"],[.28,"charge"],[.6,"bloodarc"]] },
+  "chase@hugo":{ dur:1.05, trail:1, clampY:1, poses:[[0,"dash"],[.18,"leap"],[.46,"cleaverswing"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.04,0],[.34,1],[.64,1],[.9,0]], dy:[[0,0],[.18,-90],[.36,-50],[.42,0],[.72,-44],[.86,0]], sq:[[0,0],[.42,-.07],[.48,.04],[.56,0]] }, ev:[[.43,"chase"]] },
   "chase@blue":{ dur:1.0, trail:1, poses:[[0,"dash"],[.27,"windup"],[.38,"slash"],[.64,"jumpback"],[.9,"base"]], ch:{ move:[[0,0],[.1,0],[.3,1],[.66,1],[.9,0]], dx:[[0,0],[.1,30],[.3,0],[.38,-60],[.55,0]],
      dy:[[0,0],[.14,-60],[.3,-20],[.4,0],[.66,0],[.78,-45],[.9,0]], sq:[[0,0],[.1,-.07],[.36,.06],[.42,-.06],[.52,0]], rot:[[0,0],[.3,-.12],[.4,.2],[.62,0]] }, ev:[[.4,"chase"]] },
   "jthrow@jex":{ dur:.8, poses:[[0,"base"],[.06,"windup"],[.3,"throw"],[.66,"base"]], ch:{ dx:[[0,0],[.18,10],[.32,-16],[.6,0]], sq:[[0,0],[.18,-.03],[.32,.03],[.5,0]] }, ev:[[.32,"knifeF"]] },
@@ -3954,7 +4020,7 @@ const RIG_ACTS={
       dx:[[0,0],[.28,12],[.33,-20],[.46,10],[.5,-18],[.6,0]],
       sq:[[0,0],[.03,-.08],[.1,.05],[.28,-.08],[.33,.07],[.42,0],[.47,.06],[.55,0]], rot:[[0,0],[.3,-.05],[.34,.06],[.46,-.04],[.5,.05],[.62,0]] }, ev:[[.345,"impact"],[.485,"chase"]] },
 };
-const MELEE_ACTS=new Set(["bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
+const MELEE_ACTS=new Set(["hcross","bcut","bdivide","melee","punch","chase","rcut","claw","counter","talons","dive","tail","klash","krush","asweep","afall","svault"]);
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
 const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
@@ -3970,7 +4036,7 @@ function placeUnit(u){
   const el=$(u.uid); if(el){ el.style.left=u.home.x+"px"; el.style.top=u.home.y+"px"; }
   u.off=u.off||{x:0,y:0};
 }
-const drawK=u=>{ const sp=spriteOf(u); return 200/(sp?sp.ref:1100)*u.home.S; };   // drawing px -> field px
+const drawK=u=>{ const sp=spriteOf(u); return 200/(sp?sp.ref:1100)*u.home.S*(sp&&u.d.rigK||1); };   // rigK: per-fighter size for drawn-pose fighters   // drawing px -> field px
 function feet(u){ return [u.home.x+u.off.x, u.home.y+u.off.y]; }
 function anchorPt(u,name){
   const sp=spriteOf(u), [fx,fy]=feet(u);
@@ -4053,7 +4119,7 @@ function setPose(u,name){
   const blend=sp.blend && u.poseName && u.poseName!==name && img.naturalWidth && !(sp.poses[u.poseName]&&sp.poses[u.poseName].src===sp.poses[name].src);
   if(u.poseName && u.poseName!==name && attacking && !blend) ghost(u,img);
   let old=null; if(blend){ el.querySelectorAll(".fig img.pblend").forEach(o=>o.remove()); old=img.cloneNode(); old.classList.add("pblend"); old.removeAttribute("id"); img.after(old); }   // cross-fade: the old drawing melts into the new one
-  const p=sp.poses[name], K=200/sp.ref*p.scale, fl=u.dir*(p.facing||1);
+  const p=sp.poses[name], K=200/sp.ref*p.scale*(u.d.rigK||1), fl=u.dir*(p.facing||1);
   img.src=p.src; img.style.width=p.w*K+"px"; img.style.height=p.h*K+"px";
   img.style.left=(75-p.pivot[0]*K)+"px"; img.style.top=(200-p.pivot[1]*K)+"px";
   img.style.transformOrigin=`${p.pivot[0]*K}px ${p.pivot[1]*K}px`; img.style.scale=fl<0?"-1 1":"1 1";
@@ -4351,6 +4417,11 @@ async function animateMove(u,m,t,targets,rolls,cb){
       else if(ev==="tagF"){ for(const i of foes){ a.pend++; tagFx(u,targets[i],()=>land(i,a,false)); } }
       else if(ev==="tagall"){ foes.forEach((i,k)=>setTimeout(()=>{ chainFx(u,targets[i],()=>{}); tagFx(u,targets[i],null,true); },k*90/B.speed)); }
       else if(ev==="spin"){ serverSpin(u,foes.map(i=>targets[i])); }
+      else if(ev==="gale"){ for(const i of foes){ a.pend++; galeFx(u,targets[i],()=>land(i,a,false)); } }
+      else if(ev==="galecol"){ foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>galeFx(u,targets[i],()=>land(i,a,false),true),k*110/B.speed); }); shakeField(8); }
+      else if(ev==="xcut"){ for(const i of foes){ const [hx,hy]=anchorPt(targets[i],"chest"), XS=targets[i].home.S; fxs("slash","wind",hx,hy,190*XS,{flip:side<0,rot:.7}); fxs("slash","wind",hx,hy,190*XS,{flip:side<0,rot:-.7,delay:.05}); } strike(1,true); }
+      else if(ev==="palm"){ const [hx,hy]=anchorPt(u,"fist"); sparks(hx,hy,"255,50,60",18,{speed:120,grav:260,size:8}); }
+      else if(ev==="bloodarc"){ const xs=foes.map(i=>targets[i]); foes.forEach(()=>a.pend++); bloodArc(u,xs,k=>land(foes[k],a,true)); FX.flash=.45; FX.flashCol="255,60,70"; shakeField(16); }
       else if(ev==="snap"){ const [hx,hy]=anchorPt(u,"fist"); sparks(hx,hy,"255,235,190",14,{speed:200,grav:0,size:10}); foes.forEach((i,k)=>{ a.pend++; setTimeout(()=>{ tagBlow(targets[i]); land(i,a,true); },(120+k*70)/B.speed); }); }
       else if(ev==="rshield") rampartFx(u);
       else if(ev==="vcharge") verdictCharge(u,a);
@@ -4427,6 +4498,27 @@ function serverSpin(u,xs){ const sp=spriteOf(u), host=$(u.uid)&&$(u.uid).parentN
   const kf=[{transform:`translate(0,0) scaleX(${F}) rotate(0deg) scale(.4)`,opacity:0,offset:0},{transform:`translate(0,${-20*S}px) scaleX(${F}) rotate(60deg)`,opacity:1,offset:.1},...out,{transform:`translate(0,${-30*S}px) scaleX(${F}) rotate(${(n+2)*300}deg)`,opacity:1,offset:.94},{transform:`translate(0,${-30*S}px) scaleX(${F}) rotate(${(n+2)*300+40}deg) scale(.5)`,opacity:0,offset:1}];
   t.animate(kf,{duration:(420+170*n)/s,easing:"linear",fill:"forwards"}).onfinish=()=>t.remove();
   pts.forEach((p,k)=>setTimeout(()=>{ sparks(p[0],p[1],"210,235,255",10,{speed:260,grav:60,size:8}); shakeField&&shakeField(4); },((420+170*n)*(.12+.5*(k+1)/n))/s)); }
+/* Slayer Hugo's Eldest Brother: the first ally to drop low gets him in front of them */
+function eldestCheck(t){ if(!B) return; const h=B.units.find(u=>u.alive&&u!==t&&u.side===t.side&&u.d.passive==="eldest"&&u.pv&&!u.pv.used); if(!h) return;
+  h.pv.used=1; h.pv.rage=2; t.shield=(t.shield||0)+Math.round(h.maxhp*.2); float(t,"GUARDED","heal"); float(h,"ELDEST BROTHER","crit");
+  log(`🛡️ ${h.name} steps in front of ${t.name}.`,h.side); const sp=spriteOf(h); if(sp&&sp.poses.guard&&!h._anim){ setPose(h,"guard"); setTimeout(()=>{ if(h.alive&&!h._anim&&h.poseName==="guard") setPose(h,"base"); },1300); }
+  const [cx,cy]=anchorPt(t,"chest"); ring(cx,t.home.y,"120,240,200",120*t.home.S,true); setTimeout(()=>{ updUnit(t); updUnit(h); },0); }
+/* Hugo's wind: a crescent slice that flies from his blade to the target */
+function galeFx(u,x,done,big){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done&&done(); return; } const s=B.speed, S=u.home.S, [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(x,"chest"), d=u.side==="p"?1:-1, W=(big?120:80)*S, H=(big?300:170)*S;
+  const c=document.createElement("div"); c.className="fxi"; c.style.cssText=`position:absolute;left:${ax}px;top:${ay}px;width:${W}px;height:${H}px;margin:${-H/2}px 0 0 ${-W/2}px;z-index:152;pointer-events:none;border-radius:50%;
+    box-shadow:${d*W*.28}px 0 0 ${-W*.06}px rgba(225,255,240,.95), ${d*W*.18}px 0 ${W*.18}px ${-W*.04}px rgba(80,230,170,.8);filter:drop-shadow(0 0 ${8*S}px rgba(80,230,170,.9));`;
+  host.appendChild(c);
+  const mv=c.animate([{transform:`translate(0,0) scale(.5,.7)`,opacity:0},{transform:`translate(${(bx-ax)*.15}px,${(by-ay)*.15}px) scale(1)`,opacity:1,offset:.15},{transform:`translate(${bx-ax}px,${by-ay}px) scale(1.1)`,opacity:1}],{duration:(big?320:240)/s,easing:"cubic-bezier(.4,.1,.6,1)",fill:"forwards"});
+  mv.onfinish=()=>{ c.remove(); fxs("slash","wind",bx,by,(big?240:170)*x.home.S,{flip:d<0,rot:(Math.random()-.5)*.6}); sparks(bx,by,"200,255,230",big?16:10,{speed:300,grav:60,size:9}); done&&done(); }; }
+/* Sacred Blood Art: one red arc swept across the whole enemy line */
+function bloodArc(u,xs,each){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host||!xs.length) return; const s=B.speed, pts=xs.map(x=>anchorPt(x,"chest")), d=u.side==="p"?1:-1;
+  const x0=Math.min(...pts.map(p=>p[0]))-60, x1=Math.max(...pts.map(p=>p[0]))+60, y0=Math.min(...pts.map(p=>p[1]))-90, y1=Math.max(...pts.map(p=>p[1]))+90;
+  const c=document.createElement("div"); c.className="fxi"; c.style.cssText=`position:absolute;left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${y1-y0}px;z-index:153;pointer-events:none;border-radius:50%;
+    border-${d>0?"right":"left"}:${Math.max(10,(x1-x0)*.05)}px solid rgba(255,70,80,.95);filter:drop-shadow(0 0 14px rgba(255,40,60,.95)) drop-shadow(0 0 28px rgba(200,0,30,.7));transform-origin:${d>0?"0":"100%"} 50%;`;
+  host.appendChild(c);
+  c.animate([{transform:"scaleX(.05) skewY(-12deg)",opacity:0},{transform:"scaleX(1) skewY(0)",opacity:1,offset:.45},{transform:"scaleX(1.06)",opacity:0}],{duration:620/s,easing:"ease-out",fill:"forwards"}).onfinish=()=>c.remove();
+  const order=pts.map((p,i)=>i).sort((a,b)=>d*(pts[a][0]-pts[b][0]));
+  order.forEach((i,k)=>setTimeout(()=>{ const [px,py]=pts[i]; fxs("slash","fire",px,py,230*xs[i].home.S,{flip:d<0,rot:-.3}); sparks(px,py,"255,60,70",14,{speed:320,grav:220,size:10}); each(i); },(180+k*70)/s)); }
 function markPose(u){ const sp=spriteOf(u); if(!sp||!sp.poses.mark||u._anim) return; setPose(u,"mark"); setTimeout(()=>{ if(u.alive&&!u._anim&&u.poseName==="mark") setPose(u,"base"); },1200); }
 function chainFx(u,x,done,keep){ const host=$(u.uid)&&$(u.uid).parentNode; if(!host){ done(); return; } const s=B.speed, [ax,ay]=anchorPt(u,"fist"), [bx,by]=anchorPt(x,"chest"), L=Math.hypot(bx-ax,by-ay), ang=Math.atan2(by-ay,bx-ax), th=Math.max(10,16*u.home.S);
   const c=document.createElement("div"); c.className="fxi";
@@ -4679,6 +4771,7 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   jex_evo:{src:"art/cutin/jex_evo.webp", w:1800, h:1800, eye:[.40,.47], pos:[.5,.46]},
   blue_wake:{src:"art/cutin/blue_wake.webp", w:1800, h:771, eye:[.55,.45], eye2:[.375,.43], pos:[.5,.44]},
   agroth:{src:"art/cutin/agroth_close.webp", w:1800, h:770, eye:[.482,.432], eye2:[.388,.455], pos:[.5,.42]},
+  hugo:{src:"art/cutin/hugo_close.webp", w:1800, h:1012, eye:[.395,.285], eye2:[.45,.29], pos:[.5,.3]},
   seal_keeper_coat:{src:"art/cutin/seal_keeper_coat_close.webp", w:1800, h:1012, eye:[.454,.472], pos:[.5,.45]},
   seal_keeper:{src:"art/cutin/seal_keeper_close.webp", w:1800, h:1012, eye:[.523,.35], eye2:[.573,.35], pos:[.5,.38]},
   riven:{src:"art/cutin/riven_close.webp", w:1800, h:450, eye:[.535,.5], pos:[.5,.45]} };
@@ -4866,6 +4959,7 @@ function endTurn(u){
 }
 function hurt(t,d){
   if(t.shield>0){ const a=Math.min(t.shield,d); t.shield-=a; d-=a; }
+  if(d>0&&t.alive&&t.hp-d>0&&t.hp-d<t.maxhp*.3) eldestCheck(t);
   t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ const by=t.st.bleed&&t.st.bleedBy; if(by) setTimeout(()=>oathKill(by,t),0); if(t._wanted) setTimeout(()=>wantedPaid(t),0); t.alive=false; t.combo=null; t.st={}; if(t._rsh) rampartOff(t); t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
 }
 function calc(a,t,power,m=null){
@@ -5169,7 +5263,8 @@ const SPEAKERS={ blue_back:{name:"???", art:"art/blue/blue_back.webp", look:"r",
   storm_squire:{name:"Storm Squire", art:"art/enemies/storm_squire.webp", look:"r", color:"#c8344a"}, blood_herald:{name:"Blood Herald", art:"art/enemies/blood_herald.webp", look:"r", color:"#c8344a"},
   court_duelist:{name:"Court Duelist", art:"art/enemies/court_duelist.webp", look:"r", color:"#c8344a"},   // Chapter III scenes show them as the enemy; recruit art comes later
   mirror_torch:{name:"Torch?", mirror:"torch", color:"#9b6bff"},
-  mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, mirror_jex:{name:"Jex?", mirror:"jex", color:"#9b6bff"},
+  mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, knotwarden:{name:"The Knotwarden", sil:1, color:"#8f86a8"},   // shadow until its drawing comes
+  hugo_open:{name:"Slayer Hugo", art:"art/hugo/hugo_form_coatopen.webp", look:"l", color:"#3fae8c"}, survivor:{name:"Mill Survivor", sil:1, color:"#8a8f99"}, mirror_jex:{name:"Jex?", mirror:"jex", color:"#9b6bff"},
   narr:{name:""} };
 const SCENES={
   /* ================= Chapter I: The Broken Seal ================= */
@@ -5646,6 +5741,99 @@ const SCENES={
       {text:"The Mirror shatters. Ossian's chain falls onto the glass, and Riven picks it up."},
       {who:"jex", side:"r", text:"Riven... below us. Can you hear that? Something is climbing the stairs."},
       {text:"END OF CHAPTER IV · THE MIRROR ROAD"} ] },
+  40:{ pre:[
+      {text:"The stairs out of the Sunken Gate go up into fog. Whatever Jex heard is still climbing."},
+      {who:"jex", side:"r", text:"It's not one thing. It's a lot of things, all walking in step."},
+      {who:"riven", text:"Then we hold the top step. Nothing comes up past us."} ],
+    post:[
+      {text:"The last knight falls back down the stairs. Below it, the fog is empty. Something else got to the rest of them first."},
+      {who:"seal_keeper", side:"r", text:"Look at the glass. Cut marks. Clean ones. One stroke each."},
+      {who:"riven", text:"Somebody's been hunting down here."} ] },
+  41:{ pre:[
+      {text:"All down the glass road, Hollow lie in halves. Each one was cut in a single stroke, so cleanly the glass under it is scored too."},
+      {who:"jex", side:"r", text:"Whoever did this isn't fighting them. He's clearing a path."},
+      {who:"seal_keeper", side:"r", text:"A path to where?"},
+      {who:"riven", text:"Toward us."} ],
+    post:[
+      {text:"A gust comes down the road the wrong way, against the wind. On it, very faintly, a voice."},
+      {who:"hugo", side:"r", text:"Warden."} ] },
+  42:{ pre:[
+      {text:"A masked swordsman drops out of the fog and lands on the glass in front of Riven. He carries a cleaver almost as tall as he is, and two katanas."},
+      {who:"hugo", side:"r", text:"Riven. The Warden of the Deepvault."},
+      {who:"riven", text:"Who's asking?"},
+      {who:"hugo", side:"r", text:"You danced at my brother's wedding. Then you put my father down in the street."},
+      {who:"riven", text:"...Harl. You're Harl's boy."},
+      {who:"hugo", side:"r", text:"Draw."} ],
+    post:[
+      {text:"The Slayer plants the cleaver in the glass and stops, breathing hard. He could keep going. He doesn't."},
+      {who:"hugo", side:"r", text:"You didn't swing at my head. Not once. Why?"},
+      {who:"riven", text:"Because I'd already done enough to your family."},
+      {who:"hugo", side:"r", text:"Then come home and look at what you did. I'm walking with you until you have."},
+      {text:"SLAYER HUGO JOINS THE TEAM"} ] },
+  43:{ pre:[
+      {text:"The Slayer walks ahead without looking back. The road runs south, home, to the grey village under the vault."},
+      {who:"jex", side:"r", text:"Riven. This is where it started. You sure?"},
+      {who:"riven", text:"No. Keep walking."} ],
+    post:[
+      {text:"The village is as Riven left it: grey people standing in grey doorways. The hollowed who wandered off have come back. They always come home."},
+      {who:"hugo", side:"r", text:"I came back two days after the seal broke. I was away buying iron for my father. Two days."} ] },
+  44:{ pre:[
+      {text:"The smithy at the end of the street is dark. Someone is fighting inside it, alone."},
+      {who:"hugo", side:"r", text:"They're in the forge. Not his forge. Not his anvil."},
+      {text:"He goes through the door before anyone can stop him."} ],
+    post:[
+      {text:"Harl's anvil is still there, cold. Hung over it, where a smith would hang his best work, is an empty sword rack."},
+      {who:"hugo", side:"r", text:"He forged the Chamber Blade for me. He said a smith's son should carry something too heavy to put down."},
+      {who:"seal_keeper", side:"r", text:"Hugo. There's something you need to hear. It wasn't Riven who opened the vault."} ] },
+  45:{ pre:[
+      {text:"Seal Keeper doesn't sit down. He tells it standing, the way he told it to the team."},
+      {who:"seal_keeper", side:"r", text:"I saw a man walk out of the Deepvault that night with Riven's face. But Riven was still inside, asleep in the glass. What came out was a reflection."},
+      {who:"hugo", side:"r", text:"Then who did I spend two years hating?"},
+      {text:"The forge door bangs open. The Hollow have heard them."} ],
+    post:[
+      {text:"Hugo cleans his blade on his sleeve and holds it out, hilt first, to Riven."},
+      {who:"hugo", side:"r", text:"I was going to put this through you. Now I don't know where to put it."},
+      {who:"riven", text:"Keep it. Walk with us. We're going to the one who wore my face."},
+      {who:"hugo", side:"r", text:"...Fine. But I walk in front."} ] },
+  46:{ pre:[
+      {text:"North of the village, the road where the wedding party ran. The thorn bushes are grey. One of them has something red caught on it."},
+      {who:"jex", side:"r", text:"That's a ribbon. A wedding ribbon."},
+      {who:"hugo", side:"r", text:"Bram's. My little brother. He tied it on his wrist so he wouldn't lose it."} ],
+    post:[
+      {text:"Hugo unties the ribbon from the thorns. Then he takes off his mask, for the first time since he came home."},
+      {who:"hugo_open", side:"r", text:"He tied it on tight. He didn't lose it. Somebody took it off him and left it here for me to find."},
+      {who:"riven", text:"Bait."},
+      {who:"hugo_open", side:"r", text:"Good. Then I'll take it."} ] },
+  47:{ pre:[
+      {text:"The ribbon's trail leads to an old mill. Smoke, voices, a door barred from the inside."},
+      {who:"survivor", side:"r", text:"Go away! We've got nothing left for you!"},
+      {who:"hugo_open", side:"r", text:"I'm Harl's son. Open the door."},
+      {text:"The Hollow reach the mill at the same time they do."} ],
+    post:[
+      {text:"The door opens. Behind it, a dozen people from the valley, and in front of them a young man with one eye, a katana, and a face like he's been angry for two years."},
+      {who:"moses", side:"r", text:"I held that door all night when it started. I'm not holding it for you."},
+      {who:"hugo_open", side:"r", text:"You don't have to. Walk with us instead."},
+      {who:"moses", side:"r", text:"...Everyone here lost someone. Every one of us. You'd better be going somewhere worth it."},
+      {text:"MOSES JOINS · THE DIVIDE IS FORMED"} ] },
+  48:{ pre:[
+      {text:"From the thorn bush, a red thread runs north, tied from one thorn to the next. Each knot is pulled tight, the way you'd tie off a wound."},
+      {who:"moses", side:"r", text:"Somebody wants us to follow it."},
+      {who:"hugo_open", side:"r", text:"Then we follow it."} ],
+    post:[
+      {text:"The thread ends at the mouth of the Deepvault, where all of this started. Something tall is waiting in the doorway, wrapped in grey ribbons, with a cage on its back."},
+      {who:"knotwarden", side:"r", text:"Harl's eldest. You came for your brother. They always come for the ones they love. That's what makes the knot hold."} ] },
+  49:{ pre:[
+      {text:"There is a faint light in the cage on the Knotwarden's back, and a ribbon tied around the bars."},
+      {who:"knotwarden", side:"r", text:"Every bond between two people is a thread. I tie them into locks for my master. A brother's love is the strongest lock I have ever tied."},
+      {who:"hugo_open", side:"r", text:"Untie him."},
+      {who:"knotwarden", side:"r", text:"Only Vael can. You could always cut it. But you might cut him with it."} ],
+    post:[
+      {text:"The Knotwarden comes apart, ribbon by ribbon. The cage on its back falls open. Inside there is only the light, and it goes out."},
+      {who:"knotwarden", side:"r", text:"You're late, smith's son. I sent the boy on to my master this morning. That light was only to make you hurry."},
+      {text:"Hugo unties the ribbon from the bars and knots it around his own wrist, tight."},
+      {who:"hugo_open", side:"r", text:"Then I'm the key."},
+      {who:"riven", text:"North, then. To Vael's door."},
+      {text:"END OF CHAPTER V · THE DIVIDE"} ] },
 };
 /* mid-battle moments in Chapter IV */
 const WHISPER_SCENE=[
@@ -5658,7 +5846,7 @@ const OATH_SCENE=[
   {who:"riven", text:"..."} ];
 /* which way each full-body drawing LOOKS as drawn ("l" = toward the viewer's left, "r" = right). Checked by eye against the art files.
    Every new drawing used in a scene must be added here, so speakers always face each other. */
-const SCENE_LOOK={ seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
+const SCENE_LOOK={ hugo:"r", moses:"l", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */

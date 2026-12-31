@@ -1,0 +1,19 @@
+/* Slayer Hugo, base form (masked coat): quick-draw, twin cross-cut, the Chamber Blade cleaver, and Sacred Blood Art. All attacking east */
+(function(){ const p={
+  ready:{"w": 561, "h": 1021, "pivot": [261, 1013], "scale": 1, "facing": 1, "an": {"head": [330, 134], "chest": [267, 319], "fist": [494, 340], "sword": [553, 314], "mouth": [330, 163]}, "src": "art/hugo/hugo_ready.webp"},
+  draw:{"w": 758, "h": 976, "pivot": [382, 974], "scale": 1, "facing": 1, "an": {"head": [541, 237], "chest": [461, 391], "fist": [594, 497], "sword": [747, 550], "mouth": [541, 267]}, "src": "art/hugo/hugo_draw.webp"},
+  drawcut:{"w": 754, "h": 817, "pivot": [359, 809], "scale": 1, "facing": 1, "an": {"head": [481, 72], "chest": [428, 220], "fist": [699, 252], "sword": [508, 406], "mouth": [481, 101]}, "src": "art/hugo/hugo_drawcut.webp"},
+  dash:{"w": 753, "h": 886, "pivot": [392, 870], "scale": 1, "facing": 1, "an": {"head": [635, 255], "chest": [535, 367], "fist": [604, 457], "sword": [582, 743], "mouth": [635, 285]}, "src": "art/hugo/hugo_dash.webp"},
+  crosscut:{"w": 751, "h": 921, "pivot": [350, 913], "scale": 1, "facing": 1, "an": {"head": [530, 89], "chest": [456, 269], "fist": [641, 269], "sword": [191, 57], "mouth": [530, 118]}, "src": "art/hugo/hugo_crosscut.webp"},
+  cleaverup:{"w": 726, "h": 1004, "pivot": [368, 987], "scale": 1, "facing": 1, "an": {"head": [458, 245], "chest": [416, 404], "fist": [601, 266], "sword": [60, 59], "mouth": [458, 274]}, "src": "art/hugo/hugo_cleaverup.webp"},
+  cleaverswing:{"w": 746, "h": 846, "pivot": [322, 815], "scale": 1, "facing": 1, "an": {"head": [338, 68], "chest": [348, 243], "fist": [481, 100], "sword": [666, 322], "mouth": [338, 97]}, "src": "art/hugo/hugo_cleaverswing.webp"},
+  leap:{"w": 753, "h": 905, "pivot": [387, 901], "scale": 1, "facing": 1, "an": {"head": [514, 74], "chest": [435, 228], "fist": [625, 244], "sword": [514, 853], "mouth": [514, 103]}, "src": "art/hugo/hugo_leap.webp"},
+  bloodcut:{"w": 611, "h": 1040, "pivot": [277, 1032], "scale": 1, "facing": 1, "an": {"head": [372, 142], "chest": [308, 338], "fist": [520, 417], "sword": [605, 311], "mouth": [372, 171]}, "src": "art/hugo/hugo_bloodcut.webp"},
+  bloodready:{"w": 578, "h": 1035, "pivot": [302, 1026], "scale": 1, "facing": 1, "an": {"head": [386, 162], "chest": [333, 331], "fist": [461, 368], "sword": [445, 19], "mouth": [386, 191]}, "src": "art/hugo/hugo_bloodready.webp"},
+  bloodslash:{"w": 785, "h": 705, "pivot": [334, 701], "scale": 1, "facing": 1, "an": {"head": [483, 187], "chest": [419, 287], "fist": [493, 70], "sword": [764, 155], "mouth": [483, 216]}, "src": "art/hugo/hugo_bloodslash.webp"},
+  guard:{"w": 722, "h": 989, "pivot": [323, 964], "scale": 1, "facing": 1, "an": {"head": [402, 105], "chest": [360, 302], "fist": [593, 254], "sword": [641, 646], "mouth": [402, 135]}, "src": "art/hugo/hugo_guard.webp"},
+  hit:{"w": 725, "h": 872, "pivot": [398, 860], "scale": 1, "facing": 1, "an": {"head": [350, 81], "chest": [344, 277], "fist": [440, 108], "sword": [201, 330], "mouth": [350, 110]}, "src": "art/hugo/hugo_hit.webp"},
+  jumpback:{"w": 683, "h": 937, "pivot": [332, 944], "scale": 1, "facing": 1, "an": {"head": [454, 133], "chest": [401, 308], "fist": [587, 493], "sword": [173, 43], "mouth": [454, 162]}, "src": "art/hugo/hugo_jumpback.webp"},
+  base:{"w": 561, "h": 1021, "pivot": [261, 1013], "scale": 1, "facing": 1, "an": {"head": [330, 134], "chest": [267, 319], "fist": [494, 340], "sword": [553, 314], "mouth": [330, 163]}, "src": "art/hugo/hugo_ready.webp"},
+  charge:{"w": 578, "h": 1035, "pivot": [302, 1026], "scale": 1, "facing": 1, "an": {"head": [386, 162], "chest": [333, 331], "fist": [461, 368], "sword": [445, 19], "mouth": [386, 191]}, "src": "art/hugo/hugo_bloodready.webp"}};
+window.SPRITES=window.SPRITES||{}; SPRITES.hugo={ref:845,poses:p,idle:"ready"}; })();
