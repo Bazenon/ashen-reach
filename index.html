@@ -3777,7 +3777,7 @@ function arenaHTML(){ const me=arenaTick();
   const dots=Array.from({length:AR_DAILY},(_,k)=>`<i class="${k<me.left?"on":""}"></i>`).join("");
   const sn=ARENA.seasonNote; ARENA.seasonNote=null;
   const log=ARENA.log;
-  return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar">
+  return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar">${window.stdCard?stdCard():""}
     ${sn?`<div class="ar-season-end">${icon("crown")}<span>Season over. You finished <b>${esc(sn.t)}</b>: <b>+${sn.g}</b> gold. Your rating moved halfway back to 1000 for the new season.</span></div>`:""}
     <div class="ar-me">
       <div class="ar-rank"><button class="ar-cap" id="arCap" title="Change captain">${capAvatar(S.captain,"lg")}${rankBadge(rk,"sm")}</button><div><small>Captain${me.title?` · ${esc(me.title)}`:""}</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button>
@@ -7131,5 +7131,6 @@ $("aClose").onclick=()=>$("acct").classList.add("hidden");
 $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"); };
 cloudInit();
 </script>
+<script src="standoff.js"></script>
 </body>
 </html>
