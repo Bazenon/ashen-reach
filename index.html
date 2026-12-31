@@ -1678,6 +1678,18 @@ html{background:#08090e}body{background:transparent!important}
 .r2-st-art.medal{width:200px;height:200px;bottom:60px;font-size:96px}
 .r2-form{position:absolute;right:12px;top:14px;z-index:3;border:0;padding:7px 14px;cursor:pointer;transform:skewX(-12deg);background:var(--y,#ffd51f);color:#111;font:800 italic 13px/1 var(--U,sans-serif);letter-spacing:.06em;text-transform:uppercase;box-shadow:3px 3px 0 #000,0 0 14px rgba(255,213,31,.45)}
 .r2-form span{display:inline-block;transform:skewX(12deg)}
+.r2-skins{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 2px}
+.r2-skins b{font:800 italic 11px/1 var(--U,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-right:2px}
+.r2-skins button{border:0;padding:6px 11px;white-space:nowrap;cursor:pointer;transform:skewX(-12deg);background:rgba(10,10,14,.72);color:#fff;font:800 italic 11px/1 var(--U,sans-serif);letter-spacing:.05em;text-transform:uppercase;box-shadow:2px 2px 0 #000;outline:1px solid rgba(255,255,255,.22)}
+.r2-skins button.on{background:var(--y,#ffd51f);color:#111;outline:0}
+.r2-skins button.lk{cursor:default;color:#8d89a0;background:rgba(10,10,14,.5)}
+.r2-skins em{font-style:normal;font-size:11px;color:#9fd0ff;white-space:nowrap}
+.ar-rw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:rgba(14,12,20,.92);border:1px solid rgba(255,213,31,.35);padding:8px 12px}
+.ar-rw>b{font:800 italic 13px/1 var(--U);color:var(--y);text-transform:uppercase;letter-spacing:.08em}
+.ar-rw .it{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;font-size:12px;color:#cfd3dc}.ar-rw .it img{width:34px;height:34px;object-fit:cover;border:1px solid #555;background:#000}
+.ar-rw .bar{flex:1;min-width:60px;height:6px;background:#2a2638}.ar-rw .bar i{display:block;height:100%;background:var(--y)}
+.ar-rw .it.done{color:#7be08a}
+.r2-skins button span{display:inline-block;transform:skewX(12deg)}
 .r2-form:active{translate:1px 1px;box-shadow:2px 2px 0 #000}
 .r2-stage.alt .r2-form{background:#fff}
 .r2-stage.alt .r2-arch{box-shadow:0 0 0 7px rgba(255,110,30,.3),0 0 0 9px rgba(255,140,40,.6),0 0 40px rgba(255,120,30,.55),inset 0 0 60px rgba(255,110,30,.6)}
@@ -2222,7 +2234,8 @@ const UNITS = {
             {name:"Mountain Fall", kind:"skill", anim:"afall", cutin:1, power:1.45, cd:3, range:"melee", area:"single", combo:"knockdown", desc:"Leaps and drives the cleaver straight down on one foe for heavy damage. Knocks them Down."} ],
     chase:{on:"stagger", name:"Heavy Toll", power:0.9, applies:"launch"} },
   seal_keeper:{ name:"Seal Keeper", title:"Minion · Bounty Hunter", el:"earth", minion:true, hp:980, atk:104, def:60, spd:102,
-    rig:"seal_keeper", img:"art/seal_keeper/seal_keeper_face.webp", bustImg:1, ownArt:1, passive:"wanted",
+    rig:"seal_keeper", get img(){ const s=skinOf("seal_keeper"); return (s&&s.img)||"art/seal_keeper/seal_keeper_face.webp"; }, bustImg:1,
+    skins:[{id:"hunter",name:"Bounty Hunter"}, {id:"coat",name:"Zip Coat",rig:"seal_keeper_coat",img:"art/seal_keeper/coat/seal_keeper_coat_face.webp",face:{x:.49,y:.115,k:.085},look:"l",lock:{arenaWins:10}}], ownArt:1, passive:"wanted",
     lore:"A Crimson Court bounty hunter with a mechanical left arm and a slab of a sword he calls the Server. He catches with the arm, seals with tags, and only swings when he has to.",
     moves:[ {name:"Reel In", kind:"basic", anim:"sreel", power:0.95, range:"ranged", area:"single", pull:1, desc:"Fires his mechanical fist on a cable, yanks the target toward him and cracks it with the Server's pommel. Pulls a Rear foe into the Vanguard."},
             {name:"Seal Tag", kind:"skill", anim:"stag", power:0.7, cd:3, range:"ranged", area:"single", seal:1, desc:"Flicks a glowing seal tag onto a foe. It can't use skills on its next turn. On the Wanted foe the tag also blocks healing and shields for 2 turns."},
@@ -2560,6 +2573,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
 <script src="art/blue.js"></script>
 <script src="art/agroth.js"></script>
 <script src="art/seal_keeper.js"></script>
+<script src="art/seal_keeper_coat.js"></script>
 <script src="art/dracnis.js"></script>
 <script src="art/kindrix.js"></script>
 <script>
@@ -2692,7 +2706,15 @@ const EL = WORLD.elements;
 const NAVIC={}; addEventListener("DOMContentLoaded",()=>{});
 const CROWN='<svg class="cr" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
 function bigName(n){ const t=(n+" ").toUpperCase().repeat(4); return `<div class="bigname" aria-hidden="true"><span>${t}</span><span>${t}</span></div>`; }
-function heroArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[d.rig]; return sp?sp.poses.base.src:(d.stand||null); }
+// outfits: a hero with skins:[...] can wear another set of drawings. The first is the default; S.skins remembers the pick.
+// an outfit with lock:{arenaWins:n} opens after n arena wins
+function skinOpen(s){ if(!s||!s.lock) return true; let w=0; try{ w=(S.arena&&S.arena.w)||0; }catch(e){} return w>=s.lock.arenaWins; }
+function skinOf(id){ const d=UNITS[id]; if(!d||!d.skins) return null; let k; try{ k=(S.skins||{})[id]; }catch(e){} const s=d.skins.find(s=>s.id===k); return s&&skinOpen(s)?s:d.skins[0]; }
+// every locked outfit, for the arena's reward list
+const SKIN_REWARDS=()=>Object.keys(UNITS).flatMap(id=>(UNITS[id].skins||[]).filter(s=>s.lock).map(s=>({id,s})));
+function rigOf(id){ const s=skinOf(id), d=UNITS[id]; return (s&&s.rig&&window.SPRITES&&SPRITES[s.rig])?s.rig:d.rig; }
+function setSkin(id,k){ const s=(UNITS[id].skins||[]).find(x=>x.id===k); if(!skinOpen(s)) return; S.skins=Object.assign({},S.skins,{[id]:k}); save(); renderHub(); }
+function heroArt(id){ const d=UNITS[id], sp=d.rig&&window.SPRITES&&SPRITES[rigOf(id)]; return sp?sp.poses.base.src:(d.stand||null); }
 // a hero's other look, shown from the roster: a minion's evolution, Torch's Overdrive
 // an evolution marked lock:1 stays hidden until the story shows it the first time (S.evoSeen)
 const evoMarkSeen=id=>{ S.evoSeen=Object.assign(S.evoSeen||{},{[id]:1}); save(); };   // separate function: inside evoShow "S" is the screen scale
@@ -2773,8 +2795,8 @@ const ART_FOR={ court_duelist:["court_duel"], blood_herald:["court_herald"], sto
 Object.entries(ENEMY_ART).forEach(([k,[x,y,hk,s]])=>{ (ART_FOR[k]||[k]).forEach(id=>{ const d=UNITS[id]; if(!d) return;
   delete d.rig; delete d.odImg; delete d.bustImg; d.stand=`art/enemies/${k}.webp`; d.img=`art/enemies/${k}_face.webp`; d.figK=s; d.ownArt=1;
   FACES[id]={x,y,k:hk}; }); });
-function faceVars(id){ if(UNITS[id].figFace) return "--fh:100%;--hx:50%;--hy:50%"; const d=UNITS[id], p=d.rig&&window.SPRITES&&SPRITES[d.rig]&&SPRITES[d.rig].poses.base, an=p&&p.an;
-  const F=FACES[id]||FACES[UNITS[id].mirrorOf]||d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
+function faceVars(id){ if(UNITS[id].figFace) return "--fh:100%;--hx:50%;--hy:50%"; const d=UNITS[id], sk=skinOf(id), p=d.rig&&window.SPRITES&&SPRITES[rigOf(id)]&&SPRITES[rigOf(id)].poses.base, an=p&&p.an;
+  const F=(sk&&sk.face)||FACES[id]||FACES[UNITS[id].mirrorOf]||d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
   return `--fh:${(52/k).toFixed(0)}%;--hx:${(hx*100).toFixed(1)}%;--hy:${(hy*100).toFixed(1)}%`; }
 function r2face(id,cls){ const d=UNITS[id], full=d.ownArt?null:heroArt(id), a=full||d.img;   // the enemy drawings use their square face icon
   return a?`<span class="${cls} ${full?"":"pf"}${d.ownArt?" own":""}" style="${faceVars(id)}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
@@ -3043,7 +3065,7 @@ function fighterCard(id, full){
   const cost=o.lvl*60;
   const ld=S.leader===id, mn=!!d.minion, A=!mn&&auraFor(id);
   return `<div class="fcard ${selFighter===id?"sel":""} ${insq?"insquad":""} ${ld?"lead":""} ${mn?"minion":""}" data-f="${id}" style="--ec:${EL[d.el].color}">
-    <div class="fart">${artHTML(id,"fimg")}</div><div class="fbody">
+    <div class="fart">${artHTML(id,"fimg")}</div>
     <div class="fhead"><div><div class="fname">${d.name} <span class="flv">Lv ${o.lvl}</span></div><div class="ftitle">${d.title}</div>${elChip(d.el)}</div></div>
     <div class="stats"><div>HP<b>${st.hp}</b></div><div>ATK<b>${st.atk}</b></div><div>DEF<b>${st.def}</b></div><div>SPD<b>${st.spd}</b></div></div>
     <div class="xpbar"><i style="width:${Math.min(100,o.xp/xpNeed(o.lvl)*100)}%"></i></div>
@@ -3076,6 +3098,7 @@ function rosterHTML(){
      ${altForm(id)?`<button class="r2-form" onclick="toggleForm(this,'${id}')"><span>${altForm(id).btn}</span></button>`:""}</div>
    <div class="r2-det">
      <div class="r2-meta"><span class="r2-chip" style="background:${e.color}">${e.icon} ${e.name}</span>${id===S.leader?`<span class="r2-chip y">${CROWN} Leader</span>`:""}${insq?`<span class="r2-chip">In team</span>`:""}${mn?`<span class="r2-chip">Minion</span>`:""}</div>
+     ${d.skins&&S.owned[id]?`<div class="r2-skins"><b>Outfit</b>${d.skins.map(s=>skinOpen(s)?`<button class="${skinOf(id)===s?"on":""}" onclick="setSkin('${id}','${s.id}')"><span>${s.name}</span></button>`:`<button class="lk" disabled title="Win ${s.lock.arenaWins} arena battles to unlock"><span>🔒 ${s.name}</span></button>`).join("")}${d.skins.filter(s=>!skinOpen(s)).map(s=>`<em>Arena reward · ${Math.min(arenaMe().w,s.lock.arenaWins)}/${s.lock.arenaWins} wins</em>`).join("")}</div>`:""}<div class="fbody">
      <div class="rd-lv">Lv <b>${o.lvl}</b><div class="xpbar"><i style="width:${Math.min(100,o.xp/xpNeed(o.lvl)*100)}%"></i></div><span>${o.xp}/${xpNeed(o.lvl)} XP</span></div>
      <div class="stats"><div>HP<b>${st.hp}</b></div><div>ATK<b>${st.atk}</b></div><div>DEF<b>${st.def}</b></div><div>SPD<b>${st.spd}</b></div></div>
      <button class="r2-cta sm wide" data-train="${id}" ${S.gold<cost?"disabled":""}><span>Train to Lv ${o.lvl+1} · 💰 ${cost}</span></button>
@@ -3154,7 +3177,7 @@ function bindHub(){
 const ARENA_OPEN=5;   // battles to clear before the Arena opens
 const ARENA={opps:null, board:null, online:false, note:"", busy:false};
 function arenaMe(){ if(!S.arena) S.arena={rating:1000,w:0,l:0,name:"Captain "+(1000+Math.floor(Math.random()*9000))}; return S.arena; }
-function arenaTeam(){ return {squad:S.squad.map(q=>({id:q.id,lvl:S.owned[q.id].lvl,slot:q.slot})), leader:S.leader||null}; }
+function arenaTeam(){ return {squad:S.squad.map(q=>Object.assign({id:q.id,lvl:S.owned[q.id].lvl,slot:q.slot},skinOf(q.id)&&skinOf(q.id)!==UNITS[q.id].skins[0]?{skin:skinOf(q.id).id}:{})), leader:S.leader||null}; }
 // other players' data is untrusted: keep only real fighters, sane levels and diamond slots
 function arenaClean(t){ if(!t||!Array.isArray(t.squad)) return null; const used=new Set();
   const sq=t.squad.filter(q=>q&&UNITS[q.id]&&!UNITS[q.id].enemy&&SLOTS.includes(+q.slot)&&!used.has(+q.slot)&&used.add(+q.slot)).slice(0,4).map(q=>({id:q.id,lvl:Math.max(1,Math.min(99,Math.round(+q.lvl)||1)),slot:+q.slot}));
@@ -3186,6 +3209,7 @@ function arenaHTML(){ const me=arenaMe();
   const opp=(o,i)=>`<div class="ar-op"><div class="ar-nm"><b>${esc(o.name)}</b><span>◆ ${o.rating}${o.rival?" · Rival":""}</span></div><div class="ar-team">${faces(o.team.squad)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()}</div><button class="r2-cta sm" data-arena="${i}"><span>▶ Fight</span></button></div>`;
   return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar">
     <div class="ar-me"><div><small>Captain</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button></div><div class="ar-rec"><span>◆ <b>${me.rating}</b> rating</span><span><b>${me.w}</b> W · <b>${me.l}</b> L</span><span>Your Formation is your defence team</span></div><div class="ar-team">${faces(arenaTeam().squad)}</div></div>
+    ${SKIN_REWARDS().length?`<div class="ar-rw"><b>Rewards</b>${SKIN_REWARDS().map(({id,s})=>{ const w=Math.min(me.w,s.lock.arenaWins), ok=w>=s.lock.arenaWins; return `<div class="it ${ok?"done":""}"><img src="${s.img}" alt=""><span><b>${s.name}</b> outfit for ${UNITS[id].name} · ${ok?"Unlocked: pick it on his Roster page":`Win ${s.lock.arenaWins} battles`}</span>${ok?"":`<span class="bar"><i style="width:${w/s.lock.arenaWins*100}%"></i></span><span>${w}/${s.lock.arenaWins}</span>`}</div>`; }).join("")}</div>`:""}
     <div class="ar-hd"><b>Opponents</b><em>${esc(ARENA.note||"Looking for captains…")}</em><button class="ar-rf" id="arRefresh">↻ New opponents</button></div>
     <div class="ar-ops">${ARENA.opps?ARENA.opps.map(opp).join(""):`<p class="ar-wait">Looking for captains…</p>`}</div>
     ${ARENA.board&&ARENA.board.length?`<div class="ar-hd"><b>Ranking</b></div><ol class="ar-board">${ARENA.board.map(r=>`<li class="${r.me?"me":""}"><b>${esc(r.name)}</b><span>◆ ${r.rating}</span><em>${r.w}W ${r.l}L</em></li>`).join("")}</ol>`:""}
@@ -3195,13 +3219,13 @@ function arenaBind(){ const n=$("arName"); if(n) n.onclick=()=>{ const v=prompt(
   document.querySelectorAll("[data-arena]").forEach(b=>b.onclick=()=>{ const o=ARENA.opps&&ARENA.opps[+b.dataset.arena]; if(o) arenaStart(o); }); }
 function arenaStart(o){ if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
   if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull();
-  const bgi=Math.max(0,MISSIONS.findIndex(m=>m.bg==="chapel")), ms={chapter:"Arena", name:o.name, enemies:o.team.squad.map(q=>({u:q.id,lvl:q.lvl,slot:q.slot})), leadE:o.team.leader, gold:0, xp:0};
+  const bgi=Math.max(0,MISSIONS.findIndex(m=>m.bg==="chapel")), ms={chapter:"Arena", name:o.name, enemies:o.team.squad.map(q=>({u:q.id,lvl:q.lvl,slot:q.slot,skin:q.skin})), leadE:o.team.leader, gold:0, xp:0};
   CINE.on=CINE.on; startBattle(bgi,{ms,arena:o}); }
 function arenaEnd(win){ const me=arenaMe(), o=B.arena, ex=1/(1+Math.pow(10,(o.rating-me.rating)/400)), d=Math.round(32*((win?1:0)-ex)), gold=win?60+Math.max(0,Math.round((o.rating-800)/10)):15;
-  me.rating=Math.max(0,me.rating+d); win?me.w++:me.l++; S.gold+=gold;
+  const lockedB=SKIN_REWARDS().filter(r=>!skinOpen(r.s)); me.rating=Math.max(0,me.rating+d); win?me.w++:me.l++; S.gold+=gold; const opened=lockedB.filter(r=>skinOpen(r.s));
   const xp=win?40:10; S.squad.forEach(s=>{ const ow=S.owned[s.id]; ow.xp+=xp; while(ow.xp>=xpNeed(ow.lvl)){ ow.xp-=xpNeed(ow.lvl); ow.lvl++; } });
   save(); arenaSync(); ARENA.opps=null;
-  $("ovBox").innerHTML=`<h2 ${win?"":`style="color:var(--red)"`}>${win?"Victory":"Defeat"}</h2><div class="rw">◆ Rating <b>${d>=0?"+":""}${d}</b> → ${me.rating}<br>💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each</div>
+  $("ovBox").innerHTML=`<h2 ${win?"":`style="color:var(--red)"`}>${win?"Victory":"Defeat"}</h2><div class="rw">◆ Rating <b>${d>=0?"+":""}${d}</b> → ${me.rating}<br>💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${opened.map(r=>`<br>🎁 New outfit unlocked: <b>${r.s.name}</b> for ${UNITS[r.id].name}. Pick it on his Roster page.`).join("")}</div>
     <div class="ov-row"><button class="btn" id="ovArena">Back to Arena</button> <button class="btn ghost" id="ovRetry">Fight again</button></div>`;
   $("overlay").classList.remove("hidden");
   $("ovArena").onclick=()=>{ $("overlay").classList.add("hidden"); leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab="arena"; renderHub(); };
@@ -3609,10 +3633,10 @@ function startBattle(i,opt){
   B={mi:i, ms, arena:(opt&&opt.arena)||null, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
   fixLeader(S); const LD=UNITS[S.leader];
   B.sq=ms.solo&&S.owned[ms.solo]?[{id:ms.solo,slot:3}]:S.squad;   // solo battles: one fighter only
-  B.sq.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===(ms.solo||S.leader)) u.lead=true; if(s.id==="jex"&&S.violet&&violetHere(i,opt)) makeViolet(u);
+  B.sq.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===(ms.solo||S.leader)) u.lead=true; if(s.id==="jex"&&S.violet&&violetHere(i,opt)) makeViolet(u); if(u.d.skins) u.skinRig=rigOf(s.id);
     if(u.d.minion && LD && u.d.fac && u.d.fac===LD.fac){ u.maxhp=u.hp=Math.round(u.maxhp*(1+MINION_BONUS)); u.cmd=true; }
     B.units.push(u); });
-  ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(ms.leadE&&e.u===ms.leadE&&!B.units.some(q=>q.side==="e"&&q.lead)) x.lead=true; if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } if(ms.hpK){ x.maxhp=x.hp=Math.round(x.hp*ms.hpK); x.atk=Math.round(x.atk*ms.atkK); } B.units.push(x); });   // foeK: softer foes for the first fights
+  ms.enemies.forEach(e=>{ const x=makeUnit(e.u,e.lvl,"e",e.slot); if(e.skin){ const k=(x.d.skins||[]).find(s=>s.id===e.skin); if(k&&k.rig&&SPRITES[k.rig]) x.skinRig=k.rig; } if(ms.leadE&&e.u===ms.leadE&&!B.units.some(q=>q.side==="e"&&q.lead)) x.lead=true; if(ms.foeK){ x.maxhp=x.hp=Math.round(x.hp*ms.foeK); x.atk=Math.round(x.atk*ms.foeK); } if(ms.hpK){ x.maxhp=x.hp=Math.round(x.hp*ms.hpK); x.atk=Math.round(x.atk*ms.atkK); } B.units.push(x); });   // foeK: softer foes for the first fights
   applyBonds("p"); applyBonds("e");
   B.units.forEach(x=>pvCall(x,"init")); B.link={};
   (B.perkInit||[]).forEach(u=>{ if(u.d.passive==="reactor"&&u.pv.heat!=null) u.pv.heat=Math.min(100,u.pv.heat+30); if(u.d.evo) u.pv.ins=Math.max(u.pv.ins||0,30); });
@@ -3934,7 +3958,7 @@ const MELEE_ACTS=new Set(["bcut","bdivide","melee","punch","chase","rcut","claw"
 const CRIMSON=["255,55,70","255,205,210"];
 const ELFX={fire:["255,140,40","255,230,160"],water:["70,160,255","200,235,255"],wind:["80,230,170","220,255,235"],earth:["220,160,70","255,230,170"],storm:["170,110,255","235,220,255"]};
 const faceOf=u=>(u&&u.pv&&u.pv.form&&!u._odHold&&u.d.odImg)||u.d.img;
-const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&!u._odHold&&SPRITES[u.d.rig+"_od"])||(u.pv&&u.pv.evo&&!u._evoHold&&SPRITES[u.d.rig+"_evo"])||SPRITES[u.d.rig]);
+const spriteOf=u=>u.d.rig&&window.SPRITES&&((u.pv&&u.pv.form&&!u._odHold&&SPRITES[u.d.rig+"_od"])||(u.pv&&u.pv.evo&&!u._evoHold&&SPRITES[u.d.rig+"_evo"])||SPRITES[u.skinRig||u.d.rig]);
 
 /* ---- geometry: field pixels ---- */
 function fieldSize(){ const f=$("field"); return {W:f.clientWidth,H:f.clientHeight}; }
@@ -4643,10 +4667,11 @@ const CUT_BG={ torch:{src:"art/cutin/torch_eye.webp", w:1800, h:450, eye:[.477,.
   jex_evo:{src:"art/cutin/jex_evo.webp", w:1800, h:1800, eye:[.40,.47], pos:[.5,.46]},
   blue_wake:{src:"art/cutin/blue_wake.webp", w:1800, h:771, eye:[.55,.45], eye2:[.375,.43], pos:[.5,.44]},
   agroth:{src:"art/cutin/agroth_close.webp", w:1800, h:770, eye:[.482,.432], eye2:[.388,.455], pos:[.5,.42]},
+  seal_keeper_coat:{src:"art/cutin/seal_keeper_coat_close.webp", w:1800, h:1012, eye:[.454,.472], pos:[.5,.45]},
   seal_keeper:{src:"art/cutin/seal_keeper_close.webp", w:1800, h:1012, eye:[.523,.35], eye2:[.573,.35], pos:[.5,.38]},
   riven:{src:"art/cutin/riven_close.webp", w:1800, h:450, eye:[.535,.5], pos:[.5,.45]} };
 async function cutIn(u,m,opt={}){
-  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(opt.bg&&CUT_BG[opt.bg])||(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||CUT_BG[u.id];
+  const el=$("cutin"); if(!el) return; const sp=B?B.speed:1, sprite=spriteOf(u), e=EL[u.el], L=u.side==="p"?1:-1, BG=(opt.bg&&CUT_BG[opt.bg])||(u.pv&&u.pv.form&&CUT_BG[u.id+"_od"])||(u.skinRig&&u.skinRig!==u.d.rig?CUT_BG[u.skinRig]:CUT_BG[u.id]);
   let art;
   const artSrc=opt.art||(sprite&&(sprite.poses.charge||sprite.poses.base).src)||u.d.stand;
   if(artSrc){ const img=(await cutArt(artSrc)).cloneNode(); img.alt=""; art=img; }
@@ -5629,9 +5654,9 @@ const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } }
 function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
   if(SPEAKERS[k]&&SPEAKERS[k].art){ const P=SPEAKERS[k]; return {name:P.name, art:P.art, look:P.look, color:P.color}; }
   if(SPEAKERS[k]&&SPEAKERS[k].mirror){ const W=sceneWho(SPEAKERS[k].mirror); return W&&Object.assign(W,{name:SPEAKERS[k].name,color:SPEAKERS[k].color,mirror:1}); }
-  const d=UNITS[k]; if(!d) return null; const sp=d.rig&&window.SPRITES&&SPRITES[d.rig], b=sp&&sp.poses.base;
+  const d=UNITS[k]; if(!d) return null; const sp=d.rig&&window.SPRITES&&SPRITES[rigOf(k)], b=sp&&sp.poses.base, sk=skinOf(k);
   const art=heroArt(k), fig=!art&&!d.rig&&{d, name:d.name, el:d.el, side:"p", uid:"sc_"+k, id:k};   // no drawing yet: use the battle figure
-  return {name:d.name, art, fig:fig&&figureHTML(fig), arts:SCENE_ART[k], look:SCENE_LOOK[k]||(b&&b.facing===1?"l":"r"), color:(FAC[d.fac]||{}).color||EL[d.el].color}; }
+  return {name:d.name, art, fig:fig&&figureHTML(fig), arts:SCENE_ART[k], look:(sk&&sk.look)||SCENE_LOOK[k]||(b&&b.facing===1?"l":"r"), color:(FAC[d.fac]||{}).color||EL[d.el].color}; }
 function playScene(lines,bg,title){
   if(!lines||!lines.length) return Promise.resolve();
   return new Promise(res=>{
