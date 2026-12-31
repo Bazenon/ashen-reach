@@ -2180,6 +2180,15 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .cd-grid .cap-av{width:100%;height:auto;aspect-ratio:1}.cd-grid button.on .cap-av{box-shadow:0 0 0 3px #fff,0 0 12px var(--cc)}
 @media (max-height:500px){ #capDlg .cdbox{padding:12px 14px} .cd-art{height:calc(100dvh - 50px)} .cd-info h2{font-size:26px} .cd-info p{font-size:13px;margin-bottom:8px} .cd-info .cd-note{margin:6px 0} .cd-grid{gap:4px} }
 @media (max-width:620px) and (orientation:portrait){ #capBody{grid-template-columns:1fr;gap:8px} .cd-art{height:34dvh} .cd-info h2{font-size:28px} }
+
+/* home: the captain stands behind the leader */
+.r2-cap-art{position:absolute;right:34%;bottom:58px;height:300px;max-width:none;pointer-events:none;filter:brightness(.42) saturate(.7) drop-shadow(0 0 1px rgba(255,255,255,.35));opacity:.95}
+.r2-capchip{position:absolute;left:14px;top:50px;z-index:3;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.72);border:0;border-left:3px solid var(--y);padding:5px 12px 5px 6px;transform:skewX(-10deg);cursor:pointer;color:#fff;font:inherit}
+.r2-capchip>*{transform:skewX(10deg)}.r2-capchip span{display:flex;flex-direction:column;text-align:left;line-height:1}
+.r2-capchip small{font:600 10px/1 var(--U);letter-spacing:.14em;text-transform:uppercase;color:#bdb8d6}.r2-capchip b{font:400 20px/1 var(--H);text-transform:uppercase;letter-spacing:.03em;margin-top:3px}
+.r2-capchip:hover{background:#000}
+@media (min-width:761px){ .r2-cap-art{height:72%;bottom:9%;right:30%} .r2-capchip{top:7%} }
+@media (max-height:520px) and (min-width:761px){ .r2-cap-art{height:70%} .r2-capchip{top:4%;padding:3px 10px 3px 4px} .r2-capchip .cap-av.md{width:28px;height:28px} .r2-capchip b{font-size:17px} }
 </style>
 
 </head>
@@ -3017,8 +3026,10 @@ function homeHTML(){
   return `<div class="r2 r2-home" style="--ec:${e?e.color:"#e0b45a"}">
     <section class="r2-lead">
       <div class="r2-slab"></div>
+      ${capOf(S.captain)?`<img class="r2-cap-art" src="art/captains/${S.captain}.webp" alt="" style="${CAP_LOOK[S.captain]==="l"?"transform:scaleX(-1)":""}">`:""}
       ${L?artHTML(S.leader,"r2-lead-art"):""}
       <button class="r2-swap" data-go="squad" title="Change leader" aria-label="Change leader">⇄</button>
+      <button class="r2-capchip" data-capopen title="Change captain">${capAvatar(S.captain,"md")}<span><small>${capOf(S.captain)?"Your captain":"No captain yet"}</small><b>${capOf(S.captain)?esc(capOf(S.captain).name):"Choose one"}</b></span></button>
       <div class="r2-info"><span class="r2-tagy">${CROWN} Leader</span><div class="r2-nm">${L?L.name:"No Leader"}</div>
         ${L?`<div class="r2-meta"><span class="r2-chip">${L.title}</span><span class="r2-chip" style="background:${e.color}">${e.icon} ${e.name}</span><span class="r2-chip y">Lv ${S.owned[S.leader].lvl}</span></div>`:`<div class="r2-meta"><span class="r2-chip">Pick a Leader in Formation</span></div>`}</div>
     </section>
@@ -3391,26 +3402,35 @@ const ARENA={opps:null, board:null, online:false, note:"", busy:false};
 /* CAPTAINS: the player's own face. Cosmetic only, never a fighter (yet). Shown in the top bar, the Arena,
    on your card for other players, and on the ranking board. Saved as S.captain and inside the arena team as cap. */
 const CAPTAINS=[
- {id:"cap1",name:"Akuro",title:"The Red Mask",c:"#e3273c",bio:"Grew up in the fighting pits under the Ember Wastes. He wears the red mask so no one remembers the boy who used to lose. Says little, and lets his fists do the talking."},
- {id:"cap2",name:"Kesh",title:"The Dune Runner",c:"#f2c13a",bio:"A scavenger from the glass deserts who trades in salvaged blades. The yellow scarf was his mother's. The hook was a gift from someone he won't name. Always smiling, never unarmed."},
- {id:"cap3",name:"Vale",title:"The Quiet Blade",c:"#e0457b",bio:"Walked out of a proud sword school rather than duel his best friend. He still carries the school's blade as a reminder of what it cost. Calm, until someone threatens his crew."},
- {id:"cap4",name:"Oren",title:"The Crimson Banner",c:"#d8452f",bio:"Leads a band of exiles under a torn red banner. The mask on his shoulder belonged to the warlord he brought down. He carries two swords: one to fight with, one to bury."},
- {id:"cap5",name:"Kai Arden",title:"The Blue Spark",c:"#3fc6ff",bio:"A runaway courier who learned to fight on the rooftops. Fast, cocky and always late. The staff on his back is an old relay rod that still hums with storm charge."},
- {id:"cap6",name:"Null",title:"The Faceless",c:"#8fb39a",bio:"No one has ever seen what is under the visor. He turns up at the worst battles, fights, and leaves without a word. Some say the armour walks on its own."},
- {id:"cap7",name:"Malik",title:"The Frost Breaker",c:"#3f8cff",bio:"A mountain mercenary who wears the jacket of the first rival he beat. The scar came from the second. He collects every debt and forgets none of them."}];
+ {id:"cap1",intro:"I heard the vault's bell from the Ember Wastes. Looks like I'm the only one who came.",cameo:"So you're the captain the Ring won't shut up about. Funny. You don't look like much.",name:"Akuro",title:"The Red Mask",c:"#e3273c",bio:"Grew up in the fighting pits under the Ember Wastes. He wears the red mask so no one remembers the boy who used to lose. Says little, and lets his fists do the talking."},
+ {id:"cap2",intro:"Easy, Warden. I came for the bell, not for you. Though you look like you could use a hand.",cameo:"Hey there, rival! Found anything shiny on this road? No? Me neither. Yet.",name:"Kesh",title:"The Dune Runner",c:"#f2c13a",bio:"A scavenger from the glass deserts who trades in salvaged blades. The yellow scarf was his mother's. The hook was a gift from someone he won't name. Always smiling, never unarmed."},
+ {id:"cap3",intro:"The bell rang three times. The old oath says a captain answers. So here I am.",cameo:"We meet again. I won't hold back in the Ring, so please don't hold back either.",name:"Vale",title:"The Quiet Blade",c:"#e0457b",bio:"Walked out of a proud sword school rather than duel his best friend. He still carries the school's blade as a reminder of what it cost. Calm, until someone threatens his crew."},
+ {id:"cap4",intro:"I've followed bells into worse places than this. Where's the fight?",cameo:"Your banner's still flying, I see. Good. I'd hate to win against a team that's already broken.",name:"Oren",title:"The Crimson Banner",c:"#d8452f",bio:"Leads a band of exiles under a torn red banner. The mask on his shoulder belonged to the warlord he brought down. He carries two swords: one to fight with, one to bury."},
+ {id:"cap5",intro:"Sorry, sorry, I'm late! I ran the whole way when the bell went off. What did I miss?",cameo:"Ha, you again! Bet I get to the next shard first. Loser buys dinner.",name:"Kai Arden",title:"The Blue Spark",c:"#3fc6ff",bio:"A runaway courier who learned to fight on the rooftops. Fast, cocky and always late. The staff on his back is an old relay rod that still hums with storm charge."},
+ {id:"cap6",intro:"...The bell rang. I came.",cameo:"...You are still walking. Good. Stay that way.",name:"Null",title:"The Faceless",c:"#8fb39a",bio:"No one has ever seen what is under the visor. He turns up at the worst battles, fights, and leaves without a word. Some say the armour walks on its own."},
+ {id:"cap7",intro:"The bell's a debt, Warden. Every captain owes it once. I'm here to pay mine.",cameo:"You owe me a rematch, captain. Don't think I forgot.",name:"Malik",title:"The Frost Breaker",c:"#3f8cff",bio:"A mountain mercenary who wears the jacket of the first rival he beat. The scar came from the second. He collects every debt and forgets none of them."}];
 const capOf=id=>CAPTAINS.find(c=>c.id===id)||null;
+const CAP_LOOK={cap1:"l",cap2:"l",cap3:"l",cap4:"r",cap5:"l",cap6:"r",cap7:"l"};
+/* story speakers: "me" is the player's captain, "rcap1".."rcap6" are the other captains in a fixed order */
+function capSpeaker(k){ let c=null;
+  if(k==="me") c=capOf(S.captain)||CAPTAINS[0];
+  else { const n=+k.slice(4)-1, rest=CAPTAINS.filter(x=>x.id!==(S.captain||CAPTAINS[0].id)); c=rest[n%rest.length]; }
+  return {name:k==="me"?"Captain "+c.name:c.name, art:`art/captains/${c.id}.webp`, look:CAP_LOOK[c.id]||"l", color:c.c, cap:c}; }
+const capLine=(k,f)=>{ const W=capSpeaker(k); return W.cap[f]; };
 function capAvatar(id,cls=""){ const c=capOf(id); return `<span class="cap-av ${cls}" style="--cc:${c?c.c:"#5a6275"}">${c?`<img src="art/captains/${c.id}_face.webp" alt="${esc(c.name)}">`:`<svg viewBox="0 0 24 24" fill="none" stroke="#c9cfdb" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4.5 21c0-4.2 3.4-6.6 7.5-6.6s7.5 2.4 7.5 6.6"/></svg>`}</span>`; }
 function capTop(){ const b=$("capAv"); if(b) b.innerHTML=capAvatar(S.captain,"top")+(S.captain?"":`<i class="cap-new"></i>`); }
-function capDialog(){ let pick=S.captain||CAPTAINS[0].id; const box=$("capBody"); $("capDlg").classList.remove("hidden");
+let CAP_RES=null;
+function capDialog(first){ let pick=S.captain||CAPTAINS[0].id; const box=$("capBody"); $("capDlg").classList.remove("hidden"); $("capDlg").classList.toggle("first",!!first);
   const draw=()=>{ const c=capOf(pick);
     box.innerHTML=`<div class="cd-art" style="--cc:${c.c}"><img src="art/captains/${c.id}.webp" alt=""></div>
-      <div class="cd-info"><small>Choose your captain</small><h2>${esc(c.name)}</h2><b class="cd-t" style="color:${c.c}">${esc(c.title)}</b><p>${esc(c.bio)}</p>
+      <div class="cd-info"><small>${first?"Before you set out: choose your captain":"Choose your captain"}</small><h2>${esc(c.name)}</h2><b class="cd-t" style="color:${c.c}">${esc(c.title)}</b><p>${esc(c.bio)}</p>
         <div class="cd-grid">${CAPTAINS.map(k=>`<button class="${k.id===pick?"on":""}" data-cap="${k.id}" title="${esc(k.name)}">${capAvatar(k.id)}</button>`).join("")}</div>
-        <p class="cd-note">Your captain is the face other players see in the Arena. It doesn't fight.</p>
+        <p class="cd-note">${first?"You lead the team as its captain: you call the moves, the heroes fight. Other players see your captain in the Arena.":"Your captain is the face other players see in the Arena. It doesn't fight."}</p>
         <button class="r2-cta" id="capOk"><span>${S.captain===pick?"Your captain":"Choose "+esc(c.name)}</span></button></div>`;
     box.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{ pick=b.dataset.cap; draw(); });
-    $("capOk").onclick=()=>{ S.captain=pick; save(); capTop(); $("capDlg").classList.add("hidden"); try{ arenaSync(); }catch(e){} if(typeof renderHub==="function") renderHub(); }; };
-  draw(); }
+    $("capOk").onclick=()=>{ S.captain=pick; save(); capTop(); capClose(); try{ arenaSync(); }catch(e){} if(typeof renderHub==="function") renderHub(); }; };
+  draw(); return new Promise(r=>{ CAP_RES=()=>{ if(first&&!S.captain){ S.captain=pick; save(); capTop(); if(typeof renderHub==="function") renderHub(); } r(); }; }); }
+function capClose(){ $("capDlg").classList.add("hidden"); const r=CAP_RES; CAP_RES=null; if(r) r(); }
 function arenaMe(){ if(!S.arena) S.arena={rating:1000,w:0,l:0,name:"Captain "+(1000+Math.floor(Math.random()*9000))}; return S.arena; }
 /* ranks by rating; a season is a calendar month (Season 1 = December 2026). At a new season you get gold and a title
    for the best rank you reached, and your rating moves halfway back to 1000. 5 arena fights a day, plus a first-win bonus. */
@@ -5810,14 +5830,23 @@ const SCENES={
       {who:"riven", text:"I should have been here. I was out on patrol."},
       {text:"He was not on patrol."},
       {text:"On the road out, ash wolves wait in the smoke. Their eyes burn a hollow violet."},
-      {who:"riven", text:"Hollowed beasts. Whatever came out of that vault is already spreading. Move."} ],
+      {text:"Then a horn sounds through the smoke. Someone else has answered the Deepvault's bell."},
+      {who:"me", side:"r", text:"@intro"},
+      {who:"riven", text:"Who are you?"},
+      {who:"me", side:"r", text:"A captain. No crew yet. You look like you could use someone to call the moves."},
+      {who:"riven", text:"I don't take orders."},
+      {who:"me", side:"r", text:"Then call it advice. Three wolves, coming in from the left. You hit, I'll watch your back."},
+      {who:"riven", text:"Hollowed beasts. Whatever came out of that vault is already spreading. ...Fine. Keep up, Captain."} ],
     post:[
       {who:"jex", side:"r", text:"Riven! Wait!"},
       {who:"riven", text:"Jex. You're alive. Where were you when the seal broke?"},
       {who:"jex", side:"r", text:"Cutting vaultglass in the lower halls. I heard the Wardens singing the oath. Then the singing just... stopped."},
       {who:"jex", side:"r", text:"When I came up, everyone was gone. Everyone except you."},
       {who:"riven", text:"Stay close. We're getting the shards back."},
-      {who:"jex", side:"r", text:"Then you'll need someone who can hit things from far away."} ] },
+      {who:"jex", side:"r", text:"Then you'll need someone who can hit things from far away."},
+      {who:"jex", side:"r", text:"...And who's that?"},
+      {who:"riven", text:"Our captain. Apparently."},
+      {who:"me", side:"r", text:"Welcome aboard, Jex. Stay back where they can't reach you, and keep those daggers flying."} ] },
   1:{ pre:[
       {text:"The road down from the vault is cracked straight through. Grey ash fills the gaps like frost."},
       {who:"jex", side:"r", text:"Everything this road touches is going grey. The grass. The trees. The birds stopped singing a mile back."},
@@ -5868,7 +5897,12 @@ const SCENES={
       {who:"seal_keeper", side:"r", text:"...Riven. Where were you, the night the seal broke?"},
       {who:"riven", text:"On patrol."},
       {text:"Seal Keeper looks at him for a long moment, and says nothing."},
-      {who:"seal_keeper", side:"r", text:"The sun's going down. They come for the light every night. Help me hold it until dawn."} ] },
+      {who:"seal_keeper", side:"r", text:"The sun's going down. They come for the light every night. Help me hold it until dawn."},
+      {text:"While Seal Keeper trims the lamp, an arrow thuds into the watchpost door. A red ribbon is tied to its shaft."},
+      {who:"me", side:"r", text:"A Ring ribbon. Other captains heard the bell too, and they want to test our team against theirs."},
+      {who:"riven", text:"We don't have time for games."},
+      {who:"me", side:"r", text:"It's not a game. It's how captains settle who marches where. Win in the Ring and the roads open for us. Leave it to me."},
+      {text:"THE ARENA IS OPEN · Fight other captains' teams from the Arena tab."} ] },
   5:{ pre:[
       {text:"Night falls on the watchpost. Shapes climb the hill toward the seal-light, slow and quiet."},
       {who:"jex", text:"Those aren't wolves. They're walking on two legs. They're... people."},
@@ -5953,6 +5987,7 @@ const SCENES={
       {who:"seal_keeper", text:"...That's what I saw, Riven. The first night. I saw you walk out of the vault."},
       {who:"riven", text:"It wasn't me."},
       {who:"riven", text:"Whatever that thing is, we hunt it down. Whatever it costs."},
+      {who:"me", side:"r", text:"Then you've got a captain for as long as it takes."},
       {text:"END OF CHAPTER I · THE BROKEN SEAL"} ] },
   /* ================= Chapter II: Forge of Embers ================= */
   10:{ pre:[
@@ -5960,7 +5995,11 @@ const SCENES={
       {text:"The Mirror is gone. But the vaultglass dust on the wind has turned. It drifts east now, toward Emberfall."},
       {who:"jex", text:"Emberfall. The Cinderworks' forge-city. They keep a shard there too."},
       {who:"seal_keeper", text:"Raiders hold the east road. They wear forge brands."},
-      {who:"riven", text:"Then they know where the shards are going. We ask them."} ],
+      {who:"riven", text:"Then they know where the shards are going. We ask them."},
+      {text:"At the crossroads, another captain leans on the signpost, as if they've been waiting all day."},
+      {who:"rcap1", side:"r", text:"@cameo"},
+      {who:"me", text:"Find us in the Ring, then. We're busy out here."},
+      {who:"rcap1", side:"r", text:"Busy chasing shards to Emberfall? Watch the raiders. They don't fight fair."} ],
     post:[
       {who:"jex", text:"This one had a bounty notice on him. Look."},
       {text:"WANTED BY THE CINDERWORKS: ONE WARDEN, CHAINBOUND COAT. FOR THE THEFT OF EMBERFALL'S SHARD."},
@@ -6103,7 +6142,10 @@ const SCENES={
       {who:"torch", side:"r", text:"The night you broke into my archive, someone else broke in too. Court spies. They took the crown plans."},
       {who:"riven", text:"The Crimson Court? What does a royal house want with plans for a crown?"},
       {who:"torch", side:"r", text:"Same thing anyone wants with a crown, Warden. To wear it."},
-      {text:"Below the cliffs, the fishers of the Brine Coast stand waist-deep in the surf, staring at nothing."} ],
+      {text:"Below the cliffs, the fishers of the Brine Coast stand waist-deep in the surf, staring at nothing."},
+      {who:"rcap2", side:"r", text:"@cameo"},
+      {who:"me", text:"What are you doing this far west?"},
+      {who:"rcap2", side:"r", text:"Same as you. Following the dust. But the Court has eyes all over this coast. Keep your team close."} ],
     post:[
       {who:"jex", side:"r", text:"They're hollowing slower than the village did. Like the sea is pulling it out of them a little at a time."},
       {who:"riven", text:"Then we still have time to get ahead of it. Keep moving."} ] },
@@ -6210,7 +6252,10 @@ const SCENES={
       {text:"North of the coast, the road turns to glass. Black vaultglass, smooth as still water, running all the way to the horizon."},
       {who:"torch", side:"r", text:"Who paves a road with vaultglass? That's a fortune in shards."},
       {who:"riven", text:"Nobody paved it. It grew. The Hollow is reaching out from the vault."},
-      {who:"jex", side:"r", text:"Don't look down too long. The reflections walk a step behind you."} ],
+      {who:"jex", side:"r", text:"Don't look down too long. The reflections walk a step behind you."},
+      {who:"rcap3", side:"r", text:"@cameo"},
+      {who:"me", text:"You came up the glass road too?"},
+      {who:"rcap3", side:"r", text:"Half my team did. The other half stayed behind in the reflections. Don't trust anything that looks like you."} ],
     post:[
       {text:"When the last echo falls, its reflection keeps standing in the glass. Then it turns and walks north on its own."},
       {who:"riven", text:"They're going where the shards went. Back toward the vault."},
@@ -6304,7 +6349,10 @@ const SCENES={
   40:{ pre:[
       {text:"The stairs out of the Sunken Gate go up into fog. Whatever Jex heard is still climbing."},
       {who:"jex", side:"r", text:"It's not one thing. It's a lot of things, all walking in step."},
-      {who:"riven", text:"Then we hold the top step. Nothing comes up past us."} ],
+      {who:"riven", text:"Then we hold the top step. Nothing comes up past us."},
+      {who:"rcap4", side:"r", text:"@cameo"},
+      {who:"me", text:"There's something coming up those stairs. Fight with us or get out of the way."},
+      {who:"rcap4", side:"r", text:"Captains don't run from a fight. Not this one. Show me how you hold a line."} ],
     post:[
       {text:"The last knight falls back down the stairs. Below it, the fog is empty. Something else got to the rest of them first."},
       {who:"seal_keeper", side:"r", text:"Look at the glass. Cut marks. Clean ones. One stroke each."},
@@ -6420,7 +6468,7 @@ const SCENE_LOOK={ reisu:"r", reisu_rival:"r", roy:"r", roy_rival:"r", iron_sent
   regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
-function sceneWho(k){ if(!k) return null; if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
+function sceneWho(k){ if(!k) return null; if(k==="me"||/^rcap\d$/.test(k)) return capSpeaker(k); if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
   if(SPEAKERS[k]&&SPEAKERS[k].art){ const P=SPEAKERS[k]; return {name:P.name, art:P.art, look:P.look, color:P.color}; }
   if(SPEAKERS[k]&&SPEAKERS[k].mirror){ const W=sceneWho(SPEAKERS[k].mirror); return W&&Object.assign(W,{name:SPEAKERS[k].name,color:SPEAKERS[k].color,mirror:1}); }
   const d=UNITS[k]; if(!d) return null; const sp=d.rig&&window.SPRITES&&SPRITES[rigOf(k)], b=sp&&sp.poses.base, sk=skinOf(k);
@@ -6453,7 +6501,7 @@ function playScene(lines,bg,title){
       ["l","r"].forEach(sd=>st[sd].classList.toggle("dim",!L.who||sd!==side));
       const W=sceneWho(L.who); box.classList.toggle("narr",!W); box.classList.toggle("r",side==="r");
       nm.textContent=W?W.name:""; nm.style.setProperty("--sc",W?W.color:"#e0b45a");
-      full=L.text; tx.textContent=""; let n=0; typing=setInterval(()=>{ n+=2; tx.textContent=full.slice(0,n); if(n>=full.length) finish(); },18); };
+      full=L.text==="@intro"||L.text==="@cameo"?capLine(L.who,L.text.slice(1)):L.text; tx.textContent=""; let n=0; typing=setInterval(()=>{ n+=2; tx.textContent=full.slice(0,n); if(n>=full.length) finish(); },18); };
     const end=()=>{ finish(); o.classList.add("out"); setTimeout(()=>{ o.remove(); res(); },260); };
     o.onclick=e=>{ if(e.target.closest(".sc-skip")){ end(); return; } next(); };
     next();
@@ -6474,6 +6522,7 @@ async function storyStart(i){ const sc=SCENES[i], C=CHAPTERS[MISSIONS[i].chapter
   const ms=MISSIONS[i], miss=(ms.need||[]).filter(id=>!S.squad.some(s=>s.id===id));
   if(miss.length){ alert(`${miss.map(id=>UNITS[id].name).join(" and ")} must be in your team for this battle. Add ${miss.length>1?"them":UNITS[miss[0]].name} in Formation first.`); tab="squad"; renderHub(); return; }
   if(!ms.solo&&squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
+  if(!S.captain&&sc&&i>=S.cleared) await capDialog(true);
   if(sc&&sc.pre&&i>=S.cleared) await playScene(sc.pre,(BATTLE_BG[i]||{}).src,`${MISSIONS[i].chapter} · ${MISSIONS[i].name}`);
   startBattle(i); }
 /* ======================= TUTORIAL =======================
@@ -6789,7 +6838,8 @@ function titleScreen(){
 renderHub();
 if(!/[?&]notitle/.test(location.search)) titleScreen();
 $("acctBtn").onclick=()=>acctDialog();
-$("capBtn").onclick=()=>capDialog(); $("capX").onclick=()=>$("capDlg").classList.add("hidden"); $("capDlg").onclick=e=>{ if(e.target.id==="capDlg") $("capDlg").classList.add("hidden"); };
+$("capBtn").onclick=()=>capDialog(); $("capX").onclick=()=>capClose(); $("capDlg").onclick=e=>{ if(e.target.id==="capDlg") capClose(); };
+document.addEventListener("click",e=>{ if(e.target.closest("[data-capopen]")) capDialog(); });
 $("aClose").onclick=()=>$("acct").classList.add("hidden");
 $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"); };
 cloudInit();
