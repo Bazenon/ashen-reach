@@ -2233,7 +2233,8 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 @media (max-width:760px){ .ln-fig{margin:0 -3.4cqw} .ln-row{bottom:96px} .ln-floor{bottom:88px} .r2-line .r2-info{bottom:60px} .r2-line .r2-nm{font-size:56px} }
 
 /* ---------- HOME LINEUP: spot picker ---------- */
-.ln-tools{position:absolute;right:14px;bottom:58px;z-index:5;display:flex;gap:8px}
+.ln-tools{position:absolute;right:14px;top:58px;z-index:5;display:flex;gap:8px}
+@media (min-width:761px){ .ln-tools{top:7%} }
 .ln-editb{height:30px;padding:0 14px;background:#000;color:#fff;border:2px solid var(--y);font:800 italic 12px/1 var(--U);letter-spacing:.08em;text-transform:uppercase;transform:skewX(-12deg);cursor:pointer}
 .ln-editb.on{background:var(--y);color:#000}
 .ln-row.edit .ln-fig:not(.ghost){outline:2px dashed rgba(0,0,0,.35);outline-offset:-4px}
@@ -2255,8 +2256,8 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .ln-opt small{font:600 10px/1 var(--U);color:#ffffff99;text-transform:uppercase;letter-spacing:.06em}
 .ln-opt i{position:absolute;top:4px;right:4px;font:800 italic 9px/1 var(--U);text-transform:uppercase;background:var(--y);color:#000;padding:2px 5px}
 .ln-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-@media (max-height:520px){ #lnDlg .lnbox{padding:12px 14px} #lnDlg h2{font-size:24px;margin-bottom:8px} .ln-opts{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px} .ln-opt .r2-face,.ln-opt .cap-av,.ln-opt .ln-empty{width:44px;height:44px} .ln-tools{top:auto;bottom:calc(13% + 6px);right:12px;flex-direction:column;align-items:flex-end;gap:6px} .ln-editb{height:26px;padding:0 10px;font-size:11px} }
-@media (max-width:760px){ .ln-tools{bottom:102px} }
+@media (max-height:520px){ #lnDlg .lnbox{padding:12px 14px} #lnDlg h2{font-size:24px;margin-bottom:8px} .ln-opts{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px} .ln-opt .r2-face,.ln-opt .cap-av,.ln-opt .ln-empty{width:44px;height:44px} .ln-tools{top:4%;right:10px} .ln-editb{height:26px;padding:0 10px;font-size:11px} }
+
 
 /* ---------- HOME WALLPAPERS ---------- */
 .r2-line .r2-slab{overflow:hidden}
@@ -3136,6 +3137,7 @@ const r2stars=id=>`<span class="r2-stars">${"★".repeat(UNITS[id].minion?3:5)}<
 const WALLS=[ {id:"poster",name:"Poster",kind:"poster"},
   {id:"hattori_full",name:"Drawn Blade",kind:"art",src:"art/walls/hattori_full.webp",pos:"50% 28%"},
   {id:"hattori_panels",name:"Red Edge",kind:"art",src:"art/walls/hattori_panels.webp",pos:"50% 30%"},
+  {id:"havoc_talon",name:"Havoc vs Talon",kind:"art",src:"art/walls/havoc_talon.webp",pos:"50% 62%"},
   ...[["hugo_close","Slayer Hugo","hugo"],["moses_close","Moses","moses"],["hattori_close","Hattori","hattori"],["seal_keeper_close","Seal Keeper","seal_keeper"],
       ["regalis_close","Regalis","regalis"],["torch_od_close","Torch Overdrive","torch"],["jex_evo","Enhanced Jex","jex"],["kindrix_corona","Kindrix","kindrix"],["dracnis_apex","Dracnis","dracnis"]]
     .map(([f,n,h])=>({id:f,name:n,kind:"art",src:`art/cutin/${f}.webp`,pos:"50% 35%",need:h})),
@@ -3150,8 +3152,8 @@ function wallDialog(){ const box=$("lnBody"), cur=wallNow();
   const opt=w=>{ const open=wallOpen(w); return `<button class="wl-opt${w.id===cur.id?" on":""}${open?"":" lock"}" ${open?`data-wall="${w.id}"`:"disabled"}>
       <span class="wl-th ${w.kind}" ${w.src?`style="background-image:url(${w.src});background-position:${w.pos}"`:""}></span><b>${esc(w.name)}</b>${open?"":`<small>Recruit ${esc(UNITS[w.need].name)}</small>`}</button>`; };
   const grp=(k,t)=>`<h3 class="wl-h">${t}</h3><div class="wl-grid">${WALLS.filter(w=>w.kind===k).map(opt).join("")}</div>`;
-  box.innerHTML=`<small class="ln-k">Home</small><h2>Wallpaper</h2>
-    <div class="wl-sw"><span>Lineup on top</span><button class="wl-tg${lineOn()?" on":""}" data-wline>${lineOn()?"On":"Off"}</button></div>
+  box.innerHTML=`<h2>Wallpaper</h2>
+    <div class="wl-sw"><span>Show lineup</span><button class="wl-tg${lineOn()?" on":""}" data-wline>${lineOn()?"On":"Off"}</button></div>
     ${grp("poster","Plain")}${grp("art","Full art")}${grp("scene","Battle scenes")}`;
   box.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{ S.wall=b.dataset.wall; S.wallLine=null; save(); renderHub(); wallDialog(); });
   box.querySelector("[data-wline]").onclick=()=>{ S.wallLine=!lineOn(); save(); renderHub(); wallDialog(); };
@@ -3182,7 +3184,7 @@ function lineupHTML(){ const L=lineNow(), C=capOf(S.captain);
 function lineSpot(i){ const L=lineNow(), cur=L[i], C=capOf(S.captain), box=$("lnBody");
   const ids=Object.keys(S.owned).filter(id=>UNITS[id]).sort((a,b)=>(S.squad.some(q=>q.id===b)-S.squad.some(q=>q.id===a))||(!!UNITS[a].minion-!!UNITS[b].minion)||UNITS[a].name.localeCompare(UNITS[b].name));
   const opt=(v,face,name,sub)=>`<button class="ln-opt${v===cur?" on":""}" data-lnpick="${v}">${face}<b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:""}${v&&v!==cur&&L.includes(v)?`<i>Swap</i>`:""}</button>`;
-  box.innerHTML=`<small class="ln-k">Home lineup · spot ${i+1} of 5</small><h2>Who stands here?</h2>
+  box.innerHTML=`<h2>Who stands here?</h2>
     <div class="ln-opts">
       ${opt("cap",capAvatar(S.captain),C?C.name:"Your captain",C?"Your captain":"Not chosen yet")}
       ${opt("",`<span class="ln-empty">+</span>`,"Empty","Leave this spot open")}
@@ -3190,7 +3192,7 @@ function lineSpot(i){ const L=lineNow(), cur=L[i], C=capOf(S.captain), box=$("ln
         return opt(id,r2face(id,"r2-face"),UNITS[id].name,id===S.leader?"Leader":S.squad.some(q=>q.id===id)?"In team":"")
           +(F?opt(id+"@form",F.face?`<span class="r2-face ln-fface"><img src="${F.face}" alt=""></span>`:r2face(id,"r2-face"),F.name.split(" · ").pop(),UNITS[id].name):""); }).join("")}
     </div>
-    <div class="ln-foot"><button class="r2-cta ghost" data-lnreset><span>Use my team</span></button>${C?`<button class="r2-cta ghost" data-capopen><span>Change captain</span></button>`:""}</div>`;
+    <div class="ln-foot"><button class="r2-cta ghost" data-lnreset><span>Reset to my team</span></button></div>`;
   box.querySelectorAll("[data-lnpick]").forEach(b=>b.onclick=()=>{ const v=b.dataset.lnpick, N=lineNow(), j=v?N.indexOf(v):-1;
     if(v==="cap"&&!S.captain){ lineClose(); capDialog(); return; }
     if(j>=0&&j!==i) N[j]=N[i]; N[i]=v; S.homeLine=N; save(); lineClose(); renderHub(); });
@@ -3212,7 +3214,6 @@ function homeHTML(){
     <section class="r2-lead r2-line wall-${wallNow().kind}">
       <div class="r2-slab">${wallHTML()}</div>
       ${lineupHTML()}
-      <button class="r2-swap" data-go="squad" title="Change leader" aria-label="Change leader">⇄</button>
       <button class="r2-capchip" data-capopen title="Change captain">${capAvatar(S.captain,"md")}<span><small>${capOf(S.captain)?"Your captain":"No captain yet"}</small><b>${capOf(S.captain)?esc(capOf(S.captain).name):"Choose one"}</b></span></button>
       <div class="r2-info"><span class="r2-tagy">${CROWN} Leader</span><div class="r2-nm">${L?L.name:"No Leader"}</div>
         ${L?`<div class="r2-meta"><span class="r2-chip">${L.title}</span><span class="r2-chip" style="background:${e.color}">${e.icon} ${e.name}</span><span class="r2-chip y">Lv ${S.owned[S.leader].lvl}</span></div>`:`<div class="r2-meta"><span class="r2-chip">Pick a Leader in Formation</span></div>`}</div>
