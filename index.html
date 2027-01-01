@@ -331,6 +331,61 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 /* ===== camera ===== */
 #cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 #arena{z-index:0}
+/* faction rally: eye strip + planted flag */
+#rally{position:absolute;inset:0;z-index:86;pointer-events:none;visibility:hidden}
+#rally.on{visibility:visible;pointer-events:auto;cursor:pointer}
+#rally::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.82));opacity:0;transition:opacity .25s}
+#rally.go::before{opacity:1} #rally.out::before{opacity:0}
+#rally .rl-strip{position:absolute;left:-4%;right:-4%;top:22%;height:36%;overflow:hidden;background:#000;
+  clip-path:polygon(0 16%,100% 0,100% 84%,0 100%);transform:translateX(-115%) skewX(-12deg);filter:drop-shadow(0 0 0 #000)}
+#rally.e .rl-strip{transform:translateX(115%) skewX(12deg)}
+#rally .rl-strip::after{content:"";position:absolute;inset:0;clip-path:inherit;box-shadow:inset 0 0 0 4px #000,inset 0 0 0 7px var(--fc)}
+#rally.go .rl-strip{transform:none;transition:transform .28s cubic-bezier(.2,.9,.25,1.1)}
+#rally.out .rl-strip{transform:translateX(115%) skewX(-12deg);transition:transform .22s ease-in}
+#rally.e.out .rl-strip{transform:translateX(-115%) skewX(12deg)}
+#rally .rl-img{position:absolute;inset:0;background-repeat:no-repeat;transform-origin:50% 50%}
+#rally.go .rl-img{animation:rlPush 3s ease-out forwards}
+@keyframes rlPush{from{transform:scale(1.12)}to{transform:scale(1)}}
+#rally .rl-eye{position:absolute;width:var(--r);height:var(--r);translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#fff 0,color-mix(in srgb,var(--fc) 85%,#fff) 30%,color-mix(in srgb,var(--fc) 50%,transparent) 60%,transparent);mix-blend-mode:screen;opacity:0;z-index:2}
+#rally.go .rl-eye{animation:rlEye 1.4s .22s ease-out forwards}
+@keyframes rlEye{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.6)}100%{opacity:.75;transform:scale(1)}}
+#rally .rl-tint{position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 55%,transparent),transparent 28%,transparent 72%,color-mix(in srgb,var(--fc) 55%,transparent));mix-blend-mode:screen;opacity:.8}
+#rally.go .rl-tint::after{content:"";position:absolute;inset:0;background:#fff;animation:rlFlash .45s ease-out forwards}
+@keyframes rlFlash{from{opacity:.85}to{opacity:0}}
+#rally .rl-txt{position:absolute;left:0;right:0;top:61%;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .25s .18s,transform .25s .18s;padding:0 16px}
+#rally.go .rl-txt{opacity:1;transform:none} #rally.out .rl-txt{opacity:0}
+#rally .rl-fac{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 var(--U);letter-spacing:.18em;text-transform:uppercase;color:var(--fc)}
+#rally .rl-fac .fmk{width:22px;height:22px}
+#rally .rl-txt b{display:block;margin:6px 0 4px;font:400 clamp(20px,4.2vmin,38px)/1.05 var(--H);color:#fff;text-shadow:0 3px 0 #000,0 0 18px color-mix(in srgb,var(--fc) 70%,transparent);font-style:italic}
+#rally .rl-txt em{font:700 12px/1 var(--U);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#ddd;text-shadow:0 2px 0 #000}
+.rl-flag{position:absolute;width:90px;height:190px;transform:translate(-50%,-100%) scale(calc(var(--s,1)*var(--fk,1)));transform-origin:50% 100%;cursor:pointer}
+.rl-flag .pole{position:absolute;left:12px;bottom:0;width:5px;height:100%;background:linear-gradient(90deg,#2a2a30,#8a8a94 45%,#1a1a20);border-radius:3px;box-shadow:0 0 0 1px #000}
+.rl-flag .pole::before{content:"";position:absolute;left:50%;top:-10px;width:13px;height:13px;transform:translateX(-50%) rotate(45deg);background:var(--fc);box-shadow:0 0 0 2px #000}
+.rl-flag .cloth{position:absolute;left:16px;top:8px;width:70px;height:96px;display:grid;place-items:center;background:linear-gradient(180deg,#191622,#0c0b12);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);box-shadow:inset 0 0 0 3px var(--fc);transform-origin:0 50%;animation:rlWave 2.6s ease-in-out infinite}
+.rl-flag .cloth::before{content:"";position:absolute;inset:0;clip-path:inherit;border-top:5px solid var(--fc)}
+.rl-flag .cloth .fmk{width:52px;height:52px;margin-top:-8px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--fc) 60%,transparent))}
+.rl-flag.e .pole{left:auto;right:12px} .rl-flag.e .cloth{left:auto;right:16px;transform-origin:100% 50%}
+@keyframes rlWave{0%,100%{transform:skewY(0) scaleX(1)}30%{transform:skewY(3deg) scaleX(.96)}65%{transform:skewY(-2deg) scaleX(1.02)}}
+.rl-flag.drop{animation:rlDrop .5s cubic-bezier(.5,0,.75,.2) both}
+@keyframes rlDrop{from{translate:0 -160%;opacity:0}60%{opacity:1}to{translate:0 0}}
+.rl-flag .dust{position:absolute;left:14px;bottom:-8px;width:90px;height:22px;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(210,200,180,.7),transparent);opacity:0;pointer-events:none}
+.rl-flag.e .dust{left:auto;right:14px;translate:50% 0}
+.rl-flag.drop .dust{animation:rlDust .7s .45s ease-out both}
+@keyframes rlDust{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
+.rl-flag .tipx{position:absolute;bottom:105%;left:50%;width:190px;translate:-50% 0;padding:7px 9px;background:#0d0b16ee;border:2px solid var(--fc);font:600 11px/1.3 var(--U);color:#ddd;opacity:0;pointer-events:none;transition:opacity .2s;transform:scale(calc(1/var(--s,1)))}
+.rl-flag .tipx b{display:block;color:var(--fc);font-size:12px;margin-bottom:2px}
+.rl-flag.tip .tipx{opacity:1}
+#rallyStamp{position:absolute;left:50%;top:20%;z-index:40;width:min(560px,86%);translate:-50% 0;text-align:center;padding:10px 16px 11px;background:linear-gradient(90deg,transparent,#0c0a14ee 14%,#0c0a14ee 86%,transparent);
+  border-top:2px solid var(--fc);border-bottom:2px solid var(--fc);opacity:0;transform:scale(1.5);pointer-events:none;transition:opacity .16s,transform .22s cubic-bezier(.2,1.4,.4,1)}
+#rallyStamp.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+#rallyStamp small{display:block;font:700 11px/1 var(--U);letter-spacing:.24em;text-transform:uppercase;color:var(--fc)}
+#rallyStamp b{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 0 4px;font:400 clamp(20px,3.6vmin,32px)/1 var(--H);font-style:italic;color:#fff;text-shadow:0 3px 0 #000,0 0 16px color-mix(in srgb,var(--fc) 70%,transparent)}
+#rallyStamp b .fmk{width:1.15em;height:1.15em}
+#rallyStamp span{display:block;font:600 12px/1.3 var(--U);color:#d8d4cc}
+#battle.upright #rallyStamp{top:14%}
+@media (orientation:landscape) and (max-height:500px){ .rl-flag{--fk:.78} #rally .rl-strip{top:18%;height:40%} #rally .rl-txt{top:60%} }
+#battle.upright .rl-flag{--fk:.7} #battle.upright #rally .rl-strip{top:27%;height:19%} #battle.upright #rally .rl-txt{top:47%}
 .ci{position:absolute;inset:0;z-index:85;pointer-events:none;visibility:hidden;overflow:hidden}
 .ci.on{visibility:visible}
 .ci .dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#000a,#000e);opacity:0;will-change:opacity}
@@ -4414,7 +4469,7 @@ function startBattle(i,opt){
   $("cam").style.transform=""; ANIMS.clear(); FX.parts.length=FX.projs.length=FX.rings.length=FX.streaks.length=0; FX.stop=FX.shake=FX.flash=FX.dim=FX.dimT=0;
   buildField(); updAll(); setBtns(); ensureLoop();
   log(`Battle begins: ${ms.name}`,"c"); tiesStart(); rulesIntro();
-  runBattle();
+  rallyStart().catch(e=>console.error(e)).then(runBattle);
 }
 /* ---------- 2.5D arena: fighters stand in formation on the floor ----------
    col 0 = front line (nearest the enemy), row 0 = furthest back (top of screen) */
@@ -4479,6 +4534,7 @@ function buildField(){
     el.onmouseenter=()=>{ if(!B.picked) showDetail(u); };
     st.appendChild(el);
   });
+  (B.flags||[]).forEach(sd=>placeFlag(sd,false));
   layoutStage();
 }
 const HUDQ=matchMedia("(orientation:landscape)");
@@ -5578,6 +5634,54 @@ function camFocus(u,t,heavy,kind){
 }
 function camReset(){ camSet(1,0,0,.45/(B?B.speed:1)); }
 
+/* ---- Faction rally: with a full faction the leader's eyes slash across the screen, then the faction flag is planted ----
+   src = close-up art, cx/cy = the point between the eyes (fractions of the image), span = how much of the image width the strip shows,
+   eyes = glowing eye spots (image fractions). Tuned by eye. */
+const RALLY={
+  chainbound:{src:"art/cutin/riven_close.webp", cx:.6, cy:.53, span:.36, eyes:[[.535,.5]], line:"The chain holds. So do we."},
+  cinderworks:{src:"art/cutin/torch_eye.webp", cx:.47, cy:.36, span:.62, eyes:[[.477,.34]], line:"Reactor's hot. Let's burn."},
+  crimson:{src:"art/cutin/regalis_close.webp", cx:.5, cy:.58, span:.62, eyes:[[.525,.58]], line:"Kneel. The Court is in session."},
+  divide:{src:"art/cutin/hugo_close.webp", cx:.422, cy:.29, span:.24, eyes:[[.395,.285],[.45,.29]], line:"Nobody gets left behind again."},
+  deepwake:{src:"art/cutin/roy_close.webp", cx:.455, cy:.46, span:.42, eyes:[[.52,.43],[.39,.5]], line:"Tide's coming in. Stay behind me."},
+  framezero:{src:"art/cutin/reisu_close.webp", cx:.5, cy:.455, span:.42, eyes:[[.555,.43]], line:"All I need is my sword and my armor."},
+  ring:{src:"art/captains/cap4_east.webp", cx:.577, cy:.142, span:.3, eyes:[[.56,.14],[.595,.139]], line:"The Ring is watching. Don't disappoint it."} };
+function placeFlag(side,drop){ const f=B.perks&&B.perks[side], F=f&&FAC[f], st=$("stage"); if(!F||!st) return null;
+  const old=st.querySelector(`.rl-flag.${side}`); if(old) old.remove();
+  let x=(side==="e"&&FORM.ex?FORM.ex:FORM.x)[2]-9; if(side==="e") x=100-x;
+  const el=document.createElement("div"); el.className=`rl-flag ${side}${drop?" drop":""}`;
+  el.style.cssText=`left:${x}%;top:${FORM.y[0]-1}%;--s:${FORM.s[0]};--fc:${F.color};z-index:6`;
+  el.innerHTML=`<i class="pole"></i><div class="cloth">${facMark(f)}</div><i class="dust"></i><div class="tipx"><b>${F.perk.name}</b>${F.perk.desc}</div>`;
+  el.onclick=e=>{ e.stopPropagation(); el.classList.add("tip"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("tip"),2800); };
+  st.appendChild(el); return el; }
+async function rallyStart(){ const me=B; if(!B||!B.perks) return;
+  for(const side of ["p","e"]){ const f=B.perks[side], R=f&&RALLY[f], F=f&&FAC[f]; if(!R||me!==B||me.over) continue;
+    const fast=B.speed>1||B.auto, T=fast?1300:2600;
+    let ov=$("rally"); if(!ov){ ov=document.createElement("div"); ov.id="rally"; $("battle").appendChild(ov); }
+    const L=UNITS[F.hero]||{name:F.short};
+    ov.className=side; ov.style.setProperty("--fc",F.color);
+    ov.innerHTML=`<div class="rl-strip"><div class="rl-img"></div><div class="rl-tint"></div></div>
+      <div class="rl-txt"><span class="rl-fac">${facMark(f)}<small>${esc(F.name)}${side==="e"?" · enemy":""}</small></span><b>“${esc(R.line)}”</b><em>${esc(L.name)}</em></div>`;
+    const img=await cutArt(R.src); if(me!==B) return;
+    const box=ov.querySelector(".rl-strip"), im=ov.querySelector(".rl-img");
+    ov.classList.add("on"); await new Promise(r=>requestAnimationFrame(r));
+    const W=box.clientWidth, H=box.clientHeight, nw=img.naturalWidth||1600, nh=img.naturalHeight||500;
+    let k=W/(R.span*nw); if(nh*k<H) k=H/nh; const iw=nw*k, ih=nh*k;
+    const lx=Math.min(0,Math.max(W-iw,W/2-R.cx*iw)), ty=Math.min(0,Math.max(H-ih,H/2-R.cy*ih));
+    im.style.cssText=`background-image:url('${R.src}');background-size:${iw}px ${ih}px;background-position:${lx}px ${ty}px`;
+    (R.eyes||[]).forEach(([ex,ey])=>{ const g=document.createElement("i"); g.className="rl-eye"; g.style.cssText=`left:${lx+ex*iw}px;top:${ty+ey*ih}px;--r:${Math.max(26,iw*.02)}px`; box.appendChild(g); });
+    ov.classList.add("go"); if(!fast) shakeField(4);
+    await new Promise(r=>{ const t=setTimeout(r,T); ov.onclick=()=>{ clearTimeout(t); r(); }; });
+    ov.classList.add("out"); await new Promise(r=>setTimeout(r,fast?160:260)); ov.className=""; ov.innerHTML=""; ov.onclick=null;
+    if(me!==B) return;
+    const fl=placeFlag(side,true); B.flags=(B.flags||[]).concat(side);
+    log(`${F.name} passive active: <b>${F.perk.name}</b>. ${F.perk.desc}`,"c");
+    await new Promise(r=>setTimeout(r,fast?260:470)); if(me!==B) return; if(fl) shakeField(fast?5:9);
+    let sp=$("rallyStamp"); if(!sp){ sp=document.createElement("div"); sp.id="rallyStamp"; $("field").appendChild(sp); }
+    sp.className=side; sp.style.setProperty("--fc",F.color);
+    sp.innerHTML=`<small>${side==="e"?"Enemy passive activated":"Passive activated"}</small><b>${facMark(f)}${esc(F.perk.name)}</b><span>${esc(F.perk.desc)}</span>`;
+    void sp.offsetWidth; sp.classList.add("show");
+    await new Promise(r=>{ const t=setTimeout(r,fast?1100:2300); sp.onclick=()=>{ clearTimeout(t); r(); }; });
+    sp.classList.remove("show"); await new Promise(r=>setTimeout(r,fast?120:250)); } }
 /* ultimate cut-in banner */
 const CUT_ART={};
 async function cutArt(src){ if(CUT_ART[src]) return CUT_ART[src];
