@@ -2437,6 +2437,52 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 @media (prefers-reduced-motion:reduce){ .tw-sky i,.tw-us .ar-f,.tw-w.now .tw-ring{animation:none} }
 @media (max-width:760px){ .tw2{grid-template-columns:1fr} .tw-col{order:2;height:560px} .tw-side{order:1} }
 @media (max-height:520px){ .tw-col{height:420px} .tw-us .ar-f,.tw-in .ar-f{width:26px;height:26px} .tw-no{font-size:16px} }
+/* tower storm: rolling clouds, flickering painted lightning, sky flashes and bolts over the top of art/tower/tower.webp */
+.tw-storm{position:absolute;inset:0;pointer-events:none}
+.tw-cl{position:absolute;left:0;right:0;top:0;height:18%;opacity:.55;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,#0000);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,#0000);animation:twRoll 14s ease-in-out infinite alternate}
+.tw-cl.a{background:radial-gradient(28% 42% at 26% 48%,#241c33e0,#0000 70%),radial-gradient(24% 38% at 74% 42%,#2d2440e0,#0000 70%),radial-gradient(22% 30% at 52% 68%,#1a1626c0,#0000 70%)}
+.tw-cl.b{background:radial-gradient(22% 36% at 38% 36%,#3b3052c0,#0000 70%),radial-gradient(26% 40% at 64% 62%,#221b30d0,#0000 70%),radial-gradient(18% 30% at 14% 60%,#2a2238c0,#0000 70%),radial-gradient(18% 30% at 86% 58%,#2a2238c0,#0000 70%);animation-duration:19s;animation-direction:alternate-reverse}
+.tw-lit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:brightness(1.8) saturate(1.6);mix-blend-mode:screen;animation:twFlash 6.8s linear infinite}
+.tw-lit.l{-webkit-mask:radial-gradient(ellipse 22% 7% at 26% 9%,#000 35%,#0000);mask:radial-gradient(ellipse 22% 7% at 26% 9%,#000 35%,#0000)}
+.tw-lit.r{-webkit-mask:radial-gradient(ellipse 22% 7% at 74% 9%,#000 35%,#0000);mask:radial-gradient(ellipse 22% 7% at 74% 9%,#000 35%,#0000);animation-duration:9.4s;animation-delay:-3.1s}
+.tw-glow{position:absolute;top:0;width:55%;height:18%;opacity:0;background:radial-gradient(closest-side,#d9c2ffaa,#a87cff44 55%,#0000);mix-blend-mode:screen;animation:twFlash 6.8s linear infinite}
+.tw-glow.l{left:2%}.tw-glow.r{right:2%;animation-duration:9.4s;animation-delay:-3.1s}
+.tw-bolt{position:absolute;opacity:0;overflow:visible;filter:drop-shadow(0 0 3px #e3d2ff) drop-shadow(0 0 8px #a070ff);animation:twBolt 11s linear infinite}
+.tw-bolt path{fill:none;stroke:#f4ecff;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tw-bolt.l{left:17%;top:4.5%;width:10%;height:10%}.tw-bolt.r{left:72%;top:5%;width:9%;height:10%;animation-duration:13.5s;animation-delay:-6s}
+@keyframes twRoll{0%{transform:translateX(-3%) scale(1)}100%{transform:translateX(3%) scale(1.06)}}
+@keyframes twFlash{0%,84%,100%{opacity:0}85%{opacity:.85}86.5%{opacity:.15}88%{opacity:1}92%{opacity:0}}
+@keyframes twBolt{0%,89%,100%{opacity:0}89.6%{opacity:1}90.6%{opacity:.2}91.4%{opacity:1}93.5%{opacity:0}}
+@media (prefers-reduced-motion:reduce){ .tw-cl{animation:none} .tw-lit,.tw-glow,.tw-bolt{animation:none;opacity:0} }
+/* top bar logo (art/logo_mark + art/logo_word, cut from art/logo.webp) */
+#topbar .logo{filter:drop-shadow(2px 2px 0 #000)}
+#topbar .logo .lg-m{display:block;height:1.3em;aspect-ratio:384/400;background:var(--y);-webkit-mask:url(art/logo_mark.webp) center/contain no-repeat;mask:url(art/logo_mark.webp) center/contain no-repeat}
+#topbar .logo .lg-w{display:block;height:.72em;aspect-ratio:686/132;background:var(--y);-webkit-mask:url(art/logo_word.webp) center/contain no-repeat;mask:url(art/logo_word.webp) center/contain no-repeat}
+/* tower page: bigger side panel */
+.tw2 .tw-side{gap:14px}
+.tw2 .tr-note{font-size:15px;line-height:1.4;color:#c3bfd2}
+.tw2 .tw-card{padding:20px 24px;gap:26px}
+.tw2 .tw-fl{min-width:110px}.tw2 .tw-fl small,.tw2 .tw-fl em{font-size:15px}.tw2 .tw-fl b{font-size:88px}
+.tw2 .tw-mid{gap:12px}.tw2 .tw-mid>small{font-size:15px}
+.tw-foes{display:flex;flex-wrap:wrap;gap:12px}
+.tw-foe{display:flex;flex-direction:column;align-items:center;gap:5px;width:88px}.tw-foe .ar-f{width:80px;height:80px}
+.tw-foe>span{font:700 13px/1.1 var(--U);color:#fff;text-align:center;text-shadow:0 1px 3px #000}
+.tw2 .r2-chip{font-size:15px;padding:5px 11px}
+.tw2 .tr-row .ar-team{gap:8px}.tw2 .tr-row .ar-f{width:62px;height:62px}.tw2 .ar-rf{font-size:14px;padding:10px 15px}
+.tw2 .rm-h{font-size:17px}.tw2 .rm-h span{font-size:13px}
+.tw2 .rm-l{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.tw2 .rm-b{padding:9px 12px;gap:11px}.tw2 .rm-b .r2-face{width:54px;height:54px}
+.tw2 .rm-b em{font-size:12px}.tw2 .rm-b b{font-size:16px}.tw2 .rm-b small{font-size:13px}
+@media (max-height:520px){
+  .tw2 .tw-side{gap:9px}.tw2 .tr-note{font-size:13.5px;line-height:1.3}
+  .tw2 .tw-card{padding:10px 16px;gap:18px}.tw2 .tw-fl{min-width:80px}.tw2 .tw-fl b{font-size:60px}.tw2 .tw-fl small,.tw2 .tw-mid>small{font-size:13px}
+  .tw-foes{flex-wrap:nowrap;gap:8px}.tw-foe{width:auto;flex:1 1 0;min-width:0;max-width:72px}.tw-foe .ar-f{width:100%;height:auto;aspect-ratio:1;max-width:56px}.tw-foe>span{font-size:11.5px}
+  .tw2 .tw-card{gap:14px}.tw2 .tw-fl{min-width:64px}
+  .tw2 .r2-chip{font-size:13px}.tw2 .tr-row .ar-f{width:48px;height:48px}.tw2 .ar-rf{font-size:12.5px;padding:8px 12px}
+  .tw2 .rm-l{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.tw2 .rm-b{padding:7px 10px}.tw2 .rm-b .r2-face{width:44px;height:44px}.tw2 .rm-b b{font-size:14.5px}
+}
+@media (max-width:760px){ .tw-foes{flex-wrap:nowrap;gap:8px}.tw-foe{width:auto;flex:1 1 0;min-width:0;max-width:76px}.tw-foe .ar-f{width:100%;height:auto;aspect-ratio:1;max-width:62px}.tw2 .tw-card{gap:14px}.tw2 .tw-fl{min-width:64px}.tw2 .tw-fl b{font-size:64px}.tw2 .rm-l{grid-template-columns:1fr 1fr} }
+
 .lb{width:100%;border-collapse:collapse;font-size:12.5px;color:#d8d2e2}.lb th{font:700 10px Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8d8799;text-align:right;padding:4px}
 .lb td{padding:4px;text-align:right;border-top:1px solid #ffffff10}.lb td:first-child,.lb th:first-child{text-align:left;width:28px;color:#8d8799}.lb th:nth-child(2),.lb td.lb-n{text-align:left}
 .lb-n{display:flex;align-items:center;gap:6px}.lb-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}.lb tr.me td{color:#f2d58f;font-weight:700}.lb tr.gap td{text-align:center;color:#8d8799}
@@ -3318,7 +3364,7 @@ let tab="home", selFighter=null;
 function refreshTop(){
   if(S.needGift&&!S.gearGift){ S.gearGift=1; delete S.needGift; S.gear=S.gear||[]; const lv=Math.round(S.squad.reduce((t,q)=>t+S.owned[q.id].lvl,0)/Math.max(1,S.squad.length)), n=Math.min(12,3+Math.floor(S.cleared/5));
     for(let i=0;i<n;i++) S.gear.push(gearRoll(lv,1,GEAR_SLOTS[i%3][0])); save(); }
-  $("logo").innerHTML = CROWN+`<span>${WORLD.title}</span>`; hubBg();
+  $("logo").innerHTML = `<i class="lg-m" aria-hidden="true"></i><i class="lg-w" role="img" aria-label="${WORLD.title}"></i>`; hubBg();
   $("pgold").textContent = S.gold; { const gp=$("goldPill"); if(gp&&!gp._i){ gp._i=1; gp.insertAdjacentHTML("afterbegin",icon("gold")); } const pp=$("progPill"); if(pp&&!pp._i){ pp._i=1; pp.insertAdjacentHTML("afterbegin",icon("swords")); } const ri=document.querySelector("#rwBtn .rwi"); if(ri&&!ri.innerHTML) ri.innerHTML=icon("gift"); } rwDot();
   $("pprog").textContent = `${S.cleared}/${MISSIONS.length}`;
   $("plv").textContent = 1 + S.cleared; capTop();
@@ -3642,13 +3688,13 @@ function towerHTML(){ const n=towerNext(), F=towerFloor(n), best=(S.tower&&S.tow
   const bg=BATTLE_BG.tower;
   return `${r2hd("Tower",`${best}<small> best floor</small>`)}<div class="r2 tw2">
     <div class="tw-sky" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="tw-col"><img class="tw-art" src="art/tower/tower.webp" alt="">${tower}
+    <div class="tw-col"><img class="tw-art" src="art/tower/tower.webp" alt=""><div class="tw-storm" aria-hidden="true"><i class="tw-cl a"></i><i class="tw-cl b"></i><img class="tw-lit l" src="art/tower/tower.webp" alt=""><img class="tw-lit r" src="art/tower/tower.webp" alt=""><i class="tw-glow l"></i><i class="tw-glow r"></i><svg class="tw-bolt l" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M62 0 L48 30 L58 34 L36 66 L46 69 L24 100"/></svg><svg class="tw-bolt r" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M38 0 L52 28 L42 32 L66 62 L55 66 L80 100"/></svg></div>${tower}
       <span class="tw-top">No top</span><span class="tw-base">${lo>1?`Floors 1 to ${lo-1} cleared`:"The way up starts here"}</span></div>
     <div class="tw-side">
       <p class="tr-note">Climb floor by floor. Enemies get stronger on every floor, every 5th floor is a boss, and there is no top. Lose and you can try the same floor again.</p>
       <div class="tw-card${F.boss?" boss":""}" style="${bg?`--bg:url('${bg.src}')`:""}">
         <div class="tw-fl"><small>Floor</small><b>${n}</b>${F.boss?`<em>Boss</em>`:""}</div>
-        <div class="tw-mid"><small>Enemies · Lv ${F.enemies[0].lvl}</small><div class="ar-team">${[...new Set(F.enemies.map(e=>e.u))].map(face).join("")}</div>
+        <div class="tw-mid"><small>Enemies · Lv ${F.enemies[0].lvl}</small><div class="tw-foes">${[...new Set(F.enemies.map(e=>e.u))].map(u=>`<span class="tw-foe">${face(u)}<span>${esc(UNITS[u].name)}</span></span>`).join("")}</div>
           <div class="r2-rw"><span class="r2-chip">${icon("gold")} ${F.gold}</span><span class="r2-chip">${F.xp} XP</span></div></div>
       </div>
       <div class="tr-row"><div class="ar-team">${faces(S.squad)}</div><button class="ar-rf" data-tgo="squad">Edit Formation</button></div>
