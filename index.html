@@ -1759,6 +1759,8 @@ html{background:#08090e}body{background:transparent!important}
 
 /* ---------- FORMATION ---------- */
 .r2-fm{display:grid;gap:14px}
+.lo-bar{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.lo-bar::-webkit-scrollbar{display:none}.lo-t{flex:none;font:800 11px/1 var(--U);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding-right:2px}.lo-bar.saving .lo-t{color:var(--y)}.lo{flex:none;display:flex;align-items:center;gap:5px;height:34px;padding:0 8px 0 4px;background:#0009;border:1px solid #ffffff22;color:#e2def2;font:700 12px/1 var(--U);cursor:pointer}.lo b{white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis}.lo.on{border-color:var(--y);box-shadow:0 0 0 1px var(--y) inset;color:#fff}.lo.empty{color:var(--dim);border-style:dashed;padding-left:8px}.lo.bad{opacity:.55}.lo .pl{font:800 16px/1 var(--U)}.lo-f{display:flex}.lo-f .r2-face{width:24px;height:24px;margin-right:-6px;border:1px solid #000}.lo-f .r2-face:last-child{margin-right:0}.lo-bar.saving .lo{border-color:var(--y);border-style:solid}.lo-sv{flex:none;height:34px;padding:0 12px;background:var(--y);color:#111;border:0;font:800 12px/1 var(--U);text-transform:uppercase;cursor:pointer}.lo-sv.on{background:#333;color:#fff}
+@media (orientation:landscape) and (max-height:500px){ .r2-fm-main .r2-hint.idle{display:none} .lo,.lo-sv{height:30px} .lo-f .r2-face{width:21px;height:21px} }
 .r2-hint{padding:7px 12px;background:rgba(0,0,0,.55);border-left:3px solid var(--y);font:600 14px/1.25 var(--U);color:#e2def2}
 .r2-hint b{color:var(--y)}
 .r2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 11px;margin-top:10px;padding:0 6px}
@@ -2567,11 +2569,42 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .sx-r{display:flex;flex-direction:column;align-items:center;padding:4px 10px;background:#000;clip-path:var(--para,none);font:700 10px/1.15 Rajdhani,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#a6a6b2;text-align:center}
 .sx-r b{font-size:15px;color:#f2d58f;letter-spacing:.02em}
 .sx-h{display:flex;align-items:center;gap:8px}.sx-q{width:22px;height:22px;border-radius:50%;border:1px solid #ffffff40;background:#15121c;color:#fff;font:700 13px var(--U,sans-serif);cursor:pointer}
-.gs{display:grid;gap:5px;margin:6px 0}
+.gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.gs-t{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;background:#0c0a10;border:1px solid #ffffff1a;border-bottom:3px solid var(--rc);color:#ddd;cursor:pointer;min-width:0}
+.gs-t .gt{width:64px;height:64px}.gs-t em{font:700 10px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8d8799;font-style:normal;margin-top:2px}
+.gs-t small{font:700 11.5px/1.15 Rajdhani,sans-serif;color:#f2d58f;text-align:center}.gs-t:not(.on) small{color:#8d8799}
+.gt{position:relative;display:inline-grid;place-items:center;width:58px;height:58px;flex:none;border:2px solid var(--rc);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 30%,#1a1522),#0b0910 75%);box-shadow:inset 0 0 0 1px #0008;cursor:pointer;padding:0;color:#fff}
+.gt.r2{box-shadow:inset 0 0 0 1px #0008,0 0 8px color-mix(in srgb,var(--rc) 55%,transparent)}.gt.r3{box-shadow:inset 0 0 0 1px #0008,0 0 12px var(--rc);animation:gtGlow 2.4s ease-in-out infinite}
+@keyframes gtGlow{50%{box-shadow:inset 0 0 0 1px #0008,0 0 4px var(--rc)}} @media (prefers-reduced-motion:reduce){.gt.r3{animation:none}}
+.gt .ga{width:88%;height:88%;filter:drop-shadow(0 2px 2px #000a)}img.ga{object-fit:contain}img.ga.tall{height:125%;transform:rotate(40deg)}.gt.empty{border:2px dashed #4a4656;background:#0b0910;color:#4a4656}.gt.empty svg{width:45%;height:45%}
+.gt-pip{position:absolute;top:4px;left:4px;display:flex;gap:2px;font-style:normal}.gt-pip b{width:6px;height:6px;background:var(--rc);transform:rotate(45deg);box-shadow:0 0 0 1px #000c}
+.gt-lv{position:absolute;bottom:1px;right:2px;font:800 10px/1 Rajdhani,sans-serif;color:#fff;background:#000b;padding:1px 3px;font-style:normal}
+.gt-w{position:absolute;bottom:-5px;left:-5px;width:22px;height:22px;border:1px solid var(--rc);background:#000;overflow:hidden;border-radius:50%}.gt-w .r2-face{width:100%;height:100%}
+.gt.on{outline:2px solid #fff;outline-offset:2px}
 .gs-b{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0c0a10;border:1px solid #ffffff1a;border-left:4px solid var(--rc);color:#ddd;text-align:left;cursor:pointer}
 .gs-b svg{width:22px;height:22px;flex:none}.gs-b span{display:flex;flex-direction:column;min-width:0}.gs-b em{font:700 10px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8d8799;font-style:normal}
 .gs-b b{font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gs-b small{font-size:11px;color:#c9c2d6}.gs-b:not(.on) b{color:#8d8799}
-.gs-sets div{font-size:11.5px;color:#d8d2e2;padding:3px 0 3px 8px;border-left:3px solid var(--sc);margin:3px 0}.gs-sets b{color:var(--sc)}
+.gs-sets div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:11.5px;color:#a9a2b6;padding:3px 0 3px 8px;border-left:3px solid #ffffff22;margin:3px 0}.gs-sets div.on{border-left-color:var(--sc);color:#d8d2e2}.gs-sets b{color:var(--sc)}.gs-sets small{flex-basis:100%;font-size:11px}
+.gs-pp{display:inline-flex;gap:3px}.gs-pp i{width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--sc);opacity:.5}.gs-pp i.y{background:var(--sc);opacity:1}
+.gi-tabs{display:flex;gap:6px;margin:4px 0 2px}.gi-wear,.gi-det{display:flex;gap:10px;align-items:flex-start;padding:8px;background:#0f0c14;border:1px solid #ffffff14}
+.gi-wear .gt,.gi-det .gt{width:76px;height:76px}.gi-wear>div,.gi-det>div{flex:1;min-width:0}
+.gi-det{border-left:4px solid var(--rc);margin:6px 0}
+.gi-n{display:block;font:800 15px/1.1 var(--U,sans-serif)}.gi-r{display:block;font-style:normal;font-size:11px;color:#a9a2b6;margin:2px 0 4px}
+.gi-m{font-size:13px;color:#d8d2e2}.gi-m b{color:#f2d58f}.gi-s{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:#bdb6cc}
+.gi-set{margin-top:4px;font-size:11px;color:var(--sc)}
+.gi-cmp{margin-top:6px;padding:5px 7px;background:#0008;border:1px solid #ffffff12}.gi-cmp small{display:block;font-size:10.5px;color:#8d8799;text-transform:uppercase;letter-spacing:.06em}
+.gi-cmp div{display:flex;flex-wrap:wrap;gap:2px 10px;font:700 12.5px/1.3 Rajdhani,sans-serif}.gi-cmp .up{color:#6fe08a}.gi-cmp .dn{color:#ff7a6a}
+.gi-a{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}.gi-a .wl-tg{display:inline-flex;align-items:center;gap:4px}.gi-a svg{width:13px;height:13px}
+.gi-f{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:2px 0 4px}.gi-c{padding:4px 9px;background:#15121c;border:1px solid var(--rc,#ffffff30);color:var(--rc,#ddd);font:700 11.5px/1 Rajdhani,sans-serif;text-transform:uppercase;cursor:pointer}
+.gi-c.on{background:var(--rc,#ffd51f);color:#111;border-color:var(--rc,#ffd51f)}.gi-sort{display:flex;gap:5px;margin-left:auto}
+.gi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin-top:6px;padding:4px}
+.gi-grid .gt{width:100%;height:auto;aspect-ratio:1}
+.gi-body{display:flex;flex-direction:column-reverse}
+@media (min-width:700px){ .gi-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:start}.gi-body .gi-det{margin:6px 0 0;position:sticky;top:0}
+  .gi-body .gi-det{flex-direction:column}.gi-body .gi-det>.gt{align-self:center} }
+@media (orientation:landscape) and (max-height:520px){ .gi-wear .gt,.gi-det .gt{width:56px;height:56px}.gi-wear{padding:6px;align-items:center}.gi-wear .gi-set,.gi-wear .gi-s{display:none}.gi-wear .gt{width:48px;height:48px}.gi-wear>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.gi-wear .gi-n{font-size:14px}.gi-wear .gi-r{margin:0}.gi-wear .gi-a{margin:0 0 0 auto}
+  .gi-body .gi-det{flex-direction:row}.gi-body .gi-det>.gt{align-self:flex-start}.gi-grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px} }.gi-bag{float:right;color:#8d8799;font-size:11px;letter-spacing:.04em}
+.gd-drop .gt{width:40px;height:40px;margin-right:6px;vertical-align:middle}.gd-drop .gt .gt-pip,.gd-drop .gt .gt-lv{display:none}
 .gd-list{display:grid;gap:6px}
 .gd{padding:7px 9px;background:#0f0c14;border:1px solid #ffffff14;border-left:4px solid var(--rc);font-size:12px;color:#d8d2e2}
 .gd-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.gd-t svg{width:18px;height:18px}.gd-t b{color:#fff;font-size:13.5px}.gd-t em{font-style:normal;color:var(--rc);font-size:11px;font-weight:700}
@@ -3610,8 +3643,8 @@ function bdHTML(id,st){ const d=UNITS[id], o=S.owned[id];
     <div class="sx">${rows}</div>
     <button class="r2-cta sm wide ghost sx-pts" data-pts="${id}"><span>Stat points${left?` · ${left} to spend`:" · all spent"}</span></button>
     <div class="rd-sec">Gear</div><div class="gs">${GEAR_SLOTS.map(([sl,l,ic])=>{ const g=o.gear&&gearById(o.gear[sl]);
-      return `<button class="gs-b${g?" on":""}" style="--rc:${g?GEAR_RAR[g.r][1]:"#4a4656"}" data-gslot="${id}:${sl}">${icon(ic)}<span><em>${l}</em>${g?`<b>${gearName(g)}</b><small>${GEAR_LBL[g.main.k]} ${fmtGear(g.main.k,g.main.v)}</small>`:`<b>Empty</b><small>Tap to equip</small>`}</span></button>`; }).join("")}</div>
-    ${Object.keys(sets).length?`<div class="gs-sets">${Object.entries(sets).map(([k,n])=>`<div style="--sc:${GEAR_SETS[k].c}"><b>${GEAR_SETS[k].name} ${n}/3</b> ${GEAR_SETS[k].two}${n===3?". "+GEAR_SETS[k].three:""}</div>`).join("")}</div>`:""}`; }
+      return `<button class="gs-t${g?" on":""}" style="--rc:${g?GEAR_RAR[g.r][1]:"#4a4656"}" data-gslot="${id}:${sl}">${gearTile(g,{ic,noWorn:1})}<em>${l}</em><small>${g?`${GEAR_LBL[g.main.k]} ${fmtGear(g.main.k,g.main.v)}`:"Tap to equip"}</small></button>`; }).join("")}</div>
+    ${(()=>{ const n={}; gearOf(id).forEach(g=>n[g.set]=(n[g.set]||0)+1); const E=Object.entries(n).sort((a,b)=>b[1]-a[1]); return E.length?`<div class="gs-sets">${E.map(([k,c])=>`<div class="${c>=2?"on":""}" style="--sc:${GEAR_SETS[k].c}"><b>${GEAR_SETS[k].name}</b><span class="gs-pp">${[1,2,3].map(i=>`<i class="${i<=c?"y":""}"></i>`).join("")}</span><small>${c>=3?GEAR_SETS[k].two+". "+GEAR_SETS[k].three:c>=2?GEAR_SETS[k].two+". 1 more piece: "+GEAR_SETS[k].three:"1 more piece: "+GEAR_SETS[k].two}</small></div>`).join("")}</div>`:""; })()}`; }
 function sxInfoDialog(){ const box=$("lnBody");
   box.innerHTML=`<h2>What the stats do</h2>${STAT_INFO.map(([k,l,t])=>`<div class="st-row"><div><b>${l}</b><small>${t}</small></div></div>`).join("")}
     <div class="st-grp">Stat points</div><p class="st-note">Every level gives ${PTS_PER_LVL} points. Put them into any stat from the hero's Stat points button. Resetting is free.</p>
@@ -3630,22 +3663,64 @@ function gearCard(g,act,cur){ const w=!cur&&gearWorn(g.id), S2=GEAR_SETS[g.set];
   return `<div class="gd" style="--rc:${GEAR_RAR[g.r][1]};--sc:${S2.c}"><div class="gd-t">${icon(GEAR_SLOTS.find(x=>x[0]===g.s)[2])}<b>${gearName(g)}</b><em>${GEAR_RAR[g.r][0]} · Lv ${g.lv}</em></div>
     <div class="gd-m">${GEAR_LBL[g.main.k]} <b>${fmtGear(g.main.k,g.main.v)}</b></div>${g.subs.map(x=>`<div class="gd-s">${GEAR_LBL[x.k]} ${fmtGear(x.k,x.v)}</div>`).join("")}
     <div class="gd-set">${S2.name} set. 2 pieces: ${S2.two}. 3 pieces: ${S2.three}.</div>${w?`<div class="gd-w">Worn by ${UNITS[w].name}</div>`:""}<div class="gd-a">${act}</div></div>`; }
+/* ---- Gear look: drawn item pictures (slot shape + set colour and emblem, metal by rarity) and square tiles ---- */
+const GEAR_METAL=[["#f1eef6","#8d889b","#4d4858"],["#dbeeff","#5d9bd8","#24466e"],["#f0e2ff","#9f72e0","#4a2c78"],["#fff2c4","#f0b43a","#8a5208"]];
+const GEAR_EMB={fury:"M0-9C4-4 7 0 4 5C3 8 0 9 0 9S-3 8-4 5C-7 0-4-4 0-9Z",bulwark:"M-7-8H7V1C7 5 3 8 0 9C-3 8-7 5-7 1Z",gale:"M-9 3C-5-6 5-7 9-2C4-3 0-2-2 2C0 0 3 0 5 2C2 7-6 8-9 3Z",
+  warding:"M0-8A8 8 0 1 1 0 8A8 8 0 1 1 0-8ZM0-3.5A3.5 3.5 0 1 0 0 3.5A3.5 3.5 0 1 0 0-3.5Z",venom:"M0-9C4-3 7 1 7 4A7 7 0 0 1-7 4C-7 1-4-3 0-9Z",grace:"M0-9L2.5-2.5L9 0L2.5 2.5L0 9L-2.5 2.5L-9 0L-2.5-2.5Z"};
+/* painted icons: add "slot_set" keys here (e.g. "weapon_fury") once art/gear/{key}.webp exists; anything missing keeps the drawn picture */
+const GEAR_PIC=new Set([]);
+function gearArt(g){ const pk={w:"weapon",a:"armor",c:"charm"}[g.s]+"_"+g.set; if(GEAR_PIC.has(pk)) return `<img class="ga${g.s==="w"?" tall":""}" src="art/gear/${pk}.webp" alt="" loading="lazy">`;
+  const m=GEAR_METAL[g.r], c=GEAR_SETS[g.set].c, u="ga"+(g.id||"x").replace(/\W/g,""), emb=(x,y,k)=>`<path d="${GEAR_EMB[g.set]}" transform="translate(${x} ${y}) scale(${k})" fill="${c}" fill-rule="evenodd" stroke="#0008" stroke-width="${1/k}"/>`;
+  const defs=`<defs><linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".55" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient><radialGradient id="${u}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>`;
+  let body="";
+  if(g.s==="w") body=`<g transform="rotate(40 32 32)"><path d="M29.5 5L34.5 5L35.5 40L32 45L28.5 40Z" fill="url(#${u}m)" stroke="#0009" stroke-width="1.2"/><path d="M32 8V39" stroke="#fff8" stroke-width="1"/><rect x="21" y="40" width="22" height="5" rx="2.5" fill="${c}" stroke="#0009" stroke-width="1.2"/><rect x="30" y="45" width="4" height="10" fill="#2a2230" stroke="#0009"/><circle cx="32" cy="57.5" r="3.6" fill="url(#${u}m)" stroke="#0009"/></g>${emb(32,32,.42)}`;
+  if(g.s==="a") body=`<path d="M15 15L26 10Q32 15 38 10L49 15L53 27L46 31L46 50Q32 59 18 50L18 31L11 27Z" fill="url(#${u}m)" stroke="#0009" stroke-width="1.4" stroke-linejoin="round"/><path d="M32 16V53M18 31Q32 37 46 31" stroke="#0006" stroke-width="1.3" fill="none"/><path d="M15 15L26 10Q32 15 38 10L49 15" stroke="#fff9" stroke-width="1.2" fill="none"/>${emb(32,32,.85)}`;
+  if(g.s==="c") body=`<path d="M19 7Q32 26 45 7" stroke="url(#${u}m)" stroke-width="2.4" fill="none" stroke-dasharray="3 2"/><circle cx="32" cy="38" r="15" fill="url(#${u}m)" stroke="#0009" stroke-width="1.4"/><circle cx="32" cy="38" r="10" fill="#140f1c" stroke="#0009"/>${emb(32,38,.9)}<circle cx="32" cy="22.5" r="3" fill="url(#${u}m)" stroke="#0009"/>`;
+  return `<svg class="ga" viewBox="0 0 64 64" aria-hidden="true">${defs}<circle cx="32" cy="34" r="28" fill="url(#${u}g)"/>${body}</svg>`; }
+function gearTile(g,o={}){ if(!g) return `<span class="gt empty" ${o.attr||""}>${icon(o.ic||"sword")}</span>`;
+  const w=o.noWorn?null:gearWorn(g.id);
+  return `<${o.tag||"span"} class="gt r${g.r}${o.on?" on":""}" style="--rc:${GEAR_RAR[g.r][1]};--sc:${GEAR_SETS[g.set].c}" ${o.attr||""} title="${gearName(g)} · ${GEAR_RAR[g.r][0]}">${gearArt(g)}<i class="gt-pip">${"<b></b>".repeat(g.r+1)}</i><i class="gt-lv">${g.lv}</i>${w?`<i class="gt-w">${r2face(w,"r2-face")}</i>`:""}</${o.tag||"span"}>`; }
+let GD={sel:null,rar:-1,sort:"r"};
+function gearDelta(n,c){ const v={}, add=(g,s)=>{ if(g) [g.main,...g.subs].forEach(x=>v[x.k]=(v[x.k]||0)+s*x.v); }; add(n,1); add(c,-1);
+  const L=Object.entries(v).filter(([k,x])=>Math.abs(x)>.0005).sort((a,b)=>b[1]-a[1]);
+  return L.length?L.map(([k,x])=>`<span class="${x>0?"up":"dn"}">${x>0?"+":"-"}${k==="spd"?Math.round(Math.abs(x)):Math.round(Math.abs(x)*100)+"%"} ${GEAR_LBL[k]}</span>`).join(""):`<span>No change</span>`; }
+function gearSetDelta(id,sl,g){ const o=S.owned[id], now=gearOf(id), after=GEAR_SLOTS.map(([s])=>s===sl?g:gearById(o.gear[s])).filter(Boolean), A=setsOf(now), Z=setsOf(after), out=[];
+  for(const k of new Set([...Object.keys(A),...Object.keys(Z)])) if(A[k]!==Z[k]) out.push(`<span class="${(Z[k]||0)>(A[k]||0)?"up":"dn"}" style="--sc:${GEAR_SETS[k].c}">${GEAR_SETS[k].name} ${A[k]||0}/3 to ${Z[k]||0}/3</span>`);
+  return out.join(""); }
+function gearInfo(g){ const S2=GEAR_SETS[g.set]; return `<b class="gi-n" style="color:${GEAR_RAR[g.r][1]}">${gearName(g)}</b><em class="gi-r">${GEAR_RAR[g.r][0]} · Lv ${g.lv} · <span style="color:${S2.c}">${S2.name} set</span></em>
+  <div class="gi-m">${GEAR_LBL[g.main.k]} <b>${fmtGear(g.main.k,g.main.v)}</b></div>${g.subs.length?`<div class="gi-s">${g.subs.map(x=>`<span>${GEAR_LBL[x.k]} ${fmtGear(x.k,x.v)}</span>`).join("")}</div>`:""}
+  <div class="gi-set" style="--sc:${S2.c}">2 pieces: ${S2.two}. 3 pieces: ${S2.three}.</div>`; }
 function gearDialog(id,sl){ const o=S.owned[id], box=$("lnBody"); o.gear=o.gear||{}; const cur=gearById(o.gear[sl]), L=GEAR_SLOTS.find(x=>x[0]===sl)[1];
-  const list=(S.gear||[]).filter(g=>g.s===sl&&g.id!==o.gear[sl]).sort((a,b)=>b.r-a.r||b.lv-a.lv);
-  box.innerHTML=`<h2>${UNITS[id].name} · ${L}</h2>
-    ${cur?`<div class="st-grp">Wearing</div>${gearCard(cur,`<button class="wl-tg" data-gun="${id}:${sl}">Take off</button>`,1)}`:`<p class="st-note">Nothing in this slot yet.</p>`}
-    <div class="st-grp">Your ${L.toLowerCase()}s (${list.length})</div>
-    ${list.length?`<div class="gd-list">${list.map(g=>gearCard(g,`<button class="wl-tg on" data-gequip="${id}:${sl}:${g.id}">Equip</button>${gearWorn(g.id)?"":`<button class="wl-tg" data-gsalv="${id}:${sl}:${g.id}">Salvage ${icon("gold")} ${salvGold(g)}</button>`}`)).join("")}</div>`:`<p class="st-note">No ${L.toLowerCase()}s yet. They drop from Tower floors, Arena wins and story battles.</p>`}`;
+  if(GD.key!==id+":"+sl){ GD.key=id+":"+sl; GD.sel=null; }
+  const sorts={r:(a,b)=>b.r-a.r||b.lv-a.lv, lv:(a,b)=>b.lv-a.lv||b.r-a.r, set:(a,b)=>a.set.localeCompare(b.set)||b.r-a.r};
+  const all=(S.gear||[]).filter(g=>g.s===sl&&g.id!==o.gear[sl]), list=all.filter(g=>GD.rar<0||g.r===GD.rar).sort(sorts[GD.sort]);
+  const sel=gearById(GD.sel)&&list.some(g=>g.id===GD.sel)?gearById(GD.sel):list[0]||null; GD.sel=sel&&sel.id;
+  const tabs=`<div class="gi-tabs">${GEAR_SLOTS.map(([s,l,ic])=>`<button class="wl-tg${s===sl?" on":""}" data-gtab="${id}:${s}">${l}</button>`).join("")}</div>`;
+  const filt=`<div class="gi-f">${[[-1,"All"],[3,"Legendary"],[2,"Epic"],[1,"Rare"],[0,"Common"]].map(([r,n])=>`<button class="gi-c${GD.rar===r?" on":""}" ${r>=0?`style="--rc:${GEAR_RAR[r][1]}"`:""} data-gfilt="${id}:${sl}:${r}">${n}</button>`).join("")}
+    <span class="gi-sort">${[["r","Rarity"],["lv","Level"],["set","Set"]].map(([k,n])=>`<button class="gi-c${GD.sort===k?" on":""}" data-gsort="${id}:${sl}:${k}">${n}</button>`).join("")}</span></div>`;
+  const wear=`<div class="gi-wear">${gearTile(cur,{ic:GEAR_SLOTS.find(x=>x[0]===sl)[2],noWorn:1})}<div>${cur?gearInfo(cur)+`<div class="gi-a"><button class="wl-tg" data-gun="${id}:${sl}">Take off</button></div>`:`<b class="gi-n">Nothing equipped</b><em class="gi-r">Pick a ${L.toLowerCase()} below</em>`}</div></div>`;
+  const det=sel?`<div class="gi-det" style="--rc:${GEAR_RAR[sel.r][1]}">${gearTile(sel,{noWorn:1})}<div>${gearInfo(sel)}
+      <div class="gi-cmp"><small>Compared with ${cur?"what "+UNITS[id].name+" wears":"an empty slot"}</small><div>${gearDelta(sel,cur)}${gearSetDelta(id,sl,sel)}</div></div>
+      ${gearWorn(sel.id)?`<div class="gd-w">Worn by ${UNITS[gearWorn(sel.id)].name}. Equipping takes it from them.</div>`:""}
+      <div class="gi-a"><button class="wl-tg on" data-gequip="${id}:${sl}:${sel.id}">Equip</button>${gearWorn(sel.id)?"":`<button class="wl-tg" data-gsalv="${id}:${sl}:${sel.id}">Salvage ${icon("gold")} ${salvGold(sel)}</button>`}</div></div></div>`:"";
+  box.innerHTML=`<h2>${UNITS[id].name} · Gear</h2>${tabs}<div class="st-grp">Wearing</div>${wear}
+    <div class="st-grp">Your ${L.toLowerCase()}s (${all.length}) <span class="gi-bag">Bag ${(S.gear||[]).filter(g=>!gearWorn(g.id)).length}/${gearCap()}</span></div>
+    ${all.length?filt+`<div class="gi-body">`+(list.length?`<div class="gi-grid">${list.map(g=>gearTile(g,{tag:"button",on:g.id===GD.sel,attr:`data-gsel="${id}:${sl}:${g.id}"`})).join("")}</div>`:`<p class="st-note">None of that rarity.</p>`)+det+`</div>`
+      :`<p class="st-note">No ${L.toLowerCase()}s yet. They drop from Tower floors, Arena wins, story battles and Shop chests.</p>`}`;
   $("lnDlg").classList.remove("hidden"); }
-document.addEventListener("click",e=>{ const t=e.target.closest("[data-sxinfo],[data-pts],[data-gslot],[data-ptadd],[data-ptreset],[data-gun],[data-gequip],[data-gsalv]"); if(!t) return;
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-sxinfo],[data-pts],[data-gslot],[data-ptadd],[data-ptreset],[data-gun],[data-gequip],[data-gsalv],[data-gsel],[data-gtab],[data-gfilt],[data-gsort]"); if(!t) return;
   const D=t.dataset;
+  if(D.gsel){ const [id,sl,gid]=D.gsel.split(":"); GD.sel=gid; return gearDialog(id,sl); }
+  if(D.gtab){ const [id,sl]=D.gtab.split(":"); return gearDialog(id,sl); }
+  if(D.gfilt){ const [id,sl,r]=D.gfilt.split(":"); GD.rar=+r; return gearDialog(id,sl); }
+  if(D.gsort){ const [id,sl,k]=D.gsort.split(":"); GD.sort=k; return gearDialog(id,sl); }
   if(D.sxinfo) return sxInfoDialog();
   if(D.pts) return ptsDialog(D.pts);
   if(D.gslot){ const [id,sl]=D.gslot.split(":"); return gearDialog(id,sl); }
   if(D.ptadd){ const [id,k,n]=D.ptadd.split(":"), o=S.owned[id]; o.pts=o.pts||{}; const left=ptsTotal(o.lvl)-ptsUsed(o), v=Math.max(-(o.pts[k]||0),Math.min(left,+n)); o.pts[k]=(o.pts[k]||0)+v; if(!o.pts[k]) delete o.pts[k]; save(); renderHub(); return ptsDialog(id); }
   if(D.ptreset){ S.owned[D.ptreset].pts={}; save(); renderHub(); return ptsDialog(D.ptreset); }
   if(D.gun){ const [id,sl]=D.gun.split(":"); delete S.owned[id].gear[sl]; save(); renderHub(); return gearDialog(id,sl); }
-  if(D.gequip){ const [id,sl,gid]=D.gequip.split(":"), w=gearWorn(gid); if(w&&w!==id) for(const k in S.owned[w].gear) if(S.owned[w].gear[k]===gid) delete S.owned[w].gear[k]; S.owned[id].gear[sl]=gid; save(); renderHub(); return gearDialog(id,sl); }
+  if(D.gequip){ const [id,sl,gid]=D.gequip.split(":"), w=gearWorn(gid); if(w&&w!==id) for(const k in S.owned[w].gear) if(S.owned[w].gear[k]===gid) delete S.owned[w].gear[k]; S.owned[id].gear[sl]=gid; GD.sel=null; save(); renderHub(); return gearDialog(id,sl); }
   if(D.gsalv){ const [id,sl,gid]=D.gsalv.split(":"); if(!t.classList.contains("arm")){ t.classList.add("arm"); t.innerHTML="Tap again to salvage"; return; } const g=gearById(gid); if(!g||gearWorn(gid)) return; S.gear=S.gear.filter(x=>x.id!==gid); S.gold+=salvGold(g); save(); refreshTop(); return gearDialog(id,sl); } });
 /* ---- Daily missions, login rewards, achievements, shop. Counters: track(k) from battles; S.daily (today), S.stat (all time). ---- */
 const LOGIN_GOLD=[100,150,200,250,300,400,800];
@@ -4093,6 +4168,15 @@ const unitCost=id=>{ const d=UNITS[id]; return d&&d.fac&&FAC[d.fac]&&FAC[d.fac].
 const squadCost=(sq=S.squad)=>sq.reduce((t,q)=>t+unitCost(q.id),0);
 const powOf=st=>Math.round(st.hp/5+st.atk*3*(1+st.crit*(st.cdmg-1))+st.def*2+st.spd*2+(st.res+st.ehit)*200+(st.heal-1)*st.atk);
 function teamPower(){ return S.squad.reduce((t,q)=>t+powOf(heroStats(q.id,S.owned[q.id].lvl)),0); }
+/* Loadouts: 5 saved teams (fighters, slots and leader). Tap one to load it; Save mode overwrites and names a slot. */
+const LO_N=5; let loSave=false;
+function loList(){ S.loadouts=(S.loadouts||[]).slice(0,LO_N); while(S.loadouts.length<LO_N) S.loadouts.push(null); return S.loadouts; }
+const loKey=(sq,ld)=>sq.map(q=>q.id+"@"+q.slot).sort().join()+"|"+ld;
+const loOk=L=>L&&L.sq.length&&L.sq.every(q=>S.owned[q.id]&&UNITS[q.id]);
+function loBar(){ const cur=loKey(S.squad,S.leader);
+  return `<div class="lo-bar ${loSave?"saving":""}"><span class="lo-t">${loSave?"Tap a slot to save":"Loadouts"}</span>${loList().map((L,i)=>{ const on=L&&loKey(L.sq,L.ld)===cur, bad=L&&!loOk(L);
+    return `<button class="lo ${L?"":"empty"} ${on?"on":""} ${bad?"bad":""}" data-lo="${i}">${L?`<span class="lo-f">${L.sq.slice(0,4).map(q=>UNITS[q.id]?r2face(q.id,"r2-face"):"").join("")}</span><b>${esc(L.n)}</b>`:`<span class="pl">+</span><b>Team ${i+1}</b>`}</button>`; }).join("")}
+    <button class="lo-sv ${loSave?"on":""}" data-losave="1">${loSave?"Cancel":"Save"}</button></div>`; }
 function squadHTML(){
   const LF=S.leader&&UNITS[S.leader]&&UNITS[S.leader].fac, fo=id=>{ const f=UNITS[id].fac; return f===LF?0:Object.keys(FAC).indexOf(f)+1; };
   const ids=Object.keys(S.owned).sort((a,b)=>(S.squad.some(q=>q.id===b)-S.squad.some(q=>q.id===a))||(fo(a)-fo(b))||(!!UNITS[a].minion-!!UNITS[b].minion)||(S.owned[b].lvl-S.owned[a].lvl));
@@ -4121,7 +4205,8 @@ function squadHTML(){
      :`<p>Add fighters to see their bond.</p>`}<p class="bh">2 from one faction: +8% · 3: +15% · all 4: +20% and the faction perk.</p></div></div>`;
   return `${r2hd("Formation",`${S.squad.length}<small>/4</small><span class="r2-cost ${squadCost()>COST_CAP?"over":""}" title="Team cost: leaders 4, named fighters 3, helpers 2">◆ ${squadCost()}<small>/${COST_CAP}</small></span>`)}<div class="r2 r2-fm" style="--ec:${L?EL[L.el].color:"#ffd51f"}">
    <div class="r2-fm-main">
-     <div class="r2-hint">${hint}</div>
+     ${loBar()}
+     <div class="r2-hint${sel?"":" idle"}">${hint}</div>
      <div class="r2-grid"><div class="r2-colh"><span>Rear</span><span>Flanks</span><span class="fr">Vanguard ▸</span></div>${cells}</div><div class="r2-legend">${SLOTS.map(n=>`<span><b>${POS[n].short}</b> ${POS[n].bonus}</span>`).join("")}</div>
    </div>
    <div class="rlist r2-pick">${ids.map(ban).join("")}</div>
@@ -4233,6 +4318,13 @@ function bindHub(){
   if(tab==="missions") storyBind();
   tutHub();
   if(tab==="squad"){
+    const sv=document.querySelector("[data-losave]"); if(sv) sv.onclick=()=>{ loSave=!loSave; renderHub(); };
+    document.querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.lo, Ls=loList(), L=Ls[i];
+      if(loSave||!L){ const n=prompt("Name this loadout",L?L.n:`Team ${i+1}`); if(n===null) return;
+        Ls[i]={n:(n.trim()||`Team ${i+1}`).slice(0,14),sq:S.squad.map(q=>({id:q.id,slot:q.slot})),ld:S.leader}; loSave=false; save(); renderHub(); return; }
+      if(!loOk(L)){ alert("This loadout has a fighter you no longer have. Save over it with a new team."); return; }
+      const sq=L.sq.filter(q=>S.owned[q.id]); if(squadCost(sq)>COST_CAP){ alert(`That team costs ${squadCost(sq)}/${COST_CAP}. Save over it with a new team.`); return; }
+      S.squad=sq.map(q=>({id:q.id,slot:q.slot})); S.leader=L.ld; selFighter=null; fixLeader(S); save(); renderHub(); });
     const keepList=fn=>{ const l=document.querySelector(".rlist"), y=l?[l.scrollTop,l.scrollLeft]:[0,0]; fn(); const n=document.querySelector(".rlist"); if(n){ n.scrollTop=y[0]; n.scrollLeft=y[1]; } };
     document.querySelectorAll("[data-f]").forEach(c=>c.onclick=()=>keepList(()=>{ selFighter = selFighter===c.dataset.f?null:c.dataset.f; renderHub(); }));
     document.querySelectorAll("[data-slot]").forEach(s=>s.onclick=()=>keepList(()=>{
@@ -4495,6 +4587,66 @@ FACES.lampeater={x:.69,y:.14,k:.15};
 MISSIONS.push(Object.assign({ chapter:"Chapter IX", name:"The Nest", bg:"nest", desc:"At the very bottom of the gorge, the stolen lamps light a cave of cold blue glass, and the healers of the Order hang asleep in its walls. Their light is what it eats. Final boss of the chapter.",
   enemies:[{u:"lampeater",slot:3,lvl:36},{u:"shade",slot:1,lvl:35},{u:"shade",slot:7,lvl:35}], hpK:1.75, atkK:1.38, gold:2200, xp:900 }, {}));
 MISSIONS[MISSIONS.length-1]._tpl=JSON.parse(JSON.stringify(MISSIONS[MISSIONS.length-1]));
+/* ================= Chapter X: The Free Blades (owner's drawings, art/freeblades) =================
+   A band of free swords who answer to no one and hunt only people who build monsters. They followed the Warden seal
+   from the Lampeater to Riven, the last Warden, and come to bring him in. Each one is fought as a boss and joins on the win. */
+WORLD.factions.freeblades={ name:"The Free Blades", short:"Free Blades", el:"wind", hero:"rook", color:"#f08a24",
+  lore:"No banner, no city, no paymaster. The Free Blades are four swords who wander from town to town and take work from anyone, except for one kind of job they do for nothing: hunting down people who build monsters. The broken chain on their crest means no one owns them.",
+  perk:{ name:"Broken Chain", desc:"Nobody holds a Free Blade down. Every member gets +8% Speed and +20% Resist, and starts the battle with 2 turns of Haste." } };
+Object.assign(UNITS,{
+  rook:{ name:"Rook", title:"Leader of the Free Blades", el:"wind", hp:1280, atk:142, def:64, spd:122, stand:"art/freeblades/rook.webp", img:"art/freeblades/rook_face.webp", figK:1.06, ownArt:1, passive:"reap", fac:"freeblades",
+    lore:"The one in the orange hood. He carries a long scythe with a hammer head on the back of the blade: the blade for monsters, the hammer for the workshops that make them. He has followed the Warden seal across three cities. He is patient, polite, and very hard to talk out of anything.",
+    moves:[ {name:"Reaping Hook", kind:"basic", power:1.0, range:"melee", area:"single", combo:"launch", desc:"Hooks the scythe behind one foe and pulls it off its feet. Launches the foe."},
+            {name:"Hammer Back", kind:"skill", power:1.3, cd:3, range:"melee", area:"single", status:{type:"stun",turns:1,chance:.4}, desc:"Turns the scythe around and brings the hammer head down. 40% chance to Stun."},
+            {name:"Wide Reap", kind:"skill", power:.85, cd:3, range:"melee", area:"row", status:{type:"bleed",turns:2,chance:.5}, desc:"One long sweep through a whole enemy row. 50% chance to make each foe Bleed for 2 turns."},
+            {name:"Last Harvest", kind:"ult", power:1.25, cost:5, range:"ranged", area:"all", execute:.12, desc:"Ultimate. The scythe goes round once, wide as the battlefield. Hits every foe, and any left under 12% HP falls."} ],
+    chase:{on:"knockdown", name:"Hammer Fall", power:.8, applies:"launch"} },
+  soren:{ name:"Soren", title:"Minion · Flame of the Free Blades", el:"fire", minion:true, hp:1020, atk:134, def:54, spd:116, stand:"art/freeblades/soren.webp", img:"art/freeblades/soren_face.webp", figK:1.04, ownArt:1, passive:"secondwind", fac:"freeblades",
+    lore:"Red hair, a white scarf, and a gold sword that burns with a cold green edge. He is the Free Blades' swordsman and its loudest voice. He says he has died twice and didn't like it either time, so he has stopped doing it.",
+    moves:[ {name:"Cinder Cut", kind:"basic", power:1.0, range:"melee", area:"single", status:{type:"burn",turns:2,chance:.35}, desc:"A fast cut with the burning blade. 35% chance to Burn for 2 turns."},
+            {name:"Blaze Draw", kind:"skill", power:1.35, cd:3, range:"melee", area:"single", status:{type:"burn",turns:3,chance:.7}, desc:"Draws the sword so fast it catches fire. 70% chance to Burn for 3 turns."},
+            {name:"Line of Fire", kind:"skill", power:.7, cd:3, range:"ranged", area:"row", status:{type:"burn",turns:2,chance:.5}, desc:"Drags the blade across the ground and a line of flame runs through a whole enemy row. 50% chance to Burn each foe."},
+            {name:"Sunfall Edge", kind:"ult", power:1.6, cost:5, range:"melee", area:"single", status:{type:"burn",turns:3,chance:1}, desc:"Ultimate. Leaps and brings the burning sword straight down. Always Burns."} ],
+    chase:{on:"launch", name:"Rising Flame", power:.75, applies:"knockdown"} },
+  vesk:{ name:"Vesk", title:"Minion · Tracker of the Free Blades", el:"storm", minion:true, hp:900, atk:128, def:48, spd:134, stand:"art/freeblades/vesk.webp", img:"art/freeblades/vesk_face.webp", figK:1.03, ownArt:1, passive:"staticclaw", fac:"freeblades",
+    lore:"The white hood with the red horns. He tracks, he talks, and he fights with one red metal glove that crackles with green sparks. He likes almost everyone, and he hits hardest when they're already down.",
+    moves:[ {name:"Claw Rake", kind:"basic", power:.95, range:"melee", area:"single", combo:"stagger", desc:"Rakes one foe with the metal glove. Staggers."},
+            {name:"Arc Grip", kind:"skill", power:1.0, cd:3, range:"melee", area:"single", status:{type:"stun",turns:1,chance:.45}, desc:"Grabs one foe and lets the glove discharge. 45% chance to Stun."},
+            {name:"Static Net", kind:"skill", power:.6, cd:3, range:"ranged", area:"row", status:{type:"weaken",turns:2,chance:.65}, desc:"Throws a net of sparks over a whole enemy row. 65% chance to Weaken each foe for 2 turns."},
+            {name:"Overcharge", kind:"ult", power:1.55, cost:4, range:"melee", area:"single", status:{type:"stun",turns:1,chance:.5}, desc:"Ultimate. Pours everything the glove holds into one foe. 50% chance to Stun."} ],
+    chase:{on:"stagger", name:"Spark Jab", power:.75, applies:"knockdown"} },
+  brax:{ name:"Brax", title:"Minion · Wall of the Free Blades", el:"earth", minion:true, hp:1550, atk:116, def:92, spd:84, stand:"art/freeblades/brax.webp", img:"art/freeblades/brax_face.webp", figK:1.05, ownArt:1, passive:"anvil", fac:"freeblades",
+    lore:"The yellow cape and the block blade: a slab of black steel with a pink light along the edge, heavy enough that two men can't lift it. Brax can. He says about ten words a day and spends most of them on food.",
+    moves:[ {name:"Block Drop", kind:"basic", power:1.05, range:"melee", area:"single", combo:"knockdown", desc:"Lets the block blade fall on one foe. Knocks it down."},
+            {name:"Set the Block", kind:"skill", shield:1.5, cd:4, area:"self", rampart:true, desc:"Stands the blade up in front of him. Gains a shield, and until his next turn every attack aimed at an ally next to him hits him instead."},
+            {name:"Slab Crush", kind:"skill", power:1.25, cd:3, range:"melee", area:"single", status:{type:"stun",turns:1,chance:.4}, desc:"Swings the flat of the block into one foe. 40% chance to Stun."},
+            {name:"Landslide", kind:"ult", power:1.3, cost:5, range:"melee", area:"row", status:{type:"stun",turns:1,chance:.3}, desc:"Ultimate. Drives the block into the ground and the earth jumps under a whole enemy row. 30% chance to Stun each foe."} ],
+    chase:{on:"stagger", name:"Shoulder Check", power:.8, applies:"knockdown"} } });
+MINIONS.push("soren","vesk","brax");
+Object.assign(FACES,{ rook:{x:.58,y:.175,k:.15}, soren:{x:.47,y:.115,k:.13}, vesk:{x:.585,y:.13,k:.13}, brax:{x:.455,y:.145,k:.13} });
+Object.assign(ICON_FACE,{ rook:{x:.5,y:.44,k:.5}, soren:{x:.5,y:.44,k:.5}, vesk:{x:.5,y:.44,k:.5}, brax:{x:.5,y:.44,k:.5} });
+hollowCopy("vesk","vesk_boss",{ fac:"freeblades", boss:true, bossK:1.04, bossActs:2, name:"Vesk", title:"Boss · White Hood", hp:5200, atk:165, def:54, spd:142,
+  retreatAt:.2, retreatTag:"YIELDS", retreatLog:`Vesk sits down hard in the dust. "Okay! Okay. You hit like you mean it."` });
+hollowCopy("brax","brax_boss",{ fac:"freeblades", boss:true, bossK:1.05, bossActs:2, name:"Brax", title:"Boss · The Block", hp:4200, atk:130, def:100, spd:88,
+  retreatAt:.2, retreatTag:"YIELDS", retreatLog:`Brax plants the block blade and steps around it. "...Fine."` });
+hollowCopy("soren","soren_boss",{ fac:"freeblades", boss:true, bossK:1.05, bossActs:2, name:"Soren", title:"Boss · The Burning Road", hp:3900, atk:142, def:60, spd:120,
+  retreatAt:.2, retreatTag:"YIELDS", retreatLog:`Soren puts the flame out with one hand. "All right. All right. I believe you. Mostly."` });
+hollowCopy("rook","rook_boss",{ fac:"freeblades", boss:true, bossK:1.07, bossActs:2, name:"Rook", title:"Boss · The Scythe on the Hill", hp:4800, atk:130, def:72, spd:126,
+  retreatAt:.18, retreatTag:"YIELDS", retreatLog:`Rook goes down on one knee and laughs, short and tired. "...You're not lying."` });
+["rook","soren","vesk","brax"].forEach(k=>{ FACES[k+"_boss"]=FACES[k]; ICON_FACE[k+"_boss"]=ICON_FACE[k]; });
+CHAPTERS["Chapter X"]={ title:"The Free Blades", color:"#f08a24", blurb:"Someone pressed the Deepvault's Warden seal into the Lampeater's heart, and four free swords have followed that seal all the way to the last Warden. They don't want pay. They want Riven." };
+const CH10=[
+ { chapter:"Chapter X", name:"The Long Climb", bg:"rim", desc:"The way up is cut. The steel bolts in the rock have been sheared clean through, and the Lampeater's old cracks are still full of hungry shades.",
+   enemies:[{u:"shade",slot:3,lvl:37},{u:"echo",slot:1,lvl:37},{u:"shade",slot:7,lvl:37},{u:"hex",slot:5,lvl:36}], hpK:2.6, atkK:1.7, gold:1600, xp:760 },
+ { chapter:"Chapter X", name:"White Hood", bg:"ridge", desc:"A white hood with two red horns is waiting on the ridge path, one metal glove crackling with green sparks. Boss battle. Win and Vesk joins you.",
+   enemies:[{u:"vesk_boss",slot:3,lvl:38},{u:"wolf",slot:1,lvl:37},{u:"wolf",slot:7,lvl:37}], hpK:2.0, atkK:1.7, gold:1650, xp:780, recruit:["vesk"] },
+ { chapter:"Chapter X", name:"The Block", bg:"ridge", desc:"Where the ridge narrows to one path, a big man in a yellow cape sits on a slab of black steel, eating an apple. Boss battle. Win and Brax joins you.",
+   enemies:[{u:"brax_boss",slot:3,lvl:38},{u:"wolf",slot:1,lvl:37},{u:"wolf",slot:7,lvl:37}], hpK:1.9, atkK:1.5, gold:1700, xp:800, recruit:["brax"] },
+ { chapter:"Chapter X", name:"The Burning Road", bg:"burnroad", desc:"The road down off the ridge is lit: a line of gold flame, green at the edges, runs right across it. Boss battle. Win and Soren joins you.",
+   enemies:[{u:"soren_boss",slot:3,lvl:39},{u:"wolf",slot:1,lvl:38},{u:"wolf",slot:7,lvl:38}], hpK:1.9, atkK:1.5, gold:1750, xp:820, recruit:["soren"] },
+ { chapter:"Chapter X", name:"The Scythe on the Hill", bg:"hill", desc:"Rook waits alone at the top of the hill, the long scythe planted beside him. One fight, he says, and he'll know if you're lying. Boss battle. Win and Rook joins you.",
+   enemies:[{u:"rook_boss",slot:3,lvl:40},{u:"wolf",slot:1,lvl:39},{u:"wolf",slot:7,lvl:39}], hpK:1.75, atkK:1.3, gold:2400, xp:950, recruit:["rook"] } ];
+CH10.forEach(m=>{ m._tpl=JSON.parse(JSON.stringify(m)); MISSIONS.push(m); });
 
 let CAP_RESOLVED=null;
 function capResolve(){ const me=S&&S.captain||CAPTAINS[0].id; if(CAP_RESOLVED===me) return; CAP_RESOLVED=me;
@@ -5228,6 +5380,7 @@ function applyBonds(side){ const us=B.units.filter(u=>u.side===side), c=bondCoun
     if(f==="divide") mem.forEach(u=>u.spd=Math.round(u.spd*1.15));
     if(f==="mending") mem.forEach(u=>{ u.st.regen=3; u.st.regenP=.05; u.st.regenBy=u.uid; });
     if(f==="mezzania") mem.forEach(u=>{ u.crit=(u.crit||.1)+.08; u.res=(u.res||0)+.15; });
+    if(f==="freeblades") mem.forEach(u=>{ u.spd=Math.round(u.spd*1.08); u.res=(u.res||0)+.2; u.st.haste=Math.max(u.st.haste||0,2); });
     if(f==="ring") mem.forEach(u=>u.def=Math.round(u.def*1.12));
     if(f==="cinderworks") B.perkInit=(B.perkInit||[]).concat(mem); } }
 const leadOf=side=>B&&B.units.find(u=>u.side===side&&u.lead&&u.alive);
@@ -5293,6 +5446,22 @@ Object.assign(PASSIVES,{
       for(const a of B.units.filter(x=>x.alive&&x.side!==u.side)){ for(const k of BAD_ST) delete a.st[k]; healUnit(null,a,a.maxhp*.15); }
       log(`The Lampeater screams. Without its light it fights like a cornered animal.`,u.side); },
     dmg(u){ return u.pv.broke?1.2:1; } } });
+Object.assign(PASSIVES,{
+  reap:{ name:"Reap", icon:"sword", desc:"Rook deals 20% more damage to foes under half HP. Each foe he knocks out gives him +8% damage for the rest of the battle (up to +24%).",
+    init(u){ u.pv={n:0}; },
+    dmg(u,t){ return (t&&t.hp<t.maxhp*.5?1.2:1)*(1+.08*u.pv.n); },
+    ko(u){ if(u.pv.n>=3||!u.alive) return; u.pv.n++; float(u,`REAP ${u.pv.n}`,"crit"); log(`${u.name} takes the harvest. Reap ${u.pv.n}.`,u.side); } },
+  secondwind:{ name:"Second Wind", icon:"fire", desc:"The first time Soren drops under 30% HP, he gets back up: he heals 25% of his max HP and gains 2 turns of Haste.",
+    init(u){ u.pv={used:0}; },
+    struck(u){ if(u.pv.used||!u.alive||u.hp>u.maxhp*.3) return; u.pv.used=1; healUnit(u,u,u.maxhp*.25); u.st.haste=Math.max(u.st.haste||0,2); float(u,"SECOND WIND","note"); log(`${u.name} gets back up, grinning. Second Wind!`,u.side); } },
+  staticclaw:{ name:"Static Claw", icon:"storm", desc:"Vesk deals 35% more damage to foes that are Stunned, Weakened or Soaked.",
+    init(u){ u.pv={}; },
+    dmg(u,t){ return t&&t.st&&(t.st.stun||t.st.weaken||t.st.soak)?1.35:1; } },
+  anvil:{ name:"Anvil", icon:"shield", desc:"While Brax is above half HP, he takes 25% less damage.",
+    init(u){ u.pv={}; },
+    taken(u){ return u.hp>u.maxhp*.5?.75:1; } } });
+LEADS.rook={ name:"No Masters", desc:"Free Blades allies deal +12% damage, and every other ally deals +5%. Every foe still standing is a job not finished.",
+  dmg(L,a){ return a.d.fac===L.d.fac?1.12:1.05; } };
 const STAT_INFO=[
   ["hp","HP","How much damage this hero can take before falling."],
   ["atk","Attack","Raises all damage. Healing and shields also grow with Attack."],
@@ -5352,7 +5521,7 @@ function gearDrop(lv,rMin,rMax){ if(!S.gear) S.gear=[]; if(S.gear.filter(g=>!gea
   let r=rMin; while(r<rMax&&Math.random()<.35) r++; const g=gearRoll(lv,r); S.gear.push(g); return g; }
 function gearWorn(gid){ for(const k in (S.owned||{})){ const G=S.owned[k].gear; if(G&&Object.values(G).includes(gid)) return k; } return null; }
 const gearName=g=>`${GEAR_SETS[g.set].name} ${GEAR_SLOTS.find(x=>x[0]===g.s)[1]}`;
-function gearNote(g){ return g?`<div class="gd-drop" style="--rc:${GEAR_RAR[g.r][1]}">${icon(GEAR_SLOTS.find(x=>x[0]===g.s)[2])}<span><b>${gearName(g)}</b> · ${GEAR_RAR[g.r][0]} · ${GEAR_LBL[g.main.k]} ${fmtGear(g.main.k,g.main.v)}</span></div>`:""; }
+function gearNote(g){ return g?`<div class="gd-drop" style="--rc:${GEAR_RAR[g.r][1]}">${gearTile(g,{noWorn:1})}<span><b>${gearName(g)}</b> · ${GEAR_RAR[g.r][0]} · ${GEAR_LBL[g.main.k]} ${fmtGear(g.main.k,g.main.v)}</span></div>`:""; }
 /* battle: speed gives dodges and second turns */
 const dodgeCh=(a,t)=>Math.max(0,Math.min(.2,(t.spd/Math.max(1,a.spd)-1)*.5));
 function swiftCh(u){ const f=foesOf(u); if(!f.length) return 0; const avg=f.reduce((t,x)=>t+x.spd,0)/f.length; return Math.max(0,Math.min(.15,(u.spd/avg-1)*.5))+(u.sets&&u.sets.gale===3?.1:0); }
@@ -5531,7 +5700,7 @@ const BGS={ mirror:{src:"art/bg/bg7_mirror.webp",hz:.36},
   greyforge:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"grayscale(.85) brightness(.66) contrast(1.08)"},
   greyroad:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"grayscale(.7) brightness(.74) hue-rotate(120deg) saturate(.8)"},
   mirrorfire:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"hue-rotate(215deg) saturate(.9) brightness(.62)"},
-  sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, gorge:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-18deg) saturate(.85) brightness(.66) contrast(1.1)"}, nest:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(150deg) saturate(.75) brightness(.42) contrast(1.2)"}, gorgedeep:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-30deg) saturate(.7) brightness(.48) contrast(1.15)"}, gorgecamp:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"hue-rotate(190deg) saturate(.5) brightness(.5) contrast(1.1)"}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+  sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, gorge:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-18deg) saturate(.85) brightness(.66) contrast(1.1)"}, rim:{src:"art/bg/bg2_camp.webp",hz:.5,filter:"sepia(.25) brightness(.85)"}, ridge:{src:"art/bg/bg1_gate.webp",hz:.5,filter:"sepia(.4) saturate(1.05) brightness(.85) hue-rotate(-8deg)"}, burnroad:{src:"art/bg/bg1_gate.webp",hz:.5,filter:"sepia(.5) saturate(1.6) brightness(.72) hue-rotate(-18deg) contrast(1.1)"}, hill:{src:"art/bg/bg1_gate.webp",hz:.5,filter:"sepia(.7) saturate(1.3) brightness(.58) hue-rotate(-28deg) contrast(1.15)"}, nest:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(150deg) saturate(.75) brightness(.42) contrast(1.2)"}, gorgedeep:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-30deg) saturate(.7) brightness(.48) contrast(1.15)"}, gorgecamp:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"hue-rotate(190deg) saturate(.5) brightness(.5) contrast(1.1)"}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 BATTLE_BG.tower={src:"art/bg/bg11_tower.webp",hz:.63,fit:1}; BATTLE_BG.arena={src:"art/bg/bg12_arena.webp",hz:.57,fit:1};   // fit: zoom in until the painted floor reaches the back row's feet
 const bgKey=()=>B&&(B.bgk||B.mi);
@@ -6918,6 +7087,7 @@ function hurt(t,d,by){
   if(d>0&&t.alive&&B) grudgeUp(t);
   if(d>0&&t.alive&&t.hp-d>0&&t.hp-d<t.maxhp*.3) eldestCheck(t);
   if(B&&B.training&&t.side==="e"&&d>0&&t.alive){ B.tdmg+=Math.min(d,t.hp); const n=$("bName"); if(n) n.textContent=`Training — ${B.tdmg.toLocaleString()} damage dealt`; }
+  if(t.hp-d<=0&&t.alive&&by&&by.side!==t.side&&by.alive){ const K=by; setTimeout(()=>pvCall(K,"ko",t),0); }
   t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ const by=t.st.bleed&&t.st.bleedBy; if(by) setTimeout(()=>oathKill(by,t),0); if(t._wanted) setTimeout(()=>wantedPaid(t),0); if(t.side==="e") track("ko"); t.alive=false; t.combo=null; t.st={}; if(t._rsh) rampartOff(t); t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
 }
 function calc(a,t,power,m=null){
@@ -8143,6 +8313,82 @@ Object.assign(SCENES,{
     {text:"END OF CHAPTER IX · THE MEZZANIA CONTRACT"},
     {text:"TO BE CONTINUED · THE FREE BLADES"} ] } });
 Object.assign(SCENE_LOOK,{ aoyume:"r", varro:"r", cassius:"l", aoyume_boss:"r", varro_boss:"r", cassius_boss:"l", lampeater:"r" });
+/* ================= Chapter X scenes ================= */
+Object.assign(SCENES,{
+ 77:{ pre:[
+    {text:"It takes a whole day to climb out of the gorge. The healers of the Order come up between the fighters, roped together, blinking at a sun they haven't seen in weeks."},
+    {who:"wren", side:"r", text:"Someone's been up here. Look at the bolts."},
+    {text:"The steel bolts Mezzania hammered into the rock on the way down have been sheared clean through. Every one of them."},
+    {who:"cassius", side:"r", text:"Not our work. The Company always leaves the way back open."},
+    {who:"riven", text:"Then somebody didn't want us coming back up."},
+    {text:"Something clicks in the rock above. Shades, still hungry, come drifting down out of the Lampeater's old cracks."},
+    {who:"me", side:"l", text:"Keep the healers in the middle. We fight our way to the rim."} ],
+  post:[
+    {text:"At the rim a small fire is already burning. Someone has left a pot of stew beside it, and a note pinned under a knife."},
+    {who:"maelis", text:"'For the healers. Not for the Warden.'"},
+    {who:"riven", text:"...Friendly."},
+    {who:"cassius", side:"r", text:"A broken chain on the knife. I know that mark."},
+    {text:"Across the ridge, a white hood with two red horns ducks back behind the rocks."} ] },
+ 78:{ pre:[
+    {text:"The white hood is waiting on the ridge path, leaning on a rock, one red metal glove crackling with green sparks."},
+    {who:"vesk", side:"r", text:"Rook said you'd come this way. Rook is always right. It's really annoying."},
+    {who:"riven", text:"Who's Rook?"},
+    {who:"vesk", side:"r", text:"The one who's going to bring you in, Warden. For the Lampeater. For all of it."},
+    {who:"riven", text:"I didn't build that thing."},
+    {who:"vesk", side:"r", text:"Sure. Hold still. This is going to sting."},
+    {who:"me", side:"l", text:"He's fast, and he hits much harder on anyone who's already Stunned, Weakened or Soaked. Keep the team clean and don't give him openings."} ],
+  post:[
+    {text:"The sparks in Vesk's glove sputter out."},
+    {who:"vesk", side:"r", text:"...You really didn't build it, did you? You'd have hit me with it by now."},
+    {who:"riven", text:"I spent a very long time asleep in a vault. I haven't built anything."},
+    {who:"vesk", side:"r", text:"Huh. Rook's going to hate being wrong. I'm coming with you. I want to see his face."} ] },
+ 79:{ pre:[
+    {text:"Where the ridge narrows to one path, a big man in a yellow cape sits on a slab of black steel, eating an apple."},
+    {who:"brax", side:"r", text:"Vesk. You lost."},
+    {who:"vesk", side:"l", text:"I didn't lose. I changed sides. It's different."},
+    {who:"brax", side:"r", text:"Rook said nobody gets past the ridge. So. Nobody gets past the ridge."},
+    {text:"He stands, and the pink light along the edge of the block blade hums awake."},
+    {who:"me", side:"l", text:"Brax takes a quarter less damage while he's above half HP. Wear him down first, and save the big hits for when his guard cracks."} ],
+  post:[
+    {who:"brax", side:"r", text:"...Rook was wrong about the ridge."},
+    {text:"He shoulders the block blade and falls in beside Vesk without another word."},
+    {who:"vesk", side:"l", text:"That's Brax for 'welcome'."},
+    {who:"cassius", side:"r", text:"The Free Blades. I've heard the stories. They take coin for most work, but not for this kind of hunt."},
+    {who:"cassius", side:"r", text:"They only go after people who build monsters. And they've never once let one go."} ] },
+ 80:{ pre:[
+    {text:"The road down off the ridge isn't burning. It's lit: a line of gold flame, cold and green at the edges, runs straight across it."},
+    {who:"soren", side:"r", text:"That's far enough, Warden. And you two. You're on the wrong side of my line."},
+    {who:"vesk", side:"l", text:"He didn't build it, Soren!"},
+    {who:"soren", side:"r", text:"Then he won't mind proving it."},
+    {who:"soren", side:"r", text:"The Lampeater had the Deepvault's seal pressed into its heart. Only a Warden's key can make that mark. You're the last Warden alive. Do the sums."},
+    {who:"riven", text:"I did. I don't like the answer any more than you do."},
+    {who:"me", side:"l", text:"Soren sets everything he hits on fire, and the first time he drops low he gets a second wind. When he gets back up, hit him again at once."} ],
+  post:[
+    {who:"soren", side:"r", text:"...You fight like someone protecting people. Not like someone who builds things to eat them."},
+    {text:"He closes his hand, and the line of flame across the road goes out."},
+    {who:"soren", side:"r", text:"All right. Rook decides. He's on the hill, and he's been waiting for you since the gorge."} ] },
+ 81:{ pre:[
+    {text:"Rook stands alone at the top of the hill. The long scythe is planted beside him, and the hammer head on the back of its blade catches the last of the light."},
+    {who:"rook", side:"r", text:"Three of mine, and you sent all three back to me walking. That's not how monster-makers fight."},
+    {who:"riven", text:"Then you know I didn't build it."},
+    {who:"rook", side:"r", text:"I know you believe that. Believing isn't proof."},
+    {who:"rook", side:"r", text:"Someone has been pressing the Warden seal into things that eat people. I've followed it across three cities. Every trail ends at you."},
+    {who:"rook", side:"r", text:"So. One fight. If you're lying, I'll know by the end of it."},
+    {who:"me", side:"l", text:"Rook is Wind, so bring Fire: Soren burns hot against him. He hits foes under half HP much harder, and every one he takes down makes him stronger. Keep everyone healthy. Don't let anyone fall."} ],
+  post:[
+    {text:"Rook pulls back his hood. Under it he is younger than his voice, and very tired."},
+    {who:"rook", side:"r", text:"...You're not lying. Then it's worse than I thought."},
+    {who:"riven", text:"Worse how?"},
+    {who:"rook", side:"r", text:"You told people you walked out of the Deepvault alone. You did. But you weren't the first one out."},
+    {who:"rook", side:"r", text:"When the vault cracked, someone else was already inside. They took the Warden key and left before you ever woke up."},
+    {text:"He unfolds a page from his coat: a drawing of a workshop high in the mountains, and the Warden seal stamped on every crate going through its door."},
+    {who:"rook", side:"r", text:"That's where the Lampeater was built. And there's something new on the workbench now."},
+    {who:"rook", side:"r", text:"The Free Blades ride with you, Warden. If you'll have us."},
+    {who:"cassius", side:"r", text:"Mezzania too. This contract is getting crowded."},
+    {text:"END OF CHAPTER X, PART ONE · THE FREE BLADES"},
+    {text:"TO BE CONTINUED · THE WORKSHOP"} ] } });
+Object.assign(SCENE_LOOK,{ rook:"l", soren:"r", vesk:"l", brax:"l", rook_boss:"l", soren_boss:"r", vesk_boss:"l", brax_boss:"l" });
+
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(k==="me"||/^rcap\d$/.test(k)) return capSpeaker(k); if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
