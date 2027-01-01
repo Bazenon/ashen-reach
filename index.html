@@ -2393,6 +2393,49 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .tw-ups{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tw-up{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0006;border:1px solid #ffffff14}.tw-up b{font:400 26px/1 var(--H);color:#fff}.tw-up small{font:700 12px var(--U);color:var(--dim);display:flex;align-items:center;gap:3px}.tw-up small svg{width:13px;height:13px}.tw-up.boss{border-color:#c44a4a88}.tw-up .ar-f{width:30px;height:30px}
 @media (max-width:760px){ .tw-ups{grid-template-columns:repeat(2,1fr)} .tw-fl b{font-size:48px} .rw-claim{min-width:74px} .sh-grid{grid-template-columns:1fr} }
 @media (max-height:520px){ .tw-card{padding:10px 14px} .tw-fl b{font-size:46px} }
+.r2.ar.colo{position:relative;padding-top:0;background:linear-gradient(180deg,#0000 110px,#4a36201f 220px,#6a4c2a2e);}
+.colo-stands{position:relative;height:150px;margin:0 -4px -4px;overflow:hidden;border-bottom:5px solid #1c1622;box-shadow:0 8px 18px #0008;
+  background:url(art/arena/stands.webp) center 70%/cover no-repeat,linear-gradient(#1a1322,#2a1d2e 60%)}
+.colo-stands::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a080d99 0,#0000 35%,#0000 80%,#0a080dcc)}
+.colo-glow{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000 55%,#ff9a3a2e 75%,#0000);mix-blend-mode:screen;animation:coloGlow 1.6s ease-in-out infinite alternate}
+@keyframes coloGlow{0%{opacity:.55}40%{opacity:1}70%{opacity:.7}100%{opacity:.95}}
+.colo .ar-op{position:relative;border:0;border-top:4px solid #5a4a36;background:linear-gradient(#1a1520f2,#120f16f2);box-shadow:inset 0 0 0 1px #ffffff14,0 6px 14px #0007;padding-top:30px;
+  clip-path:polygon(0 14px,14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.colo .ar-op::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:repeating-linear-gradient(90deg,#3a3040 0 3px,#0000 3px 12px);opacity:.8}
+.ar-vs{position:absolute;top:6px;left:50%;transform:translateX(-50%) skewX(-10deg);font:400 16px/1 var(--H);color:#000;background:var(--y);padding:2px 8px;font-style:normal;letter-spacing:.05em;z-index:1}
+.colo .ar-me{border-left:0;border-top:4px solid var(--y);background:linear-gradient(#221b2af2,#14101af2)}
+@media (prefers-reduced-motion:reduce){ .colo-glow{animation:none} }
+@media (max-height:520px){ .colo-stands{height:130px} }
+@media (max-width:760px){ .colo-stands{height:120px} }
+/* Tower: a stone tower you climb, floors stacked bottom to top */
+.tw2{position:relative;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;padding-bottom:20px}
+.tw-sky{position:absolute;inset:-10px -10px auto;height:100%;pointer-events:none;overflow:hidden;z-index:0}
+.tw-sky i{position:absolute;left:-20%;width:140%;height:70px;border-radius:50%;background:radial-gradient(closest-side,#b9b3d633,transparent);filter:blur(6px);animation:twFog 18s linear infinite}
+.tw-sky i:nth-child(1){top:4%}.tw-sky i:nth-child(2){top:30%;animation-duration:26s;animation-delay:-9s;opacity:.7}.tw-sky i:nth-child(3){top:62%;animation-duration:22s;animation-delay:-4s;opacity:.5}
+@keyframes twFog{from{transform:translateX(-18%)}to{transform:translateX(18%)}}
+.tw-col{position:relative;z-index:1;height:clamp(400px,calc(100dvh - 120px),760px);aspect-ratio:900/1600;justify-self:center}
+.tw-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px #000b);-webkit-mask:linear-gradient(#000 85%,#0000);mask:linear-gradient(#000 85%,#0000)}
+.tw-w{position:absolute;left:0;right:0;top:var(--y);height:0;display:flex;align-items:center}
+.tw-no{position:absolute;right:62%;transform:translateY(-50%);top:0;min-width:28px;padding:2px 6px;text-align:center;font:400 20px/1 var(--H);color:#fff;background:#0c0a10d9;border:1px solid #ffffff26;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+.tw-ring{position:absolute;left:50%;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none}
+.tw-in{position:absolute;left:62%;top:0;transform:translateY(-50%);display:flex;align-items:center;gap:5px;padding:3px 7px;background:#0c0a10d9;border:1px solid #ffffff26;font:700 12px var(--U);color:#d8d4cc;white-space:nowrap}
+.tw-in small{display:flex;align-items:center;gap:3px;font-weight:700}.tw-in svg{width:14px;height:14px}
+.tw-w.done .tw-in{color:#9ad17a}.tw-w.done .tw-in svg{width:18px;height:18px}.tw-w.done{opacity:.8}
+.tw-w.up .tw-no,.tw-w.up .tw-in{opacity:.85}
+.tw-in .ar-f{width:30px;height:30px}.tw-in b{font:800 italic 11px var(--U);text-transform:uppercase;color:#fff;background:#c44a4a;padding:2px 6px}
+.tw-w.boss .tw-no,.tw-w.boss .tw-in{border-color:#c44a4a;background:#2a0d10e6}
+.tw-w.now{z-index:2}.tw-w.now .tw-no{background:#ffd51f;color:#000;border-color:#ffd51f}
+.tw-w.now .tw-in{border-color:#ffd51f;box-shadow:0 0 14px #e0b45a66;padding:3px}
+.tw-w.now .tw-ring{border:2px solid #ffd95e;box-shadow:0 0 14px #ffb84a,inset 0 0 10px #ffb84a;animation:twRing 1.8s ease-in-out infinite}
+@keyframes twRing{50%{transform:scale(1.35);opacity:.55}}
+.tw-us{display:flex;gap:2px}.tw-us .ar-f{width:34px;height:34px;animation:twBob 2.6s ease-in-out infinite}.tw-us .ar-f:nth-child(2){animation-delay:-.6s}.tw-us .ar-f:nth-child(3){animation-delay:-1.2s}.tw-us .ar-f:nth-child(4){animation-delay:-1.8s}
+@keyframes twBob{50%{transform:translateY(-3px)}}
+.tw-top{position:absolute;top:2%;left:0;right:0;text-align:center;font:800 italic 11px var(--U);letter-spacing:.2em;text-transform:uppercase;color:#e6defa;text-shadow:0 1px 4px #000}
+.tw-base{position:absolute;bottom:1%;left:0;right:0;text-align:center;font:700 11px var(--U);letter-spacing:.1em;text-transform:uppercase;color:#cfc8e6;text-shadow:0 1px 4px #000}
+.tw-side{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media (prefers-reduced-motion:reduce){ .tw-sky i,.tw-us .ar-f,.tw-w.now .tw-ring{animation:none} }
+@media (max-width:760px){ .tw2{grid-template-columns:1fr} .tw-col{order:2;height:560px} .tw-side{order:1} }
+@media (max-height:520px){ .tw-col{height:420px} .tw-us .ar-f,.tw-in .ar-f{width:26px;height:26px} .tw-no{font-size:16px} }
 .st-grp{margin:14px 0 6px;font:800 italic 12px var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
 .st-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #ffffff14}
 .st-row b{display:block;font:700 15px/1.1 var(--U);color:#fff}.st-row small{display:block;margin-top:2px;font:600 12px/1.25 var(--U);color:var(--dim)}
@@ -3270,7 +3313,7 @@ function renderHub(){ makeFigFaces(); requestAnimationFrame(fitBanNames); setTim
   if(tab==="codex") m.innerHTML = codexHTML();
   if(tab==="arena") m.innerHTML = arenaHTML();
   if(tab==="training") m.innerHTML = trainHTML();
-  if(tab==="tower") m.innerHTML = towerHTML();
+  if(tab==="tower"){ m.innerHTML = towerHTML(); requestAnimationFrame(()=>{ const w=m.querySelector(".tw-w.now .tw-in"); if(w&&innerWidth>760&&w.getBoundingClientRect().bottom>innerHeight-40) w.scrollIntoView({block:"center"}); }); }
   bindHub(); if(tab==="arena") arenaBind(); if(tab==="training") trainBind(); if(tab==="tower") towerBind();
 }
 /* ---- refreshed menus: shared pieces ---- */
@@ -3509,24 +3552,31 @@ const towerNext=()=>((S.tower&&S.tower.best)||0)+1;
 function towerHTML(){ const n=towerNext(), F=towerFloor(n), best=(S.tower&&S.tower.best)||0;
   const face=u=>`<span class="ar-f" style="--ec:${EL[UNITS[u].el].color}" title="${UNITS[u].name}">${r2face(u,"r2-face")}</span>`;
   const faces=sq=>sq.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)).map(q=>face(q.id)).join("");
-  const up=[1,2,3,4].map(k=>n+k).map(m=>{ const f=towerFloor(m); return `<div class="tw-up${f.boss?" boss":""}"><b>${m}</b>${f.boss?`${face(f.boss)}<small>Boss</small>`:`<small>${icon("gold")} ${f.gold}</small>`}</div>`; }).join("");
-  const bg=BATTLE_BG[F.bgi];
-  return `${r2hd("Tower","")}<div class="r2 ar tr tw">
-    <p class="tr-note">Climb floor by floor. Enemies get stronger on every floor, every 5th floor is a boss, and there is no top. Lose and you can try the same floor again.</p>
-    <div class="tw-card${F.boss?" boss":""}" style="${bg?`--bg:url('${bg.src}')`:""}">
-      <div class="tw-fl"><small>Floor</small><b>${n}</b>${F.boss?`<em>Boss</em>`:""}</div>
-      <div class="tw-mid"><small>Enemies · Lv ${F.enemies[0].lvl}</small><div class="ar-team">${[...new Set(F.enemies.map(e=>e.u))].map(face).join("")}</div>
-        <div class="r2-rw"><span class="r2-chip">${icon("gold")} ${F.gold}</span><span class="r2-chip">${F.xp} XP</span><span class="r2-chip">Best: floor ${best}</span></div></div>
+  /* each window of art/tower/tower.webp is one floor (y = window centre, fraction of the picture's height), bottom to top */
+  const WIN=[.878,.75,.656,.565,.469,.375,.285,.194,.106], lo=Math.max(1,n-1);
+  const tower=WIN.map((y,k)=>{ const m=lo+k, f=towerFloor(m), st=m<n?"done":m===n?"now":"up", fade=k>6?` style="--y:${y*100}%;opacity:${Math.max(.15,1-(k-6)*.28)}"`:` style="--y:${y*100}%"`;
+    return `<div class="tw-w ${st}${f.boss?" boss":""}"${fade}><span class="tw-no">${m}</span><i class="tw-ring"></i>
+      <span class="tw-in">${st==="now"?`<span class="tw-us">${faces(S.squad)}</span>`:st==="done"?icon("check"):f.boss?`${face(f.boss)}<b>Boss</b>`:`<small>${icon("gold")} ${f.gold}</small>`}</span></div>`; }).join("");
+  const bg=BATTLE_BG.tower;
+  return `${r2hd("Tower",`${best}<small> best floor</small>`)}<div class="r2 tw2">
+    <div class="tw-sky" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="tw-col"><img class="tw-art" src="art/tower/tower.webp" alt="">${tower}
+      <span class="tw-top">No top</span><span class="tw-base">${lo>1?`Floors 1 to ${lo-1} cleared`:"The way up starts here"}</span></div>
+    <div class="tw-side">
+      <p class="tr-note">Climb floor by floor. Enemies get stronger on every floor, every 5th floor is a boss, and there is no top. Lose and you can try the same floor again.</p>
+      <div class="tw-card${F.boss?" boss":""}" style="${bg?`--bg:url('${bg.src}')`:""}">
+        <div class="tw-fl"><small>Floor</small><b>${n}</b>${F.boss?`<em>Boss</em>`:""}</div>
+        <div class="tw-mid"><small>Enemies · Lv ${F.enemies[0].lvl}</small><div class="ar-team">${[...new Set(F.enemies.map(e=>e.u))].map(face).join("")}</div>
+          <div class="r2-rw"><span class="r2-chip">${icon("gold")} ${F.gold}</span><span class="r2-chip">${F.xp} XP</span></div></div>
+      </div>
+      <div class="tr-row"><div class="ar-team">${faces(S.squad)}</div><button class="ar-rf" data-tgo="squad">Edit Formation</button></div>
+      <button class="r2-cta wide" id="twStart"><span>Climb floor ${n}</span></button>
     </div>
-    <div class="ar-hd"><b>Next floors</b></div><div class="tw-ups">${up}</div>
-    <div class="ar-hd"><b>Your team</b></div>
-    <div class="tr-row"><div class="ar-team">${faces(S.squad)}</div><button class="ar-rf" data-tgo="squad">Edit Formation</button></div>
-    <button class="r2-cta wide" id="twStart"><span>Climb floor ${n}</span></button>
   </div>`; }
 function towerBind(){ document.querySelectorAll("[data-tgo]").forEach(b=>b.onclick=()=>{ tab=b.dataset.tgo; renderHub(); }); const g=$("twStart"); if(g) g.onclick=()=>towerStart(); }
 function towerStart(){ if(!S.squad.length) return; if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
   if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull();
-  const n=towerNext(), F=towerFloor(n); startBattle(F.bgi,{ms:F,tower:n}); }
+  const n=towerNext(), F=towerFloor(n); startBattle(F.bgi,{ms:F,tower:n,bg:"tower"}); }
 function towerEnd(win){ const n=B.tower, F=B.ms; let html;
   if(win){ S.tower=Object.assign({best:0},S.tower); S.tower.best=Math.max(S.tower.best,n); S.gold+=F.gold; track("tower"); track("win"); if(!B.units.some(u=>u.side==="p"&&!u.alive)) track("flawless");
     const ups=[]; S.squad.forEach(s=>{ const o=S.owned[s.id]; o.xp+=F.xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} to Lv ${o.lvl}`); } });
@@ -4114,16 +4164,18 @@ async function arenaLoad(force){ if(ARENA.busy) return; if(ARENA.opps&&!force) r
     else { ARENA.online=false; ARENA.note="Sign in to fight other players' teams. For now: rival captains"; } }catch(e){ ARENA.online=false; ARENA.note="Couldn't reach the online arena: fighting rival captains"; }
   if(!opps||opps.length<3) opps=[...(opps||[]),...arenaRivals()].slice(0,3);
   ARENA.opps=opps; ARENA.board=board; ARENA.busy=false; if(tab==="arena") renderHub(); }
+/* the colosseum over the Arena: stands full of crowd, torches and a banner per rank */
+function coloStands(){ return `<div class="colo-stands" aria-hidden="true"><i class="colo-glow"></i></div>`; }
 function arenaHTML(){ const me=arenaTick();
   if(S.cleared<ARENA_OPEN) return `${r2hd("Arena","")}<div class="r2 ar"><div class="ar-lock">⚔<b>The Arena opens after story battle ${ARENA_OPEN}</b><p>Clear ${ARENA_OPEN-S.cleared} more story ${ARENA_OPEN-S.cleared>1?"battles":"battle"} to fight other captains' teams.</p></div></div>`;
   if(!ARENA.opps) arenaLoad();
   const faces=(sq,info)=>sq.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)).map(q=>`<span class="ar-f" style="--ec:${EL[UNITS[q.id].el].color}" ${info?`data-foe="${q.id}" data-lv="${q.lvl}" data-sl="${q.slot}" role="button" tabindex="0" title="${esc(UNITS[q.id].name)} Lv ${q.lvl}: tap for info"`:`title="${esc(UNITS[q.id].name)} Lv ${q.lvl}"`}>${r2face(q.id,"r2-face")}<em>${q.lvl}</em></span>`).join("");
   const rk=arRank(me.rating), R=AR_RANKS[rk], N=AR_RANKS[rk+1], pct=N?Math.max(0,Math.min(100,(me.rating-R.min)/(N.min-R.min)*100)):100, out=me.left<=0, fw=me.fw===dayKey();
-  const opp=(o,i)=>{ const ok=arRank(o.rating); return `<div class="ar-op"><div class="ar-nm">${capAvatar(o.team.cap,"md")}<b>${esc(o.name)}</b><span>${rankBadge(ok,"sm")} ${o.rating}${o.rival?" · Rival":""}</span></div>${o.tag?`<small class="ar-tag">${esc(o.tag)} team</small>`:""}<div class="ar-team">${faces(o.team.squad,1)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()} power · tap a fighter for info</div><button class="r2-cta sm" data-arena="${i}" ${out?"disabled":""}><span>${out?"No fights left":"▶ Fight"}</span></button></div>`; };
+  const opp=(o,i)=>{ const ok=arRank(o.rating); return `<div class="ar-op"><i class="ar-vs">VS</i><div class="ar-nm">${capAvatar(o.team.cap,"md")}<b>${esc(o.name)}</b><span>${rankBadge(ok,"sm")} ${o.rating}${o.rival?" · Rival":""}</span></div>${o.tag?`<small class="ar-tag">${esc(o.tag)} team</small>`:""}<div class="ar-team">${faces(o.team.squad,1)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()} power · tap a fighter for info</div><button class="r2-cta sm" data-arena="${i}" ${out?"disabled":""}><span>${out?"No fights left":"▶ Fight"}</span></button></div>`; };
   const dots=Array.from({length:AR_DAILY},(_,k)=>`<i class="${k<me.left?"on":""}"></i>`).join("");
   const sn=ARENA.seasonNote; ARENA.seasonNote=null;
   const log=ARENA.log;
-  return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar">${window.stdCard?stdCard():""}
+  return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar colo">${coloStands()}${window.stdCard?stdCard():""}
     ${sn?`<div class="ar-season-end">${icon("crown")}<span>Season over. You finished <b>${esc(sn.t)}</b>: <b>+${sn.g}</b> gold. Your rating moved halfway back to 1000 for the new season.</span></div>`:""}
     <div class="ar-me">
       <div class="ar-rank"><button class="ar-cap" id="arCap" title="Change captain">${capAvatar(S.captain,"lg")}${rankBadge(rk,"sm")}</button><div><small>Captain${me.title?` · ${esc(me.title)}`:""}</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button>
@@ -4150,7 +4202,7 @@ function arenaStart(o){ const me=arenaTick(); if(me.left<=0){ alert(`No arena fi
   if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
   if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull();
   const bgi=Math.max(0,MISSIONS.findIndex(m=>m.bg==="chapel")), ms={chapter:"Arena", name:o.name, enemies:o.team.squad.map(q=>({u:q.id,lvl:q.lvl,slot:q.slot,skin:q.skin})), leadE:o.team.leader, gold:0, xp:0};
-  me.left--; save(); CINE.on=CINE.on; startBattle(bgi,{ms,arena:o}); }
+  me.left--; save(); CINE.on=CINE.on; startBattle(bgi,{ms,arena:o,bg:"arena"}); }
 /* ---- Training: practice fights that give nothing and save nothing. Your Formation or one hero, against training golems
    (one, or a full team of four, of any element) or any story battle's enemies you have reached. ---- */
 const TRAIN={ side:"team", hero:null, foe:"one", el:"earth", mi:0, spirit:true, nocd:false, fight:false };
@@ -4467,7 +4519,7 @@ async function evoShow(u){ u._evoFx=0; const myB=B, sp=SPRITES[u.d.rig], E=u.d.e
   if(u.d.rig==="jex"){ await jexEvo(u,FH,evoName); FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll();
     if(u.side==="p"&&evoLocked(u.id)&&EVO_SCENE[u.id]&&!B.arena&&!B.training&&!B.units.some(x=>x.side!==u.side&&x.d.boss)){   // the story scene waits for a normal story battle, never a boss fight
       evoMarkSeen(u.id); await new Promise(z=>setTimeout(z,500));
-      await playScene(EVO_SCENE[u.id],(BATTLE_BG[B.mi]||{}).src,"Jex Ascendant"); await revealOne(u.id,true); }
+      await playScene(EVO_SCENE[u.id],(BATTLE_BG[bgKey()]||{}).src,"Jex Ascendant"); await revealOne(u.id,true); }
     if(B.pending&&B.pending.u===u) renderMoves(u); return; }
   if(u.d.rig==="dracnis"){ await dracEvo(u,FH,evoName); FX.dimT=0; if(B!==myB) return; u._evoHold=0; evoName(); u.poseName=null; setPose(u,idlePose(u)); updAll(); if(B.pending&&B.pending.u===u) renderMoves(u); return; }
   await playAnim(u,"kevo",{ on:ev=>{
@@ -4739,7 +4791,7 @@ function areaTargets(u,m,t){
 function violetHere(i,opt){ if(opt&&(opt.arena||opt.ms)) return false; const w=MISSIONS.findIndex(m=>m.whisper); return w>=0&&i>w&&MISSIONS[i]&&MISSIONS[i].chapter===MISSIONS[w].chapter; }
 function startBattle(i,opt){
   const ms=(opt&&opt.ms)||MISSIONS[i];
-  B={mi:i, ms, arena:(opt&&opt.arena)||null, training:(opt&&opt.training)||null, tower:(opt&&opt.tower)||null, tdmg:0, units:[], energy:{p:2,e:2}, speed:SET().speed, auto:SET().auto, round:0, over:false, pending:null, picked:null, order:[], cur:null}; CINE.on=SET().cine;
+  B={mi:i, ms, arena:(opt&&opt.arena)||null, training:(opt&&opt.training)||null, tower:(opt&&opt.tower)||null, bgk:(opt&&opt.bg)||null, tdmg:0, units:[], energy:{p:2,e:2}, speed:SET().speed, auto:SET().auto, round:0, over:false, pending:null, picked:null, order:[], cur:null}; CINE.on=SET().cine;
   fixLeader(S); const LD=UNITS[S.leader];
   B.sq=ms.solo&&S.owned[ms.solo]?[{id:ms.solo,slot:3}]:S.squad;   // solo battles: one fighter only
   B.sq.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===(ms.solo||S.leader)) u.lead=true; if(s.id==="jex"&&S.violet&&violetHere(i,opt)) makeViolet(u); if(u.d.skins) u.skinRig=rigOf(s.id);
@@ -4750,7 +4802,7 @@ function startBattle(i,opt){
   applyBonds("p"); applyBonds("e");
   B.units.forEach(x=>pvCall(x,"init")); B.link={};
   (B.perkInit||[]).forEach(u=>{ if(u.d.passive==="reactor"&&u.pv.heat!=null) u.pv.heat=Math.min(100,u.pv.heat+30); if(u.d.evo) u.pv.ins=Math.max(u.pv.ins||0,30); });
-  fxPreload(); bgImg(i); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); if(CUT_BG[x.id+"_wake"]) cutArt(CUT_BG[x.id+"_wake"].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); const od=x.d.rig&&window.SPRITES&&SPRITES[x.d.rig+"_od"]; if(od){ Object.values(od.poses).forEach(q=>cutArt(q.src)); ["art/od/sun.webp","art/od/explode.webp",CUT_BG.torch_od.src].forEach(cutArt); } x.d.moves.forEach(m=>m.art&&cutArt(m.art)); if(PV(x)&&PV(x).art) cutArt(PV(x).art); }
+  fxPreload(); bgImg(bgKey()); for(const x of B.units){ if(CUT_BG[x.id]) cutArt(CUT_BG[x.id].src); if(CUT_BG[x.id+"_wake"]) cutArt(CUT_BG[x.id+"_wake"].src); for(const F of Object.values(FLAMES[x.id]||{})) cutArt(F.src); const sp=spriteOf(x); if(sp) cutArt((sp.poses.charge||sp.poses.base).src); const od=x.d.rig&&window.SPRITES&&SPRITES[x.d.rig+"_od"]; if(od){ Object.values(od.poses).forEach(q=>cutArt(q.src)); ["art/od/sun.webp","art/od/explode.webp",CUT_BG.torch_od.src].forEach(cutArt); } x.d.moves.forEach(m=>m.art&&cutArt(m.art)); if(PV(x)&&PV(x).art) cutArt(PV(x).art); }
   $("battle").classList.remove("hidden"); document.body.classList.add("inbattle");
   $("bName").textContent = `${ms.chapter} — ${ms.name}`;
   $("log").innerHTML="";
@@ -4860,14 +4912,18 @@ const BGS={ mirror:{src:"art/bg/bg7_mirror.webp",hz:.36},
   mirrorfire:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"hue-rotate(215deg) saturate(.9) brightness(.62)"},
   sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
+BATTLE_BG.tower={src:"art/bg/bg11_tower.webp",hz:.63,fit:1}; BATTLE_BG.arena={src:"art/bg/bg12_arena.webp",hz:.57,fit:1};   // fit: zoom in until the painted floor reaches the back row's feet
+const bgKey=()=>B&&(B.bgk||B.mi);
 const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
-  if(!im){ im=BGIMG[d.src]=new Image(); im.decoding="async"; im.onload=()=>{ if(B&&B.mi===i) drawArena(); }; im.src=d.src; }
+  if(!im){ im=BGIMG[d.src]=new Image(); im.decoding="async"; im.onload=()=>{ if(B&&bgKey()===i) drawArena(); }; im.src=d.src; }
   return im.complete&&im.naturalWidth?im:null; }
 /* living backgrounds: moving fire, smoke, fog, glows, rain and storm flashes laid over the painted battle backgrounds */
 const BGFX={
   bg2_camp:{fire:[[18.4,38.8,1.9],[40.9,37.8,1.5],[69.3,40,2.2],[82.2,38,1.9],[62.1,34.6,1]],
     smoke:[[18.5,33.5,2.4],[41,34,2],[69.5,34.5,2.8],[82.2,33.5,2.4]], motes:[[10,18,80,18,10,"#ffb760","up"]]},
+  bg11_tower:{fire:[[10.5,53.5,1.6],[25.9,55,1.2],[39.1,55,1.1],[60.8,55,1.1],[89.5,53.5,1.6],[78.8,23,.9]]},
+  bg12_arena:{fire:[[11.1,14.5,1.1],[17.9,17.8,.9],[33.9,22.2,.7],[38.4,23.3,.7],[61.5,23.3,.7],[66,22.2,.7],[82.1,17.8,.9],[88.8,14.5,1.1],[5.3,28.3,1.5],[14,30.6,1.2],[22.2,32.8,1],[31.2,35,.9],[68.8,35,.9],[77.7,32.8,1],[86,30.6,1.2],[94.7,28.3,1.5],[45.3,52.2,1],[54.8,52.2,1]]},
   bg5_forge:{fire:[[50,32.5,3.4],[44.2,30.3,1.5],[55.9,30.4,1.5],[15.7,31,1.4],[84.3,31,1.4]],
     glow:[[41.2,42.5,4,"rgba(255,90,26,.55)",2.6],[58.9,42.7,4,"rgba(255,90,26,.55)",3.1],[30.9,80.1,5,"rgba(255,90,26,.5)",3.4],[69.3,80.9,5,"rgba(255,90,26,.5)",2.8],[34.8,44.9,3,"rgba(255,90,26,.45)",2.2],[50.8,37.4,3,"rgba(255,120,40,.5)",1.9]],
     motes:[[40,14,20,18,14,"#ffa040","up"],[10,20,80,14,8,"#ff8a30","up"]]},
@@ -4900,12 +4956,12 @@ function placeBgfx(x,y,w,h,d){ const el=$("bgfx"); if(!el) return; if(!d||!SET()
 function drawArena(){
   const c=$("arena"), f=$("field"), dpr=Math.min(2,devicePixelRatio||1), W=f.clientWidth, H=f.clientHeight;
   c.width=W*dpr; c.height=H*dpr; const x=c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0);
-  const bi=B&&bgImg(B.mi);
+  const bi=B&&bgImg(bgKey()), BG=B&&BATTLE_BG[bgKey()];
   if(!bi) placeBgfx();
   if(bi){ // fill the screen, keeping the painting's horizon on the field's horizon
-    const iw=bi.naturalWidth, ih=bi.naturalHeight, k=Math.max(W/iw,H/ih), dw=iw*k, dh=ih*k, hz=H*FORM.hz;
-    const dy=Math.min(0,Math.max(H-dh, hz-(BATTLE_BG[B.mi].hz||.31)*dh));
-    if(BATTLE_BG[B.mi].filter) x.filter=BATTLE_BG[B.mi].filter; x.drawImage(bi,(W-dw)/2,dy,dw,dh); x.filter="none"; placeBgfx((W-dw)/2,dy,dw,dh,BATTLE_BG[B.mi]);
+    const iw=bi.naturalWidth, ih=bi.naturalHeight, hz=H*(FORM.hz+(BG.fit?.1:0)), k=Math.max(W/iw,H/ih,BG.fit?Math.min(2.2,(H-hz+H*.04)/((1-BG.hz)*ih)):0), dw=iw*k, dh=ih*k;   // fit paintings: floor line a little above the back row's feet
+    const dy=Math.min(0,Math.max(H-dh, hz-(BG.hz||.31)*dh));
+    if(BG.filter) x.filter=BG.filter; x.drawImage(bi,(W-dw)/2,dy,dw,dh); x.filter="none"; placeBgfx((W-dw)/2,dy,dw,dh,BG);
     const t=x.createLinearGradient(0,0,0,H); t.addColorStop(0,"rgba(0,0,0,.45)"); t.addColorStop(.16,"rgba(0,0,0,0)"); t.addColorStop(.8,"rgba(0,0,0,0)"); t.addColorStop(1,"rgba(0,0,0,.5)");
     x.fillStyle=t; x.fillRect(0,0,W,H);   // keeps the HUD readable over any painting
     return; }
