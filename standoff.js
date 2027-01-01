@@ -751,7 +751,8 @@ function openMatch(capId,tier,opts={}){ closeStd(true); _u=0;
   document.body.appendChild(o); document.body.classList.add("std-on");
   o.querySelector(".sd-tiles").addEventListener("click",e=>{ const t=e.target.closest("[data-x]"); if(t) tapTile(+t.dataset.x,+t.dataset.y); });
   const litAt=(e,skip)=>{ if(G.turn!=="p") return null; const hl=highlights(); return document.elementsFromPoint(e.clientX,e.clientY).map(el=>el.closest&&el.closest(".sd-prop.crown,.sd-tiles polygon")).find(el=>el&&hl[el.dataset.x+","+el.dataset.y]&&!["from","reach","thr","mvr"].includes(hl[el.dataset.x+","+el.dataset.y])&&!(skip&&+el.dataset.x===skip.x&&+el.dataset.y===skip.y)); };
-  o.querySelector(".sd-pieces").addEventListener("click",e=>{ const ac=e.target.closest(".sd-acts span"); if(ac&&G.sel){ const pp=ac.closest(".sd-pc"), qq=pp&&G.pieces.find(z=>z.uid===pp.dataset.pu), t=litAt(e,qq); if(t){ e.stopPropagation(); tapTile(+t.dataset.x,+t.dataset.y); return; } } if(ac){ const pp=ac.closest(".sd-pc"), qq=pp&&G.pieces.find(z=>z.uid===pp.dataset.pu); if(qq){ e.stopPropagation(); const was=G.sel&&G.sel.pu===qq.uid||G.insp===qq.uid; if(!was){ tapTile(qq.x,qq.y); return; } actTip(ac,qq); } return; } const c=e.target.closest(".sd-prop.crown"); if(c&&!e.target.closest(".sd-pc")){ tapTile(+c.dataset.x,+c.dataset.y); return; } const p=e.target.closest(".sd-pc"); if(!p) return; const q=G.pieces.find(z=>z.uid===p.dataset.pu);
+  o.querySelector(".sd-pieces").addEventListener("click",e=>{ const itm=e.target.closest(".sd-item"); if(itm){ e.stopPropagation(); tapTile(+itm.dataset.x,+itm.dataset.y); return; }   // tapping an item picture = tapping its tile
+    const ac=e.target.closest(".sd-acts span"); if(ac&&G.sel){ const pp=ac.closest(".sd-pc"), qq=pp&&G.pieces.find(z=>z.uid===pp.dataset.pu), t=litAt(e,qq); if(t){ e.stopPropagation(); tapTile(+t.dataset.x,+t.dataset.y); return; } } if(ac){ const pp=ac.closest(".sd-pc"), qq=pp&&G.pieces.find(z=>z.uid===pp.dataset.pu); if(qq){ e.stopPropagation(); const was=G.sel&&G.sel.pu===qq.uid||G.insp===qq.uid; if(!was){ tapTile(qq.x,qq.y); return; } actTip(ac,qq); } return; } const c=e.target.closest(".sd-prop.crown"); if(c&&!e.target.closest(".sd-pc")){ tapTile(+c.dataset.x,+c.dataset.y); return; } const p=e.target.closest(".sd-pc"); if(!p) return; const q=G.pieces.find(z=>z.uid===p.dataset.pu);
     if(q&&G.turn==="p"){ const hl=highlights(), own=hl[q.x+","+q.y];   // a piece standing in front of a lit tile: the tap goes to the tile behind it
       if(!own||own==="from"){ const t=document.elementsFromPoint(e.clientX,e.clientY).map(el=>el.closest&&el.closest(".sd-prop.crown,.sd-tiles polygon")).find(el=>el&&hl[el.dataset.x+","+el.dataset.y]&&!["from","reach","thr","mvr"].includes(hl[el.dataset.x+","+el.dataset.y]));
         if(t){ e.stopPropagation(); tapTile(+t.dataset.x,+t.dataset.y); return; } } }
@@ -1049,7 +1050,7 @@ function stdTabHTML(){ const s=SD();
     <div class="sdt-side"><button class="ar-rf" data-stdtut>Tutorial</button><button class="ar-rf" data-stdhelp>How to play</button>
       ${s.tut?`<button class="ar-rf" data-stdcol>Collection</button><button class="ar-rf" data-stdstats>Stats</button>`:""}
       <div class="sdt-rec"><b>${beaten}/${opps.length}</b><small>captains beaten</small></div></div></div>
-  ${s.tut?modesHTML():`<div class="sdt-modes">${siegeCardHTML()}${relicCardHTML()}</div>`}
+  ${s.tut?modesHTML():`<div class="sdt-modes">${relicCardHTML()}</div>`}
   <div class="r2-sec">Opponents</div>
   <div class="sdt-opps">${opps.map((c,i)=>{ const w=s.wins[c.id]||0, t=oppTier(i), Y=styleOf(c.id), cw=s.champ[c.id]||0;
     return `<div class="sdt-op t${t}${w?" won":""}" data-stdvs="${c.id}" data-tier="${t}" role="button" tabindex="0">${capAvatar(c.id,"lg")}<span class="sdt-oi"><b>${esc(c.name)}</b><small>${["Easy","Normal","Hard"][t]} · <i class="sty">${esc(Y.name)}</i>${w?` · ${w} win${w>1?"s":""}`:""}</small><em>${esc(Y.tip)} Command: ${esc(cmdOf(c.id).name)}.</em>
@@ -1467,7 +1468,7 @@ const BACK_CSS=`
 .sd-tiles polygon.itm:not(.place):not(.step):not(.tgt):not(.ally):not(.dhov){fill:rgba(255,210,110,.16);stroke:rgba(255,215,130,.7)}
 .sd-tiles polygon.itsel{stroke:#fff;stroke-width:3}
 #std.relic .sd-prop img{height:100%}
-.sd-item{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.sd-item{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .sd-item .gl{position:absolute;left:-30%;right:-30%;bottom:-14%;height:46%;border-radius:50%;background:radial-gradient(closest-side,var(--ic),transparent);opacity:.55;animation:sdItGl 2s ease-in-out infinite}
 .sd-item .ic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3,#0009 70%);border:2px solid var(--ic);box-shadow:0 0 12px var(--ic);animation:sdItBob 2s ease-in-out infinite}
 .sd-item .ic .ico{width:62%;height:62%}
@@ -1820,7 +1821,6 @@ function modesHTML(){ const s=dayRoll(), L=lad(), W=WEEKLY[s.week.g], P=ladderPi
     <div class="sdt-md day"><small>Daily goals · new in ${resetIn()}</small>
       <ul class="sdt-gl">${s.day.g.map((g,i)=>`<li class="${s.day.done[i]?"ok":""}"><i>${s.day.done[i]?icon("check"):""}</i><span>${esc(goalText(g))}</span><em>+${DAILY_GOLD}</em></li>`).join("")}</ul>
       <div class="sdt-wk">Weekly: <b>${esc(W.t)}</b> · ${s.week.p}/${W.n}${s.week.done?" · done":` · +${WEEKLY_GOLD} ${WORLD.currency}`}<div class="bar"><i style="width:${s.week.p/W.n*100}%"></i></div></div></div>
-    ${siegeCardHTML()}
     ${relicCardHTML()}
     <div class="sdt-md net"><small>Online</small><b>Play a friend</b><p>A live match against a friend with a room code. You both need to be online at the same time.</p>
       <div class="sdt-mb"><button class="sd-play" data-stdhost>Host a room</button><button class="ar-rf" data-stdjoin>Join with a code</button></div></div></div>`; }
