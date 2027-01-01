@@ -8,18 +8,28 @@
 (function(){
 const STD_CSS='body.std-on{overflow:hidden}\n#std{position:fixed;inset:0;z-index:5000;display:grid;grid-template:"top top" auto "stage side" minmax(0,1fr)/minmax(0,1fr) minmax(300px,360px);background:radial-gradient(120% 90% at 40% 45%,#2a2638 0%,#141220 55%,#08070d 100%);color:#fff;font-family:var(--U);-webkit-user-select:none;user-select:none;--A:52deg}\n#std.helponly{display:block;background:rgba(8,7,13,.6)}\n.sd-bg{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 2px,transparent 2px 22px)}\n.sd-top{grid-area:top;position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:linear-gradient(#000c,#0000)}\n.sd-who{display:flex;align-items:center;gap:8px;min-width:0}\n.sd-who small{display:block;font:600 11px/1 var(--U);letter-spacing:.14em;text-transform:uppercase;color:#a9a4c4}\n.sd-who>div:not(.sd-pts)>b{display:block;font:400 19px/1 var(--H);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}\n.sd-who.e>div:not(.sd-pts)>b{color:#ff8f7a}.sd-who.p>div:not(.sd-pts)>b{color:#8fd2ff}\n.sd-pts{display:flex;align-items:baseline;gap:1px;margin-left:4px;padding:3px 9px;background:#000;border:2px solid var(--y);transform:skewX(-12deg)}\n.sd-pts b{font:400 22px/1 var(--H);color:var(--y)}.sd-pts span{font:400 16px/1 var(--H);color:#a7a3c2}\n.sd-mini{display:flex;gap:8px;margin-left:6px;font:700 14px/1 var(--U);color:#c9c4e2}.sd-mini span{display:flex;align-items:center;gap:3px}\n.sd-mini .ico,.sd-en .ico{width:12px;height:12px}\n.sd-round{display:flex;align-items:center;gap:6px}\n.sd-round small{font:600 11px/1 var(--U);letter-spacing:.14em;text-transform:uppercase;color:#a9a4c4}\n.sd-round b{font:400 22px/1 var(--H);margin-right:6px}.sd-round b span{font-size:16px;color:#a7a3c2}\n.sd-x{width:32px;height:32px;padding:0;display:grid;place-items:center;background:#000;color:#fff;border:2px solid #fff4;font:800 17px/1 var(--U);cursor:pointer;transform:skewX(-10deg)}\n.sd-x .ico{width:14px;height:14px}.sd-x:hover{border-color:var(--y);color:var(--y)}\n.sd-coach{position:absolute;left:10px;right:10px;top:8px;z-index:40;display:flex;gap:10px;align-items:flex-start;max-width:560px;margin:0 auto;padding:10px 12px;background:rgba(8,7,13,.93);border:2px solid var(--y);box-shadow:0 8px 24px #000a;animation:sdCoach .25s ease}\n.sd-coach.hide{display:none}\n.sd-coach.low{top:auto;bottom:8px}\n.sd-coach.arrow{margin-right:14px}\n.sd-coach.arrow::after{content:"";position:absolute;right:-22px;bottom:14px;border:11px solid transparent;border-left:13px solid var(--y);filter:drop-shadow(0 0 6px var(--y));animation:sdNudge .7s infinite alternate}\n@keyframes sdNudge{to{transform:translateX(6px)}}\n.sd-score.sd-pulse{animation:sdPulseBox .8s infinite alternate}@keyframes sdPulseBox{to{box-shadow:0 0 0 2px var(--y),0 0 18px var(--y)}}\n@media (max-width:640px){.sd-coach.arrow{margin-right:auto}.sd-coach.arrow::after{right:auto;left:18%;bottom:-24px;border:11px solid transparent;border-top:13px solid var(--y);margin-left:-11px;animation:sdNudgeD .7s infinite alternate}@keyframes sdNudgeD{to{transform:translateY(6px)}}}\n.sd-coach .cap-av{flex:none}\n.sd-coach .tx{min-width:0;flex:1}\n.sd-coach small{display:block;font:700 12px/1 var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}\n.sd-coach p{margin:4px 0 0;font:500 16px/1.35 var(--U);color:#eeeaf8}\n.sd-coach p b{color:#ffe08a}\n.sd-coach .bt{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:6px}\n.sd-coach .bt:empty{display:none}\n.sd-coach .r2-cta{padding:6px 18px;font-size:17px}\n.sd-skip{background:none;border:0;color:#a9a4c4;font:600 14px var(--U);text-decoration:underline;cursor:pointer;padding:4px}\n@keyframes sdCoach{from{opacity:0;transform:translateY(-8px)}}\n.sd-card.sd-pulse,#sdEnd.sd-pulse{animation:sdPulseB .9s infinite alternate;z-index:2}\n@keyframes sdPulseB{from{box-shadow:0 0 0 2px #fff,0 0 8px #f2c13a88}to{box-shadow:0 0 0 4px #fff,0 0 24px #f2c13acc}}\n.sd-tiles polygon.sd-pulse{stroke:#fff!important;stroke-width:4!important;animation:sdPulseT .8s infinite alternate}\n@keyframes sdPulseT{from{fill:rgba(242,193,58,.15)}to{fill:rgba(242,193,58,.55)}}\n.sd-prop.crown.sd-pulse .hl{animation:sdPulseH .8s infinite alternate}\n@keyframes sdPulseH{from{box-shadow:inset 0 0 0 3px #fff;background:rgba(242,193,58,.12)}to{box-shadow:inset 0 0 0 5px #fff;background:rgba(242,193,58,.5)}}\n.sd-up.sd-pulse img{animation:sdPulseP .8s infinite alternate}\n.sd-score{display:flex;align-items:center;gap:8px;padding:3px 10px;background:#000c;border:2px solid #fff2;transform:skewX(-10deg);min-width:0}\n.sd-score .sc{display:flex;flex-direction:column;align-items:center;min-width:34px}.sd-score .sc small{font:700 10.5px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;color:#a9a4c4}\n.sd-score .sc b{font:400 28px/1 var(--H)}.sd-score .sc.p b{color:#7fc4ff}.sd-score .sc.e b{color:#ff8f7a}\n.sd-score .mid{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:120px}.sd-score .mid small{font:700 10.5px/1 var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}\n.sd-score .bars{position:relative;width:100%;height:8px;display:flex;justify-content:space-between;background:#ffffff14}.sd-score .bars i{display:block;height:100%;transition:width .4s}.sd-score .bars i.p{background:#3f8cff}.sd-score .bars i.e{background:#ff4a3a}\n.sd-score em{font:400 16px/1 var(--H);font-style:normal;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px}.sd-score.p em{background:#3f8cff;color:#fff}.sd-score.e em{background:#ff4a3a;color:#fff}\n.sd-score.p{border-color:#3f8cff99}.sd-score.e{border-color:#ff4a3a99}\n.sd-score.bump-p .sc.p b,.sd-score.bump-e .sc.e b{animation:sdBump .8s ease}@keyframes sdBump{0%{transform:scale(1)}30%{transform:scale(1.7);color:#fff;text-shadow:0 0 12px var(--y)}100%{transform:scale(1)}}\n#std.turn-e .sd-stage{box-shadow:inset 0 0 0 3px #ff4a3a88,inset 0 0 40px #ff4a3a33}\n#std .sd-turn{display:grid;place-items:center;animation:sdTurn2 1.6s ease forwards}@keyframes sdTurn2{0%{opacity:0;transform:scale(1.15)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}.sd-turn>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 40px;background:linear-gradient(90deg,transparent,#000d 20%,#000d 80%,transparent);width:100%}\n.sd-turn small{font:700 14px/1 var(--U);letter-spacing:.2em;color:#d5d1ea;text-shadow:none}.sd-turn b{font:400 clamp(34px,7vw,70px)/1 var(--H);color:#7fc4ff}.sd-turn.e b{color:#ff8f7a}.sd-turn span{font:600 15px var(--U);color:#d5d1ea;text-transform:none;text-shadow:none;letter-spacing:0}\n.sd-info .ic{float:right;font:700 12.5px/1.6 var(--U);color:#7fd0ff;letter-spacing:.04em}.sd-info p b{display:inline;margin:0;font:800 1em/inherit var(--U);text-transform:none;letter-spacing:0;color:#fff}.sd-info p.who{color:#a9a4c4}.sd-info p.tap{color:var(--y);font-weight:700}.sd-info p.tap:empty{display:none}.sd-info .et{display:inline;margin-right:6px;font-size:16px;color:#ff8f7a}\n.sd-info{max-height:38%;overflow:auto;scrollbar-width:thin}\n@media (max-width:640px){.sd-top{flex-wrap:wrap}.sd-score{order:3;flex-basis:100%;justify-content:center;transform:none;margin-top:4px}.sd-mini{display:none}}\n@media (max-height:520px) and (min-width:600px){.sd-score{padding:1px 8px;gap:6px}.sd-score .sc b{font-size:20px}.sd-score .mid{min-width:90px}.sd-score em{font-size:14px;padding:1px 6px}.sd-mini{display:none}.sd-info p{font-size:13px}}\n.sd-en.sd-pulse,#sdCmd.sd-pulse{animation:sdPulseB .9s infinite alternate;outline:2px solid #fff;outline-offset:3px}\n.sd-pc.lunge .sd-up{animation:sdLunge 1s ease}\n@keyframes sdLunge{0%{translate:0 0}35%{translate:var(--lx) var(--ly)}55%{translate:var(--lx) var(--ly)}100%{translate:0 0}}\n.sd-pc.lunge .sd-up img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px var(--y))!important}\n.sd-trail{position:absolute;z-index:6;height:6px;transform-origin:0 50%;pointer-events:none;background:linear-gradient(90deg,transparent,#ffe08a 30%,#fff 60%,transparent);border-radius:3px;box-shadow:0 0 14px #f2c13a;animation:sdTrail 1.1s ease forwards}\n@keyframes sdTrail{0%{opacity:0;clip-path:inset(0 100% 0 0)}30%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0}}\n@keyframes sdPulseP{from{filter:drop-shadow(0 0 2px #fff)}to{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px var(--y))}}\n@media (max-height:520px) and (min-width:600px){.sd-coach{top:4px;left:6px;right:6px;padding:6px 8px;gap:8px}.sd-coach .cap-av{width:30px!important;height:30px!important}.sd-coach p{font-size:14px;line-height:1.25}.sd-coach .bt{margin-top:3px}.sd-coach .r2-cta{padding:4px 14px;font-size:16px}}\n.sd-stage{grid-area:stage;position:relative;overflow:hidden;min-height:0;background:radial-gradient(90% 90% at 50% 45%,#1d1a24,#07060b)}\n.sd-map{position:absolute;left:0;top:0}\n.sd-mapbg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);-webkit-mask-size:110% 118%;mask-size:110% 118%;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}\n.sd-tiles{position:absolute;inset:0;width:100%;height:100%;overflow:visible}\n.sd-tiles polygon{fill:rgba(0,0,0,0);stroke:rgba(255,255,255,.16);stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}\n.sd-tiles .home-p{fill:rgba(70,150,255,.08)}.sd-tiles .home-e{fill:rgba(255,80,60,.08)}.sd-tiles .wall{pointer-events:none;stroke:none}\n.sd-tiles .step{fill:rgba(89,182,255,.32);stroke:#7cc6ff;stroke-width:3}\n.sd-tiles .tgt{fill:rgba(255,90,74,.34);stroke:#ff6a5a;stroke-width:3}\n.sd-tiles .ally{fill:rgba(87,224,143,.3);stroke:#57e08f;stroke-width:3}\n.sd-tiles .place{fill:rgba(242,193,58,.3);stroke:#f2c13a;stroke-width:3;animation:sdPulse 1.1s infinite alternate}\n.sd-tiles .from{fill:rgba(255,255,255,.18);stroke:#fff;stroke-width:3}\n@keyframes sdPulse{to{fill-opacity:.55}}\n.sd-pieces{position:absolute;inset:0;pointer-events:none}\n.sd-prop{position:absolute;pointer-events:none}\n.sd-prop img{display:block;width:100%;height:auto}\n.sd-prop.wall img{filter:drop-shadow(calc(var(--t)*.1) calc(var(--t)*.05) calc(var(--t)*.06) rgba(0,0,0,.55))}\n.sd-prop.wall{transition:opacity .2s}.sd-prop.wall.behind{opacity:.68}\n.sd-prop.crown{pointer-events:auto;cursor:pointer}\n.sd-prop.crown img{filter:drop-shadow(calc(var(--t)*.06) calc(var(--t)*.04) calc(var(--t)*.05) rgba(0,0,0,.5)) drop-shadow(0 0 calc(var(--t)*.08) rgba(242,193,58,.35))}\n.sd-prop .hl{position:absolute;left:7%;right:7%;top:5%;height:calc(var(--ct)*100% - 9%);border-radius:6px;pointer-events:none}\n.sd-prop.step .hl{background:rgba(89,182,255,.3);box-shadow:inset 0 0 0 3px #7cc6ff}\n.sd-prop.tgt .hl{background:rgba(255,90,74,.32);box-shadow:inset 0 0 0 3px #ff6a5a}\n.sd-prop.ally .hl{background:rgba(87,224,143,.3);box-shadow:inset 0 0 0 3px #57e08f}\n.sd-prop.from .hl{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 3px #fff}\n.sd-pc{position:absolute;width:0;height:0;transition:left .26s ease,top .26s ease}\n.sd-base{position:absolute;left:calc(var(--pw)*-.34);top:calc(var(--pw)*-.12);width:calc(var(--pw)*.68);height:calc(var(--pw)*.24);border-radius:50%;background:radial-gradient(closest-side,var(--sc) 0 45%,transparent 78%);opacity:.85}\n.sd-pc.p{--sc:#3f8cff}.sd-pc.e{--sc:#ff4a3a}\n.sd-up{position:absolute;left:calc(var(--pw)*-.5);bottom:calc(var(--pw)*-.03);width:var(--pw);height:calc(var(--pw)*1.35);cursor:pointer;touch-action:none;pointer-events:auto}\n.sd-up img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 1px #000) drop-shadow(0 3px 3px #0008);transform-origin:50% 100%}\n.sd-up img.fl{transform:scaleX(-1)}\n.sd-pc.sel .sd-up img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--y))}\n.sd-pc.tgt .sd-up img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #ff5a4a)}\n.sd-pc.tired .sd-up img{filter:grayscale(.6) brightness(.8) drop-shadow(0 3px 3px #0008)}\n.sd-bar{position:absolute;left:6%;right:6%;top:-4px;height:7px;background:#000;border:1px solid #000;box-shadow:0 0 0 1px #fff3}\n.sd-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--sc)}\n.sd-pc.e .sd-bar i{background:#ff5a4a}.sd-pc.p .sd-bar i{background:#4fd18a}\n.sd-bar em{position:absolute;right:-2px;top:-15px;font:800 italic 14px/1 var(--U);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}\n.sd-tags{position:absolute;left:12%;top:-18px;display:flex;gap:2px}\n.sd-acts{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:auto;z-index:2}\n.sd-acts .ar,.sd-acts .sr{display:flex;gap:3px}\n.sd-kit{position:absolute;z-index:35;width:190px;padding:6px;background:rgba(10,9,16,.95);border:2px solid var(--y);box-shadow:0 8px 22px #000b;display:flex;flex-direction:column;gap:4px;animation:sdCoach .18s ease}\n.sd-kit .kh{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}\n.sd-kit .kh b{font:400 17px/1 var(--H);text-transform:uppercase;letter-spacing:.03em;color:var(--y);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sd-kit .kx{width:24px;height:24px;display:grid;place-items:center;padding:0;background:#000;border:1px solid #fff4;color:#fff;cursor:pointer}\n.sd-kit .kx .ico{width:12px;height:12px}\n.sd-kit .kr{display:flex;align-items:center;gap:7px;width:100%;padding:5px 6px;text-align:left;background:#1c1a28;border:1px solid #ffffff22;color:#fff;cursor:pointer;font-family:var(--U)}\n.sd-kit .kr:hover{border-color:#fff8}\n.sd-kit .kr.on{background:#3a2f10;border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}\n.sd-kit .kr.dis .kt b{color:#b7b2cc}\n.sd-kit .kr.out{opacity:.5;cursor:default}\n.sd-kit .kr.ult{border-left:3px solid #c98bff}\n.sd-kit .kc{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#000;border:2px solid var(--y);color:var(--y);font:400 17px/1 var(--H)}\n.sd-kit .kc.free{border-color:#8fd2ff;color:#8fd2ff}\n.sd-kit .kt{min-width:0;display:flex;flex-direction:column;gap:2px}\n.sd-kit .kt b{font:800 16px/1.1 var(--U);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sd-kit .kt small{font:600 14px/1.15 var(--U);color:#c9c4e2}\n.sd-kit .kt em{font:700 13px/1.1 var(--U);font-style:normal;color:#ff9b8a}\n.sd-kit.dock{right:auto}\n.sd-kit.wide{width:auto!important;right:4px;z-index:60;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}\n.sd-kit .kr{min-width:0}\n.sd-kit.wide .kh{grid-column:1/-1}\n.sd-kit.wide .kn{grid-column:1/-1}\n.sd-kit.wide .kt small,.sd-kit.wide .kt em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#std.kitw .sd-info{visibility:hidden}\n.sd-kit .kn em{font-style:normal;font-weight:800;color:#ff9b8a}\n.sd-kit .kn{margin:0;padding:0 2px;font:600 14px/1.25 var(--U);color:#c9c4e2}\n@media (max-height:520px){.sd-kit .kt small,.sd-kit .kt em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sd-kit .kr.dis:not(.on) .kt small{display:none}.sd-kit .kh b{max-width:110px}}\n@media (max-height:380px){.sd-kit{width:148px!important}}\n@media (max-height:520px){.sd-kit{width:160px;padding:4px;gap:3px}.sd-kit .kh b{font-size:16px}.sd-kit .kr{padding:3px 5px}.sd-kit .kt b{font-size:15px}.sd-kit .kt small{font-size:12.5px}.sd-kit .kt em{font-size:12.5px}.sd-kit .kc{width:20px;height:20px;font-size:16px}.sd-kit .kx{width:20px;height:20px}}\n.sd-acts .stt{color:#fff;font-weight:900}\n.sd-acts .stt.knockdown{background:#c2561f}\n.sd-acts .stt.stagger{background:#7a4fc4}\n.sd-acts .stt.launch{background:#1b8fba}\n.sd-acts .stt.shield{background:#2d5f9e;color:#dff0ff}.sd-acts span{cursor:help}.sd-acts.sd-pulse{outline:2px solid var(--y);outline-offset:2px;animation:sdPulseBox .8s infinite alternate}\n.sd-tipb{position:absolute;z-index:45;width:210px;padding:8px 10px;background:rgba(8,7,13,.96);border:2px solid var(--y);box-shadow:0 6px 18px #000b;pointer-events:none;animation:sdCoach .2s ease}.sd-tipb small{display:block;font:700 11px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;color:#a9a4c4}.sd-tipb b{display:block;margin:3px 0 2px;font:400 17px/1 var(--H);text-transform:uppercase;color:var(--y)}.sd-tipb.moved b,.sd-tipb.acted b{color:#b9b4cc}.sd-tipb.done b{color:#9be39b}.sd-tipb.wait b{color:#a9d8ff}.sd-tipb p{margin:0;font:500 14.5px/1.3 var(--U);color:#e4e0f4}#std .sd-tipb{display:block!important;text-align:left}#std .sd-tipb>*{display:block!important;width:auto!important;float:none!important}\n@media (max-height:520px),(max-width:640px){.sd-tipb{width:180px;padding:6px 8px}.sd-tipb p{font-size:13px}}.sd-acts:empty{display:none}\n.sd-acts span{display:flex;align-items:center;gap:2px;padding:1px 4px 1px 3px;font:800 11px/1.2 var(--U);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;border:1px solid #000;box-shadow:0 1px 3px #000a}\n.sd-acts svg{width:9px;height:9px;fill:currentColor}\n.sd-acts .ok{background:#f2c13a;color:#1a1408}.sd-acts .used{background:#2a2734e6;color:#8d88a4;text-decoration:line-through}.sd-acts .done{background:#2a2734e6;color:#9be39b}.sd-acts .wait{background:#2a2734e6;color:#a9d8ff}\n@media (max-height:520px),(max-width:640px){.sd-acts span{font-size:9.5px;padding:0 3px 0 2px}.sd-acts svg{width:7px;height:7px}}\n.sd-tags span{font:800 10px/1 var(--U);padding:2px 3px;background:#000;color:#fff;border:1px solid #fff5}\n.sd-tags .ld{border-color:var(--y);color:var(--y);padding:1px 2px}.sd-tags .ld svg,.sd-tags .ld .ico{width:9px;height:9px}\n#std svg.cr,#sdDeck svg.cr,.sd-entry svg.cr{fill:currentColor;width:11px;height:11px;flex:none}.sd-card small svg.cr{fill:var(--y)}.sd-tags .ld{display:grid;place-items:center;width:15px;height:13px}\n.sd-tags .knockdown{background:#7a3f1b}.sd-tags .stagger{background:#5b3a8f}.sd-tags .launch{background:#1f6f8f}\n.sd-pc.hop .sd-up img{animation:sdHop .3s ease}\n@keyframes sdHop{40%{transform:translateY(-14%)}}\n.sd-pc.drop .sd-up img{animation:sdDrop .42s cubic-bezier(.3,1.4,.6,1)}\n@keyframes sdDrop{0%{transform:translateY(-60%);opacity:0}100%{transform:none;opacity:1}}\n.sd-pc.hit .sd-up img{animation:sdHit .45s}\n@keyframes sdHit{0%,100%{translate:0}20%{translate:-6% 0;filter:brightness(2.2)}40%{translate:5% 0}60%{translate:-3% 0;filter:brightness(1.6)}}\n.sd-pc.dead .sd-up{transition:opacity .8s ease .15s;opacity:0}.sd-pc.dead .sd-up img{transition:transform .5s ease;transform:rotate(75deg) translateY(10%)}.sd-pc.dead .sd-base{opacity:0;transition:opacity .4s}\n.sd-num{position:absolute;left:50%;top:15%;transform:translateX(-50%);font:400 calc(var(--t)*.4)/1 var(--H);color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;animation:sdNum 1s ease forwards;pointer-events:none;z-index:3}\n.sd-num.hit{color:#ffdf5a}.sd-num.heal{color:#7dffad}.sd-num.shield{color:#9fd6ff}.sd-num.crown{color:var(--y)}\n@keyframes sdNum{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-34px}}\n.sd-log{position:absolute;left:12px;bottom:10px;z-index:2;max-width:min(360px,60%);pointer-events:none}\n.sd-log p{margin:2px 0;font:600 14px/1.25 var(--U);color:#cfcae6;text-shadow:0 1px 2px #000}.sd-log p.e{color:#ffb3a6}.sd-log p.p{color:#b8e3ff}\n.sd-side{grid-area:side;position:relative;z-index:3;display:flex;flex-direction:column;gap:8px;min-height:0;padding:8px 12px 12px 4px}\n.sd-info{flex:none;padding:8px 10px;background:#0009;border-left:3px solid var(--y);min-height:44px}\n.sd-info b{display:block;font:400 18.5px/1.1 var(--H);text-transform:uppercase;letter-spacing:.03em}\n.sd-info p{margin:3px 0 0;font:500 14.5px/1.3 var(--U);color:#d5d1ea}\n.sd-hand{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;align-content:start;padding:2px 2px 4px;scrollbar-width:thin}\n.sd-empty{color:#a7a3c2;font:600 15px var(--U);grid-column:1/-1}\n.sd-card{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:5px;background:linear-gradient(160deg,#25212f,#15131d);border:2px solid color-mix(in srgb,var(--ec) 70%,#000);color:#fff;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .12s;min-width:0;overflow:hidden}\n.sd-card:hover{transform:translateY(-2px)}\n.sd-card.on{border-color:var(--y);box-shadow:0 0 0 2px var(--y),0 6px 16px #f2c13a55;transform:translateY(-3px)}\n.sd-card.dis{opacity:.45;filter:grayscale(.5)}\n.sd-card.dis:has(.sd-why){opacity:.8}.sd-card.dis:has(.sd-why) .sd-art{opacity:.55}\n.sd-why{position:absolute;left:30px;right:4px;top:7px;padding:2px 3px;background:#c8281ee6;color:#fff;font:800 12px/1.15 var(--U);font-style:normal;text-align:center;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:skewX(-8deg)}\n.sd-info p.no{color:#ff9a8a;font-weight:700}\n.sd-en span.full{color:#ff9a8a;font-weight:800}\n.sd-card.mv{background:linear-gradient(160deg,#1d2433,#11141d)}\n.sd-card.mv.ult{border-color:#f2c13a;background:linear-gradient(160deg,#3a2c12,#16110a)}\n.sd-cost{position:absolute;left:3px;top:3px;z-index:2;width:22px;height:22px;display:grid;place-items:center;background:#000;border:2px solid #7fd0ff;border-radius:50%;font:400 17px/1 var(--H);color:#7fd0ff}\n.sd-card.sum .sd-cost{border-color:var(--y);color:var(--y)}\n.sd-art{position:relative;display:block;aspect-ratio:1/.78;overflow:hidden;background:color-mix(in srgb,var(--ec) 35%,#000)}\n.sd-art .sd-mart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}\n.sd-art .r2-face{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border:0!important}\n.sd-shape{position:absolute;right:3px;bottom:3px;width:20px;height:20px;padding:2px;background:#000c;border:1px solid #fff4}\n.sd-shape svg{display:block;width:100%;height:100%;fill:#ff8a6a}\n.sd-tiles .reach{fill:rgba(255,90,74,.10);stroke:#ff6a5a99;stroke-width:2;stroke-dasharray:6 5}\n.sd-chz{display:inline-block;vertical-align:middle;margin:0 4px;padding:2px 8px;border-radius:4px;font:800 13px/1.2 var(--fd,inherit);letter-spacing:.03em;text-transform:uppercase;color:#fff;background:#c2561f;box-shadow:0 0 0 1.5px rgba(255,255,255,.35) inset;white-space:nowrap}\n.sd-chz.stagger{background:#7a4fc4}.sd-chz.launch{background:#1b8fba}\n.sd-kit .kh .sd-chz{margin:0 auto 0 6px;font-size:11.5px;padding:2px 6px}\n.sd-tiles .thr{fill:rgba(255,112,48,.38);stroke:#ff8a3c;stroke-width:2}\n.sd-tiles .mvr{fill:rgba(64,118,255,.36);stroke:#7fa6ff;stroke-width:2}\n.sd-prop.thr .hl{background:rgba(255,112,48,.36);box-shadow:inset 0 0 0 2px #ff8a3c}\n.sd-prop.mvr .hl{background:rgba(64,118,255,.34);box-shadow:inset 0 0 0 2px #7fa6ff}\n.sd-prop.reach .hl{background:rgba(255,90,74,.1);box-shadow:inset 0 0 0 2px #ff6a5a88}\n.sd-art:has(.sd-noart) .sd-shape{display:none}\n.sd-noart{position:absolute;inset:0;display:flex;align-items:center;gap:6%;padding:6% 7%;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ec) 22%,#0c0b12) 0 7px,color-mix(in srgb,var(--ec) 12%,#0c0b12) 7px 14px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ec) 80%,#000),inset 0 0 0 4px #0009}\n.sd-noart.ult{box-shadow:inset 0 0 0 2px #f2c13a,inset 0 0 0 4px #0009,inset 0 0 18px #f2c13a55}\n.sd-noart .na-face{position:absolute;right:5%;top:7%;width:30%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid color-mix(in srgb,var(--ec) 80%,#000);opacity:.9}\n.sd-noart .na-face .r2-face{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border:0!important}\n.sd-noart .na-shape{flex:none;width:38%;aspect-ratio:1;padding:4%;background:#000b;border:1px solid #fff3}\n.sd-noart .na-shape svg{display:block;width:100%;height:100%;fill:#ff8a6a}\n.sd-noart.ult .na-shape svg{fill:#f2c13a}\n.sd-noart .na-tx{display:flex;flex-direction:column;gap:1px;min-width:0;padding-top:30%}\n.sd-card .sd-noart .na-shape{margin-top:14%}\n@media (max-height:520px),(max-width:640px){.sd-why{top:3px;font-size:10px;padding:1px 2px}.sd-noart .na-tx b{font-size:12.5px}.sd-noart .na-tx em{font-size:9.5px}}\n.sd-noart .na-tx b{font:400 15px/1 var(--H);text-transform:uppercase;color:#fff;margin:0!important}\n.sd-noart .na-tx em{font:700 10.5px/1.1 var(--U);font-style:normal;color:#d5d1ea;white-space:nowrap}\n.sd-noart .na-tx u{text-decoration:none;font:800 9.5px/1.2 var(--U);color:#ffd58a;text-transform:uppercase;white-space:nowrap}\n.sd-card b{display:block;margin-top:4px;font:400 16px/1.05 var(--H);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sd-card small{display:flex;align-items:center;gap:3px;margin-top:2px;font:700 12px/1.1 var(--U);color:#bdb8d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sd-card small .ico,.sd-card small svg{width:10px;height:10px;flex:none}\n.sd-card.foil::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.28) 35%,rgba(120,220,255,.25) 45%,rgba(255,120,220,.22) 55%,transparent 70%);background-size:250% 100%;animation:sdFoil 3.5s linear infinite;mix-blend-mode:screen}\n@keyframes sdFoil{from{background-position:120% 0}to{background-position:-120% 0}}\n.sd-me{flex:none;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"who en" "cmd end";gap:6px 8px;align-items:center}\n.sd-me .sd-who{grid-area:who}.sd-en{grid-area:en;justify-self:end;display:flex;align-items:baseline;gap:5px}\n.sd-en small{font:600 11px/1 var(--U);letter-spacing:.14em;text-transform:uppercase;color:#a9a4c4}.sd-en b{font:400 26px/1 var(--H);color:#7fd0ff}.sd-en span{font:600 12.5px var(--U);color:#a7a3c2}\n.sd-cmd{grid-area:cmd;display:flex;flex-direction:column;align-items:flex-start;padding:5px 10px;background:#000;border:2px solid #b48cff;color:#fff;cursor:pointer;transform:skewX(-10deg);text-align:left;min-width:0}\n.sd-cmd small{font:600 10.5px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;color:#c9b6ff}.sd-cmd b{font:400 16px/1.1 var(--H);text-transform:uppercase;white-space:nowrap}\n.sd-cmd.used,.sd-cmd:disabled{opacity:.4;cursor:default}\n.sd-end{grid-area:end;height:44px;background:var(--y);color:#000;border:0;font:400 20px/1 var(--H);letter-spacing:.04em;text-transform:uppercase;transform:skewX(-10deg);cursor:pointer;box-shadow:4px 4px 0 #000}\n.sd-end:disabled{background:#3a3648;color:#a7a3c2;box-shadow:none;cursor:default}\n.sd-ban{position:absolute;left:0;right:0;top:38%;z-index:20;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:sdBan 1.1s ease forwards}\n.sd-ban b{padding:6px 26px;background:#000d;border-top:3px solid #59b6ff;border-bottom:3px solid #59b6ff;font:400 clamp(22px,4vw,40px)/1 var(--H);text-transform:uppercase;letter-spacing:.04em;transform:skewX(-10deg)}\n.sd-ban small{font:700 14px/1 var(--U);letter-spacing:.16em;text-transform:uppercase;color:#d5d1ea;margin-bottom:4px;text-shadow:0 1px 3px #000}\n.sd-ban.e b{border-color:#ff5a4a}.sd-ban.big b{font-size:clamp(28px,5.5vw,56px);border-color:var(--y);color:var(--y)}\n.sd-ban.chase{top:28%}.sd-ban.chase b{font-size:clamp(18px,3vw,28px);border-color:#f2c13a;color:#ffe08a}\n@keyframes sdBan{0%{opacity:0;transform:translateX(-40px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateX(30px)}}\n.sd-turn{position:absolute;inset:0;z-index:20;display:grid;place-items:center;font:400 clamp(34px,7vw,70px)/1 var(--H);color:var(--y);text-transform:uppercase;text-shadow:0 4px 0 #000,0 0 30px #000;pointer-events:none;animation:sdTurn .9s ease forwards}\n@keyframes sdTurn{0%{opacity:0;transform:scale(1.3)}20%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}\n.sd-flip{position:absolute;inset:0;z-index:25;display:grid;place-items:center;background:#000a;perspective:900px;pointer-events:none}\n.sd-fc{position:relative;width:min(220px,40vw);aspect-ratio:3/4;transform-style:preserve-3d;animation:sdFlip 1.5s ease forwards}\n.sd-fc .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:linear-gradient(160deg,#2a2438,#100e16);border:3px solid var(--y);overflow:hidden}\n.sd-fc .f.a .r2-face{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}\n.sd-fc .f.b{transform:rotateY(180deg);background:radial-gradient(circle at 50% 40%,#5a3b10,#100e16)}\n.sd-fc .f.b img{position:absolute;inset:4% 0 14%;width:100%;height:82%;object-fit:contain}\n.sd-fc .f b{position:relative;z-index:2;width:100%;padding:6px;text-align:center;background:#000c;font:400 18px/1 var(--H);text-transform:uppercase;color:var(--y)}\n@keyframes sdFlip{0%{transform:scale(.6) rotateY(0)}25%{transform:scale(1) rotateY(0)}55%{transform:rotateY(180deg)}85%{transform:rotateY(180deg)}100%{transform:rotateY(180deg) scale(1.08);opacity:0}}\n.sd-over{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:14px;background:rgba(5,4,10,.78);overflow:auto}\n#sdDeck.sd-over{position:fixed;z-index:5100}\n.sd-ob{position:relative;width:min(440px,100%);max-height:100%;overflow:auto;padding:18px 20px;background:linear-gradient(160deg,#1f1b29,#0e0c14);border:2px solid #fff2;border-top:4px solid var(--y);text-align:center}\n.sd-ob.wide{width:min(900px,100%);text-align:left}\n.sd-ob h2{margin:2px 0 6px;font:400 clamp(30px,5vw,46px)/1 var(--H);text-transform:uppercase;letter-spacing:.03em}\n.sd-ob>small{font:700 12.5px/1 var(--U);letter-spacing:.16em;text-transform:uppercase;color:#a9a4c4}\n.sd-over.win h2{color:var(--y)}.sd-over.lose h2{color:#ff8f7a}\n.sd-ob .sc{margin:0 0 8px;font:400 30px/1 var(--H)}\n.sd-oq{display:flex;align-items:center;gap:10px;margin:8px auto;max-width:340px;text-align:left;padding:8px;background:#0007}\n.sd-oq b{display:block;font:400 17px/1 var(--H);text-transform:uppercase}.sd-oq span{font:500 15px/1.3 var(--U);color:#d5d1ea}\n.sd-ob .rw{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0;font:700 16px var(--U);color:var(--y)}.sd-ob .rw .ico{width:16px;height:16px}\n.sd-ob ul{margin:6px 0 10px;padding-left:18px;text-align:left}.sd-ob li{margin:5px 0;font:500 15.5px/1.35 var(--U);color:#dcd8ee}\n.sd-ob .hint{margin:0 0 10px;font:600 15px var(--U);color:#bdb8d6}\n.sd-ob-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}\n.sd-x.close{position:absolute;right:10px;top:10px}\n.sd-dk{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}\n.sd-dc{position:relative}\n.sd-dc .pick{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;background:#16131e;border:2px solid #fff1;color:#fff;cursor:pointer;opacity:.55}\n.sd-dc.on .pick{opacity:1;border-color:var(--ec);box-shadow:inset 0 0 0 1px var(--ec)}\n.sd-dc .pick .r2-face{width:58px!important;height:58px!important}\n.sd-dc .pick b{font:400 16px/1 var(--H);text-transform:uppercase;text-align:center}.sd-dc .pick small{font:600 12px var(--U);color:#bdb8d6}\n.sd-dc .ld{position:absolute;right:4px;top:4px;width:24px;height:24px;padding:0;display:grid;place-items:center;background:#000;border:1px solid #fff4;color:#777;cursor:pointer}\n.sd-dc .ld.on{border-color:var(--y);color:var(--y);background:#3a2c08}.sd-dc .ld svg,.sd-dc .ld .ico{width:13px;height:13px}\n.sd-entry{margin:0 0 14px;padding:14px 16px;background:linear-gradient(120deg,#2a2112,#16131e 60%);border:2px solid #f2c13a55;border-left:4px solid var(--y)}\n.sd-entry.new{box-shadow:0 0 0 2px #f2c13a,0 0 22px #f2c13a55}\n.sd-entry.lock{display:flex;gap:12px;align-items:center;opacity:.75;border-color:#fff2;border-left-color:#777;background:#15131c}\n.sd-eic{width:40px;height:40px;display:grid;place-items:center;background:#000;border:1px solid #fff3}.sd-eic .ico{width:20px;height:20px}\n.sd-entry small{font:700 12.5px/1 var(--U);letter-spacing:.16em;text-transform:uppercase;color:var(--y)}\n.sd-entry b{display:block;margin:3px 0 2px;font:400 26px/1 var(--H);text-transform:uppercase;letter-spacing:.03em}\n.sd-entry p{margin:0;font:500 15.5px/1.35 var(--U);color:#d5d1ea}\n.sd-eh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}\n.sd-eb{display:flex;gap:8px;flex-wrap:wrap}\n.sd-opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}\n.sd-op{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0008;border:1px solid #fff2;color:#fff;cursor:pointer;text-align:left;min-width:0}\n.sd-op:hover{border-color:var(--y)}\n.sdt{display:flex;flex-direction:column;gap:14px}\n.sdt-hero{display:flex;gap:16px;justify-content:space-between;align-items:stretch;padding:18px 20px;background:linear-gradient(120deg,#2a2112,#16131e 65%);border:2px solid #f2c13a55;border-left:5px solid var(--y)}\n.sdt-hero.new{box-shadow:0 0 0 2px #f2c13a,0 0 22px #f2c13a55}\n.sdt-hx{min-width:0}.sdt-hx small{font:700 12.5px/1 var(--U);letter-spacing:.16em;text-transform:uppercase;color:var(--y)}\n.sdt-hx>b{display:block;margin:4px 0;font:400 clamp(28px,4vw,42px)/1 var(--H);text-transform:uppercase;letter-spacing:.03em}\n.sdt-hx p{margin:0;max-width:560px;font:500 16px/1.4 var(--U);color:#d5d1ea}\n.sdt-hb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}\n.sd-play.big{padding:12px 34px;font-size:24px;box-shadow:0 0 20px #f2c13a55}.sd-play.big svg,.sd-play.big .ico{width:19px;height:19px}\n.sdt-next{font:600 15px var(--U);color:#bdb8d6}.sdt-next b{color:#fff}\n.sdt-side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:150px}\n.sdt-rec{margin-top:auto;padding:8px 10px;background:#0007;text-align:center}.sdt-rec b{display:block;font:400 26px/1 var(--H);color:var(--y)}.sdt-rec small{font:600 12.5px var(--U);color:#bdb8d6;letter-spacing:.06em;text-transform:uppercase}\n.sdt-opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}\n.sdt-op{position:relative;display:flex;align-items:center;gap:12px;padding:10px 44px 10px 12px;background:linear-gradient(120deg,#1d1a27,#121019);border:1px solid #fff2;border-left:3px solid #fff3;color:#fff;cursor:pointer;text-align:left;min-width:0}\n.sdt-op:hover{border-color:var(--y)}.sdt-op.won{border-left-color:#57e08f}\n.sdt-op.t0{border-left-color:#57c987}.sdt-op.t1{border-left-color:#f2c13a}.sdt-op.t2{border-left-color:#ff6a5a}\n.sdt-op .cap-av{flex:none;width:52px;height:52px}\n.sdt-oi{min-width:0}.sdt-oi b{display:block;font:400 21px/1 var(--H);text-transform:uppercase}\n.sdt-oi small{display:block;margin-top:3px;font:700 14px var(--U)}.sdt-op.t0 small{color:#7fe3a0}.sdt-op.t1 small{color:#ffd166}.sdt-op.t2 small{color:#ff8a7a}\n.sdt-oi em{display:block;margin-top:2px;font:600 italic 14px var(--U);color:#c9b6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sdt-op .sd-go{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;background:#fff1;border-radius:50%;color:var(--y)}\n.sdt-op .sd-go svg,.sdt-op .sd-go .ico{width:12px;height:12px;fill:currentColor}.sdt-op:hover .sd-go{background:var(--y);color:#15131c}\n.sdt-deck{padding:12px 14px;background:#0006;border:1px solid #fff1}\n.sdt-dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font:600 16px var(--U);color:#d5d1ea}.sdt-dh b{color:#fff}\n.sdt-dh .sd-play svg,.sdt-dh .sd-play .ico{fill:none;stroke:currentColor}\n.sdt-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}\n.sdt-dc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:5px;background:#16131e;border:1px solid color-mix(in srgb,var(--ec) 60%,#000)}\n.sdt-dc.ld{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}\n.sdt-dc .r2-face{width:52px!important;height:52px!important}\n.sdt-dc small{max-width:100%;font:400 14px/1 var(--H);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n@media (max-width:640px){.sdt-hero{flex-direction:column}.sdt-side{flex-direction:row;flex-wrap:wrap}.sdt-rec{margin:0 0 0 auto}.sdt-opps{grid-template-columns:1fr}}\n@media (min-width:1500px) and (min-height:600px){.r2.sdt{zoom:1.15}}\n@media (min-width:1800px) and (min-height:600px){.r2.sdt{zoom:1.3}}\n@media (min-width:2300px) and (min-height:800px){.r2.sdt{zoom:1.5}}\n@media (max-width:760px){#nav button[data-tab]{font-size:10.5px!important;letter-spacing:0!important;padding-left:0!important;padding-right:0!important;min-width:0}}\n@media (max-height:520px) and (min-width:600px){.sdt-hero{padding:12px 14px}.sdt-hx>b{font-size:28px}.sd-play.big{padding:9px 24px;font-size:19px}.sdt-opps{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.sdt-op .cap-av{width:40px;height:40px}}\n.sd-play{display:inline-flex;align-items:center;gap:7px;padding:9px 22px;background:var(--y);color:#15131c;border:0;cursor:pointer;font:400 18px/1 var(--H);text-transform:uppercase;letter-spacing:.04em;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}\n.sd-play:hover{filter:brightness(1.1)}\n.sd-play svg,.sd-play .ico{width:15px;height:15px;fill:currentColor}\n.sd-pick{margin:12px 0 -4px;font:700 12.5px/1 var(--U);letter-spacing:.16em;text-transform:uppercase;color:#bdb8d6}\n.sd-op{position:relative;padding-right:36px}\n.sd-op .sd-go{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:22px;height:22px;background:#fff1;border-radius:50%;color:var(--y)}\n.sd-op .sd-go svg,.sd-op .sd-go .ico{width:11px;height:11px;fill:currentColor}\n.sd-op:hover .sd-go{background:var(--y);color:#15131c}\n.sd-op.t0 small{color:#7fe3a0}.sd-op.t1 small{color:#ffd166}.sd-op.t2 small{color:#ff8a7a}.sd-op.won{border-color:#57e08f66}\n.sd-op span{min-width:0}.sd-op b{display:block;margin:0;font:400 18.5px/1 var(--H);text-transform:uppercase}\n.sd-op small{display:block;font:600 12.5px var(--U);letter-spacing:.04em;text-transform:none;color:#bdb8d6}\n.sd-op em{display:block;font:600 italic 12.5px var(--U);color:#c9b6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n/* short sideways phone: top bar above the board, everything else in the side column */\n@media (max-height:520px) and (min-width:600px){\n  #std{grid-template:"top side" auto "stage side" minmax(0,1fr)/minmax(0,1fr) minmax(250px,290px)}\n  .sd-top{padding:5px 10px}.sd-who .cap-av{width:28px!important;height:28px!important}.sd-who>div:not(.sd-pts)>b{font-size:17px;max-width:110px}\n  .sd-pts{padding:2px 7px}.sd-pts b{font-size:17px}.sd-mini{display:none}.sd-round small{display:none}.sd-round b{font-size:17px}.sd-x{width:28px;height:28px}\n  .sd-side{padding:6px 8px 6px 0;gap:6px}.sd-info{padding:5px 8px;min-height:0}.sd-info b{font-size:16px}.sd-info p{font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n  .sd-hand{grid-template-columns:repeat(3,1fr);gap:5px}.sd-card{padding:3px}.sd-card b{font-size:14px;margin-top:2px}.sd-card small{font-size:10.5px}.sd-cost{width:18px;height:18px;font-size:15px}\n  .sd-me{gap:5px 6px}.sd-me .sd-who>div:not(.sd-pts){display:none}.sd-me .sd-who .cap-av{width:26px!important;height:26px!important}.sd-en b{font-size:20px}.sd-end{height:36px;font-size:18.5px}.sd-cmd b{font-size:15px}\n  .sd-log{display:none}\n  .sd-ob{padding:12px 14px}.sd-ob h2{font-size:26px}.sd-ob li{font-size:14.5px;margin:3px 0}\n}\n/* upright phone: top bar, board, then the hand and buttons below */\n@media (max-width:700px) and (orientation:portrait){\n  #std{grid-template:"top" auto "stage" minmax(0,1fr) "side" auto/100%}\n  .sd-top{flex-wrap:wrap;padding:6px 8px}.sd-who>div:not(.sd-pts)>b{font-size:17px;max-width:96px}.sd-mini{display:none}.sd-round small{display:none}\n  .sd-side{padding:6px 8px 10px;gap:6px}.sd-info{min-height:0;padding:5px 8px}.sd-info p{font-size:13px}\n  .sd-hand{display:flex;overflow-x:auto;overflow-y:hidden;flex:none;padding-bottom:6px}.sd-card{flex:none;width:86px}\n  .sd-log{display:none}\n  .sd-opps{grid-template-columns:1fr 1fr}.sd-eh{flex-direction:column}\n}\n';
 (function(){ const st=document.createElement('style'); st.id='stdCss'; st.textContent=STD_CSS; document.head.appendChild(st); })();
-let N=5; let WIN=9, MAX_ROUNDS=14; const HAND_MAX=7, DECK_MIN=8, DECK_MAX=12;
+let NX=5, NY=5; let WIN=9, MAX_ROUNDS=14; const HAND_MAX=7, DECK_MIN=8, DECK_MAX=12;
 const STD_VER=2;   // online play: both players need the same rules version
 /* board layouts: Crowns stay on the middle row and walls mirror top to bottom, so both sides get the same board */
 const LAYOUTS={
-  courtyard:{name:"Courtyard",crowns:[[0,2],[2,2],[4,2]],walls:[[1,2],[3,2]]},
-  bridge:{name:"The Bridge",crowns:[[1,2],[2,2],[3,2]],walls:[[0,2],[4,2]]},
-  gates:{name:"Four Posts",crowns:[[0,2],[2,2],[4,2]],walls:[[1,1],[3,1],[1,3],[3,3]]},
-  pillars:{name:"Pillars",crowns:[[1,2],[3,2]],walls:[[0,1],[4,1],[0,3],[4,3]]},
-  open:{name:"Open Ground",crowns:[[0,2],[2,2],[4,2]],walls:[]}};
+  courtyard:{name:"Courtyard",crowns:[[0,2],[2,2],[4,2]],walls:[]},
+  bridge:{name:"The Bridge",crowns:[[1,2],[2,2],[3,2]],walls:[]},
+  pillars:{name:"Twin Crowns",crowns:[[1,2],[3,2]],walls:[]}};
 /* SIEGE (test mode): each side has a Keep behind its back row and 2 Towers. Break the enemy Keep to win.
    Crown tiles become Forges: they give Spirit, not points. */
 const SIEGE={name:"Siege Field",n:7,crowns:[[1,3],[3,3],[5,3]],walls:[[2,3],[4,3]],towers:[["e",2,1],["e",4,1],["p",2,5],["p",4,5]]};
+/* RELIC BRIDGE: The Bridge stretched to 5 wide by 7 deep. Units join only on their back row and march in.
+   Item tiles give a boost to the unit that steps on them. One starts on each side behind a block; every 3 rounds a side's item
+   changes if nobody took it, or a new one drops on a random tile in that side's back two rows. Anyone can take either item. */
+const RELIC={name:"Relic Bridge",w:5,h:7,crowns:[[1,3],[2,3],[3,3]],walls:[[0,3],[4,3]],start:{p:[0,4],e:[4,2]}};
+const ITEM_EVERY=3, AEGIS_TURNS=2, MARK_TURNS=2, HORN_DMG=2;
+const ITEMS={
+  horn:{name:"Rally Horn",icon:"horn",col:"#ffc24a",tip:`Right away, every one of your units can step 1 extra tile this turn and deals +${HORN_DMG} damage this turn.`},
+  aegis:{name:"Aegis Shard",icon:"shield",col:"#7fd8ff",tip:`Leader only. Your Leader takes half damage for ${AEGIS_TURNS} rounds. Other units can walk over it without taking it.`},
+  mark:{name:"Warden's Mark",icon:"seal",col:"#c48bff",tip:`For ${MARK_TURNS} turns this unit's hits knock enemies back 1 tile. If a unit stands behind them, that unit takes half the hit as recoil.`}};
+const ITEM_KEYS=Object.keys(ITEMS);
+const itemAt=(x,y)=>G&&G.items?["p","e"].map(w=>G.items[w]).find(it=>it&&it.x===x&&it.y===y)||null:null;
+const canTake=(q,it)=>!!it&&(it.type!=="aegis"||q.lead);
 const KEEP_HP=30, TOWER_HP=12, TOWER_DMG=3, TOWER_RANGE=2, SIEGE_ROUNDS=14, SIEGE_STEP=2;
 let CROWNS=LAYOUTS.courtyard.crowns, WALLS=LAYOUTS.courtyard.walls;
 const isCrown=(x,y)=>CROWNS.some(c=>c[0]===x&&c[1]===y);
@@ -44,7 +54,7 @@ const SK=(n,o)=>Object.assign({bg:`art/std/${n}_bg.webp`,block:`art/std/${n}_blo
 const SKINS={rooftop:SK("rooftop"),forge:SK("forge",{ct:.8}),throne:SK("throne",{ct:.76,quad:[[225,312],[930,312],[1050,738],[105,738]]})};
 const SKIN_OF={cap3:"forge",cap4:"forge",cap6:"throne",cap7:"throne"};
 const skinOf=cap=>SKINS[SKIN_OF[cap]]||SKINS.rooftop;
-function homog(q){ const src=[[0,0],[N,0],[N,N],[0,N]], A=[], b=[];
+function homog(q){ const src=[[0,0],[NX,0],[NX,NY],[0,NY]], A=[], b=[];
   src.forEach(([x,y],k)=>{ const [u,v]=q[k]; A.push([x,y,1,0,0,0,-u*x,-u*y]); b.push(u); A.push([0,0,0,x,y,1,-v*x,-v*y]); b.push(v); });
   for(let c=0;c<8;c++){ let m=c; for(let r=c+1;r<8;r++) if(Math.abs(A[r][c])>Math.abs(A[m][c])) m=r; [A[c],A[m]]=[A[m],A[c]]; [b[c],b[m]]=[b[m],b[c]];
     for(let r=0;r<8;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<8;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
@@ -120,8 +130,8 @@ const side=w=>w==="p"?G.p:G.e, foe=w=>w==="p"?"e":"p";
 const pieceAt=(x,y)=>G.pieces.find(q=>q.alive&&q.x===x&&q.y===y);
 const piecesOf=w=>G.pieces.filter(q=>q.alive&&q.side===w);
 const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
-const inB=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&!isWall(x,y);
-const homeRows=w=>w==="p"?[N-2,N-1]:[0,1];
+const inB=(x,y)=>x>=0&&y>=0&&x<NX&&y<NY&&!isWall(x,y);
+const homeRows=w=>G&&G.relic?(w==="p"?[NY-1]:[0]):w==="p"?[NY-2,NY-1]:[0,1];
 
 function newPiece(id,w,x,y){ const s=stats(id), lead=side(w).leader===id, hb=(lead?2:0)+(side(w).hard?2:0)+(side(w).champ?2:0);
   return {uid:uidN(),id,side:w,x,y,hp:s.hp+hb,max:s.hp+hb,atk:s.atk,armor:s.armor,el:UNITS[id].el,shield:0,
@@ -154,12 +164,35 @@ function dmgOf(q,m,t,mult=1){ const sd=side(q.side), L=sd.leader&&UNITS[sd.leade
   let base=q.atk*(m.power||0)*mult*elMult(q.el,t.el);
   if(L&&UNITS[q.id].el===L.el&&!q.lead) base+=0.8;
   if(G.blood&&G.blood===q.side) base+=2;
+  if(G.horn&&G.horn===q.side) base+=HORN_DMG;
   if(t.st.launch) base*=1.5;
   return Math.max(1,Math.round(base-t.armor)); }
 const areaMult=m=>["all","row","column","allies"].includes(m.area)?0.75:1;
 
 /* ---------- actions ---------- */
-async function doStep(q,x,y){ q.x=x; q.y=y; q.stepped=true; fx("hop",q); snap(`${UNITS[q.id].name} moves.`); render(); await sleep(G.fast?0:260); }
+async function doStep(q,x,y){ q.x=x; q.y=y; q.stepped=true; if(q.xstep>0){ q.xstep--; q.stepped=false; } fx("hop",q); snap(`${UNITS[q.id].name} moves.`); render(); await sleep(G.fast?0:260);
+  if(G.relic) await takeItem(q); }
+/* ---------- relic items ---------- */
+async function takeItem(q){ const it=itemAt(q.x,q.y); if(!it||!q.alive) return;
+  if(!canTake(q,it)){ if(q.side==="p"&&!G.fast) fx("crown",q,"Leader only"); return; }
+  G.items[it.w]=null; const I=ITEMS[it.type], w=q.side, nm=UNITS[q.id].name; if(G.m&&w==="p") G.m.items=(G.m.items||0)+1;
+  banner(I.name,nm,w,true); fx("shield",q,I.name);
+  if(it.type==="horn"){ G.horn=w; piecesOf(w).forEach(o=>{ if(o.st.knockdown||o.fresh) return; if(o.stepped) o.stepped=false; else o.xstep=1; }); log(w,`${nm} takes the ${I.name}: every unit steps 1 extra tile and hits +${HORN_DMG} this turn.`); }
+  else if(it.type==="aegis"){ q.aegis=AEGIS_TURNS; log(w,`${nm} takes the ${I.name}: half damage for ${AEGIS_TURNS} rounds.`); }
+  else { q.mark=MARK_TURNS; log(w,`${nm} takes the ${I.name}: hits knock enemies back for ${MARK_TURNS} turns.`); }
+  render(); await sleep(G.fast?0:700); }
+/* every 3 rounds: an untaken item changes, a taken one is replaced on a random tile in that side's back two rows */
+async function itemCycle(){ const news=[];
+  for(const w of ["p","e"]){ const it=G.items[w];
+    if(it){ const k=ITEM_KEYS.filter(t=>t!==it.type); it.type=k[Math.floor(rnd()*k.length)]; news.push(it); continue; }
+    const rows=w==="p"?[NY-2,NY-1]:[0,1], free=[]; rows.forEach(y=>{ for(let x=0;x<NX;x++) if(inB(x,y)&&!pieceAt(x,y)&&!isCrown(x,y)) free.push([x,y]); });
+    if(!free.length) continue; const [x,y]=free[Math.floor(rnd()*free.length)]; G.items[w]={w,type:ITEM_KEYS[Math.floor(rnd()*ITEM_KEYS.length)],x,y}; news.push(G.items[w]); }
+  if(!news.length) return; log("p",`New items: ${news.map(it=>`${ITEMS[it.type].name} (${it.w==="p"?"your side":"enemy side"})`).join(", ")}.`);
+  render(); if(!G.fast){ banner("New items","Every "+ITEM_EVERY+" rounds","p",true); await sleep(900); } }
+/* Warden's Mark: the hit enemy slides back 1 tile; a unit behind it takes half the hit instead */
+function markPush(o,q,d){ const dx=Math.sign(o.x-q.x), dy=Math.sign(o.y-q.y); if(!dx&&!dy) return; const nx=o.x+dx, ny=o.y+dy, b=pieceAt(nx,ny);
+  if(b){ const r=Math.max(1,Math.round(d/2)); hurt(b,r,null); log(q.side,`Recoil: ${UNITS[b.id].name} takes ${r}.`); }
+  else if(inB(nx,ny)){ o.x=nx; o.y=ny; fx("hop",o); } }
 async function doSummon(w,ci,x,y){ const sd=side(w), c=sd.hand[ci]; const s=stats(c.id); if(sd.en<s.cost) return false;
   if(w==="e"&&canFx()){ const g0=G; await revealEnemy(c,ci,x,y); if(G!==g0||G.over) return false; }
   sd.en-=s.cost; sd.hand.splice(ci,1); const q=newPiece(c.id,w,x,y); G.pieces.push(q);
@@ -181,15 +214,15 @@ async function doMove(q,m,t,cardIdx){ const sd=side(q.side);
   if(m.power){ const states=[], A=m.area||"single";
     if(t&&t.x!=null&&Math.max(Math.abs(t.x-q.x),Math.abs(t.y-q.y))>=2&&canFx()){ const g0=G; await boltFx(q,t); if(G!==g0||G.over) return; }
     if(["all","splash","front","row","column"].includes(A)&&t&&t.x!=null&&canFx()&&(A==="row"?waveFx(t.y,q):blastFx(t.x,t.y,q))){ const g0=G; G._area=true; await sleep(A==="row"?300:200); if(G!==g0||G.over) return; }
-    try{ for(const o of list){ if(!o.alive) continue; hurt(o,dmgOf(q,m,o,mult),q); if(o.alive&&m.combo){ o.st[m.combo]=2; states.push([o,m.combo]); }
-      if(o.alive&&m.pull) shove(o,q,-1); if(o.alive&&m.push) shove(o,q,1); if(o.st.launch&&m.combo!=="launch") delete o.st.launch; } } finally{ if(G) G._area=false; }
+    try{ for(const o of list){ if(!o.alive) continue; const dd=dmgOf(q,m,o,mult); hurt(o,dd,q); if(o.alive&&m.combo){ o.st[m.combo]=2; states.push([o,m.combo]); }
+      if(o.alive&&q.mark>0) markPush(o,q,dd); else { if(o.alive&&m.pull) shove(o,q,-1); if(o.alive&&m.push) shove(o,q,1); } if(o.st.launch&&m.combo!=="launch") delete o.st.launch; } } finally{ if(G) G._area=false; }
     log(q.side,`${UNITS[q.id].name}: ${m.name}${list.length>1?` hits ${list.length}`:""}.`);
     render(); await sleep(G.fast?0:450);
     await chains(q.side,states,new Set([q.uid]));
   }
   render(); await checkEnd(); }
 function shove(o,q,dir){ const dx=Math.sign(o.x-q.x)*dir, dy=Math.sign(o.y-q.y)*dir, nx=o.x+dx, ny=o.y+dy; if(inB(nx,ny)&&!pieceAt(nx,ny)){ o.x=nx; o.y=ny; } }
-function hurt(o,d,by){ if(o.tut) d=G._chasing?Math.max(d,o.hp+o.shield):Math.min(d,Math.max(0,o.hp-1)); let left=d; if(o.shield){ const a=Math.min(o.shield,left); o.shield-=a; left-=a; }
+function hurt(o,d,by){ if(o.aegis>0&&d>0) d=Math.ceil(d/2); if(o.tut) d=G._chasing?Math.max(d,o.hp+o.shield):Math.min(d,Math.max(0,o.hp-1)); let left=d; if(o.shield){ const a=Math.min(o.shield,left); o.shield-=a; left-=a; }
   o.hp-=left; fx("hit",o,"-"+d); if(by) impactFx(o,by); if(o.hp<=0){ o.hp=0; o.alive=false; ko(o,by); } }
 function ko(o,by){ const w=o.side, sd=side(w);
   sd.hand=sd.hand.filter(c=>!(c.k==="mv"&&c.pu===o.uid)); sd.deck=sd.deck.filter(c=>!(c.k==="mv"&&c.pu===o.uid));
@@ -201,7 +234,7 @@ async function chains(w,states,used,depth=0){ if(depth>3) return;
     for(const a of helpers){ if(!t.alive) break; used.add(a.uid); const ch=UNITS[a.id].chase, slow=G.tut?2.2:1.4;
       if(G.tut&&w==="p"&&!G.tut.chased){ G.tut.chased=1; await tutPause(a,t,stt); }
       banner("CHASE · "+ch.name,UNITS[a.id].name,w,false,true); lunge(a,t); await sleep(G.fast?0:380*slow);
-      G._chasing=true; hurt(t,dmgOf(a,{power:ch.power||0.8},t),a); G._chasing=false; log(w,`Chase! ${UNITS[a.id].name}: ${ch.name}.`); if(G.m&&w==="p") G.m.chases++;
+      G._chasing=true; const cd=dmgOf(a,{power:ch.power||0.8},t); hurt(t,cd,a); G._chasing=false; if(t.alive&&a.mark>0) markPush(t,a,cd); log(w,`Chase! ${UNITS[a.id].name}: ${ch.name}.`); if(G.m&&w==="p") G.m.chases++;
       const nx=[]; if(t.alive&&ch.applies){ t.st[ch.applies]=2; nx.push([t,ch.applies]); }
       render(); await sleep(G.fast?0:520*slow); await chains(w,nx,used,depth+1); } } }
 /* the chasing piece glows and lunges at its target, with a gold trail between them */
@@ -224,7 +257,8 @@ async function useCmd(w){ const sd=side(w); if(sd.cmdUsed) return; sd.cmdUsed=tr
   log(w,`Captain's command: ${C.name}.`); render(); await sleep(G.fast?0:300); await checkEnd(); }
 
 /* ---------- turns ---------- */
-async function startTurn(w){ const sd=side(w); sd.turns++; G.turn=w; G.blood=null; G.sel=null;
+async function startTurn(w){ const sd=side(w); sd.turns++; G.turn=w; G.blood=null; G.horn=null; G.sel=null;
+  piecesOf(w).forEach(q=>{ q.xstep=0; if(q.aegis) q.aegis--; });
   if(w==="e"&&!G.sim){ G.rec=[]; G.recLog=G.log.length; snap("start"); }
   if(w==="p"&&G.rec){ G.recap=G.rec.length>1?{frames:G.rec,lines:G.log.slice(G.recLog).filter(l=>l.w==="e"||/knocked out/.test(l.t)).map(l=>l.t)}:null; G.rec=null; }
   const hc=CROWNS.filter(([x,y])=>{ const q=pieceAt(x,y); return q&&q.side===w&&scores(x,y); }), held=hc.length, gain=hc.reduce((a,[x,y])=>a+crownVal(x,y),0);
@@ -238,11 +272,13 @@ async function startTurn(w){ const sd=side(w); sd.turns++; G.turn=w; G.blood=nul
   render(); if(!G.fast){ turnFlash(w==="p"?"Your turn":"Enemy turn",w); } if(deal.length) animDraw(deal); }
 async function endTurn(w){ if(G.over) return; const sd=side(w);
   if(G.siege){ const g0=G; await siegeEnd(w); if(G!==g0||G.over) return; }
+  piecesOf(w).forEach(q=>{ q.xstep=0; if(q.mark) q.mark--; });
   // states tick down on the side that just finished its turn
   piecesOf(w).forEach(q=>{ for(const k in q.st){ q.st[k]--; if(q.st[k]<=0) delete q.st[k]; } });
   piecesOf(foe(w)).forEach(q=>{ for(const k in q.st){ if(q.st[k]===2) q.st[k]=1; } });
   render(); await sleep(G.fast?0:300); if(await checkEnd()) return;
-  if(w!==G.first){ const d0=darkCrown(); G.round++; const d1=darkCrown(); if(d1&&d1!==d0&&!G.fast){ banner("A Crown goes dark",RULES.shift.name,"p"); await sleep(700); } }
+  if(w!==G.first){ const d0=darkCrown(); G.round++; const d1=darkCrown(); if(d1&&d1!==d0&&!G.fast){ banner("A Crown goes dark",RULES.shift.name,"p"); await sleep(700); }
+    if(G.relic&&!G.tut&&G.round<=MAX_ROUNDS&&(G.round-1)%ITEM_EVERY===0){ const g0=G; await itemCycle(); if(G!==g0||G.over) return; } }
   if(G.round>MAX_ROUNDS&&G.siege){ return finish(G.keep.p>G.keep.e?"p":G.keep.p<G.keep.e?"e":"draw","Time"); }
   if(G.round>MAX_ROUNDS){ return finish(G.p.pts>G.e.pts?"p":G.p.pts<G.e.pts?"e":"draw","Time"); }
   const g0=G; await startTurn(foe(w)); if(G===g0&&foe(w)==="e"&&!G.net){ try{ await aiTurn(); } catch(err){ if(G===g0) throw err; } } }
@@ -253,7 +289,7 @@ async function checkEnd(){ if(G.over) return true; if(G.tut) return false;
   return false; }
 
 /* ---------- siege: what happens when a side ends its turn ---------- */
-const backRow=w=>w==="p"?0:N-1;   // the row where w's units hit the enemy Keep
+const backRow=w=>w==="p"?0:NY-1;   // the row where w's units hit the enemy Keep
 function towerEl(t){ const o=$s("std"); return o&&o.querySelector(`[data-tw="${t.i}"]`); }
 function towerNum(t,txt,k){ if(G.fast) return; const el=towerEl(t); if(!el) return; const n=document.createElement("span"); n.className="sd-num "+(k||"hit"); n.textContent=txt; el.appendChild(n);
   el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); setTimeout(()=>{ n.remove(); el.classList.remove("hit"); },1000); }
@@ -298,52 +334,70 @@ function siegeVal(q,x,y){ const w=q.side, o=foe(w); let v=0;
   v-=Math.abs(backRow(w)-y)*0.9;
   const intr=piecesOf(o).filter(p=>p.y===backRow(o)); if(intr.some(p=>Math.max(Math.abs(p.x-x),Math.abs(p.y-y))<=1)) v+=5;
   return v; }
-function crownGoal(q){ if(G.siege){ let b=null;
-    for(let y=0;y<N;y++) for(let x=0;x<N;x++){ if(!inB(x,y)) continue; const o=pieceAt(x,y); if(o&&o!==q) continue; const v=siegeVal(q,x,y); if(v<=1) continue; const d=Math.abs(q.x-x)+Math.abs(q.y-y), sc=v-d*1.5; if(!b||sc>b.sc) b={x,y,d,sc}; }
+function crownGoal(q){ if(G.relic&&q.side==="e"){ const sk=itemPlan()[q.uid]; if(sk) return {x:sk.x,y:sk.y,d:Math.abs(q.x-sk.x)+Math.abs(q.y-sk.y)}; }
+  if(G.siege){ let b=null;
+    for(let y=0;y<NY;y++) for(let x=0;x<NX;x++){ if(!inB(x,y)) continue; const o=pieceAt(x,y); if(o&&o!==q) continue; const v=siegeVal(q,x,y); if(v<=1) continue; const d=Math.abs(q.x-x)+Math.abs(q.y-y), sc=v-d*1.5; if(!b||sc>b.sc) b={x,y,d,sc}; }
     return b; }
   const live=CROWNS.filter(([x,y])=>scores(x,y)), free=live.filter(([x,y])=>{ const o=pieceAt(x,y); return !o||o.side!==q.side||o===q; });
   const tg=free.length?free:live.length?live:CROWNS; let b=null;
   for(const [x,y] of tg){ const d=Math.abs(q.x-x)+Math.abs(q.y-y); if(!b||d<b.d) b={x,y,d}; } return b; }
+/* the AI's step choice: try every tile it can reach and score it */
+function aiPickStep(q,tier,Y,sd,seek){ const ox=q.x, oy=q.y; let pick=null;
+      for(const [x,y] of [[ox,oy],...stepsFor(q)]){ q.x=x; q.y=y; let v=0;
+        sd.hand.forEach(c=>{ if(c.k==="mv"&&c.pu===q.uid&&moveCost(c.m)<=sd.en){ const b=bestTarget(q,c.m); if(b) v=Math.max(v,b.v); } });
+        const b=bestTarget(q,basicOf(q.id)); if(b) v=Math.max(v,b.v);
+        if(G.relic){ const it=itemAt(x,y); if(it&&canTake(q,it)&&!(x===ox&&y===oy)) v+=8; }
+        if(G.siege) v+=siegeVal(q,x,y)*(tier===2?1.1:0.9);
+        else if(seek) v-=(Math.abs(x-seek.x)+Math.abs(y-seek.y))*2.2; else if(scores(x,y)) v+=(tier===2?7:5)*Y.crown; else { const g=crownGoal(q); if(g) v-=g.d*(tier===2?1.2:0.8)*Y.crown; }
+        const threat=piecesOf("p").filter(o=>cheb(o,q)<=1).length; v-=threat*(q.hp<=4?3:0.5);
+        const nf=nearFoe(q,x,y); if(Y.adv) v-=nf*0.7*Y.adv;
+        if(Y.stay&&x===ox&&y===oy&&scores(ox,oy)) v+=6;
+        if(Y.retreat&&q.hp<=q.max*Y.retreat) v+=nf*2.5;
+        if(!pick||v>pick.v+0.01) pick={x,y,v}; }
+      q.x=ox; q.y=oy; return pick; }
+/* which enemy unit goes for which item: its own side's item if it is near, the player's only if it is very close */
+function itemPlan(){ const out={}, used=new Set();
+  for(const it of [G.items.e,G.items.p].filter(Boolean)){ let b=null;
+    for(const q of piecesOf("e")){ if(used.has(q.uid)||!canTake(q,it)||q.st.knockdown) continue; const d=Math.abs(q.x-it.x)+Math.abs(q.y-it.y);
+      if(d>(it.w==="e"?4:2)||(scores(q.x,q.y)&&d>1)) continue; if(!b||d<b.d) b={q,d}; }
+    if(b){ used.add(b.q.uid); out[b.q.uid]=it; } }
+  return out; }
 async function aiTurn(){ if(G.tut){ await sleep(900); if(!G.over) await endTurn("e"); return; } const sd=G.e, tier=G.tier, Y=styleOf(sd.cap); await sleep(G.fast?0:600);
   const sloppy=()=>tier===0&&Math.random()<0.45;
+  const mkAct=q=>async()=>{ if(q.acted||!q.alive) return false; let best=null;
+      sd.hand.forEach((c,i)=>{ if(c.k!=="mv"||c.pu!==q.uid||moveCost(c.m)>sd.en) return; const b=bestTarget(q,c.m); if(b&&b.v>(c.m.kind==="ult"?9:4)+Y.skill&&(!best||b.v>best.v)) best={...b,i,m:c.m}; });
+      if(best&&!sloppy()){ await doMove(q,best.m,best.t,best.i); return true; }
+      const bm=basicOf(q.id), b=bestTarget(q,bm); if(b&&b.v>0){ await doMove(q,bm,b.t,null); return true; } return false; };
   // summon onto the home tile closest to a free crown
   let tries=0;
   while(tries++<4&&!G.over){ const cs=sd.hand.map((c,i)=>({c,i})).filter(o=>o.c.k==="sum"&&stats(o.c.id).cost<=sd.en);
     if(!cs.length||piecesOf("e").length>=5) break;
     cs.sort((a,b)=>(stats(b.c.id).cost-stats(a.c.id).cost)); const pick=tier===0||Y.cheap?cs[cs.length-1]:cs[0];
-    const tiles=[]; for(const y of homeRows("e")) for(let x=0;x<N;x++) if(inB(x,y)&&!pieceAt(x,y)) tiles.push([x,y]);
-    if(!tiles.length) break; const mid=(N-1)/2; tiles.sort((a,b)=>(Math.abs(a[0]-mid)+ (a[1]===1?0:1))-(Math.abs(b[0]-mid)+(b[1]===1?0:1)));
+    const tiles=[]; for(const y of homeRows("e")) for(let x=0;x<NX;x++) if(inB(x,y)&&!pieceAt(x,y)&&!itemAt(x,y)) tiles.push([x,y]);
+    if(!tiles.length) break; const mid=(NX-1)/2; tiles.sort((a,b)=>(Math.abs(a[0]-mid)+ (a[1]===1?0:1))-(Math.abs(b[0]-mid)+(b[1]===1?0:1)));
     const [x,y]=tiles[Math.floor(Math.random()*Math.min(3,tiles.length))]; await doSummon("e",pick.i,x,y); if(sd.en<2) break; }
   // command
   if(!sd.cmdUsed&&!G.over&&tier>0){ const mine=piecesOf("e"), theirs=piecesOf("p"); const c=sd.cap;
     const good=c==="cap7"?theirs.filter(q=>isCrown(q.x,q.y)).length>=2:c==="cap6"?mine.filter(q=>q.hp<q.max*0.5).length>=2:c==="cap4"?mine.length>=3&&theirs.length>=2:c==="cap3"?sd.hand.length<=2:c==="cap1"?mine.length>=3:c==="cap2"?mine.length>=3:sd.en<=2&&sd.hand.length>=2;
     if(good&&sd.turns>=3) await useCmd("e"); }
   // each piece: card move, else step toward a crown, then strike
-  for(const q of piecesOf("e").sort((a,b)=>a.y-b.y)){ if(G.over) return; if(!q.alive) continue;
-    const act=async()=>{ if(q.acted||!q.alive) return false; let best=null;
-      sd.hand.forEach((c,i)=>{ if(c.k!=="mv"||c.pu!==q.uid||moveCost(c.m)>sd.en) return; const b=bestTarget(q,c.m); if(b&&b.v>(c.m.kind==="ult"?9:4)+Y.skill&&(!best||b.v>best.v)) best={...b,i,m:c.m}; });
-      if(best&&!sloppy()){ await doMove(q,best.m,best.t,best.i); return true; }
-      const bm=basicOf(q.id), b=bestTarget(q,bm); if(b&&b.v>0){ await doMove(q,bm,b.t,null); return true; } return false; };
-    if(await act()) { /* acted first, then step onto a crown if one is next to it */ const st=G.siege?stepsFor(q).filter(([x,y])=>siegeVal(q,x,y)>siegeVal(q,q.x,q.y)).sort((a,b)=>siegeVal(q,b[0],b[1])-siegeVal(q,a[0],a[1]))[0]:stepsFor(q).find(([x,y])=>scores(x,y)); if(st&&q.alive&&!(Y.stay&&scores(q.x,q.y))&&!(Y.retreat&&q.hp<=q.max*Y.retreat)) await doStep(q,st[0],st[1]); continue; }
+  const P0=G.relic?itemPlan():{};
+  for(const q of piecesOf("e").sort((a,b)=>((P0[b.uid]?1:0)-(P0[a.uid]?1:0))||(a.y-b.y))){ if(G.over) return; if(!q.alive) continue;
+    const act=mkAct(q), seek=G.relic?itemPlan()[q.uid]:null;
+    if(seek&&!q.stepped&&!q.st.knockdown){ const st0=stepsFor(q).find(([x,y])=>x===seek.x&&y===seek.y); if(st0) await doStep(q,st0[0],st0[1]); if(G.over) return; }
+    if(await act()) { /* acted first, then step onto a crown if one is next to it */ const st=G.siege?stepsFor(q).filter(([x,y])=>siegeVal(q,x,y)>siegeVal(q,q.x,q.y)).sort((a,b)=>siegeVal(q,b[0],b[1])-siegeVal(q,a[0],a[1]))[0]:(G.relic&&stepsFor(q).find(([x,y])=>{ const it=itemAt(x,y); return it&&canTake(q,it); }))||stepsFor(q).find(([x,y])=>scores(x,y)); if(st&&q.alive&&!(Y.stay&&scores(q.x,q.y))&&!(Y.retreat&&q.hp<=q.max*Y.retreat)) await doStep(q,st[0],st[1]); continue; }
     if(G.over) return;
-    if(tier>0&&!q.stepped&&!q.st.knockdown){ const ox=q.x, oy=q.y; let pick=null;
-      for(const [x,y] of [[ox,oy],...stepsFor(q)]){ q.x=x; q.y=y; let v=0;
-        sd.hand.forEach(c=>{ if(c.k==="mv"&&c.pu===q.uid&&moveCost(c.m)<=sd.en){ const b=bestTarget(q,c.m); if(b) v=Math.max(v,b.v); } });
-        const b=bestTarget(q,basicOf(q.id)); if(b) v=Math.max(v,b.v);
-        if(G.siege) v+=siegeVal(q,x,y)*(tier===2?1.1:0.9);
-        else if(scores(x,y)) v+=(tier===2?7:5)*Y.crown; else { const g=crownGoal(q); if(g) v-=g.d*(tier===2?1.2:0.8)*Y.crown; }
-        const threat=piecesOf("p").filter(o=>cheb(o,q)<=1).length; v-=threat*(q.hp<=4?3:0.5);
-        const nf=nearFoe(q,x,y); if(Y.adv) v-=nf*0.7*Y.adv;
-        if(Y.stay&&x===ox&&y===oy&&scores(ox,oy)) v+=6;
-        if(Y.retreat&&q.hp<=q.max*Y.retreat) v+=nf*2.5;
-        if(!pick||v>pick.v+0.01) pick={x,y,v}; }
-      q.x=ox; q.y=oy; if(pick&&(pick.x!==ox||pick.y!==oy)) await doStep(q,pick.x,pick.y); else q.stepped=true;
+    if(tier>0&&!q.stepped&&!q.st.knockdown){ const ox=q.x, oy=q.y, pick=aiPickStep(q,tier,Y,sd,seek);
+      if(pick&&(pick.x!==ox||pick.y!==oy)) await doStep(q,pick.x,pick.y); else q.stepped=true;
       await act(); continue; }
     const onCrown=G.siege?q.y===backRow(q.side):scores(q.x,q.y);
     if(!onCrown&&!q.stepped){ const g=crownGoal(q), opts=stepsFor(q);
       if(g&&opts.length){ opts.sort((a,b)=>(Math.abs(a[0]-g.x)+Math.abs(a[1]-g.y))-(Math.abs(b[0]-g.x)+Math.abs(b[1]-g.y)));
         const cur=Math.abs(q.x-g.x)+Math.abs(q.y-g.y), nx=opts[0]; if(Math.abs(nx[0]-g.x)+Math.abs(nx[1]-g.y)<cur||sloppy()) await doStep(q,nx[0],nx[1]); } }
     await act(); }
+  // Rally Horn: units with a step left take it
+  if(G.relic&&G.horn==="e") for(const q of piecesOf("e")){ if(G.over) return; if(!q.alive||q.stepped||q.st.knockdown||q.fresh) continue; const ox=q.x, oy=q.y, pick=aiPickStep(q,Math.max(1,tier),Y,sd,null);
+    if(pick&&(pick.x!==ox||pick.y!==oy)) await doStep(q,pick.x,pick.y); await mkAct(q)(); }
   if(!sd.cmdUsed&&!G.over&&tier>0&&sd.turns>=6&&Math.random()<0.5) await useCmd("e");
   if(!G.over&&!G._noEnd) await endTurn("e"); }
 
@@ -353,7 +407,7 @@ const $s=id=>document.getElementById(id);
 function whyNot(c){ const sd=G.p, d=UNITS[c.id];
   if(G.turn!=="p") return ["Enemy turn","Wait for your turn."];
   if(c.k==="sum"){ const st=stats(c.id); if(sd.en<st.cost) return [`Need ${st.cost} ${WORLD.energyName}`,`You have ${sd.en} ${WORLD.energyName}; this hero costs ${st.cost}. You get more each turn.`];
-    if(!homeFree()) return ["No free tile","Your back two rows are full. Move a hero forward to make room."]; return null; }
+    if(!homeFree()) return ["No free tile",G.relic?"Your back row is full. Move a hero forward to make room.":"Your back two rows are full. Move a hero forward to make room."]; return null; }
   const q=G.pieces.find(o=>o.uid===c.pu), n=esc(d.name), cost=moveCost(c.m);
   if(!q||!q.alive) return ["Hero is out",`${n} is not on the board.`];
   if(q.acted){ if(q.fresh) return ["Not ready",`${n} arrived this turn. Heroes need one turn to get ready, then they can use skills.`];
@@ -372,6 +426,9 @@ const ACT_TIP={knockdown:["Knocked Down","This unit is on the ground. It can't m
   act:["Action: ready","This hero can still act this turn: a free strike on an enemy in reach, or one of its skill cards."],
   acted:["Action: used","This hero already struck or used a skill this turn. Each hero gets one action per turn."],
   done:["Done","This hero has used its move and its action. It is ready again next turn."],
+  aegis:["Aegis Shard","This Leader takes half damage. The number is how many of its own turns the shard still lasts."],
+  mark:["Warden's Mark","This unit's hits knock enemies back 1 tile. If a unit is behind them, that unit takes half the hit as recoil. The number is how many turns are left."],
+  horn:["Rally Horn","The Rally Horn was blown this turn: these units can step 1 extra tile and deal +2 damage until the turn ends."],
   wait:["Ready next turn","This hero joined the board this turn. Heroes need one turn to get ready before they can move or act."]};
 function actTip(span,q){ const o=$s("std"), stg=o&&o.querySelector(".sd-stage"); if(!stg) return; stg.querySelectorAll(".sd-tipb").forEach(e=>e.remove());
   const k=span.dataset.k, T=ACT_TIP[k]; if(!T) return; const b=document.createElement("div"); b.className="sd-tipb "+k;
@@ -404,14 +461,14 @@ function shapeSVG(m){ const A=m.area||"single", cells=[];
   else if(A==="all") for(let x=0;x<3;x++) for(let y=0;y<3;y++) on(x,y); else if(A==="splash"){ on(1,0);on(0,1);on(1,1);on(2,1);on(1,2); }
   else if(A==="front"){ on(0,1);on(1,1);on(2,1); } else on(1,1);
   return `<svg viewBox="0 0 19 19">${cells.join("")}</svg>`; }
-const homeFree=()=>homeRows("p").some(y=>[0,1,2,3,4].some(x=>inB(x,y)&&!pieceAt(x,y)));
+const homeFree=()=>homeRows("p").some(y=>[...Array(NX).keys()].some(x=>inB(x,y)&&!pieceAt(x,y)&&!itemAt(x,y)));
 function pieceArt(q){ const F=q.form&&formOf(q.id); const src=F?F.src:(heroArt(q.id)||(UNITS[q.id].figFull)); const look=F?F.look:lookOf(q.id);
   const want=q.side==="p"?"r":"l"; return {src,flip:look!==want}; }
 
 function render(){ if(!G||G.sim||!$s("std")) return; const o=$s("std"); fitBoard();
   // tiles
   const hl=highlights();
-  o.querySelectorAll(".sd-tiles polygon").forEach(t=>{ const x=+t.dataset.x, y=+t.dataset.y, k=x+","+y; t.setAttribute("class",(isWall(x,y)?"wall":isCrown(x,y)?"crown":homeRows("p").includes(y)?"home-p":homeRows("e").includes(y)?"home-e":"")+(hl[k]?" "+hl[k]:"")); });
+  o.querySelectorAll(".sd-tiles polygon").forEach(t=>{ const x=+t.dataset.x, y=+t.dataset.y, k=x+","+y; t.setAttribute("class",(isWall(x,y)?"wall":isCrown(x,y)?"crown":homeRows("p").includes(y)?"home-p":homeRows("e").includes(y)?"home-e":"")+(itemAt(x,y)?" itm":"")+(G.insItem===k?" itsel":"")+(hl[k]?" "+hl[k]:"")); });
   o.querySelectorAll(".sd-prop").forEach(el=>{ const x=+el.dataset.x, y=+el.dataset.y, k=x+","+y;
     if(el.classList.contains("wall")) el.classList.toggle("behind",!!pieceAt(x,y-1));
     else el.className="sd-prop crown"+(scores(x,y)?"":" dark")+(hl[k]?" "+hl[k]:""); });
@@ -423,17 +480,21 @@ function render(){ if(!G||G.sim||!$s("std")) return; const o=$s("std"); fitBoard
     seen.add(q.uid); const A=pieceArt(q);
     if(!el){ el=document.createElement("div"); el.className="sd-pc "+q.side; el.dataset.pu=q.uid; el.innerHTML=`<div class="sd-base"></div><div class="sd-up"><img alt=""><div class="sd-bar"><i></i><em></em></div><div class="sd-tags"></div><div class="sd-acts"></div></div>`; lay.appendChild(el); }
     const im=el.querySelector("img"); if(im.getAttribute("src")!==A.src) im.src=A.src; im.classList.toggle("fl",A.flip);
-    if(GEO){ const [px,py]=GEO.pt(q.x+.5,q.y+.55); el.style.left=px+"px"; el.style.top=(py-liftAt(q.x,q.y))+"px"; el.style.setProperty("--pw",(GEO.tw(q.y+.5)*.72)+"px"); } el.style.zIndex=11+q.y*2;
+    if(GEO){ const [px,py]=GEO.pt(q.x+.5,q.y+.55); el.style.left=px+"px"; el.style.top=(py-liftAt(q.x,q.y))+"px"; el.style.setProperty("--pw",(GEO.tw(q.y+.5)*(G.relic?.6:.72))+"px"); } el.style.zIndex=11+q.y*2;
     el.classList.toggle("pre",!!(G._rise&&G._rise.has(q.uid))); el.classList.toggle("sel",!!(G.sel&&G.sel.pu===q.uid)); el.classList.toggle("tired",q.side===G.turn&&q.acted&&q.stepped);
     el.classList.toggle("tgt",!!hl[q.x+","+q.y]&&/tgt|ally/.test(hl[q.x+","+q.y]));
     el.querySelector(".sd-bar i").style.width=Math.max(0,q.hp/q.max*100)+"%"; el.querySelector(".sd-bar em").textContent=q.hp+(q.shield?` +${q.shield}`:"");
     { const a=el.querySelector(".sd-acts"), mine=q.side==="p"&&G.turn==="p"&&q.alive;
       const ar=!mine?"":q.fresh?`<span class="wait" data-k="wait">Ready next turn</span>`:q.acted&&q.stepped?`<span class="done" data-k="done">${icon("check")}Done</span>`:
         `<span class="${q.stepped?"used":"ok"}" data-k="${q.stepped?"moved":"move"}"><svg viewBox="0 0 12 12"><path d="M2 6h7M6 2.5 9.5 6 6 9.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Move</span><span class="${q.acted?"used":"ok"}" data-k="${q.acted?"acted":"act"}">${icon("swords")}Action</span>`;
-      const sr=!q.alive?"":Object.keys(q.st).filter(k=>STATE_NAME[k]).map(k=>`<span class="stt ${k}" data-k="${k}">${STATE_NAME[k]}</span>`).join("")+(q.shield>0?`<span class="stt shield" data-k="shield">Shield ${q.shield}</span>`:"");
+      const sr=!q.alive?"":Object.keys(q.st).filter(k=>STATE_NAME[k]).map(k=>`<span class="stt ${k}" data-k="${k}">${STATE_NAME[k]}</span>`).join("")+(q.shield>0?`<span class="stt shield" data-k="shield">Shield ${q.shield}</span>`:"")+(q.aegis>0?`<span class="stt aegis" data-k="aegis">Aegis ${q.aegis}</span>`:"")+(q.mark>0?`<span class="stt mark" data-k="mark">Mark ${q.mark}</span>`:"")+(G.horn===q.side?`<span class="stt horn" data-k="horn">Rally</span>`:"");
       const html=(ar?`<div class="ar">${ar}</div>`:"")+(sr?`<div class="sr">${sr}</div>`:""); if(a._h!==html){ a._h=html; a.innerHTML=html; } }
     el.querySelector(".sd-tags").innerHTML=(q.lead?`<span class="ld">${CROWN}</span>`:"");
     el.style.setProperty("--ec",EL[q.el].color); }
+  if(G.relic&&GEO){ const key=JSON.stringify(G.items)+GEO.key; if(lay._ik!==key){ lay._ik=key; lay.querySelectorAll(".sd-item").forEach(e=>e.remove());
+    for(const it of [G.items.p,G.items.e]) if(it){ const I=ITEMS[it.type], [px,py]=GEO.pt(it.x+.5,it.y+.62), w=GEO.tw(it.y+.5)*.4, el=document.createElement("div");
+      el.className="sd-item "+it.w+" "+it.type; el.dataset.x=it.x; el.dataset.y=it.y; el.style.cssText=`left:${px}px;top:${py}px;width:${w}px;z-index:${12+it.y*2};--ic:${I.col}`;
+      el.innerHTML=`<i class="gl"></i><span class="ic">${icon(I.icon)}</span><b>${esc(I.name)}</b>`; lay.appendChild(el); } } }
   (G.towers||[]).forEach(t=>{ const el=lay.querySelector(`[data-tw="${t.i}"]`); if(!el) return; el.classList.toggle("down",!t.hp); el.querySelector(".tw-bar i").style.width=t.hp/TOWER_HP*100+"%"; el.querySelector(".tw-bar em").textContent=t.hp; });
   lay.querySelectorAll(".sd-pc").forEach(el=>{ if(!seen.has(el.dataset.pu)&&!el.classList.contains("dead")) el.remove(); });
   // bars
@@ -447,13 +508,13 @@ function render(){ if(!G||G.sim||!$s("std")) return; const o=$s("std"); fitBoard
       <div class="sc e"><small>Enemy</small><b>${G.keep.e}</b></div></div>`:`<div class="sd-score ${G.turn}${G._bump?" bump-"+G._bump:""}"><div class="sc p"><small>You</small><b>${Math.min(P.pts,WIN)}</b></div>
       <div class="mid"><small>Score · first to ${WIN}</small><div class="bars"><i class="p" style="width:${Math.min(P.pts,WIN)/WIN*100}%"></i><i class="e" style="width:${Math.min(E.pts,WIN)/WIN*100}%"></i></div><em>${G.turn==="p"?"Your turn":"Enemy turn"}</em></div>
       <div class="sc e"><small>Enemy</small><b>${Math.min(E.pts,WIN)}</b></div></div>`}
-    <div class="sd-round">${G.siege?`<button class="sd-rule" id="sdRule" title="How Siege works">Siege rules</button>`:""}${G.rule?`<button class="sd-rule" id="sdRule" title="${esc(ruleDesc(G.rule))}">${esc(RULES[G.rule].name)}</button>`:""}<small>Round</small><b>${Math.min(G.round,MAX_ROUNDS)}<span>/${MAX_ROUNDS}</span></b>${G.net&&G.net.left!=null?`<span class="sd-clock${G.net.left<=20?" low":""}">${G.net.left}s</span>`:""}<button class="sd-x" id="sdHelp" title="How to play">?</button><button class="sd-x" id="sdQuit" title="Match menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`;
+    <div class="sd-round">${G.relic?`<button class="sd-rule" id="sdRule" title="How Relic Bridge works">Items ${itemsIn()}</button>`:""}${G.siege?`<button class="sd-rule" id="sdRule" title="How Siege works">Siege rules</button>`:""}${G.rule?`<button class="sd-rule" id="sdRule" title="${esc(ruleDesc(G.rule))}">${esc(RULES[G.rule].name)}</button>`:""}<small>Round</small><b>${Math.min(G.round,MAX_ROUNDS)}<span>/${MAX_ROUNDS}</span></b>${G.net&&G.net.left!=null?`<span class="sd-clock${G.net.left<=20?" low":""}">${G.net.left}s</span>`:""}<button class="sd-x" id="sdHelp" title="How to play">?</button><button class="sd-x" id="sdQuit" title="Match menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`;
   o.querySelector(".sd-me").innerHTML=`
     <div class="sd-who p">${capAvatar(P.cap,"md")}<div><small>You${P.title?" · "+esc(P.title):""}</small><b>${esc(MC?MC.name:"Captain")}</b></div></div>
     <div class="sd-en"><small>${WORLD.energyName}</small><b>${P.en}</b><span class="${P.hand.length>=HAND_MAX?"full":""}">Hand ${P.hand.length}/${HAND_MAX}</span></div>
     <button class="sd-cmd${P.cmdUsed?" used":""}" id="sdCmd" ${P.cmdUsed||G.turn!=="p"?"disabled":""} title="${esc(cmdDesc(P.cap))}"><small>Command</small><b>${esc(cmdOf(P.cap).name)}</b></button>
     <button class="sd-end" id="sdEnd" ${G.turn!=="p"||G.busy?"disabled":""}>${G.turn==="p"?"End turn":"Enemy turn…"}</button>`;
-  o.classList.toggle("turn-e",G.turn==="e"); o.classList.toggle("siege",!!G.siege); G._bump=null;
+  o.classList.toggle("turn-e",G.turn==="e"); o.classList.toggle("siege",!!G.siege); o.classList.toggle("relic",!!G.relic); G._bump=null;
   if(G.siege) o.querySelectorAll(".sd-keep").forEach(el=>{ const w=el.classList.contains("e")?"e":"p"; el.querySelector("i").style.width=G.keep[w]/KEEP_HP*100+"%"; el.querySelector("b").innerHTML=`<span class="kl">${w==="e"?"Enemy":"Your"} </span>Keep ${G.keep[w]}`; });
   if(G._drag) o.querySelectorAll(".sd-hand .sd-card[data-ci]").forEach(b=>b.classList.toggle("on",!!(G.sel&&G.sel.ci===+b.dataset.ci))); else o.querySelector(".sd-hand").innerHTML=P.hand.map((c,i)=>c.k==="sum"?cardHTML(c,i,"p"):"").join("")||`<p class="sd-empty">No hero cards in hand. Tap a hero on the board to use its skills.</p>`;
   if(G._fly&&G._fly.size) P.hand.forEach((c,i)=>{ if(G._fly.has(c.u)){ const el=o.querySelector(`.sd-hand .sd-card[data-ci="${i}"]`); if(el) el.classList.add("sd-hid"); } });
@@ -513,10 +574,11 @@ function unitInfo(q){ const d=UNITS[q.id], b=basicOf(q.id);
 function infoHTML(){ const s=G.sel; if(!s&&G.insp&&!G.replaying){ const iq=G.pieces.find(o=>o.uid===G.insp&&o.alive); if(iq) return unitInfo(iq); } if(G.replaying) return `<b>Replay</b><p>Watching the enemy's last turn again.</p>`;
   if(!s){ if(G.turn!=="p") return `<p><b class="et">${G.net?"Friend's turn":"Enemy turn"}</b> ${G.net?"Your friend is playing.":"The enemy is moving."} Your turn comes next.</p>`;
     const R=G.recap; if(R&&R.lines.length) return `<b>${G.net?"Your friend's turn":"Enemy turn"} <button class="sd-rp" id="sdReplay">${icon("replay")} Replay</button></b><p class="rc">${R.lines.slice(-6).map(esc).join(" · ")}</p>`;
-    return `<p>Tap one of your heroes to move it and open its skills. Tap a hero card on the right to place a new hero.</p>`; }
+    if(G.relic&&G.insItem){ const it=itemAt(...G.insItem.split(",").map(Number)); if(it){ const I=ITEMS[it.type]; return `<b>${esc(I.name)} <span class="ic">${it.w==="p"?"Your side":"Enemy side"}</span></b><p>${I.tip}</p><p class="tap">Step a unit onto it to take it. Anyone can take either item.</p>`; } }
+    return `<p>Tap one of your heroes to move it and open its skills. Tap a hero card on the right to place a new hero.${G.relic?" Tap an item tile to see what it does.":""}</p>`; }
   if(s.ci!=null){ const c=G.p.hand[s.ci]; if(!c) return ""; const d=UNITS[c.id];
     if(c.k==="sum"){ const st=stats(c.id), b=basicOf(c.id), ch=d.chase, mv=cardMoves(c.id);
-      return `<b>${esc(d.name)} ${chaseTag(c.id)} <span class="ic">${st.cost} ${WORLD.energyName}</span></b><p>Summon onto a glowing tile in your back two rows. <b>${st.hp} HP</b>, <b>${st.atk} ATK</b>.</p>
+      return `<b>${esc(d.name)} ${chaseTag(c.id)} <span class="ic">${st.cost} ${WORLD.energyName}</span></b><p>Summon onto a glowing tile in your back ${G.relic?"row":"two rows"}. <b>${st.hp} HP</b>, <b>${st.atk} ATK</b>.</p>
         <p>Free strike: <i>${esc(b.name)}</i>, about <b>${Math.max(1,Math.round(st.atk*(b.power||1)))}</b> damage to one enemy${rangeTxt(b)}${b.combo?`, leaves it ${STATE_NAME[b.combo]}`:""}.</p>
         ${whyNot(c)?`<p class="no">Can't summon now: ${whyNot(c)[1]}</p>`:""}${ch&&STATE_NAME[ch.on]?`<p>Chase: attacks for free when an enemy next to it is ${STATE_NAME[ch.on]}.</p>`:""}${mv.length?`<p>Adds ${mv.map(m=>`<i>${esc(m.name)}</i>`).join(", ")} to your deck.</p>`:""}`; }
     const m=c.m, q=G.pieces.find(o=>o.uid===c.pu), atk=q?q.atk:stats(c.id).atk;
@@ -524,19 +586,19 @@ function infoHTML(){ const s=G.sel; if(!s&&G.insp&&!G.replaying){ const iq=G.pie
   const q=G.pieces.find(o=>o.uid===s.pu); if(!q) return ""; return unitInfo(q); }
 function highlights(){ const h=hl0(); if(G&&G.tut) for(const k in h){ const [x,y]=k.split(",").map(Number); if(!["reach","from","thr","mvr"].includes(h[k])&&!tutAllow("tile",{x,y})) delete h[k]; } return h; }
 function reachTiles(q,m,h){ const A=m.area||"single"; if(A==="self"||A==="allies"||(m.heal&&!m.power)) return; const r=A==="ally"?2:reach(m);
-  for(let x=0;x<N;x++) for(let y=0;y<N;y++){ const d=Math.max(Math.abs(x-q.x),Math.abs(y-q.y)); if(d>0&&d<=r&&!h[x+","+y]) h[x+","+y]="reach"; } }
+  for(let x=0;x<NX;x++) for(let y=0;y<NY;y++){ const d=Math.max(Math.abs(x-q.x),Math.abs(y-q.y)); if(d>0&&d<=r&&!h[x+","+y]) h[x+","+y]="reach"; } }
 function potSteps(q){ const s0=q.stepped, k0=q.st.knockdown; q.stepped=false; delete q.st.knockdown; try{ return stepsFor(q); } finally{ q.stepped=s0; if(k0) q.st.knockdown=k0; } }
 function threatTiles(q,h,withMoves){ const ms=[basicOf(q.id),...cardMoves(q.id)].filter(m=>m&&!(m.area==="self"||m.area==="allies"||m.area==="ally"||(m.heal&&!m.power)));
   const r=ms.reduce((a,m)=>Math.max(a,reach(m)),0), from=[[q.x,q.y]], mv=withMoves?potSteps(q):[];
   mv.forEach(([x,y])=>{ if(!h[x+","+y]) h[x+","+y]="mvr"; from.push([x,y]); });
-  if(r) from.forEach(([fx,fy])=>{ for(let x=0;x<N;x++) for(let y=0;y<N;y++){ const k=x+","+y, d=Math.max(Math.abs(x-fx),Math.abs(y-fy)); if(d>0&&d<=r&&!h[k]&&!isWall(x,y)&&!(x===q.x&&y===q.y)) h[k]="thr"; } }); }
+  if(r) from.forEach(([fx,fy])=>{ for(let x=0;x<NX;x++) for(let y=0;y<NY;y++){ const k=x+","+y, d=Math.max(Math.abs(x-fx),Math.abs(y-fy)); if(d>0&&d<=r&&!h[k]&&!isWall(x,y)&&!(x===q.x&&y===q.y)) h[k]="thr"; } }); }
 function hl0(){ const h={}; if(!G) return h;
   const iq=G.insp&&G.pieces.find(o=>o.uid===G.insp&&o.alive);
   if(iq&&!(G.turn==="p"&&G.sel)){ h[iq.x+","+iq.y]="from"; threatTiles(iq,h,true); return h; }
   if(G.turn!=="p"||!G.sel) return h;
   const s=G.sel;
   if(s.ci!=null){ const c=G.p.hand[s.ci]; if(!c) return h;
-    if(c.k==="sum"){ if(G.p.en>=stats(c.id).cost) homeRows("p").forEach(y=>{ for(let x=0;x<N;x++) if(inB(x,y)&&!pieceAt(x,y)) h[x+","+y]="place"; }); return h; }
+    if(c.k==="sum"){ if(G.p.en>=stats(c.id).cost) homeRows("p").forEach(y=>{ for(let x=0;x<NX;x++) if(inB(x,y)&&!pieceAt(x,y)&&!itemAt(x,y)) h[x+","+y]="place"; }); return h; }
     const q=G.pieces.find(o=>o.uid===c.pu); if(q&&q.alive&&(q.acted||G.p.en<moveCost(c.m))){ reachTiles(q,c.m,h); h[q.x+","+q.y]="from"; return h; } if(!q||!q.alive||q.acted||G.p.en<moveCost(c.m)) return h;
     reachTiles(q,c.m,h); h[q.x+","+q.y]="from"; moveTargets(q,c.m).forEach(t=>h[t.x+","+t.y]=t.side==="p"?"ally":"tgt"); return h; }
   const q=G.pieces.find(o=>o.uid===s.pu); if(!q) return h; h[q.x+","+q.y]="from"; if(q.side!=="p"){ threatTiles(q,h,true); return h; }
@@ -545,6 +607,7 @@ function hl0(){ const h={}; if(!G) return h;
 
 async function tapTile(x,y){ if(G&&!G.over&&!G.tut&&(G.turn!=="p"||G.replaying)){ const a0=pieceAt(x,y); if(a0&&G.insp===a0.uid) unitPop(a0); else G.insp=a0?a0.uid:null; render(); return; }
   if(!G||G.turn!=="p"||G.busy||G.over||G.replaying) return; if(G.tut&&!tutAllow("tile",{x,y})) return; const s=G.sel, at=pieceAt(x,y), hl=highlights()[x+","+y];
+  const ii=G.insItem; G.insItem=null;
   G.busy=true; try{
   if(s&&s.ci!=null){ const c=G.p.hand[s.ci];
     if(c&&c.k==="sum"&&hl==="place"){ G.sel=null; await doSummon("p",s.ci,x,y); netSend({t:"sum",ci:s.ci,x,y}); return; }
@@ -555,7 +618,7 @@ async function tapTile(x,y){ if(G&&!G.over&&!G.tut&&(G.turn!=="p"||G.replaying))
     if(q&&at&&hl==="tgt"){ G.sel=null; await doMove(q,basicOf(q.id),at,null); netSend({t:"mv",pu:q.uid,ci:null,x,y}); return; } }
   if(at&&at.side==="p"){ G.insp=null; G.sel=(s&&s.pu===at.uid)?null:{pu:at.uid}; return; }
   if(at){ if(G.tut){ G.sel={pu:at.uid}; return; } G.sel=null; if(G.insp===at.uid){ G.insp=null; unitPop(at); } else G.insp=at.uid; return; }
-  G.sel=null; G.insp=null;
+  G.sel=null; G.insp=null; if(G.relic&&itemAt(x,y)&&ii!==x+","+y) G.insItem=x+","+y;
   } finally { if(G){ G.busy=false; render(); } } }
 function bindUI(){ const o=$s("std");
   o.querySelectorAll(".sd-card").forEach(b=>b.onclick=()=>{ if(G.turn!=="p"||G.busy||G.replaying) return; const i=+b.dataset.ci; if(G.tut&&!tutAllow("card",i)) return; G.sel=G.sel&&G.sel.ci===i?null:{ci:i}; render(); });
@@ -586,7 +649,7 @@ function log(w,t){ G.log.push({w,t,r:G.round}); if(G.turn==="e") snap(t); }
 
 /* ---------- layout: size the board to its box ---------- */
 function tilePolys(){ const P=homog(G.skin.quad); let h="";
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const pts=[P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)].map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" "); h+=`<polygon data-x="${x}" data-y="${y}" points="${pts}"/>`; }
+  for(let y=0;y<NY;y++) for(let x=0;x<NX;x++){ const pts=[P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)].map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" "); h+=`<polygon data-x="${x}" data-y="${y}" points="${pts}"/>`; }
   return h; }
 function propsHTML(){ const K=G.skin;
   return WALLS.map(([x,y])=>`<div class="sd-prop wall" data-x="${x}" data-y="${y}"><img alt="" src="${K.block}"></div>`).join("")+
@@ -594,31 +657,33 @@ function propsHTML(){ const K=G.skin;
     CROWNS.map(([x,y])=>`<div class="sd-prop crown" data-x="${x}" data-y="${y}" style="--ct:${K.ct}"><img alt="" src="${K.crown}"><i class="hl"></i></div>`).join(""); }
 let GEO=null;
 const CROWN_AR=.78, BLOCK_AR=1.33;   // sprite height / width
+const DEP=()=>G&&G.relic?NX/NY:1;   // a deeper board has shallower rows, so props and heroes are drawn flatter / smaller
 function fitBoard(){ const o=$s("std"); if(!o||!G) return; const box=o.querySelector(".sd-stage"), map=o.querySelector(".sd-map"); if(!box||!map) return;
   const ub=o.querySelector(".sd-ubar"), L=ub?ub.offsetLeft+ub.offsetWidth+2:0, W=box.clientWidth-L, H=box.clientHeight, K=G.skin, key=W+"x"+H+K.bg; if(GEO&&GEO.key===key) return;
   const P=homog(K.quad), xs=K.quad.map(p=>p[0]), top=K.quad[0][1], bot=K.quad[2][1];
-  const bw=Math.max(...xs)-Math.min(...xs), head=(K.quad[1][0]-K.quad[0][0])/N*1.25;   // room for the back row's heads
+  const bw=Math.max(...xs)-Math.min(...xs), head=(K.quad[1][0]-K.quad[0][0])/NX*1.25;   // room for the back row's heads
   const sc=Math.min(W*0.98/bw,H*0.97/(bot-top+head+18));
   const cx=(Math.max(...xs)+Math.min(...xs))/2, ox=L+W/2-cx*sc, oy=(H-(bot-top+head)*sc)/2-(top-head)*sc;
   Object.assign(map.style,{width:K.W*sc+"px",height:K.H*sc+"px",left:ox+"px",top:oy+"px"});
-  const tw=y=>(P(N,y)[0]-P(0,y)[0])/N*sc;
+  const tw=y=>(P(NX,y)[0]-P(0,y)[0])/NX*sc;
   GEO={key,sc,P,tw,pt:(x,y)=>{ const p=P(x,y); return [p[0]*sc,p[1]*sc]; }};
   o.style.setProperty("--t",Math.round(tw(2.5))+"px");
-  map.querySelectorAll(".sd-keep").forEach(el=>{ const top=el.classList.contains("e"), yy=top?0:N, [x1,y1]=GEO.pt(0,yy), [x2]=GEO.pt(N,yy); Object.assign(el.style,{left:x1+"px",width:(x2-x1)+"px",top:y1+"px"}); });
+  map.querySelectorAll(".sd-keep").forEach(el=>{ const top=el.classList.contains("e"), yy=top?0:NY, [x1,y1]=GEO.pt(0,yy), [x2]=GEO.pt(NX,yy); Object.assign(el.style,{left:x1+"px",width:(x2-x1)+"px",top:y1+"px"}); });
   map.querySelectorAll(".sd-prop").forEach(el=>{ const x=+el.dataset.x, y=+el.dataset.y, crown=el.classList.contains("crown");
-    const w=tw(y+1)*(crown?1.0:1.02), [fx,fy]=GEO.pt(x+.5,y+1), h=w*(crown?CROWN_AR:BLOCK_AR);
-    Object.assign(el.style,{left:(fx-w/2)+"px",top:(fy-h+w*.02)+"px",width:w+"px",zIndex:10+y*2}); }); }
-const liftAt=(x,y)=>isCrown(x,y)&&GEO?GEO.tw(y+1)*CROWN_AR*(1-G.skin.ct)*0.95:0;
+    const w=tw(y+1)*(crown?1.0:1.02), [fx,fy]=GEO.pt(x+.5,y+1), h=w*(crown?CROWN_AR:BLOCK_AR)*DEP();
+    Object.assign(el.style,{left:(fx-w/2)+"px",top:(fy-h+w*.02)+"px",width:w+"px",height:G.relic?h+"px":"",zIndex:10+y*2}); }); }
+const liftAt=(x,y)=>isCrown(x,y)&&GEO?GEO.tw(y+1)*CROWN_AR*(1-G.skin.ct)*0.95*DEP():0;
 
 /* ---------- open / close ---------- */
 function openMatch(capId,tier,opts={}){ closeStd(true); _u=0;
-  const siege=opts.mode==="siege"; let L=siege?SIEGE:LAYOUTS[opts.layout]; if(!L){ const k=Object.keys(LAYOUTS); L=LAYOUTS[k[Math.floor(Math.random()*k.length)]]; }
+  const siege=opts.mode==="siege", relic=opts.mode==="relic"; let L=siege?SIEGE:relic?RELIC:LAYOUTS[opts.layout]; if(!L){ const k=Object.keys(LAYOUTS); L=LAYOUTS[k[Math.floor(Math.random()*k.length)]]; }
   const rule=opts.rule||null; if(rule==="high"&&!L.crowns.some(c=>c[0]===2)) L=LAYOUTS.courtyard;
-  N=L.n||5; CROWNS=L.crowns; WALLS=L.walls; MAX_ROUNDS=siege?SIEGE_ROUNDS:14;
+  NX=L.w||L.n||5; NY=L.h||L.n||5; CROWNS=L.crowns; WALLS=L.walls; MAX_ROUNDS=siege?SIEGE_ROUNDS:14;
   const n=opts.net; RNG=n?seeded(n.seed):Math.random;
   const skin=opts.skin&&SKINS[opts.skin]?SKINS[opts.skin]:skinOf(capId), eq=equip();
   G={p:null,e:null,pieces:[],log:[],round:1,turn:"p",first:"p",sel:null,tier:Math.min(tier,2),tier0:tier,capId,over:false,skin,
     mode:opts.mode||"cap",rule,layout:L.name,champ:tier===3,m:{kos:0,chases:0,maxHeld:0,cmd:false,summons:[]},_fly:new Set(),_efly:-1,_rise:new Set()};
+  if(relic){ G.relic=true; const t0=shuffle(ITEM_KEYS.slice()); G.items={p:{w:"p",type:t0[0],x:L.start.p[0],y:L.start.p[1]},e:{w:"e",type:t0[1],x:L.start.e[0],y:L.start.e[1]}}; }
   if(siege){ G.siege=true; G.keep={p:KEEP_HP,e:KEEP_HP}; G.towers=L.towers.map(([side,x,y],i)=>({i,side,x,y,hp:TOWER_HP})); }
   if(n){ const A=mkSide("p",n.A.deck,n.A.cap,n.A.leader), B=mkSide("e",n.B.deck,n.B.cap,n.B.leader);
     draw(A,4); draw(B,4); B.hand.push(...B.deck.splice(0,1));   // going second: one extra card
@@ -673,10 +738,10 @@ function dragInit(o){ let d=null;
     if(t&&h&&h!=="from"&&h!=="reach") tapTile(t.x,t.y); else render(); };
   o.addEventListener("pointerup",up); o.addEventListener("pointercancel",up);
   o.addEventListener("click",e=>{ if(o._dragT&&Date.now()-o._dragT<350){ e.stopPropagation(); e.preventDefault(); } },true); }
-function closeStd(silent){ GEO=null; N=5; const o=$s("std"); if(o) o.remove(); document.body.classList.remove("std-on"); removeEventListener("resize",render);
+function closeStd(silent){ GEO=null; NX=NY=5; const o=$s("std"); if(o) o.remove(); document.body.classList.remove("std-on"); removeEventListener("resize",render);
   if(G&&G.net&&G.net.gid===NET.gid) netClose();
   if(!silent&&G&&!G.over){ SD().played=(SD().played||0)+1; save(); } G=null; if(!silent&&typeof renderHub==="function") renderHub(); }
-async function finish(who,why){ if(G.over) return; G.over=true; G.winner=who; if(G.sim) return; render(); const s=SD(); s.played=(s.played||0)+1;
+async function finish(who,why){ if(G.over) return; G.over=true; G.winner=who; G._why=why; G._wf=G._fl; if(G.sim) return; render(); const s=SD(); s.played=(s.played||0)+1;
   const C=capOf(G.capId), lines=G.net&&why==="Desync"?[]:progress(who,why);
   save(); if(typeof refreshTop==="function") refreshTop();
   await sleep(G.fast?0:700);
@@ -689,11 +754,11 @@ async function finish(who,why){ if(G.over) return; G.over=true; G.winner=who; if
     ${G.net?`<div class="sd-oq">${capAvatar(G.e.cap,"md")}<span><b>${esc(G.e.name||"Your friend")}</b>${G.e.title?esc(G.e.title):"Friend match"}</span></div>`:C&&line?`<div class="sd-oq">${capAvatar(G.capId,"md")}<span><b>${esc(C.name)}</b>${esc(line)}</span></div>`:""}
     ${lines.map(l=>`<p class="rw">${l}</p>`).join("")}
     <div class="sd-ob-b">${G.net?"":`<button class="r2-cta" id="sdAgain"><span>${again}</span></button>`}<button class="r2-cta ghost" id="sdBack"><span>Back</span></button></div></div>`;
-  o.appendChild(b); const ag=$s("sdAgain"); if(ag) ag.onclick=()=>{ const m=G.mode, c=G.capId, t=G.tier0; if(m==="ladder") ladderMatch(); else if(m==="champ") champMatch(c); else if(m==="siege") siegeMatch(); else openMatch(c,t); };
+  o.appendChild(b); const ag=$s("sdAgain"); if(ag) ag.onclick=()=>{ const m=G.mode, c=G.capId, t=G.tier0; if(m==="ladder") ladderMatch(); else if(m==="champ") champMatch(c); else if(m==="siege") siegeMatch(); else if(m==="relic") relicMatch(); else openMatch(c,t); };
   $s("sdBack").onclick=()=>{ closeStd(true); renderHub(); }; }
 function helpBox(){ const o=$s("std"); const b=document.createElement("div"); b.className="sd-over help";
   b.innerHTML=`<div class="sd-ob"><h2>How to play</h2><ul>
-    <li><b>Reach:</b> melee skills hit the 8 tiles touching your hero, diagonals included. Ranged skills hit up to ${RANGED} tiles away in any direction. Walls don't block. Pick a card and the dashed red tiles show its reach.</li>
+    <li><b>Reach:</b> melee skills hit the 8 tiles touching your hero, diagonals included. Ranged skills hit up to ${RANGED} tiles away in any direction. Pick a card and the dashed red tiles show its reach.</li>
     <li><b>Cards:</b> you draw 2 cards at the start of each turn after your first, and can hold up to <b>${HAND_MAX}</b>. When your hand is full you skip the draw, and the cards wait in your deck.</li>
     <li><b>Win:</b> first to ${WIN} points. Each Crown tile you still hold at the start of your turn scores 1, so the other side gets one turn to knock you off it. Knocking out an enemy unit scores 1.</li>
     <li><b>${WORLD.energyName}:</b> 3 on your first turn, 1 more each turn after (up to 6), plus 1 for every Crown tile you hold.</li>
@@ -703,7 +768,7 @@ function helpBox(){ const o=$s("std"); const b=document.createElement("div"); b.
     <li><b>Elements</b> work like the main game. Your Leader has +2 HP and powers up units of their element.</li>
     <li><b>Ultimates</b> transform heroes that have a form.</li>
     <li><b>Command:</b> your captain's once-per-match order.</li>
-    <li><b>Boards:</b> the walls and Crown tiles move around from match to match. ${G?`This one is <b>${esc(G.layout)}</b>.`:""}</li>
+    <li><b>Boards:</b> the Crown tiles move around from match to match. ${G?`This one is <b>${esc(G.layout)}</b>.`:""}</li>
     <li><b>Arena rules:</b> ladder and Champion matches add one twist, shown next to the round counter. Tap it to read it.</li>
     <li><b>Match menu</b> (top right): the full battle log, a replay of the enemy's last turn, animation speed, and giving up.</li></ul>
     <div class="sd-ob-b"><button class="r2-cta" id="sdHx"><span>Got it</span></button></div></div>`;
@@ -936,7 +1001,7 @@ function stdTabHTML(){ const s=SD();
     <div class="sdt-side"><button class="ar-rf" data-stdtut>Tutorial</button><button class="ar-rf" data-stdhelp>How to play</button>
       ${s.tut?`<button class="ar-rf" data-stdcol>Collection</button><button class="ar-rf" data-stdstats>Stats</button>`:""}
       <div class="sdt-rec"><b>${beaten}/${opps.length}</b><small>captains beaten</small></div></div></div>
-  ${s.tut?modesHTML():`<div class="sdt-modes">${siegeCardHTML()}</div>`}
+  ${s.tut?modesHTML():`<div class="sdt-modes">${siegeCardHTML()}${relicCardHTML()}</div>`}
   <div class="r2-sec">Opponents</div>
   <div class="sdt-opps">${opps.map((c,i)=>{ const w=s.wins[c.id]||0, t=oppTier(i), Y=styleOf(c.id), cw=s.champ[c.id]||0;
     return `<div class="sdt-op t${t}${w?" won":""}" data-stdvs="${c.id}" data-tier="${t}" role="button" tabindex="0">${capAvatar(c.id,"lg")}<span class="sdt-oi"><b>${esc(c.name)}</b><small>${["Easy","Normal","Hard"][t]} · <i class="sty">${esc(Y.name)}</i>${w?` · ${w} win${w>1?"s":""}`:""}</small><em>${esc(Y.tip)} Command: ${esc(cmdOf(c.id).name)}.</em>
@@ -965,12 +1030,16 @@ const INTRO=[
   {who:"rcap1", side:"r", text:"You don't swing a sword. You call your heroes onto the board and give the orders. Hold the crowns, win the game."},
   {who:"me", text:"And you think you'll beat me at it."},
   {who:"rcap1", side:"r", text:"I think every captain in the Ring wants to try. Pick your deck. We'll be waiting."}];
+function relicOpp(){ const L=oppList(); return L.length?L[(SD().relicN||0)%L.length]:null; }
+function relicMatch(){ if(!SD().relicTut){ openRelicTutorial(); return; } const c=relicOpp(); if(!c) return; openMatch(c.id,2,{mode:"relic"}); setTimeout(()=>{ if(G&&G.relic&&G.round===1&&!G.over) ruleBox(); },900); }
 function siegeOpp(){ const L=oppList(); return L.length?L[(SD().siegeN||0)%L.length]:null; }
 function siegeMatch(){ if(!SD().siegeTut){ openSiegeTutorial(); return; } const c=siegeOpp(); if(!c) return; openMatch(c.id,1,{mode:"siege"}); setTimeout(()=>{ if(G&&G.siege&&G.round===1&&!G.over) ruleBox(); },900); }
 async function firstOpen(){ const s=SD(); if(s.seen) return; s.seen=1; save(); await playScene(INTRO,"art/bg/bg6_throne.webp","Crown Standoff"); renderHub(); }
 document.addEventListener("click",async e=>{
   const ch=e.target.closest("[data-stdchamp]"); if(ch){ e.stopPropagation(); champMatch(ch.dataset.stdchamp); return; }
   if(e.target.closest("[data-stdlad]")){ ladderMatch(); return; }
+  if(e.target.closest("[data-stdrelictut]")){ if(!SD().seen) await firstOpen(); openRelicTutorial(); return; }
+  if(e.target.closest("[data-stdrelic]")){ if(!SD().seen) await firstOpen(); relicMatch(); return; }
   if(e.target.closest("[data-stdsiegetut]")){ if(!SD().seen) await firstOpen(); openSiegeTutorial(); return; }
   if(e.target.closest("[data-stdsiege]")){ if(!SD().seen) await firstOpen(); siegeMatch(); return; }
   if(e.target.closest("[data-stdhost]")){ lobbyBox("host"); return; }
@@ -1030,7 +1099,8 @@ function tutTick(){ const T=G.tut, o=$s("std"); if(!o) return; let s=T.steps[T.i
     const n=c.querySelector("[data-tnext]"); if(n) n.onclick=()=>{ if(s.last) return tutEnd(true); T.i++; render(); };
     const k=c.querySelector("[data-tskip]"); if(k) k.onclick=()=>tutEnd(false); }
   (s.hi?s.hi():[]).forEach(sel=>{ const e=o.querySelector(sel); if(e) e.classList.add("sd-pulse"); }); }
-function tutEnd(done){ if(G&&G.tut&&G.tut.siege){ const s=SD(), first=done&&!s.siegeTut; s.siegeTut=1; if(first) S.gold+=50; save(); if(typeof refreshTop==="function") refreshTop(); closeStd(true); if(done) siegeMatch(); else if(typeof renderHub==="function") renderHub(); return; }
+function tutEnd(done){ if(G&&G.tut&&G.tut.relic){ const s=SD(), first=done&&!s.relicTut; s.relicTut=1; if(first) S.gold+=50; save(); if(typeof refreshTop==="function") refreshTop(); closeStd(true); if(done) relicMatch(); else if(typeof renderHub==="function") renderHub(); return; }
+  if(G&&G.tut&&G.tut.siege){ const s=SD(), first=done&&!s.siegeTut; s.siegeTut=1; if(first) S.gold+=50; save(); if(typeof refreshTop==="function") refreshTop(); closeStd(true); if(done) siegeMatch(); else if(typeof renderHub==="function") renderHub(); return; }
   const s=SD(), first=done&&!s.tut; s.tut=1; if(first) S.gold+=100; save(); if(typeof refreshTop==="function") refreshTop();
   closeStd(true); if(typeof renderHub==="function") renderHub(); }
 function openTutorial(){ const T=tutPick(); if(!T){ helpBox(); return; }
@@ -1041,6 +1111,27 @@ function openTutorial(){ const T=tutPick(); if(!T){ helpBox(); return; }
   G.e.deck=[]; G.e.hand=[]; G.e.leader=null;
   const d=newPiece(D,"e",2,2); d.hp=d.max=20; d.tut=true; G.pieces.push(d); T.du=d.uid;
   render(); }
+/* RELIC BRIDGE TUTORIAL: one ready hero beside the Rally Horn and a dummy on the nearest Crown. Take the horn, use the extra step,
+   hit the dummy with the horn's bonus, then read about the other items. Finishing (or skipping) starts a real match. */
+function relicTutSteps(T){ const nA=esc(UNITS[T.id].name), nB=esc(UNITS[T.id2].name), A=()=>G.pieces.find(q=>q.uid===T.pa), B=()=>G.pieces.find(q=>q.uid===T.pb), H=ITEMS.horn;
+  const tile=(x,y)=>isCrown(x,y)?`.sd-prop.crown[data-x="${x}"][data-y="${y}"]`:`.sd-tiles polygon[data-x="${x}"][data-y="${y}"]`, me=()=>`.sd-pc[data-pu="${T.pa}"] .sd-up`, meB=()=>`.sd-pc[data-pu="${T.pb}"] .sd-up`;
+  return [
+   {t:`Welcome to <b>Relic Bridge</b>. It is The Bridge made 2 rows longer. Units join only on your <b>back row</b> (the bottom row), so everyone has to march in. Crowns and knockouts score as usual: first to ${WIN} wins.`,hi:()=>[".sd-score"],next:true,low:true},
+   {t:`The glowing tiles are <b>items</b>. One waits behind your left block, one behind the enemy's right block. Step on an item to use it. Anyone can take either one, so you can steal theirs too.`,hi:()=>[".sd-item.p",".sd-item.e"],next:true,low:true},
+   {t:`This one is the <b>${H.name}</b>. Tap ${nA}, then the item tile to its left.`,hi:()=>[G.sel&&G.sel.pu===T.pa?tile(0,4):me()],ok:(k,a)=>k==="tile"&&((a.x===A().x&&a.y===A().y)||(a.x===0&&a.y===4)),done:()=>!G.items.p},
+   {t:`The horn gives every one of your units <b>1 extra step</b> and <b>+${HORN_DMG} damage</b> this turn (see the <b>Rally</b> tags). ${nB} hasn't moved yet, so it can step <b>2 tiles</b> now. Tap ${nB}, then step up twice onto the middle Crown.`,hi:()=>[G.sel&&G.sel.pu===T.pb?tile(2,B().y-1):meB()],ok:(k,a)=>k==="tile"&&((a.x===B().x&&a.y===B().y)||(a.x===2&&(a.y===4||a.y===3))),done:()=>B().x===2&&B().y===3},
+   {t:`Now ${nA}: tap it, then the enemy on the Crown next to it. The horn adds +${HORN_DMG} to the hit.`,hi:()=>[G.sel&&G.sel.pu===T.pa?tile(1,3):me()],ok:(k,a)=>k==="tile"&&((a.x===A().x&&a.y===A().y)||(a.x===1&&a.y===3)),done:()=>A().acted},
+   {t:`Two other items can show up. <b>${ITEMS.aegis.name}</b>: ${ITEMS.aegis.tip} <b>${ITEMS.mark.name}</b>: ${ITEMS.mark.tip}`,next:true,low:true},
+   {t:`Every ${ITEM_EVERY} rounds, an item nobody took changes into another one, and a taken item comes back on a random tile in that side's back two rows. So choose each turn: march straight to the Crowns, or send someone for the item first. The <b>Items</b> button at the top shows these rules again. Your first Relic Bridge match starts now.${SD().relicTut?"":" Finishing gives <b>+50 gold</b>."}`,hi:()=>["#sdRule"],next:true,last:true,low:true}]; }
+function openRelicTutorial(){ const c=relicOpp(); if(!c) return; const deck=myDeck(), id=myLeader(deck);
+  openMatch(c.id,0,{mode:"relic"}); G.mode="relic"; const T={relic:true,id}; G.tut=T; T.i=0;
+  G.items.p.type="horn"; G.items.e.type="mark";
+  G.p.deck=[]; G.p.hand=[]; G.e.deck=[]; G.e.hand=[]; G.e.leader=null; G.p.en=3;
+  const id2=deck.find(k=>k!==id&&!UNITS[k].minion)||deck.find(k=>k!==id); T.id2=id2;
+  const q=newPiece(id,"p",1,4), q2=newPiece(id2,"p",2,5); [q,q2].forEach(o=>{ o.fresh=false; o.stepped=false; o.acted=false; G.pieces.push(o); }); T.pa=q.uid; T.pb=q2.uid;
+  const mins=POOL().filter(k=>UNITS[k].minion&&k!==id), D=mins.find(k=>!/^data:/.test(heroArt(k)||UNITS[k].figFull||"data:"))||mins[0];
+  if(D){ const d=newPiece(D,"e",1,3); d.hp=d.max=20; d.tut=true; G.pieces.push(d); }
+  T.steps=relicTutSteps(T); render(); }
 /* SIEGE TUTORIAL: one ready hero already in the enemy half, a weak enemy Tower beside it. Break the Tower, watch the other one fire,
    step into the back row and hit the Keep. Finishing (or skipping) starts a real Siege match. */
 function siegeTutSteps(T){ const nA=esc(UNITS[T.id].name), A=()=>G.pieces.find(q=>q.uid===T.pa), E=WORLD.energyName;
@@ -1221,7 +1312,7 @@ function vfxAt(src,x,y,col,o){ if(!canFx()||!GEO) return false; const st=$s("std
   setTimeout(()=>p.remove(),Math.round(o.dur*spd)+400); return true; }
 function impactFx(o,by){ if(G&&G._area) return; vfxAt(IMPACT_ART,o.x,o.y,(EL[by.el]||{}).color,{w:1.55,ar:284/300,ay:.5,up:.6,dur:970}); }
 function shieldFx(o,by){ vfxAt(SHIELD_ART,o.x,o.y,(EL[by.el]||{}).color,{w:2.05,ar:294/360,ay:.74,dur:1533,cls:"nomask"}); }
-function waveFx(y,by){ return vfxAt(WAVE_ART,(N-1)/2,y,(EL[by.el]||{}).color,{w:N/1.12*1.08,ar:210/560,ay:.5,dur:1567,cls:"flat"}); }
+function waveFx(y,by){ return vfxAt(WAVE_ART,(NX-1)/2,y,(EL[by.el]||{}).color,{w:NX/1.12*1.08,ar:210/560,ay:.5,dur:1567,cls:"flat"}); }
 // a ranged strike: the bolt flies from the attacker to the target, then the hit lands
 async function boltFx(q,t){ if(!canFx()||!GEO) return; const st=$s("std"), lay=st&&st.querySelector(".sd-pieces"); if(!lay) return;
   const at=(x,y)=>{ const [px,py]=GEO.pt(x+.5,y+.55), tw=GEO.tw(y+.5)*1.12; return [px,py-liftAt(x,y)-tw*.55,tw]; };
@@ -1320,6 +1411,18 @@ const BACK_CSS=`
 .sd-sgl{text-align:left;margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.45;max-width:440px}.sd-sgl li{margin:4px 0}
 .sdt-md.siege{border-color:#ff9a3a66;background:linear-gradient(160deg,#3a1f10cc,#140c08cc)}
 .sdt-nx{font-size:12px;opacity:.85;align-self:center}
+.sdt-md.relic{--mc:#ffc24a;border-color:#ffc24a55;background:linear-gradient(160deg,#2e2410cc,#120e08cc)}
+.stt.aegis{background:#1f7aa8;color:#e6f7ff}.stt.mark{background:#6b3fb0}.stt.horn{background:#b07a12}
+.sd-tiles polygon.itm:not(.place):not(.step):not(.tgt):not(.ally):not(.dhov){fill:rgba(255,210,110,.16);stroke:rgba(255,215,130,.7)}
+.sd-tiles polygon.itsel{stroke:#fff;stroke-width:3}
+#std.relic .sd-prop img{height:100%}
+.sd-item{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.sd-item .gl{position:absolute;left:-30%;right:-30%;bottom:-14%;height:46%;border-radius:50%;background:radial-gradient(closest-side,var(--ic),transparent);opacity:.55;animation:sdItGl 2s ease-in-out infinite}
+.sd-item .ic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3,#0009 70%);border:2px solid var(--ic);box-shadow:0 0 12px var(--ic);animation:sdItBob 2s ease-in-out infinite}
+.sd-item .ic .ico{width:62%;height:62%}
+.sd-item b{position:relative;margin-top:2px;padding:1px 5px;background:#000c;border:1px solid var(--ic);color:#fff;font:800 11px/1.1 var(--U);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+@keyframes sdItBob{50%{transform:translateY(-10%)}}@keyframes sdItGl{50%{opacity:.85}}
+@media (max-height:520px){.sd-item b{font-size:9px;padding:0 3px}}
 @media (max-height:520px){.sd-sgl{font-size:11.5px;margin:4px 0 6px}.sd-sgl li{margin:2px 0}.tw-tag{font-size:7px;padding:1px 3px}}
 .sd-tiles polygon{touch-action:none}
 .sd-hand .sd-card{touch-action:pan-y;-webkit-user-select:none;user-select:none}
@@ -1557,6 +1660,7 @@ function progress(who,why){ const s=SD(), t=st0(), won=who==="p", before=unlockS
   if(G.mode==="champ"&&won){ const first=!s.champ[G.capId]; s.champ[G.capId]=(s.champ[G.capId]||0)+1; const g=first?400:120; gold+=g;
     lines.push(`${icon("gold")} +${g} ${WORLD.currency} · ${first?"first ":""}Champion win against ${esc(C.name)}`); }
   if(G.mode==="siege"){ s.siegeW=(s.siegeW||0)+(won?1:0); s.siegeL=(s.siegeL||0)+(who==="e"?1:0); if(won){ gold+=60; lines.push(`${icon("gold")} +60 ${WORLD.currency} · Siege win`); } s.siegeN=(s.siegeN||0)+1; }
+  if(G.mode==="relic"){ s.relicW=(s.relicW||0)+(won?1:0); s.relicL=(s.relicL||0)+(who==="e"?1:0); if(won){ gold+=60; lines.push(`${icon("gold")} +60 ${WORLD.currency} · Relic Bridge win`); } s.relicN=(s.relicN||0)+1; }
   if(G.mode==="ladder"){ const r=ladderAfter(won,who); lines.push(...r.out); gold+=r.gold; }
   const M={won,mode:G.mode,kos:G.m.kos,chases:G.m.chases,maxHeld:G.m.maxHeld,cmd:G.m.cmd,rounds:G.round,rule:G.rule,deck:G.deckIds||[]};
   const gr=goalsAfter(M); lines.push(...gr.out); gold+=gr.gold;
@@ -1567,7 +1671,7 @@ function progress(who,why){ const s=SD(), t=st0(), won=who==="p", before=unlockS
   return lines; }
 
 /* ---------- the match menu, the log, the rule card ---------- */
-const modeName=()=>({siege:"Siege · Test",cap:"Captain match",champ:"Champion match",ladder:"Ladder",pvp:"Friend match"})[G.mode]||"Match";
+const modeName=()=>({relic:"Relic Bridge",siege:"Siege · Test",cap:"Captain match",champ:"Champion match",ladder:"Ladder",pvp:"Friend match"})[G.mode]||"Match";
 function matchMenu(){ const o=$s("std"); if(!o||o.querySelector(".sd-over.menu2")) return; const b=document.createElement("div"); b.className="sd-over menu2";
   const draw_=ask=>{ const sp=SD().speed||1;
     b.innerHTML=`<div class="sd-ob"><button class="sd-x close" data-x>${icon("close")}</button><small>${esc(modeName())} · ${esc(G.layout)}${G.rule?" · "+esc(RULES[G.rule].name):""}</small><h2>Match menu</h2>
@@ -1597,7 +1701,15 @@ const SIEGE_HELP=()=>[`Each side has a <b>Keep</b> with ${KEEP_HP} HP behind its
   `Crown tiles are <b>Forges</b>: holding one gives +1 ${WORLD.energyName} next turn. No points in Siege.`,
   `The board is 7 by 7, so heroes step up to ${SIEGE_STEP} tiles at a time.`,
   `After ${SIEGE_ROUNDS} rounds the side whose Keep has more HP wins.`];
-function ruleBox(){ const o=$s("std"); if(!o) return; if(G.siege&&!G.rule){ const b=document.createElement("div"); b.className="sd-over";
+const itemsIn=()=>{ const r=G.round, n=ITEM_EVERY-((r-1)%ITEM_EVERY); return r+n>MAX_ROUNDS?"":"· "+n; };
+const RELIC_HELP=()=>[`The board is 5 wide and 7 deep. Units join only on your <b>back row</b>, so everyone has to march in. First to ${WIN} points wins, as usual.`,
+  `Step a unit onto an <b>item tile</b> to take it. One starts behind each side's block. Anyone can take either item.`,
+  ...ITEM_KEYS.map(k=>`<b>${ITEMS[k].name}</b>: ${ITEMS[k].tip}`),
+  `Every ${ITEM_EVERY} rounds an item nobody took changes into another one, and a taken item comes back on a random tile in that side's back two rows.${G&&G.round&&itemsIn()?` Next change in <b>${itemsIn().slice(2)}</b> round${itemsIn().slice(2)==="1"?"":"s"}.`:""}`];
+function ruleBox(){ const o=$s("std"); if(!o) return; if(G.relic&&!G.rule){ const b=document.createElement("div"); b.className="sd-over";
+    b.innerHTML=`<div class="sd-ob"><small>New mode</small><h2>Relic Bridge</h2><ul class="sd-sgl">${RELIC_HELP().map(l=>`<li>${l}</li>`).join("")}</ul><div class="sd-ob-b"><button class="r2-cta" data-x><span>Got it</span></button></div></div>`;
+    o.appendChild(b); b.querySelector("[data-x]").onclick=()=>b.remove(); b.onclick=e=>{ if(e.target===b) b.remove(); }; return; }
+  if(G.siege&&!G.rule){ const b=document.createElement("div"); b.className="sd-over";
     b.innerHTML=`<div class="sd-ob"><small>Test mode</small><h2>Siege</h2><ul class="sd-sgl">${SIEGE_HELP().map(l=>`<li>${l}</li>`).join("")}</ul><div class="sd-ob-b"><button class="r2-cta" data-x><span>Got it</span></button></div></div>`;
     o.appendChild(b); b.querySelector("[data-x]").onclick=()=>b.remove(); b.onclick=e=>{ if(e.target===b) b.remove(); }; return; }
   if(!G.rule) return; const b=document.createElement("div"); b.className="sd-over";
@@ -1645,6 +1757,8 @@ function statsBox(){ const s=SD(), t=st0(), L=lad(), wins=Math.max(t.wins,Object
 /* ---------- the modes row on the Standoff tab ---------- */
 function siegeCardHTML(){ return `<div class="sdt-md siege"><small>New mode · Test</small><b>Siege</b><p>Break the enemy Keep on a bigger 7 by 7 board. March into their back row, smash their Towers, hold the Forges for ${WORLD.energyName}. Your record: ${SD().siegeW||0} wins, ${SD().siegeL||0} losses.</p>
       <div class="sdt-mb"><button class="sd-play" data-stdsiege>${icon("play")} Play Siege</button><button class="ar-rf" data-stdsiegetut>Tutorial</button><span class="sdt-nx">Next: <b>${esc((siegeOpp()||{}).name||"?")}</b></span></div></div>`; }
+function relicCardHTML(){ const s=SD(); return `<div class="sdt-md relic"><small>New mode</small><b>Relic Bridge</b><p>A longer Bridge: march in from your back row, then race for the Crowns or grab an item first. Rally Horn, Aegis Shard or Warden's Mark. Your record: ${s.relicW||0} wins, ${s.relicL||0} losses.</p>
+      <div class="sdt-mb"><button class="sd-play" data-stdrelic>${icon("play")} Play Relic Bridge</button><button class="ar-rf" data-stdrelictut>Tutorial</button><span class="sdt-nx">Next: <b>${esc((relicOpp()||{}).name||"?")}</b></span></div></div>`; }
 function modesHTML(){ const s=dayRoll(), L=lad(), W=WEEKLY[s.week.g], P=ladderPick(), pc=capOf(P.cap);
   return `<div class="sdt-modes">
     <div class="sdt-md lad" style="--rc:${RANK_COL[L.r]}"><small>Ladder</small><b>${rankBadge(L.r)}${RANKS[L.r]}</b>
@@ -1655,6 +1769,7 @@ function modesHTML(){ const s=dayRoll(), L=lad(), W=WEEKLY[s.week.g], P=ladderPi
       <ul class="sdt-gl">${s.day.g.map((g,i)=>`<li class="${s.day.done[i]?"ok":""}"><i>${s.day.done[i]?icon("check"):""}</i><span>${esc(goalText(g))}</span><em>+${DAILY_GOLD}</em></li>`).join("")}</ul>
       <div class="sdt-wk">Weekly: <b>${esc(W.t)}</b> · ${s.week.p}/${W.n}${s.week.done?" · done":` · +${WEEKLY_GOLD} ${WORLD.currency}`}<div class="bar"><i style="width:${s.week.p/W.n*100}%"></i></div></div></div>
     ${siegeCardHTML()}
+    ${relicCardHTML()}
     <div class="sdt-md net"><small>Online</small><b>Play a friend</b><p>A live match against a friend with a room code. You both need to be online at the same time.</p>
       <div class="sdt-mb"><button class="sd-play" data-stdhost>Host a room</button><button class="ar-rf" data-stdjoin>Join with a code</button></div></div></div>`; }
 
@@ -1722,8 +1837,8 @@ function netBegin(msg,me){ NET.started=true; clearInterval(NET.join); const b=$s
   NET.gid=Math.random().toString(36).slice(2); const them=me==="A"?msg.B:msg.A;
   openMatch(them.cap,1,{mode:"pvp",net:{me,A:msg.A,B:msg.B,seed:msg.seed,gid:NET.gid},layout:msg.layout,skin:msg.board});
   netPost({k:"ping",n:0}); clearInterval(NET.timer); NET.timer=setInterval(netTick,1000); }
-function netSend(a){ if(!G||!G.net||G.net.gid!==NET.gid) return; if(a.y!=null&&G.net.flip) a={...a,y:N-1-a.y}; const m={k:"act",n:NET.sent.length+1,a,h:netHash()}; NET.sent.push(m); netPost(m); }
-function netHash(){ const f=G.net.flip, Y=y=>f?N-1-y:y, lab=w=>(w==="p")===(G.net.me==="A")?"A":"B";
+function netSend(a){ if(!G||!G.net||G.net.gid!==NET.gid) return; if(a.y!=null&&G.net.flip) a={...a,y:NY-1-a.y}; const m={k:"act",n:NET.sent.length+1,a,h:netHash()}; NET.sent.push(m); netPost(m); }
+function netHash(){ const f=G.net.flip, Y=y=>f?NY-1-y:y, lab=w=>(w==="p")===(G.net.me==="A")?"A":"B";
   const ps=G.pieces.filter(q=>q.alive).map(q=>[q.uid,lab(q.side),q.x,Y(q.y),q.hp,q.shield,Object.keys(q.st).sort().join("")].join(",")).sort().join("|");
   const sides=(G.net.me==="A"?[G.p,G.e]:[G.e,G.p]).map(s=>[s.pts,s.en,s.hand.length,s.deck.length,s.cmdUsed?1:0].join(",")).join("|");
   return hashStr(ps+"#"+sides+"#"+G.round+G.turn.replace(/./,t=>lab(t))); }
@@ -1733,7 +1848,7 @@ async function netRun(m){ if(!G||!G.net||G.over) return; const a=m.a; let ok=fal
   if(!G||G.over) return;
   if(!ok){ netFail("Your friend's game sent a move this game doesn't allow."); return; }
   if(m.h!==netHash()) netFail("The two games fell out of step."); }
-async function netApply(a){ const Y=y=>G.net.flip?N-1-y:y, E=G.e;
+async function netApply(a){ const Y=y=>G.net.flip?NY-1-y:y, E=G.e;
   if(a.t==="resign"){ await finish("p","Resign"); return true; }
   if(G.turn!=="e") return false;
   if(a.t==="sum"){ const c=E.hand[a.ci], y=Y(a.y); if(!c||c.k!=="sum"||E.en<stats(c.id).cost||!homeRows("e").includes(y)||!inB(a.x,y)||pieceAt(a.x,y)) return false; await doSummon("e",a.ci,a.x,y); return true; }
@@ -1763,12 +1878,13 @@ function netHideWait(){ const w=document.querySelector("#std .sd-wait"); if(w&&!
 addEventListener("pagehide",()=>{ if(NET.ch) netPost({k:"bye"}); });
 
 /* test hooks for local checks: STD.sim plays computer against computer */
-function flipBoard(){ const g=G; [g.p,g.e]=[g.e,g.p]; g.pieces.forEach(q=>{ q.side=q.side==="p"?"e":"p"; q.y=N-1-q.y; }); g.turn=g.turn==="p"?"e":"p"; }
+function flipBoard(){ const g=G; [g.p,g.e]=[g.e,g.p]; g.pieces.forEach(q=>{ q.side=q.side==="p"?"e":"p"; q.y=NY-1-q.y; }); g.turn=g.turn==="p"?"e":"p";  const sw=w=>w==="p"?"e":"p";
+  if(g.items){ const a=g.items.p, b=g.items.e; g.items={p:b,e:a}; [a,b].forEach(it=>{ if(it){ it.w=sw(it.w); it.y=NY-1-it.y; } }); } if(g.horn) g.horn=sw(g.horn); }
 window.STD={ reveal:(c,ci,x,y)=>revealEnemy(c,ci,x,y), vfx:(k,o,by)=>({heal:()=>healFx(o,by),bolt:()=>boltFx(by,o),wave:()=>waveFx(o.y,by),impact:()=>impactFx(o,by),shield:()=>shieldFx(o,by),blast:()=>blastFx(o.x,o.y,by)})[k](), hash:()=>netHash(), ladder:ladderMatch, champ:champMatch, lobby:lobbyBox, col:collectionBox, statsBox, lad, dayRoll, equip, NET, get RULES(){ return RULES; }, tut:openTutorial, tutPick, setWin:v=>WIN=v, open:openMatch, get G(){ return G; }, stats, oppDeck, myDeck, close:closeStd, cmd:CMD,
-  async sim(n=20,tierE=1,tierP=1,cap){ const res={p:0,e:0,draw:0,rounds:[],pts:[],stall:0};
-    for(let i=0;i<n;i++){ openMatch(cap||oppList()[0].id,tierE); const me=G; me.fast=true; me.sim=true; let guard=0;
-      while(!me.over&&guard++<200){ if(me.turn==="p"){ flipBoard(); me._noEnd=true; me.tier=tierP; await aiTurn(); me._noEnd=false; me.tier=tierE; flipBoard(); if(!me.over) await endTurn("p"); } else await sleep(0); }
+  async sim(n=20,tierE=1,tierP=1,cap,mode){ const res={p:0,e:0,draw:0,rounds:[],pts:[],stall:0};
+    for(let i=0;i<n;i++){ openMatch(cap||oppList()[0].id,tierE,mode?{mode}:{}); const me=G; me.fast=true; me.sim=true; let guard=0;
+      while(!me.over&&guard++<200){ if(me.turn==="p"){ flipBoard(); me._noEnd=true; me.tier=tierP; me._fl=1; await aiTurn(); me._fl=0; me._noEnd=false; me.tier=tierE; flipBoard(); if(!me.over) await endTurn("p"); } else await sleep(0); }
       if(guard>=200) res.stall++;
-      res[me.winner||"draw"]++; res.rounds.push(me.round); res.pts.push(me.p.pts+"-"+me.e.pts); }
+      const wn=me._wf&&me.winner!=="draw"?(me.winner==="p"?"e":"p"):me.winner; res[wn||"draw"]++; res.rounds.push(me.round); res.pts.push(me.p.pts+"-"+me.e.pts); res.items=(res.items||0)+me.log.filter(l=>/ takes the /.test(l.t)).length; res.why=(res.why||[]).concat(me._why||""); }
     closeStd(true); return res; } };
 })();
