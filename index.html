@@ -4316,6 +4316,62 @@ const CH8=[
    enemies:[{u:"maelis_boss",slot:5,lvl:31},{u:"hollow_knight",slot:3,lvl:30},{u:"shade",slot:1,lvl:30},{u:"shade",slot:7,lvl:30}], hpK:1.9, atkK:1.5, gold:1400, xp:680, recruit:["maelis"] } ];
 CH8.forEach(m=>{ m._tpl=JSON.parse(JSON.stringify(m)); MISSIONS.push(m); });
 
+/* ================= Chapter IX: The Mezzania Contract (owner's drawings, art/mezzania) ================= */
+WORLD.factions.mezzania={ name:"The Mezzania Company", short:"Mezzania", el:"water", hero:"cassius", color:"#3f7fe0",
+  lore:"Mezzania is the free city across the strait, and its Company sells soldiers by the unit. Blue coats, yellow stripes, and one rule: Mezzania keeps its word. Units 01 and 02 took a contract nobody else would touch: go down the gorge under the Lamp Hall and bring the Lampeater back alive.",
+  perk:{ name:"Signed and Sealed", desc:"The Company is small: its three members count as a full faction. Every member gets +8% Crit Rate and +15% Resist, because Mezzania doesn't lose fighters to cheap tricks." } };
+Object.assign(UNITS,{
+  cassius:{ name:"Cassius", title:"Captain of Mezzania Unit 02", el:"water", hp:1250, atk:138, def:66, spd:118, stand:"art/mezzania/cassius.webp", img:"art/mezzania/cassius_face.webp", figK:1.03, ownArt:1, passive:"terms", fac:"mezzania",
+    lore:"Captain of Unit 02, and the best blade the Company has sold in ten years. He carries a long blade on his shoulder and a short one at his hip, and he has never broken a contract. He says a mercenary's word is the only thing he owns that nobody can take off him. He grins at everyone. Very few people know what he is thinking.",
+    moves:[ {name:"Long Draw", kind:"basic", power:1.0, range:"melee", area:"single", combo:"stagger", desc:"Draws the long blade off his shoulder and cuts in one motion. Staggers the foe."},
+            {name:"Riposte", kind:"skill", cd:4, area:"self", parry:true, desc:"Lowers both blades and waits, smiling. The next attack on him or the allies right behind him is turned aside and answered."},
+            {name:"Tide Cut", kind:"skill", power:.85, cd:3, range:"ranged", area:"row", status:{type:"soak",turns:2,chance:.6}, desc:"Sweeps both blades through a whole enemy row, and a wave follows the cut. 60% chance to Soak each foe for 2 turns."},
+            {name:"Terms Fulfilled", kind:"ult", power:1.7, cost:5, range:"ranged", area:"single", execute:.15, desc:"Ultimate. Crosses both blades and goes through one foe in a single cut. If that leaves it under 15% HP, it falls."} ],
+    chase:{on:"knockdown", name:"Second Draw", power:.8, applies:"stagger"} },
+  aoyume:{ name:"Aoyume", title:"Minion · Technician of Mezzania Unit 01", el:"storm", minion:true, hp:940, atk:116, def:52, spd:124, stand:"art/mezzania/aoyume.webp", img:"art/mezzania/aoyume_face.webp", figK:1.0, ownArt:1, passive:"tripwire", fac:"mezzania",
+    lore:"Unit 01's technician, and the youngest soldier the Company has ever signed. He builds traps, drones and jammers out of whatever is lying around, and the wrench on its cable is both his toolbox and his weapon. His name means 'blue dream', and it's written down his sleeve. Nine of Unit 01 went into the gorge. He was the only one who climbed back out.",
+    moves:[ {name:"Hook Line", kind:"basic", power:.9, range:"ranged", area:"single", pull:1, desc:"Throws the wrench on its cable, hooks one foe and drags it forward."},
+            {name:"Snare Wire", kind:"skill", power:.6, cd:3, range:"ranged", area:"row", status:{type:"weaken",turns:2,chance:.7}, desc:"Strings a humming wire across a whole enemy row. 70% chance to Weaken each foe for 2 turns (they deal 25% less damage)."},
+            {name:"Jammer", kind:"skill", power:.55, cd:3, range:"ranged", area:"single", seal:1, desc:"Clamps a jammer onto one foe. It can't use skills on its next turn."},
+            {name:"Full Rig", kind:"ult", power:.8, cost:4, range:"ranged", area:"all", status:{type:"stun",turns:1,chance:.35}, desc:"Ultimate. Pulls one cord and every wire he has strung goes off at once. Hits every foe, with a 35% chance to Stun each one."} ],
+    chase:{on:"launch", name:"Cable Snap", power:.75, applies:"knockdown"} },
+  varro:{ name:"Varro", title:"Minion · Heavy of Mezzania Unit 02", el:"water", minion:true, hp:1500, atk:122, def:90, spd:86, stand:"art/mezzania/varro.webp", img:"art/mezzania/varro_face.webp", figK:1.06, ownArt:1, passive:"hardline", fac:"mezzania",
+    lore:"Unit 02's heavy. His sword is as tall as a door, and he uses it like one: he stands in a gap and nothing gets through. The word on his sleeve means 'without limit'. He says very little, and most of it is 'no'. Cassius trusts him with the one job that matters: holding the way back open.",
+    moves:[ {name:"Door Swing", kind:"basic", power:1.05, range:"melee", area:"single", combo:"knockdown", desc:"Swings the huge blade like a door slamming shut. Knocks the foe down."},
+            {name:"Hold the Narrows", kind:"skill", shield:1.5, cd:4, area:"self", rampart:true, wall:"water", desc:"Plants the sword in front of him like a wall. Gains a shield, and until his next turn every attack aimed at an ally next to him hits him instead."},
+            {name:"Breaker", kind:"skill", power:1.25, cd:3, range:"melee", area:"single", status:{type:"stun",turns:1,chance:.45}, desc:"Brings the flat of the blade down on one foe. 45% chance to Stun."},
+            {name:"Nobody Passes", kind:"ult", power:1.35, cost:5, range:"melee", area:"row", status:{type:"stun",turns:1,chance:.3}, desc:"Ultimate. Plants his feet and swings the blade through a whole enemy row. 30% chance to Stun each foe."} ],
+    chase:{on:"stagger", name:"Pommel Check", power:.8, applies:"knockdown"} } });
+MINIONS.push("aoyume","varro");
+Object.assign(FACES,{ aoyume:{x:.529,y:.097,k:.148}, varro:{x:.375,y:.191,k:.156}, cassius:{x:.402,y:.200,k:.149} });
+Object.assign(ICON_FACE,{ aoyume:{x:.5,y:.44,k:.5}, varro:{x:.5,y:.44,k:.5}, cassius:{x:.5,y:.44,k:.5} });
+/* the Company's drones: Aoyume builds them, Unit 02 fights beside them */
+hollowCopy("ember_drone","mz_drone",{ name:"Mezzania Drone", title:"Unit 02 Drone", el:"storm", fac:null, stand:"art/enemies/mz_drone.webp", img:"art/enemies/mz_drone_face.webp", figK:.95, ownArt:1 });
+delete UNITS.mz_drone.rig; delete UNITS.mz_drone.odImg; delete UNITS.mz_drone.bustImg; delete UNITS.mz_drone.tint; FACES.mz_drone={x:.62,y:.12,k:.14};   // blue recolour of the Cinder Drone art
+/* bosses first (boss rules): each one holds the gorge path against you, yields, and joins */
+hollowCopy("aoyume","aoyume_boss",{ fac:"mezzania", boss:true, bossK:1.03, bossActs:2, name:"Aoyume", title:"Boss · The Tripwire", hp:3600, atk:132, def:58, spd:130,
+  retreatAt:.2, retreatTag:"YIELDS", retreatLog:`Aoyume drops the wrench and puts his hands up. "Okay. Okay. You got through all of them."` });
+hollowCopy("varro","varro_boss",{ fac:"mezzania", boss:true, bossK:1.05, bossActs:2, name:"Varro", title:"Boss · The Narrows", hp:3500, atk:118, def:96, spd:90,
+  retreatAt:.2, retreatTag:"YIELDS", retreatLog:`Varro drives the sword into the ledge and steps aside. "...Nobody has. Until now."` });
+hollowCopy("cassius","cassius_boss",{ fac:"mezzania", boss:true, bossK:1.06, bossActs:2, name:"Cassius", title:"Boss · Contract's End", hp:5900, atk:150, def:76, spd:120,
+  retreatAt:.18, retreatTag:"YIELDS", retreatLog:`Cassius sheathes the short blade, then the long one. "Enough. You fight like people with a reason."` });
+["aoyume","varro","cassius"].forEach(k=>{ FACES[k+"_boss"]=FACES[k]; ICON_FACE[k+"_boss"]=ICON_FACE[k]; });
+CHAPTERS["Chapter IX"]={ title:"The Mezzania Contract", color:"#3f7fe0", blurb:"The Lampeater took every healer in the Order down into the gorge. But someone else is already down there: a company of blue-coated mercenaries from Mezzania, under a contract to bring the Lampeater back alive." };
+const CH9=[
+ { chapter:"Chapter IX", name:"Into the Gorge", bg:"gorge", desc:"The gorge under the Lamp Hall goes down further than any rope the Order owns. Someone has already hammered steel bolts all the way down.",
+   enemies:[{u:"shade",slot:3,lvl:32},{u:"echo",slot:1,lvl:32},{u:"echo",slot:7,lvl:32},{u:"hex",slot:5,lvl:31}], hpK:2.65, atkK:1.78, gold:1450, xp:700 },
+ { chapter:"Chapter IX", name:"Tripwire", bg:"gorge", desc:"Halfway down, humming wires cut across the path. The young technician who strung them says nobody else goes down this gorge. Boss battle. Win and Aoyume joins you.",
+   enemies:[{u:"aoyume_boss",slot:3,lvl:33},{u:"mz_drone",slot:1,lvl:32},{u:"mz_drone",slot:7,lvl:32}], hpK:1.9, atkK:1.5, gold:1500, xp:720, recruit:["aoyume"] },
+ { chapter:"Chapter IX", name:"Unit 01's Last Camp", bg:"gorgecamp", desc:"Nine bedrolls and nine lamps on a ledge over the dark, and every lamp bitten through. Whatever took Unit 01 comes back for the light.",
+   enemies:[{u:"hollow_knight",slot:3,lvl:33},{u:"shade",slot:1,lvl:33},{u:"shade",slot:7,lvl:33},{u:"hex",slot:5,lvl:32}], hpK:2.7, atkK:1.8, gold:1520, xp:730 },
+ { chapter:"Chapter IX", name:"The Narrows", bg:"gorge", desc:"The gorge pinches to a ledge one body wide, and Unit 02's heavy is standing in the middle of it. Nobody has ever got past him. Boss battle. Win and Varro joins you.",
+   enemies:[{u:"varro_boss",slot:3,lvl:34},{u:"mz_drone",slot:1,lvl:33},{u:"mz_drone",slot:7,lvl:33}], hpK:1.9, atkK:1.5, gold:1560, xp:750, recruit:["varro"] },
+ { chapter:"Chapter IX", name:"The Leavings", bg:"gorgedeep", desc:"The floor of the gorge is covered in cold, bitten lamps: hundreds of them. The healers they belonged to are nowhere in sight.",
+   enemies:[{u:"shade",slot:3,lvl:34},{u:"shade",slot:1,lvl:34},{u:"hollow_knight",slot:7,lvl:34},{u:"echo",slot:5,lvl:33}], hpK:2.75, atkK:1.82, gold:1580, xp:760 },
+ { chapter:"Chapter IX", name:"Contract's End", bg:"gorgedeep", desc:"The captain of Unit 02 has found a living healer, and he means to carry her up to whoever paid for her. Boss battle. Win and Cassius joins you.",
+   enemies:[{u:"cassius_boss",slot:5,lvl:35},{u:"mz_drone",slot:3,lvl:34},{u:"mz_drone",slot:1,lvl:34},{u:"mz_drone",slot:7,lvl:34}], hpK:1.9, atkK:1.56, gold:1700, xp:800, recruit:["cassius"] } ];
+CH9.forEach(m=>{ m._tpl=JSON.parse(JSON.stringify(m)); MISSIONS.push(m); });
+
 let CAP_RESOLVED=null;
 function capResolve(){ const me=S&&S.captain||CAPTAINS[0].id; if(CAP_RESOLVED===me) return; CAP_RESOLVED=me;
   const rest=CAPTAINS.filter(c=>c.id!==me), id=k=>rest[(+k.slice(4)-1)%rest.length].id, nm=t=>t.replace(/\{(rcap\d)\}/g,(x,k)=>capOf(id(k)).name);
@@ -4946,7 +5002,7 @@ function auraFor(id){ const d=UNITS[id], F=d.fac&&FAC[d.fac], e=EL[d.el];
     :{ name:`Banner of ${e.name}`, desc:`${e.name} allies deal +10% damage.`, dmg(L,a){ return a.el===L.el?1.1:1; } }); }
 /* Faction Bond: count each faction on a side. 2 / 3 / 4 members: +8% / +15% / +20% HP and ATK.
    A full faction (all 4) also gets its perk. */
-function bondCount(ids){ const c={}; ids.forEach(id=>{ const f=UNITS[id]&&UNITS[id].fac; if(f&&f!=="hollow") c[f]=(c[f]||0)+(f==="framezero"?4:1); }); if(c.mending===3) c.mending=4; return c; }
+function bondCount(ids){ const c={}; ids.forEach(id=>{ const f=UNITS[id]&&UNITS[id].fac; if(f&&f!=="hollow") c[f]=(c[f]||0)+(f==="framezero"?4:1); }); if(c.mending===3) c.mending=4; if(c.mezzania===3) c.mezzania=4; return c; }
 function bondPct(n){ return WORLD.bond[Math.min(4,n)]||0; }
 function applyBonds(side){ const us=B.units.filter(u=>u.side===side), c=bondCount(us.map(u=>u.id));
   for(const u of us){ const n=c[u.d.fac]||0, k=bondPct(n); u.bond=n; if(!k) continue;
@@ -4957,6 +5013,7 @@ function applyBonds(side){ const us=B.units.filter(u=>u.side===side), c=bondCoun
     if(f==="deepwake") mem.forEach(u=>{ u.shield=(u.shield||0)+Math.round(u.maxhp*.1); if(u.pv&&u.pv.tide!=null) u.pv.tide=Math.max(u.pv.tide,2); });
     if(f==="divide") mem.forEach(u=>u.spd=Math.round(u.spd*1.15));
     if(f==="mending") mem.forEach(u=>{ u.st.regen=3; u.st.regenP=.05; u.st.regenBy=u.uid; });
+    if(f==="mezzania") mem.forEach(u=>{ u.crit=(u.crit||.1)+.08; u.res=(u.res||0)+.15; });
     if(f==="ring") mem.forEach(u=>u.def=Math.round(u.def*1.12));
     if(f==="cinderworks") B.perkInit=(B.perkInit||[]).concat(mem); } }
 const leadOf=side=>B&&B.units.find(u=>u.side===side&&u.lead&&u.alive);
@@ -4993,6 +5050,24 @@ Object.assign(PASSIVES,{
 LEADS.maelis={ name:"Lamplight", desc:"Mending Order allies deal +10% damage. Every heal, Regen and shield on your team is 20% stronger.",
   dmg(L,a){ return a.d.fac===L.d.fac?1.1:1; }, healK:1.2 };
 const leadHealK=u=>{ const L=leadOf(u.side), A=L&&auraFor(L.id); return A&&A.healK||1; };
+
+Object.assign(STAT_FLAVOR,{ cassius:{crit:.15,cdmg:1.6}, aoyume:{ehit:.25}, varro:{res:.2} });
+/* Mezzania passives: counter-damage uses the same hurt/float/log path as the arena's thorns rule */
+function mzBack(u,t,d,tag){ if(!t||!t.alive||!B) return; d=Math.max(1,Math.round(d)); hurt(t,d,u); float(t,"-"+d,"eff"); log(`${u.name}: ${tag} ${t.name} takes ${d}.`,u.side); updUnit(t); }
+Object.assign(PASSIVES,{
+  terms:{ name:"Terms of Engagement", icon:"sword", desc:"Cassius deals 30% more damage to the last foe that hit him. The mark moves every time someone new hits him.",
+    init(u){ u.pv={mark:null}; },
+    struck(u,att){ if(att&&att.side!==u.side) u.pv.mark=att.uid; },
+    dmg(u,t){ return t&&t.uid===u.pv.mark?1.3:1; } },
+  tripwire:{ name:"Tripwire", icon:"shield", desc:"The first time each foe attacks Aoyume, it trips one of his wires: it takes 60% of his Attack as damage and is Weakened for 1 turn.",
+    init(u){ u.pv={hit:{}}; },
+    struck(u,att){ if(!att||att.side===u.side||u.pv.hit[att.uid]) return; u.pv.hit[att.uid]=1;
+      mzBack(u,att,u.atk*.6*(100/(100+att.def))*2.2,"a wire snaps tight."); if(att.alive) att.st.weaken=Math.max(att.st.weaken||0,1); } },
+  hardline:{ name:"Hard Line", icon:"shield", desc:"Each time Varro is hit, he hits back: the attacker takes 50% of his Attack as damage.",
+    init(u){ u.pv={}; },
+    struck(u,att){ if(!att||att.side===u.side||!u.alive) return; mzBack(u,att,u.atk*.5*(100/(100+att.def))*2.2,"he swings back."); } } });
+LEADS.cassius={ name:"Signed in Blue", desc:"Mezzania allies deal +12% damage, and every other ally deals +5%. A good contract pays everyone.",
+  dmg(L,a){ return a.d.fac===L.d.fac?1.12:1.05; } };
 const STAT_INFO=[
   ["hp","HP","How much damage this hero can take before falling."],
   ["atk","Attack","Raises all damage. Healing and shields also grow with Attack."],
@@ -5231,7 +5306,7 @@ const BGS={ mirror:{src:"art/bg/bg7_mirror.webp",hz:.36},
   greyforge:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"grayscale(.85) brightness(.66) contrast(1.08)"},
   greyroad:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"grayscale(.7) brightness(.74) hue-rotate(120deg) saturate(.8)"},
   mirrorfire:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"hue-rotate(215deg) saturate(.9) brightness(.62)"},
-  sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+  sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, gorge:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-18deg) saturate(.85) brightness(.66) contrast(1.1)"}, gorgedeep:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-30deg) saturate(.7) brightness(.48) contrast(1.15)"}, gorgecamp:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"hue-rotate(190deg) saturate(.5) brightness(.5) contrast(1.1)"}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 BATTLE_BG.tower={src:"art/bg/bg11_tower.webp",hz:.63,fit:1}; BATTLE_BG.arena={src:"art/bg/bg12_arena.webp",hz:.57,fit:1};   // fit: zoom in until the painted floor reaches the back row's feet
 const bgKey=()=>B&&(B.bgk||B.mi);
@@ -6940,7 +7015,7 @@ const SPEAKERS={ blue_back:{name:"???", art:"art/blue/blue_back.webp", look:"r",
   hugo_open:{name:"Slayer Hugo", art:"art/hugo/hugo_form_coatopen.webp", look:"l", color:"#3fae8c"}, survivor:{name:"Mill Survivor", sil:1, color:"#8a8f99"}, mirror_jex:{name:"Jex?", mirror:"jex", color:"#9b6bff"},
   forgemother_hollow:{name:"The Forgemother", art:"art/enemies/forgemother_hollow.webp", look:"r", color:"#7a5cd6"}, ossian_echo:{name:"Ossian's Echo", art:"art/enemies/ossian_echo.webp", look:"r", color:"#8fd4e8"},
   vael_prince:{name:"Prince Vael", art:"art/enemies/vael_prince.webp", look:"r", color:"#c8344a"}, hollow_crown:{name:"The Hollow Crown", art:"art/enemies/hollow_crown.webp", look:"r", color:"#9b6bff"},
-  king:{name:"The Hollow King", art:"art/enemies/vael_crowned.webp", look:"l", color:"#7a5cd6"}, bram:{name:"Bram", sil:1, color:"#d9a05a"},
+  king:{name:"The Hollow King", art:"art/enemies/vael_crowned.webp", look:"l", color:"#7a5cd6"}, bram:{name:"Bram", sil:1, color:"#d9a05a"}, wren:{name:"Sister Wren", sil:1, color:"#e3b65a"},
   narr:{name:""} };
 const SCENES={
   /* ================= Chapter I: The Broken Seal ================= */
@@ -7740,9 +7815,86 @@ Object.assign(SCENES,{
     {who:"maelis", side:"r", text:"And while we fought, it took the rest of my Order. Every healer in this hall but us three."},
     {text:"Far below the bridge, in the dark of the gorge, something opens its eyes. There is no light in them at all."},
     {who:"maelis", side:"r", text:"Then we go down after them. Linnet, Oriel, bring the lamps. I'm coming with you."},
-    {text:"END OF CHAPTER VIII, PART ONE · THE THREE VIGILS"},
-    {text:"TO BE CONTINUED · THE LAMPEATER IS WAITING IN THE GORGE"} ] } });
+    {text:"END OF CHAPTER VIII · THE THREE VIGILS"} ] } });
 Object.assign(SCENE_LOOK,{ maelis:"r", linnet:"r", oriel:"r", maelis_boss:"r", linnet_boss:"r", oriel_boss:"r" });
+/* ================= Chapter IX: The Mezzania Contract (part one) ================= */
+Object.assign(SCENES,{
+ 70:{ pre:[
+    {text:"CHAPTER IX · THE MEZZANIA CONTRACT"},
+    {text:"The gorge under the Lamp Hall goes down further than any rope the Order owns. Linnet ties three of them together, and it still isn't enough."},
+    {who:"maelis", side:"r", text:"Keep the lamps lit. It went around every lamp in the Hall to get to the beds. It doesn't like them."},
+    {who:"riven", text:"Somebody's been down here already. Look at the rock."},
+    {text:"Fresh steel bolts are hammered into the cliff all the way down. Every one of them is stamped with the same word: MEZZANIA."},
+    {who:"oriel", side:"r", text:"Mezzania. The free city across the strait. They sell soldiers by the unit."},
+    {who:"me", side:"r", text:"Then we're not the only ones hunting it. Eyes open, and don't touch any wire you didn't put there yourself."} ],
+  post:[
+    {text:"The last shade breaks apart on a steel bolt and hangs there in pieces, twitching, like something caught in a net."},
+    {who:"jex", side:"r", text:"That wasn't us. Somebody strung wire right across the path."},
+    {who:"riven", text:"Somebody who doesn't want company."} ] },
+ 71:{ pre:[
+    {text:"Halfway down, the path is crossed by wires at ankle height, all of them humming. At the end of them, a young man in a blue jacket sits on a crate with a wrench across his knees."},
+    {who:"aoyume_boss", side:"r", text:"Don't move. You're standing on three of them."},
+    {who:"hugo_open", text:"We're not here for you. We're here for the thing at the bottom."},
+    {who:"aoyume_boss", side:"r", text:"So was Unit 01. Nine of us came down here nine days ago. I'm the one who climbed back out."},
+    {who:"aoyume_boss", side:"r", text:"Nobody else goes down this gorge. Not the Order, and not you. Turn around, or I find out which wire you like best."},
+    {who:"me", side:"l", text:"Anyone who hits him trips a wire first, so make that first hit count. And break his drones before they box us in."} ],
+  post:[
+    {who:"aoyume", side:"r", text:"...You walked through every trap I had. Nobody in Unit 01 could do that."},
+    {who:"aoyume", side:"r", text:"I'm Aoyume. Technician. It didn't kill them, you know. It carried them off, lamps and all. I could hear them shouting for a long time."},
+    {who:"maelis", text:"It does the same with healers. It takes them alive."},
+    {who:"aoyume", side:"r", text:"Then I'm coming with you. I'm not losing anyone else to it."} ] },
+ 72:{ pre:[
+    {text:"Unit 01's camp sits on a ledge over the dark: nine bedrolls, nine packs, nine lamps. Every lamp is bitten through."},
+    {who:"aoyume", text:"That's the captain's coat. She never took it off. Not once, in four years."},
+    {who:"linnet", side:"r", text:"The glass is bitten, like in Saltmere. It was right here."},
+    {who:"aoyume", text:"Unit 02 is further down with Cassius, our captain. He holds the contract. The rest of us just got the rope."},
+    {text:"Down in the dark, something answers the light of their lamps, and starts to climb."} ],
+  post:[
+    {who:"riven", text:"They came straight for the camp."},
+    {who:"aoyume", text:"They come for the lamps. Keep yours lit, or they come for you instead."},
+    {who:"linnet", side:"r", text:"And Unit 02? Will they fight us too?"},
+    {who:"aoyume", text:"Varro will. Varro holds a gap the way other people breathe."} ] },
+ 73:{ pre:[
+    {text:"The gorge pinches to a ledge one body wide. A huge man in a long blue coat stands in the middle of it, leaning on a sword as tall as a door."},
+    {who:"varro_boss", side:"r", text:"Aoyume. You're alive."},
+    {who:"aoyume", text:"Varro, they're not rivals. They're down here for the same thing we are."},
+    {who:"varro_boss", side:"r", text:"Then they can prove it. Captain said nobody passes the Narrows. Nobody has."},
+    {who:"me", side:"l", text:"Every time we hit him, he swings back. Don't trade blows with him: stun him, and hit him from range."} ],
+  post:[
+    {who:"varro", side:"r", text:"...Nobody has. Until now."},
+    {who:"varro", side:"r", text:"Cassius went into the Leavings alone. He said if he wasn't back by the second bell, we finish the contract without him."},
+    {who:"riven", text:"What is the contract, exactly?"},
+    {who:"varro", side:"r", text:"Ask him. He never tells us the whole thing."} ] },
+ 74:{ pre:[
+    {text:"At the bottom of the gorge, the floor is covered in lamps. Hundreds of them. Every one is cold, and every one is bitten through."},
+    {who:"maelis", text:"These are ours. That one was Sister Wren's. She taught me to stitch."},
+    {who:"oriel", side:"r", text:"Lamps, and no healers. It keeps them somewhere else."},
+    {text:"Between the lamps, things made of smoke and cold glass stand up, one after another."} ],
+  post:[
+    {text:"Past the last shade, a man in a blue cape kneels beside a woman in a healer's white coat. He is tying her wrists."},
+    {who:"maelis", text:"Wren!"},
+    {who:"cassius_boss", side:"r", text:"Stay back, First Lamp. This one's under contract."} ] },
+ 75:{ pre:[
+    {who:"cassius_boss", side:"r", text:"Aoyume. Varro. Good, you made it down. Help me carry her."},
+    {who:"varro", text:"Captain. She's a healer. She's one of the people it took."},
+    {who:"cassius_boss", side:"r", text:"The contract says to bring back the Lampeater alive, and everything it has eaten. She's something it ate."},
+    {who:"maelis", text:"She's a person. Untie her."},
+    {who:"cassius_boss", side:"r", text:"Mezzania keeps its word. If it doesn't, Mezzania is nothing. Step aside, or we settle the terms the old way."},
+    {who:"me", side:"l", text:"He punishes whoever hit him last, so don't let one hero take all his attention. Spread the pressure, and clear his drones."} ],
+  post:[
+    {who:"cassius", side:"r", text:"...Enough. You fight like people with a reason."},
+    {text:"He takes a folded contract from his coat and holds it out. At the bottom, pressed in grey wax, is a seal: a shut vault door with a chain across it."},
+    {who:"riven", text:"That's the Warden seal. The Deepvault's."},
+    {who:"riven", text:"Only Wardens ever carried it. And I'm the last one left."},
+    {who:"cassius", side:"r", text:"Then somebody is lying to one of us. And I don't work for liars."},
+    {text:"He tears the contract in half, then in half again, and lets the pieces fall into the cold lamps."},
+    {who:"cassius", side:"r", text:"Mezzania's contract is with you now, Warden. No fee. We want our people back, and so do you."},
+    {who:"wren", side:"r", text:"...It's taking the rest of them deeper. To its nest. It's so cold down there..."},
+    {who:"maelis", text:"We'll bring them home, Wren. Every one of them."},
+    {text:"High on the rim of the gorge, a figure in an orange hood watches them for a long moment, then turns and walks away before anyone looks up."},
+    {text:"END OF CHAPTER IX, PART ONE · THE MEZZANIA CONTRACT"},
+    {text:"TO BE CONTINUED · THE LAMPEATER'S NEST"} ] } });
+Object.assign(SCENE_LOOK,{ aoyume:"r", varro:"r", cassius:"l", aoyume_boss:"r", varro_boss:"r", cassius_boss:"l" });
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(k==="me"||/^rcap\d$/.test(k)) return capSpeaker(k); if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
