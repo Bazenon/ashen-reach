@@ -161,7 +161,7 @@ async function doSummon(w,ci,x,y){ const sd=side(w), c=sd.hand[ci]; const s=stat
     mv.forEach(card=>sd.deck.splice(Math.floor(rnd()*(sd.deck.length+1)),0,card)); }
   if(G.m&&w==="p") G.m.summons.push(c.id);
   log(w,`${UNITS[c.id].name} joins the board.${mv.length+1>1?" Their moves join the deck.":""}`);
-  render(); fx("drop",q); await sleep(G.fast?0:380); return true; }
+  if(canFx()&&GEO){ G._rise.add(q.uid); render(); await portalRise(q); } else { render(); fx("drop",q); await sleep(G.fast?0:380); } return true; }
 async function doMove(q,m,t,cardIdx){ const sd=side(q.side);
   if(cardIdx!=null&&q.side==="e"&&sd.hand[cardIdx]&&sd.en>=moveCost(m)&&canFx()){ const g0=G; await revealEnemy(sd.hand[cardIdx],cardIdx,t&&t.x!=null?t.x:q.x,t&&t.y!=null?t.y:q.y); if(G!==g0||G.over) return; }
   if(cardIdx!=null){ const c=sd.hand[cardIdx]; if(sd.en<moveCost(m)) return; sd.en-=moveCost(m); sd.hand.splice(cardIdx,1); }
@@ -376,7 +376,7 @@ function render(){ if(!G||G.sim||!$s("std")) return; const o=$s("std"); fitBoard
     if(!el){ el=document.createElement("div"); el.className="sd-pc "+q.side; el.dataset.pu=q.uid; el.innerHTML=`<div class="sd-base"></div><div class="sd-up"><img alt=""><div class="sd-bar"><i></i><em></em></div><div class="sd-tags"></div><div class="sd-acts"></div></div>`; lay.appendChild(el); }
     const im=el.querySelector("img"); if(im.getAttribute("src")!==A.src) im.src=A.src; im.classList.toggle("fl",A.flip);
     if(GEO){ const [px,py]=GEO.pt(q.x+.5,q.y+.55); el.style.left=px+"px"; el.style.top=(py-liftAt(q.x,q.y))+"px"; el.style.setProperty("--pw",(GEO.tw(q.y+.5)*1.12)+"px"); } el.style.zIndex=11+q.y*2;
-    el.classList.toggle("sel",!!(G.sel&&G.sel.pu===q.uid)); el.classList.toggle("tired",q.side===G.turn&&q.acted&&q.stepped);
+    el.classList.toggle("pre",!!(G._rise&&G._rise.has(q.uid))); el.classList.toggle("sel",!!(G.sel&&G.sel.pu===q.uid)); el.classList.toggle("tired",q.side===G.turn&&q.acted&&q.stepped);
     el.classList.toggle("tgt",!!hl[q.x+","+q.y]&&/tgt|ally/.test(hl[q.x+","+q.y]));
     el.querySelector(".sd-bar i").style.width=Math.max(0,q.hp/q.max*100)+"%"; el.querySelector(".sd-bar em").textContent=q.hp+(q.shield?` +${q.shield}`:"");
     { const a=el.querySelector(".sd-acts"), mine=q.side==="p"&&G.turn==="p"&&q.alive;
@@ -403,7 +403,7 @@ function render(){ if(!G||G.sim||!$s("std")) return; const o=$s("std"); fitBoard
   o.classList.toggle("turn-e",G.turn==="e"); G._bump=null;
   o.querySelector(".sd-hand").innerHTML=P.hand.map((c,i)=>cardHTML(c,i,"p")).join("")||`<p class="sd-empty">No cards in hand.</p>`;
   if(G._fly&&G._fly.size) P.hand.forEach((c,i)=>{ if(G._fly.has(c.u)){ const el=o.querySelector(`.sd-hand .sd-card[data-ci="${i}"]`); if(el) el.classList.add("sd-hid"); } });
-  { let eh=o.querySelector(".sd-erow"); if(!eh){ eh=document.createElement("div"); eh.className="sd-erow"; o.querySelector(".sd-stage").appendChild(eh); } eh.innerHTML=erowHTML(E);
+  { let eh=o.querySelector(".sd-erow"); if(!eh){ if(PORTAL_ART&&!portalPre){ portalPre=1; fetch(PORTAL_ART).catch(()=>{}); } eh=document.createElement("div"); eh.className="sd-erow"; o.querySelector(".sd-stage").appendChild(eh); } eh.innerHTML=erowHTML(E);
     let pr=o.querySelector(".sd-prow"); if(!pr){ pr=document.createElement("div"); pr.className="sd-prow"; o.querySelector(".sd-stage").appendChild(pr); } pr.innerHTML=`${pileHTML(P,"p")}<small>Your deck</small>`; }
   o.querySelector(".sd-info").innerHTML=infoHTML();
   o.querySelector(".sd-log").innerHTML=G.log.slice(-3).map(l=>`<p class="${l.w}">${esc(l.t)}</p>`).join("")+(G.log.length>3?`<p class="more">Tap for the full log</p>`:"");
@@ -430,7 +430,7 @@ function infoHTML(){ const s=G.sel; if(G.replaying) return `<b>Replay</b><p>Watc
     const m=c.m, q=G.pieces.find(o=>o.uid===c.pu), atk=q?q.atk:stats(c.id).atk;
     return `<b>${esc(m.name)} <span class="ic">${moveCost(m)} ${WORLD.energyName}</span></b><p class="who">${m.kind==="ult"?"Ultimate · ":"Skill · "}${esc(d.name)}</p>${moveInfo(m,atk,c.id).map(t=>`<p>${t}</p>`).join("")}${whyNot(c)?`<p class="no">Can't use it now: ${whyNot(c)[1]}</p>`:`<p class="tap">Tap a glowing tile to use it.</p>`}`; }
   const q=G.pieces.find(o=>o.uid===s.pu); if(!q) return ""; const d=UNITS[q.id], b=basicOf(q.id);
-  return `<b>${esc(q.form?formOf(q.id).name:d.name)}</b><p>${q.hp}/${q.max} HP · ${q.atk} ATK · ${q.armor} armour${Object.keys(q.st).map(k=>` · ${STATE_NAME[k]}: ${STATE_TIP[k]}`).join("")}</p>${q.side==="p"?`<p>${q.stepped?(q.fresh?"Just arrived":"Moved"):"Can move 1 tile"} · ${q.acted?(q.fresh?"ready next turn":q.st.knockdown?"Knocked Down this turn":q.st.stagger?"Staggered this turn":"Action used"):`Free strike: <i>${esc(b.name)}</i>, about ${Math.max(1,Math.round(q.atk*(b.power||1)))} damage${rangeTxt(b)}`}</p>`:""}`; }
+  return `<b>${esc(q.form?formOf(q.id).name:d.name)} <button class="sd-rp" id="sdDet">${icon("info")} Details</button></b><p>${q.hp}/${q.max} HP · ${q.atk} ATK · ${q.armor} armour${Object.keys(q.st).map(k=>` · ${STATE_NAME[k]}: ${STATE_TIP[k]}`).join("")}</p>${q.side==="p"?`<p>${q.stepped?(q.fresh?"Just arrived":"Moved"):"Can move 1 tile"} · ${q.acted?(q.fresh?"ready next turn":q.st.knockdown?"Knocked Down this turn":q.st.stagger?"Staggered this turn":"Action used"):`Free strike: <i>${esc(b.name)}</i>, about ${Math.max(1,Math.round(q.atk*(b.power||1)))} damage${rangeTxt(b)}`}</p>`:""}`; }
 function highlights(){ const h=hl0(); if(G&&G.tut) for(const k in h){ const [x,y]=k.split(",").map(Number); if(h[k]!=="reach"&&h[k]!=="from"&&!tutAllow("tile",{x,y})) delete h[k]; } return h; }
 function reachTiles(q,m,h){ const A=m.area||"single"; if(A==="self"||A==="allies"||(m.heal&&!m.power)) return; const r=A==="ally"?2:reach(m);
   for(let x=0;x<N;x++) for(let y=0;y<N;y++){ const d=Math.max(Math.abs(x-q.x),Math.abs(y-q.y)); if(d>0&&d<=r&&!h[x+","+y]) h[x+","+y]="reach"; } }
@@ -443,7 +443,8 @@ function hl0(){ const h={}; if(!G||G.turn!=="p"||!G.sel) { if(G) CROWNS.forEach(
   const q=G.pieces.find(o=>o.uid===s.pu); if(!q||q.side!=="p") return h; if(!q.acted) reachTiles(q,basicOf(q.id),h); h[q.x+","+q.y]="from";
   stepsFor(q).forEach(([x,y])=>h[x+","+y]="step"); if(!q.acted) moveTargets(q,basicOf(q.id)).forEach(t=>h[t.x+","+t.y]="tgt"); return h; }
 
-async function tapTile(x,y){ if(!G||G.turn!=="p"||G.busy||G.over||G.replaying) return; if(G.tut&&!tutAllow("tile",{x,y})) return; const s=G.sel, at=pieceAt(x,y), hl=highlights()[x+","+y];
+async function tapTile(x,y){ if(G&&!G.over&&!G.tut&&(G.turn!=="p"||G.replaying)){ const a0=pieceAt(x,y); if(a0){ unitPop(a0); return; } }
+  if(!G||G.turn!=="p"||G.busy||G.over||G.replaying) return; if(G.tut&&!tutAllow("tile",{x,y})) return; const s=G.sel, at=pieceAt(x,y), hl=highlights()[x+","+y];
   G.busy=true; try{
   if(s&&s.ci!=null){ const c=G.p.hand[s.ci];
     if(c&&c.k==="sum"&&hl==="place"){ G.sel=null; await doSummon("p",s.ci,x,y); netSend({t:"sum",ci:s.ci,x,y}); return; }
@@ -453,9 +454,9 @@ async function tapTile(x,y){ if(!G||G.turn!=="p"||G.busy||G.over||G.replaying) r
     if(q&&hl==="step"){ await doStep(q,x,y); netSend({t:"step",pu:q.uid,x,y}); G.sel={pu:q.uid}; return; }
     if(q&&at&&hl==="tgt"){ G.sel=null; await doMove(q,basicOf(q.id),at,null); netSend({t:"mv",pu:q.uid,ci:null,x,y}); return; } }
   if(at&&at.side==="p"){ G.sel=(s&&s.pu===at.uid)?null:{pu:at.uid}; return; }
-  if(at){ G.sel={pu:at.uid}; return; }
+  if(at){ if(G.tut){ G.sel={pu:at.uid}; return; } G.sel=null; unitPop(at); return; }
   G.sel=null;
-  } finally { G.busy=false; render(); } }
+  } finally { if(G){ G.busy=false; render(); } } }
 function bindUI(){ const o=$s("std");
   o.querySelectorAll(".sd-card").forEach(b=>b.onclick=()=>{ if(G.turn!=="p"||G.busy||G.replaying) return; const i=+b.dataset.ci; if(G.tut&&!tutAllow("card",i)) return; G.sel=G.sel&&G.sel.ci===i?null:{ci:i}; render(); });
   const e=$s("sdEnd"); if(e) e.onclick=async()=>{ if(G.turn!=="p"||G.busy) return; if(G.tut&&!tutAllow("end")) return; G.busy=true; G.sel=null; render(); try{ await endTurn("p"); if(G) netSend({t:"end"}); } finally{ if(G){ G.busy=false; render(); } } };
@@ -463,6 +464,7 @@ function bindUI(){ const o=$s("std");
   const q=$s("sdQuit"); if(q) q.onclick=()=>{ if(G.tut){ tutEnd(false); return; } if(G.over){ closeStd(); return; } matchMenu(); };
   const h=$s("sdHelp"); if(h) h.onclick=()=>helpBox();
   const r=$s("sdReplay"); if(r) r.onclick=e=>{ e.stopPropagation(); replay(); };
+  const dt=$s("sdDet"); if(dt) dt.onclick=e=>{ e.stopPropagation(); const q=G.sel&&G.pieces.find(o=>o.uid===G.sel.pu); if(q) unitPop(q); };
   const ru=$s("sdRule"); if(ru) ru.onclick=()=>ruleBox();
   const lg=o.querySelector(".sd-log"); if(lg) lg.onclick=()=>logBox(); }
 const confirmCmd=()=>true;
@@ -514,7 +516,7 @@ function openMatch(capId,tier,opts={}){ closeStd(true); _u=0;
   const n=opts.net; RNG=n?seeded(n.seed):Math.random;
   const skin=opts.skin&&SKINS[opts.skin]?SKINS[opts.skin]:skinOf(capId), eq=equip();
   G={p:null,e:null,pieces:[],log:[],round:1,turn:"p",first:"p",sel:null,tier:Math.min(tier,2),tier0:tier,capId,over:false,skin,
-    mode:opts.mode||"cap",rule,layout:L.name,champ:tier===3,m:{kos:0,chases:0,maxHeld:0,cmd:false,summons:[]},_fly:new Set(),_efly:-1};
+    mode:opts.mode||"cap",rule,layout:L.name,champ:tier===3,m:{kos:0,chases:0,maxHeld:0,cmd:false,summons:[]},_fly:new Set(),_efly:-1,_rise:new Set()};
   if(n){ const A=mkSide("p",n.A.deck,n.A.cap,n.A.leader), B=mkSide("e",n.B.deck,n.B.cap,n.B.leader);
     draw(A,4); draw(B,4); B.hand.push(...B.deck.splice(0,1));   // going second: one extra card
     const me=n.me==="A"?A:B, them=me===A?B:A, pm=n.me==="A"?n.A:n.B, pt=n.me==="A"?n.B:n.A;
@@ -605,6 +607,9 @@ const DB_CSS=`
 .db-card small .ico{width:10px;height:10px;flex:none}
 .db-card .db-i{position:absolute;right:4px;top:4px;z-index:3;width:24px;height:24px;display:grid;place-items:center;padding:0;background:#000c;border:1px solid #fff5;border-radius:50%;color:#fff;font:800 italic 12px/1 Georgia,serif;cursor:pointer}
 .db-card .db-i:hover{border-color:var(--y);color:var(--y)}
+.db-card .db-i{font:800 17px/1 var(--U)}.db-card .db-i.on{background:var(--y);border-color:var(--y);color:#15131c}
+.db-live{margin:0 0 8px;padding:6px 9px;background:#ffffff0d;border-left:3px solid #4f9bff;font:600 12px/1.4 var(--U)}.db-live.e{border-left-color:#ff5a4a}
+.db-pop.sd-upop{position:fixed;z-index:2147483000}
 .db-card.in{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
 .db-card .db-in{white-space:nowrap;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:2;display:none;padding:3px 9px;background:var(--y);color:#15131c;font:400 13px/1 var(--H);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 2px 8px #000a}
 .db-card.in .db-in{display:block}.db-card.in .sd-art{filter:brightness(.62)}
@@ -689,6 +694,17 @@ const DB_CSS=`
   .db-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
   .db-pb{grid-template-columns:1fr}.db-big{max-width:220px;margin:0 auto}
 }`;
+function cardBody(id,q){ const d=UNITS[id], s=stats(id), ch=d.chase;
+  return `<div><div class="db-big"><span class="sd-cost">${s.cost}</span><span class="sd-art">${r2face(id,"r2-face")}</span><b>${esc(q&&q.form&&formOf(id)?formOf(id).name:d.name)}</b><small>${d.minion?"Minion":esc(d.title||"Hero")} · ${EL[d.el].name}</small>
+        <div class="db-sts"><div><b>${s.cost}</b><span>Cost</span></div><div><b>${q?q.hp+"/"+q.max:s.hp}</b><span>HP</span></div><div><b>${q?q.atk:s.atk}</b><span>ATK</span></div><div><b>${q?q.armor:s.armor}</b><span>Armor</span></div></div></div></div>
+      <div class="db-pr">${q?`<p class="db-live ${q.side}">${q.side==="e"?(G&&G.net?"Your friend's unit":"Enemy unit"):"Your unit"} · ${q.hp}/${q.max} HP${q.shield?` · ${q.shield} shield`:""}${Object.keys(q.st||{}).filter(k=>STATE_NAME[k]).map(k=>` · <b>${STATE_NAME[k]}</b>: ${STATE_TIP[k]}`).join("")}</p>`:""}<h3>What this card does</h3><p>${q&&q.side==="e"?`The enemy summoned it for <b>${s.cost}</b> ${WORLD.energyName}. It strikes with <b>${esc(basicOf(id).name)}</b> for free${cardMoves(id).length?`, and these skill cards are in their deck:`:"."}`:`Summon it onto your back two rows for <b>${s.cost}</b> ${WORLD.energyName}. It strikes with <b>${esc(basicOf(id).name)}</b> for free${cardMoves(id).length?`, and these skill cards join your deck:`:"."}`}</p>
+        ${cardMoves(id).map(m=>`<div class="db-sk ${m.kind}"><span class="sd-art">${moveArt(id,m)}<i class="sd-shape">${shapeSVG(m)}</i></span><div><b><span class="sd-cost">${moveCost(m)}</span>${esc(m.name)}</b>${m.kind==="ult"?` <small style="color:var(--y);font:700 10px var(--U)">ULTIMATE</small>`:""}<p>${esc((m.desc||"").replace(/^Ultimate\.\s*/,""))}</p>${m.combo&&ST_NAME[m.combo]?`<span class="tg">Leaves foe ${ST_NAME[m.combo]}</span>`:""}</div></div>`).join("")}
+        ${ch&&ST_NAME[ch.on]?`<div class="db-chase"><b>Chase · ${esc(ch.name)}:</b> hits for free when an ally leaves a nearby enemy ${ST_NAME[ch.on]}${ch.applies&&ST_NAME[ch.applies]?`, then leaves it ${ST_NAME[ch.applies]}`:""}. Pair it with cards that cause ${ST_NAME[ch.on]}.</div>`:""}`; }
+function unitPop(q){ const o=$s("std"); if(!o||!q) return; if(!document.getElementById("dbCss")){ const st=document.createElement("style"); st.id="dbCss"; st.textContent=DB_CSS; document.head.appendChild(st); }
+  document.querySelectorAll(".sd-upop").forEach(x=>x.remove()); const d=UNITS[q.id], p=document.createElement("div"); p.className="db-pop sd-upop";
+  p.innerHTML=`<div class="db-pb" style="--ec:${EL[d.el].color}"><button class="sd-x close" data-x>${icon("close")}</button>${cardBody(q.id,q)}<div class="db-pbt"><button class="r2-cta ghost" data-x><span>Close</span></button></div></div></div>`;
+  document.body.appendChild(p); const x=()=>{ p.remove(); clearInterval(iv); }, iv=setInterval(()=>{ if(!$s("std")||!p.isConnected) x(); },400);
+  p.onclick=e=>{ if(e.target===p||e.target.closest("[data-x]")) x(); }; }
 function deckDialog(){
   if(!document.getElementById("dbCss")){ const st=document.createElement("style"); st.id="dbCss"; st.textContent=DB_CSS; document.head.appendChild(st); }
   let deck=myDeck(), lead=myLeader(deck); const own=POOL().filter(id=>S.owned[id]);
@@ -699,7 +715,7 @@ function deckDialog(){
     if(!deck.includes(lead)||!lead||UNITS[lead].minion) lead=deck.find(x=>!UNITS[x].minion); keep(); draw_(); };
   const card=id=>{ const d=UNITS[id], s=stats(id), on=deck.includes(id);
     return `<div class="db-card${on?" in":""}${deck.length>=DECK_MAX?" full":""}" data-id="${id}" style="--ec:${EL[d.el].color}" role="button" tabindex="0">
-      <span class="sd-cost">${s.cost}</span><button class="db-i" data-info="${id}" title="Details">i</button>
+      <span class="sd-cost">${s.cost}</span><button class="db-i${on?" on":""}" data-qt="${id}" title="${on?"Remove from deck":"Add to deck"}">${on?"&minus;":"+"}</button>
       <span class="sd-art">${r2face(id,"r2-face")}</span><span class="db-in">In deck</span>${d.minion?`<span class="db-mn">Minion</span>`:""}
       <b>${esc(d.name)}</b><small>${icon(d.el)}${icon("heal")}${s.hp} ${icon("swords")}${s.atk}</small></div>`; };
   const draw_=()=>{ const els=[...new Set(own.map(id=>UNITS[id].el))];
@@ -731,7 +747,7 @@ function deckDialog(){
           <div class="db-els">${elCount.map(([e,n])=>`<span style="color:${EL[e].color}">${icon(e)} ${n}</span>`).join("")}</div>
           <div class="db-note${low?" bad":""}">${low?`Add <b>${DECK_MIN-deck.length}</b> more card${DECK_MIN-deck.length>1?"s":""} to play. Your last full deck is kept until then.`:`Saved. Summoning these unlocks <b>${skills}</b> skill cards in a match.`}</div></div>
       </div></div>`;
-    box.querySelectorAll(".db-card").forEach(c=>c.onclick=e=>{ if(e.target.closest("[data-info]")) return; toggle(c.dataset.id); });
+    box.querySelectorAll(".db-card").forEach(c=>{ c.onclick=e=>{ const qt=e.target.closest("[data-qt]"); if(qt){ e.stopPropagation(); toggle(qt.dataset.qt); return; } info(c.dataset.id); }; c.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); info(c.dataset.id); } }; });
     box.querySelectorAll("[data-info]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); info(b.dataset.info); });
     box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>toggle(b.dataset.rm));
     box.querySelectorAll("[data-ld]").forEach(b=>b.onclick=()=>{ lead=b.dataset.ld; keep(); draw_(); });
@@ -744,11 +760,7 @@ function deckDialog(){
   const info=id=>{ const d=UNITS[id], s=stats(id), on=deck.includes(id), ch=d.chase;
     const p=document.createElement("div"); p.className="db-pop";
     p.innerHTML=`<div class="db-pb" style="--ec:${EL[d.el].color}"><button class="sd-x close" data-x>${icon("close")}</button>
-      <div><div class="db-big"><span class="sd-cost">${s.cost}</span><span class="sd-art">${r2face(id,"r2-face")}</span><b>${esc(d.name)}</b><small>${d.minion?"Minion":esc(d.title||"Hero")} · ${EL[d.el].name}</small>
-        <div class="db-sts"><div><b>${s.cost}</b><span>Cost</span></div><div><b>${s.hp}</b><span>HP</span></div><div><b>${s.atk}</b><span>ATK</span></div><div><b>${s.armor}</b><span>Armor</span></div></div></div></div>
-      <div class="db-pr"><h3>What this card does</h3><p>Summon it onto your back two rows for <b>${s.cost}</b> ${WORLD.energyName}. It strikes with <b>${esc(basicOf(id).name)}</b> for free${cardMoves(id).length?`, and these skill cards join your deck:`:"."}</p>
-        ${cardMoves(id).map(m=>`<div class="db-sk ${m.kind}"><span class="sd-art">${moveArt(id,m)}<i class="sd-shape">${shapeSVG(m)}</i></span><div><b><span class="sd-cost">${moveCost(m)}</span>${esc(m.name)}</b>${m.kind==="ult"?` <small style="color:var(--y);font:700 10px var(--U)">ULTIMATE</small>`:""}<p>${esc((m.desc||"").replace(/^Ultimate\.\s*/,""))}</p>${m.combo&&ST_NAME[m.combo]?`<span class="tg">Leaves foe ${ST_NAME[m.combo]}</span>`:""}</div></div>`).join("")}
-        ${ch&&ST_NAME[ch.on]?`<div class="db-chase"><b>Chase · ${esc(ch.name)}:</b> hits for free when an ally leaves a nearby enemy ${ST_NAME[ch.on]}${ch.applies&&ST_NAME[ch.applies]?`, then leaves it ${ST_NAME[ch.applies]}`:""}. Pair it with cards that cause ${ST_NAME[ch.on]}.</div>`:""}
+      ${cardBody(id)}
         <div class="db-pbt"><button class="r2-cta${on?" ghost":""}" data-tg ${!on&&deck.length>=DECK_MAX?"disabled":""}><span>${on?"Remove from deck":deck.length>=DECK_MAX?"Deck is full":"Add to deck"}</span></button>
           ${on&&!d.minion&&lead!==id?`<button class="r2-cta ghost" data-mk><span>Make Leader</span></button>`:""}</div></div></div>`;
     box.appendChild(p); const x=()=>p.remove();
@@ -758,9 +770,9 @@ function deckDialog(){
   const guide=()=>{ const g=document.createElement("div"); g.className="sd-over db-gd"; g.style.position="absolute"; g.style.zIndex=12;
     g.innerHTML=`<div class="sd-ob"><button class="sd-x close" data-x>${icon("close")}</button><small>Crown Standoff</small><h2>How decks work</h2>
       <ol class="db-steps">
-        <li><i>1</i><span>Your deck is <b>${DECK_MIN} to ${DECK_MAX} hero and minion cards</b>. Tap a card in your collection to add it, tap it again (or the X in your deck list) to take it out.</span></li>
+        <li><i>1</i><span>Your deck is <b>${DECK_MIN} to ${DECK_MAX} hero and minion cards</b>. Tap <b>+</b> on a card to add it and <b>&minus;</b> (or the X in your deck list) to take it out.</span></li>
         <li><i>2</i><span>The number in the corner is its <b>summon cost</b> in ${WORLD.energyName}. You get 3 on your first turn and 1 more each turn (up to 6), plus 1 for each Crown tile you hold.</span></li>
-        <li><i>3</i><span><b>Summoning unlocks skills.</b> When a hero joins the board, one of its skill cards goes to your hand and the rest shuffle into your deck. Tap <b>i</b> on any card to see its skills.</span></li>
+        <li><i>3</i><span><b>Summoning unlocks skills.</b> When a hero joins the board, one of its skill cards goes to your hand and the rest shuffle into your deck. Tap any card to see what it does and its skills.</span></li>
         <li><i>4</i><span>Pick a <b>Leader</b> with the ${CROWN} crown. It gets +2 HP, and your other units of its element hit harder.</span></li>
         <li><i>5</i><span><b>Build a curve.</b> Cheap cards (1 to 2) grab the Crowns early, big cards (3 to 4) win fights later. A few of each works best.</span></li>
         <li><i>6</i><span><b>Chain chases.</b> Some skills leave a foe Knocked Down, Staggered or Airborne, and some heroes follow up on that for free. Put both in the same deck.</span></li>
@@ -1016,22 +1028,93 @@ function animDraw(cards){ const o=$s("std"); if(!canFx()||!o){ G&&G._fly&&G._fly
       if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth){ G._fly.delete(c.u); el.classList.remove("sd-hid"); return; }
       flyCard(pr,r,G.p.back,face,Math.round(460*spd)).then(()=>{ if(!G) return; G._fly.delete(c.u); const i2=G.p.hand.findIndex(z=>z.u===c.u), e2=o.querySelector(`.sd-hand .sd-card[data-ci="${i2}"]`); if(e2) e2.classList.remove("sd-hid"); });
     },Math.round(k*150*spd))); }
+// a portal opens in the floor under a new unit, the unit rises out of it, and the portal closes
+async function portalRise(q){ const o=$s("std"), lay=o&&o.querySelector(".sd-pieces"), g0=G;
+  if(!lay||!GEO){ G._rise.delete(q.uid); render(); return; }
+  const spd=SPD(), T=ms=>Math.round(ms*spd), col=(EL[q.el]||{}).color||"#8fb8ff";
+  const [px,py]=GEO.pt(q.x+.5,q.y+.55), pw=GEO.tw(q.y+.5)*1.12;
+  const p=document.createElement("div"); p.className="sd-portal"+(PORTAL_ART?" art":"");
+  Object.assign(p.style,{left:px+"px",top:(py-liftAt(q.x,q.y))+"px",zIndex:10+q.y*2});
+  p.style.setProperty("--pw",pw+"px"); p.style.setProperty("--pc",col); p.style.setProperty("--po",T(320)+"ms");
+  p.innerHTML=`<div class="disk"><i></i></div><b></b><div class="vid"><i class="tint"></i></div>`; lay.appendChild(p);
+  let vid=false;
+  if(PORTAL_ART){ const v=document.createElement("video"); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted",""); v.preload="auto"; v.src=PORTAL_ART;
+    p.querySelector(".vid").prepend(v);
+    vid=await Promise.race([v.play().then(()=>{ v.playbackRate=Math.max(.5,Math.min(6,1/spd)); return true; },()=>false), new Promise(z=>setTimeout(()=>z(false),500))]);
+    if(G!==g0){ p.remove(); return; }
+    if(!vid){ v.pause(); p.classList.remove("art"); } }
+  p.offsetWidth; p.classList.add("open");
+  await sleep(vid?1100:340); if(G!==g0) return;
+  G._rise.delete(q.uid); const el=pcEl(q);
+  if(el){ el.style.setProperty("--rd",T(780)+"ms"); el.style.setProperty("--pc",col); el.classList.remove("pre"); el.classList.add("rise"); setTimeout(()=>el.isConnected&&el.classList.remove("rise"),T(820)); }
+  await sleep(vid?760:660); if(G!==g0){ p.remove(); return; }
+  if(vid) p.style.setProperty("--po",T(420)+"ms");
+  p.classList.add("close"); setTimeout(()=>p.remove(),T(vid?460:360)); await sleep(160); }
+let portalPre=0;
+const PORTAL_ART="std_fx/portal.mp4";   // the summon portal video (white, tinted per element)
 // the enemy's card leaves their hand face down, turns over in the middle of the board, then goes to its tile
 async function revealEnemy(c,ci,x,y){ if(!canFx()) return; for(let k=0;k<30&&$s("std")&&$s("std").querySelector(".sd-turn");k++) await new Promise(z=>setTimeout(z,60)); if(!canFx()) return; const o=$s("std"), st=o.querySelector(".sd-stage"), slot=o.querySelector(`.sd-erow .sd-fan .cb[data-i="${ci}"]`); if(!st||!slot) return;
-  const spd=SPD(), sr=st.getBoundingClientRect(), from=slot.getBoundingClientRect(), hc=o.querySelector(".sd-hand .sd-card");
-  const W=Math.round(Math.min(150,Math.max(96,(hc?hc.offsetWidth:100)*1.3),sr.height*.42));
+  const spd=SPD(), T=ms=>Math.round(ms*spd), wait=ms=>new Promise(z=>setTimeout(z,T(ms))), sr=st.getBoundingClientRect(), from=slot.getBoundingClientRect(), hc=o.querySelector(".sd-hand .sd-card");
+  const col=(EL[UNITS[c.id].el]||{}).color||"#ff4a3a", sum=c.k==="sum";
+  const W=Math.round(Math.min(220,Math.max(120,(hc?hc.offsetWidth:100)*1.6),sr.height*.62/1.38));
   const tmp=cardHTML(c,-1,"e").replace(/ dis(?=[" ])/,"").replace(/<em class="sd-why">.*?<\/em>/,"");
   G._efly=ci; const eh=o.querySelector(".sd-erow"); if(eh) eh.innerHTML=erowHTML(G.e);
-  const to={left:sr.left+sr.width/2-W/2,top:sr.top+sr.height*.42,width:W,height:0};
+  const to={left:sr.left+sr.width/2-W/2,top:sr.top+sr.height*.4,width:W,height:0};
   const g0=G, gone=()=>G!==g0||!o.isConnected;
-  const f=await flyCard(from,to,G.e.back,tmp,Math.round(520*spd),{keep:true}); if(!f||gone()){ if(f) f.remove(); if(G) G._efly=-1; return; }
-  f.classList.add("shown"); f.insertAdjacentHTML("afterbegin",`<span class="sd-flycap">${G.net?"Your friend":"Enemy"} ${c.k==="sum"?"summons":"plays a skill"}</span>`); f.style.top=(sr.top+sr.height*.45-f.offsetHeight/2)+"px"; f.querySelector(".fi").style.transition="none";
-  await new Promise(z=>setTimeout(z,Math.round(650*spd))); if(gone()){ f.remove(); return; }
-  let tx=sr.left+sr.width/2, ty=sr.top+sr.height/2; if(GEO&&x!=null){ const mr=o.querySelector(".sd-map").getBoundingClientRect(), [px,py]=GEO.pt(x+.5,y+.5); tx=mr.left+px; ty=mr.top+py; }
-  const fr=f.getBoundingClientRect(), fi=f.querySelector(".fi"); fi.style.transition=`transform ${Math.round(300*spd)}ms ease-in, opacity ${Math.round(300*spd)}ms ease-in`;
-  fi.style.transform=`translate(${tx-(fr.left+fr.width/2)}px,${ty-(fr.top+fr.height/2)}px) scale(.25)`; fi.style.opacity="0"; const cap=f.querySelector(".sd-flycap"); if(cap) cap.remove();
-  await new Promise(z=>setTimeout(z,Math.round(300*spd))); f.remove(); if(G) G._efly=-1; }
+  // 1. lift out of the hand and turn over
+  const f=await flyCard(from,to,G.e.back,tmp,T(720),{keep:true}); if(!f||gone()){ if(f) f.remove(); if(G) G._efly=-1; return; }
+  f.style.setProperty("--gc",col); f.style.top=(sr.top+sr.height*.46-f.offsetHeight/2)+"px";
+  const fi=f.querySelector(".fi"); fi.style.transition="none";
+  f.classList.add("shown"); f.insertAdjacentHTML("afterbegin",`<i class="sd-rays"></i><i class="sd-burst"></i><span class="sd-flycap">${G.net?"Your friend":"Enemy"} ${sum?"summons":"plays a skill"}</span>`);
+  await wait(900); if(gone()){ f.remove(); return; }
+  let tx=sr.left+sr.width/2, ty=sr.top+sr.height/2, tw=60; if(GEO&&x!=null){ const mr=o.querySelector(".sd-map").getBoundingClientRect(), [px,py]=GEO.pt(x+.5,y+.55); tx=mr.left+px; ty=mr.top+py; tw=GEO.tw(y+.5); }
+  const fr=f.getBoundingClientRect(), cx=fr.left+fr.width/2, cy=fr.top+fr.height/2; f.querySelectorAll(".sd-flycap,.sd-rays").forEach(e=>e.remove());
+  const blip=(cls,css,ms)=>{ const e=document.createElement("i"); e.className=cls; Object.assign(e.style,css); e.style.setProperty("--gc",col); if(ms) e.style.animationDuration=T(ms)+"ms"; o.appendChild(e); setTimeout(()=>e.remove(),T(1000)); return e; };
+  if(sum){
+    // 2a. rise a little, then slam down flat onto the tile
+    fi.style.transition=`transform ${T(160)}ms ease-out`; fi.style.transform="translateY(-14px) scale(1.06)"; await wait(160); if(gone()){ f.remove(); return; }
+    fi.style.transition=`transform ${T(240)}ms cubic-bezier(.6,0,.9,.4), opacity ${T(240)}ms ease-in`;
+    fi.style.transform=`translate(${tx-cx}px,${ty-cy}px) rotateX(58deg) scale(${Math.max(.2,tw*1.1/fr.width)})`;
+    await wait(240); if(gone()){ f.remove(); return; }
+    fi.style.transition=`opacity ${T(320)}ms ease-out, filter ${T(120)}ms ease-out`; fi.style.filter="brightness(2.2)"; fi.style.opacity="0"; setTimeout(()=>f.remove(),T(340));
+    const at={left:tx+"px",top:ty+"px"};
+    blip("sd-slam",{...at,width:tw*2.2+"px",height:tw*.95+"px"},700); setTimeout(()=>o.isConnected&&blip("sd-slam s2",{...at,width:tw*2.2+"px",height:tw*.95+"px"},650),T(110));
+    blip("sd-flash",{...at,width:tw*2.4+"px",height:tw*2.4+"px"},500); blip("sd-sparks",{...at,width:tw*3+"px",height:tw*1.5+"px"},550);
+    st.style.animationDuration=T(300)+"ms";
+    st.classList.remove("sd-shake"); st.offsetWidth; st.classList.add("sd-shake"); setTimeout(()=>st.classList.remove("sd-shake"),T(320));
+  } else {
+    // 2b. fire a beam from the card to the target
+    const dx=tx-cx, dy=ty-cy, len=Math.hypot(dx,dy), ang=Math.atan2(dy,dx)*180/Math.PI;
+    const bm=blip("sd-beam",{left:cx+"px",top:cy+"px",width:len+"px",transform:`rotate(${ang}deg) scaleX(0)`}); bm.style.transition=`transform ${T(200)}ms ease-out, opacity ${T(260)}ms ease-in ${T(260)}ms`;
+    fi.style.transition=`transform ${T(160)}ms ease-out`; fi.style.transform="scale(1.08)";
+    bm.offsetWidth; bm.style.transform=`rotate(${ang}deg) scaleX(1)`; bm.style.opacity="0";
+    await wait(200); if(gone()){ f.remove(); return; }
+    blip("sd-flash",{left:tx+"px",top:ty+"px",width:tw*2.2+"px",height:tw*2.2+"px"},500); blip("sd-sparks",{left:tx+"px",top:ty+"px",width:tw*2.4+"px",height:tw*2.4+"px"},500);
+    fi.style.transition=`transform ${T(280)}ms ease-in, opacity ${T(280)}ms ease-in`; fi.style.transform="scale(1.25)"; fi.style.opacity="0";
+    await wait(280); f.remove(); }
+  if(G) G._efly=-1; }
 const BACK_CSS=`
+.sd-pc.pre .sd-up,.sd-pc.pre .sd-base{visibility:hidden}
+.sd-pc.rise .sd-up img{animation:sdRise var(--rd,.78s) cubic-bezier(.2,.75,.3,1) both}
+@keyframes sdRise{0%{transform:translateY(100%);clip-path:polygon(-60% -60%,160% -60%,160% 0%,-60% 0%);filter:brightness(3.2) drop-shadow(0 0 12px var(--pc))}
+  75%{filter:brightness(1.5) drop-shadow(0 0 10px var(--pc))}100%{transform:none;clip-path:polygon(-60% -60%,160% -60%,160% 100%,-60% 100%);filter:drop-shadow(0 0 1px #000) drop-shadow(0 3px 3px #0008)}}
+.sd-pc.rise .sd-bar,.sd-pc.rise .sd-tags,.sd-pc.rise .sd-acts{animation:sdRiseUi var(--rd,.78s) both}
+@keyframes sdRiseUi{0%,80%{opacity:0}100%{opacity:1}}
+.sd-portal{position:absolute;width:0;height:0;pointer-events:none}
+.sd-portal .vid{display:none}
+.sd-portal.art{mix-blend-mode:screen}
+.sd-portal.art .disk,.sd-portal.art b{display:none}
+.sd-portal.art .vid{display:block;position:absolute;left:calc(var(--pw)*-.85);top:calc(var(--pw)*-.73);width:calc(var(--pw)*1.7);height:calc(var(--pw)*1.22);filter:brightness(1.3) contrast(1.15);-webkit-mask:radial-gradient(ellipse 52% 58% at 50% 56%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 52% 58% at 50% 56%,#000 62%,transparent 100%);transition:opacity var(--po) ease-in}
+.sd-portal.art .vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.sd-portal.art .vid .tint{position:absolute;inset:0;background:color-mix(in srgb,var(--pc) 62%,#fff);mix-blend-mode:multiply}
+.sd-portal.art.close .vid{opacity:0}
+.sd-portal .disk{position:absolute;left:calc(var(--pw)*-.62);top:calc(var(--pw)*-.62);width:calc(var(--pw)*1.24);height:calc(var(--pw)*1.24);border-radius:50%;opacity:0;transform:scaleY(.4) scale(0);transition:transform var(--po) cubic-bezier(.2,1.5,.4,1),opacity var(--po);
+  background:radial-gradient(closest-side,#000 0 28%,color-mix(in srgb,var(--pc) 45%,#000) 44%,var(--pc) 62%,#fff 69%,color-mix(in srgb,var(--pc) 70%,transparent) 74%,transparent 88%);box-shadow:0 0 34px var(--pc)}
+.sd-portal .disk i{position:absolute;inset:10%;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--pc) 70%,#fff) 0 7deg,transparent 7deg 26deg);-webkit-mask:radial-gradient(closest-side,transparent 22%,#000 42%,#000 72%,transparent 100%);mask:radial-gradient(closest-side,transparent 22%,#000 42%,#000 72%,transparent 100%);opacity:.85;animation:sdPortalSpin 1.1s linear infinite}
+@keyframes sdPortalSpin{to{transform:rotate(360deg)}}
+.sd-portal b{position:absolute;left:calc(var(--pw)*-.34);bottom:0;width:calc(var(--pw)*.68);height:calc(var(--pw)*1.6);border-radius:40% 40% 0 0;background:linear-gradient(to top,color-mix(in srgb,var(--pc) 60%,#fff),color-mix(in srgb,var(--pc) 45%,transparent) 45%,transparent);filter:blur(5px);opacity:0;transform-origin:50% 100%;transform:scaleY(0);transition:transform var(--po) ease-out,opacity var(--po)}
+.sd-portal.open .disk{opacity:1;transform:scaleY(.4) scale(1)}.sd-portal.open b{opacity:.7;transform:scaleY(1)}
+.sd-portal.close .disk{opacity:0;transform:scaleY(.4) scale(0);transition:transform var(--po) ease-in,opacity var(--po) ease-in}.sd-portal.close b{opacity:0;transform:scaleY(.3)}
 [class*="cb-f-"]::before{content:"";position:absolute;inset:16% 12%;z-index:1;background:var(--fc);-webkit-mask:var(--fm) center/contain no-repeat;mask:var(--fm) center/contain no-repeat;filter:drop-shadow(0 0 2px #000)}
 .cb-f-chainbound{--fc:#f3d29a;--fm:url('art/factions/chainbound.webp');background:repeating-linear-gradient(45deg,#00000030 0 2px,transparent 2px 7px),linear-gradient(160deg,#6a4522,#24160a)}
 .cb-f-cinderworks{--fc:#ffb070;--fm:url('art/factions/cinderworks.webp');background:radial-gradient(circle at 50% 60%,#ff6a2a88,transparent 60%),linear-gradient(160deg,#3a1a10,#120806)}
@@ -1077,7 +1160,34 @@ const BACK_CSS=`
 .sd-fly .fb{display:block;width:auto;height:auto;margin:0;border-radius:6px;border:2px solid #000;box-shadow:0 0 0 2px #fff4,0 10px 24px #000a;transform:rotateY(180deg)}
 .sd-fly .fb::after{inset:10%;border-width:2px}
 .sd-flycap{position:absolute;left:50%;bottom:100%;margin-bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:4px 10px;border-radius:4px;background:#ff4a3a;color:#fff;font:700 11px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 12px #000a}
-.sd-fly.shown .ff>.sd-card{box-shadow:0 0 0 3px #ff4a3a,0 0 30px #ff4a3a88,0 14px 30px #000c}
+.sd-fly.shown .ff>.sd-card{box-shadow:0 0 0 3px var(--gc,#ff4a3a),0 0 38px var(--gc,#ff4a3a),0 16px 34px #000d}
+.sd-fly.shown .ff{animation:sdFloat 1.1s ease-in-out infinite alternate}
+@keyframes sdFloat{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.sd-burst,.sd-rays{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;z-index:-1}
+.sd-burst{width:280%;height:280%;background:radial-gradient(circle,#fff 0,var(--gc) 18%,transparent 62%);animation:sdBurst .75s ease-out forwards}
+@keyframes sdBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.sd-rays{width:240%;height:240%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--gc) 55%,transparent) 0 6deg,transparent 6deg 22deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:sdRays 3s linear infinite,sdRaysIn .4s ease-out}
+@keyframes sdRays{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes sdRaysIn{from{opacity:0}to{opacity:1}}
+.sd-slam,.sd-flash,.sd-beam{position:fixed;z-index:8999;pointer-events:none;display:block}
+.sd-slam.s2{border-color:#fff;opacity:.8}
+.sd-sparks{position:fixed;z-index:8999;pointer-events:none;display:block;border-radius:50%;background:repeating-conic-gradient(from 8deg,#fff 0 3deg,var(--gc) 3deg 6deg,transparent 6deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 45%,#000 55%,transparent 100%);mask:radial-gradient(closest-side,transparent 45%,#000 55%,transparent 100%);transform:translate(-50%,-50%) scale(.3);animation:sdSpark .55s ease-out forwards}
+@keyframes sdSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+.sd-slam{border:6px solid var(--gc);border-radius:50%;box-shadow:0 0 18px var(--gc),inset 0 0 12px var(--gc);transform:translate(-50%,-50%) scale(.3);animation:sdSlam .6s ease-out forwards}
+@keyframes sdSlam{0%{opacity:1;transform:translate(-50%,-50%) scale(.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6);border-width:1px}}
+.sd-flash{border-radius:50%;background:radial-gradient(circle,#fff 0,var(--gc) 30%,transparent 68%);transform:translate(-50%,-50%) scale(.2);animation:sdFlash .45s ease-out forwards}
+@keyframes sdFlash{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+.sd-beam{height:12px;margin-top:-6px;transform-origin:0 50%;border-radius:4px;background:linear-gradient(90deg,transparent,var(--gc) 25%,#fff);box-shadow:0 0 14px var(--gc),0 0 4px #fff}
+.sd-stage.sd-shake{animation:sdShake .3s ease-out}
+@keyframes sdShake{0%,100%{transform:none}15%{transform:translate(-7px,5px)}35%{transform:translate(6px,-4px)}55%{transform:translate(-4px,3px)}75%{transform:translate(3px,-1px)}}
+.sd-flycap{background:var(--gc,#ff4a3a);text-shadow:0 1px 2px #0008;font-size:12px;padding:5px 12px}
+@media (min-width:1100px) and (min-height:700px){
+  .sd-erow{top:12px;left:14px;padding:10px 14px 7px 12px;gap:14px}
+  .sd-fan{height:68px;min-width:46px}.sd-fan .cb{width:46px;height:64px;margin-left:-17px;border-radius:5px}
+  .sd-erow .sd-pile,.sd-prow .sd-pile{width:50px;height:68px}.sd-erow .sd-pile .cb,.sd-prow .sd-pile .cb{width:46px;height:64px;border-radius:5px;left:calc(var(--i)*3px);top:calc(var(--i)*-3px)}
+  .sd-erow .sd-pile em,.sd-prow .sd-pile em{min-width:22px;height:22px;font-size:12px;line-height:20px;border-radius:11px;right:-9px;bottom:-6px}
+  .sd-erow small,.sd-prow small{font-size:11px;margin-top:7px}
+  .sd-prow{right:14px;bottom:14px;padding:12px 14px 7px}.sd-flycap{font-size:13px}}
 @media (max-height:520px){.sd-erow{top:5px;left:6px;padding:4px 7px 3px 6px;gap:6px}.sd-fan{height:26px}.sd-fan .cb{width:18px;height:25px;margin-left:-7px}.sd-erow small{font-size:8px;margin-top:3px}
   .sd-erow .sd-pile em{min-width:14px;height:14px;font-size:9px;line-height:12px;right:-6px;bottom:-4px}
   .sd-prow{right:6px;bottom:5px;padding:5px 7px 3px}.sd-prow small{font-size:8px;margin-top:3px}
@@ -1381,7 +1491,7 @@ function netTick(){ if(!G||!G.net||G.net.gid!==NET.gid){ clearInterval(NET.timer
   if(G.net.turnOf!==G.turn+G.round){ G.net.turnOf=G.turn+G.round; G.net.deadline=Date.now()+TURN_SECS*1000; }
   const left=Math.ceil((G.net.deadline-Date.now())/1000); G.net.left=Math.max(0,left);
   const c=document.querySelector("#std .sd-clock"); if(c){ c.textContent=G.net.left+"s"; c.classList.toggle("low",G.net.left<=20); } else render();
-  if(G.turn==="p"&&left<=0&&!G.busy){ G.busy=true; G.sel=null; (async()=>{ try{ banner("Time's up","Your turn ends","p"); await endTurn("p"); netSend({t:"end"}); } finally{ G.busy=false; render(); } })(); }
+  if(G.turn==="p"&&left<=0&&!G.busy){ G.busy=true; G.sel=null; (async()=>{ try{ banner("Time's up","Your turn ends","p"); await endTurn("p"); if(G) netSend({t:"end"}); } finally{ if(G){ G.busy=false; render(); } } })(); }
   const quiet=(Date.now()-NET.seen)/1000;
   if(quiet>40) netWaitBox("Your friend's connection dropped.",quiet>70);
   else if(G.turn==="e"&&left<-25) netWaitBox("Your friend ran out of time.",true); }
@@ -1395,7 +1505,7 @@ addEventListener("pagehide",()=>{ if(NET.ch) netPost({k:"bye"}); });
 
 /* test hooks for local checks: STD.sim plays computer against computer */
 function flipBoard(){ const g=G; [g.p,g.e]=[g.e,g.p]; g.pieces.forEach(q=>{ q.side=q.side==="p"?"e":"p"; q.y=N-1-q.y; }); g.turn=g.turn==="p"?"e":"p"; }
-window.STD={ hash:()=>netHash(), ladder:ladderMatch, champ:champMatch, lobby:lobbyBox, col:collectionBox, statsBox, lad, dayRoll, equip, NET, get RULES(){ return RULES; }, tut:openTutorial, tutPick, setWin:v=>WIN=v, open:openMatch, get G(){ return G; }, stats, oppDeck, myDeck, close:closeStd, cmd:CMD,
+window.STD={ reveal:(c,ci,x,y)=>revealEnemy(c,ci,x,y), hash:()=>netHash(), ladder:ladderMatch, champ:champMatch, lobby:lobbyBox, col:collectionBox, statsBox, lad, dayRoll, equip, NET, get RULES(){ return RULES; }, tut:openTutorial, tutPick, setWin:v=>WIN=v, open:openMatch, get G(){ return G; }, stats, oppDeck, myDeck, close:closeStd, cmd:CMD,
   async sim(n=20,tierE=1,tierP=1,cap){ const res={p:0,e:0,draw:0,rounds:[],pts:[],stall:0};
     for(let i=0;i<n;i++){ openMatch(cap||oppList()[0].id,tierE); const me=G; me.fast=true; me.sim=true; let guard=0;
       while(!me.over&&guard++<200){ if(me.turn==="p"){ flipBoard(); me._noEnd=true; me.tier=tierP; await aiTurn(); me._noEnd=false; me.tier=tierE; flipBoard(); if(!me.over) await endTurn("p"); } else await sleep(0); }
