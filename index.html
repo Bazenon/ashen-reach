@@ -384,6 +384,37 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 #rallyStamp b .fmk{width:1.15em;height:1.15em}
 #rallyStamp span{display:block;font:600 12px/1.3 var(--U);color:#d8d4cc}
 #battle.upright #rallyStamp{top:14%}
+#bgfx{position:absolute;z-index:0;pointer-events:none;mix-blend-mode:screen;container-type:size;overflow:hidden}
+#bgfx>i{position:absolute;display:block}
+#bgfx .fx-fire{width:calc(var(--s)*1cqw);aspect-ratio:1/1.7;translate:-50% -100%}
+#bgfx .fx-fire::before{content:"";position:absolute;left:-110%;right:-110%;top:-30%;bottom:-40%;background:radial-gradient(closest-side,rgba(255,130,40,.42),rgba(255,90,20,.12) 60%,transparent);animation:fxGl 1.7s ease-in-out infinite alternate}
+#bgfx .fx-fire b{position:absolute;left:50%;bottom:0;width:72%;height:100%;transform-origin:50% 100%;border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:radial-gradient(ellipse 50% 62% at 50% 70%,#fff6d0 0 16%,rgba(255,190,70,.85) 36%,rgba(255,100,20,.5) 58%,transparent 76%);animation:fxFl .9s ease-in-out infinite}
+#bgfx .fx-fire b:nth-child(2){left:36%;width:52%;height:78%;animation-duration:.72s;animation-delay:-.3s}
+#bgfx .fx-fire b:nth-child(3){left:64%;width:48%;height:68%;animation-duration:1.08s;animation-delay:-.55s}
+#bgfx .fx-fire u{position:absolute;left:50%;top:20%;width:max(2px,.22cqw);aspect-ratio:1;border-radius:50%;background:#ffd27a;box-shadow:0 0 4px #ff8a2a;opacity:0;animation:fxEm 2.2s ease-out infinite}
+@keyframes fxFl{0%,100%{transform:translateX(-50%) scale(1,1) skewX(0)}25%{transform:translateX(-53%) scale(.9,1.14) skewX(-6deg)}50%{transform:translateX(-47%) scale(1.06,.88) skewX(5deg)}75%{transform:translateX(-51%) scale(.94,1.07) skewX(-2deg)}}
+@keyframes fxGl{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@keyframes fxEm{0%{transform:translate(0,0);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+#bgfx .fx-smoke{width:calc(var(--s)*1cqw);aspect-ratio:1;translate:-50% -100%}
+#bgfx .fx-smoke b{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(185,185,195,.34),rgba(150,150,165,.14) 55%,transparent);opacity:0;animation:fxSm 7.2s linear infinite}
+@keyframes fxSm{0%{transform:translate(0,0) scale(.45);opacity:0}14%{opacity:.85}100%{transform:translate(var(--dr),-520%) scale(2.8);opacity:0}}
+#bgfx .fx-glow{width:calc(var(--s)*1cqw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);animation:fxPu var(--t) ease-in-out infinite alternate}
+#bgfx .fx-glow.fl{animation:fxFk 1.4s linear infinite}
+@keyframes fxPu{from{opacity:.3;transform:scale(.88)}to{opacity:.95;transform:scale(1.08)}}
+@keyframes fxFk{0%,100%{opacity:.8}12%{opacity:.5}20%{opacity:.95}38%{opacity:.62}52%{opacity:1}70%{opacity:.55}84%{opacity:.9}}
+#bgfx .fx-fog{left:0;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+#bgfx .fx-fog b{position:absolute;top:0;bottom:0;left:0;width:200%;background:radial-gradient(closest-side,var(--c),transparent) 0 0/12.5% 100% repeat-x;animation:fxFg 70s linear infinite}
+#bgfx .fx-fog b+b{background-size:8.3333% 80%;background-position:0 40%;animation-duration:46s;animation-direction:reverse;opacity:.7}
+@keyframes fxFg{to{transform:translateX(-50%)}}
+#bgfx .fx-ray{top:0;translate:-50% 0;transform-origin:50% 0;background:linear-gradient(rgba(235,230,255,.38),rgba(235,230,255,.12) 60%,transparent);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);animation:fxRy 7s ease-in-out infinite alternate}
+@keyframes fxRy{from{opacity:.45;transform:rotate(calc(var(--r) - 1.5deg))}to{opacity:1;transform:rotate(calc(var(--r) + 1.5deg))}}
+#bgfx .fx-mote{width:max(2px,.25cqw);aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 5px var(--c);opacity:0;animation:fxMo var(--t) ease-in-out infinite}
+@keyframes fxMo{0%{transform:translate(0,0);opacity:0}20%,70%{opacity:.85}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+#bgfx .fx-storm{inset:0;background:radial-gradient(ellipse 55% 45% at var(--x) var(--y),var(--c),transparent 72%);opacity:0;animation:fxSt 11s linear infinite}
+@keyframes fxSt{0%,86%,100%{opacity:0}87%{opacity:.9}88%{opacity:.15}90%{opacity:.6}93%{opacity:0}}
+#bgfx .fx-rain{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='180'%3E%3Cpath d='M12 8l-6 12M57 38l-6 12M32 88l-6 12M82 118l-6 12M70 156l-6 12M22 146l-6 12M45 70l-5 10' stroke='%23d2dcef' stroke-opacity='.55' stroke-width='1.1'/%3E%3C/svg%3E") 0 0/90px 180px;animation:fxRn .5s linear infinite}
+@keyframes fxRn{to{background-position:-90px 180px}}
+@media (prefers-reduced-motion:reduce){#bgfx *,#bgfx *::before{animation:none!important}#bgfx .fx-storm,#bgfx .fx-mote,#bgfx .fx-fire u,#bgfx .fx-smoke,#bgfx .fx-rain{display:none}}
 @media (orientation:landscape) and (max-height:500px){ .rl-flag{--fk:.78} #rally .rl-strip{top:18%;height:40%} #rally .rl-txt{top:60%} }
 #battle.upright .rl-flag{--fk:.7} #battle.upright #rally .rl-strip{top:27%;height:19%} #battle.upright #rally .rl-txt{top:47%}
 .ci{position:absolute;inset:0;z-index:85;pointer-events:none;visibility:hidden;overflow:hidden}
@@ -2891,7 +2922,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
     <button class="tbtn" id="fleeBtn">Retreat</button>
   </div>
   <div id="field">
-    <div id="cam"><canvas id="arena"></canvas>
+    <div id="cam"><canvas id="arena"></canvas><div id="bgfx" aria-hidden="true"></div>
     <canvas id="gnd"></canvas>
     <div id="stage"></div>
     <div id="turnArrow"><i></i></div>
@@ -4576,14 +4607,48 @@ const BGIMG={};
 function bgImg(i){ const d=BATTLE_BG[i]; if(!d) return null; let im=BGIMG[d.src];
   if(!im){ im=BGIMG[d.src]=new Image(); im.decoding="async"; im.onload=()=>{ if(B&&B.mi===i) drawArena(); }; im.src=d.src; }
   return im.complete&&im.naturalWidth?im:null; }
+/* living backgrounds: moving fire, smoke, fog, glows, rain and storm flashes laid over the painted battle backgrounds */
+const BGFX={
+  bg2_camp:{fire:[[18.4,38.8,1.9],[40.9,37.8,1.5],[69.3,40,2.2],[82.2,38,1.9],[62.1,34.6,1]],
+    smoke:[[18.5,33.5,2.4],[41,34,2],[69.5,34.5,2.8],[82.2,33.5,2.4]], motes:[[10,18,80,18,10,"#ffb760","up"]]},
+  bg5_forge:{fire:[[50,32.5,3.4],[44.2,30.3,1.5],[55.9,30.4,1.5],[15.7,31,1.4],[84.3,31,1.4]],
+    glow:[[41.2,42.5,4,"rgba(255,90,26,.55)",2.6],[58.9,42.7,4,"rgba(255,90,26,.55)",3.1],[30.9,80.1,5,"rgba(255,90,26,.5)",3.4],[69.3,80.9,5,"rgba(255,90,26,.5)",2.8],[34.8,44.9,3,"rgba(255,90,26,.45)",2.2],[50.8,37.4,3,"rgba(255,120,40,.5)",1.9]],
+    motes:[[40,14,20,18,14,"#ffa040","up"],[10,20,80,14,8,"#ff8a30","up"]]},
+  bg8_keep:{glow:[[44.6,22.9,1.8,"rgba(255,210,120,.7)",0,1],[55.4,23,1.8,"rgba(255,210,120,.7)",0,1],[7.5,29.2,2,"rgba(255,210,120,.65)",0,1],[92.5,29.2,2,"rgba(255,210,120,.65)",0,1],[11.9,31,2.2,"rgba(255,210,120,.6)",0,1],[88.1,31,2.2,"rgba(255,210,120,.6)",0,1]],
+    rays:[[15,7,34,-14],[28.5,6,30,-8],[71.5,6,30,8],[85,7,34,14]], motes:[[10,4,80,30,14,"#ffe3a0","float"]]},
+  bg10_harbour:{glow:[[27.1,39.9,6,"rgba(176,64,255,.6)",2.4],[68.4,41.9,6,"rgba(176,64,255,.6)",3],[6,25.5,4,"rgba(176,64,255,.5)",2.7],[55.5,26.7,4,"rgba(176,64,255,.5)",3.3],[87,25.5,4,"rgba(176,64,255,.5)",2.2],[44,30,4,"rgba(176,64,255,.5)",2.9]],
+    fog:[[20,16,"rgba(170,180,200,.55)",.55]], rain:.42},
+  bg3_chapel:{glow:[[56,9,16,"rgba(205,214,255,.45)",5],[52,56,24,"rgba(184,192,255,.22)",4]],
+    storm:[[42,10,"rgba(200,170,255,.6)",12,0],[66,12,"rgba(200,170,255,.5)",15,-6]], fog:[[24,16,"rgba(180,170,225,.6)",.6]]},
+  bg1_gate:{glow:[[50.2,27.3,13,"rgba(255,176,96,.5)",4.2]], fog:[[33,14,"rgba(190,185,180,.55)",.5]], motes:[[0,0,100,40,16,"#d8b89a","down"]]},
+  bg4_coast:{fog:[[24,18,"rgba(175,200,200,.6)",.6]], rain:.3, motes:[[0,22,100,16,10,"#dfe8ea","float"]]},
+  bg7_mirror:{fog:[[27,18,"rgba(190,175,235,.6)",.6]], storm:[[50,10,"rgba(200,170,255,.55)",13,-3]], motes:[[20,15,60,25,12,"#d8c8ff","float"]]},
+  bg9_sunken:{storm:[[50,12,"rgba(190,140,255,.6)",10,-2],[20,10,"rgba(190,140,255,.45)",14,-8]], fog:[[38,16,"rgba(170,140,220,.6)",.55]], motes:[[25,20,50,30,12,"#c79bff","up"]]},
+  bg6_throne:{rays:[[50,16,36,0],[44,7,30,-6],[56,7,30,6]], motes:[[36,4,28,32,14,"#efe6ff","float"]]} };
+function bgfxHTML(k){
+  const F=BGFX[k]; if(!F) return ""; let sd=11; const r=()=>(sd=(sd*16807)%2147483647)/2147483647, n=v=>+v.toFixed(2); let h="";
+  (F.fog||[]).forEach(([y,hh,c,o])=>h+=`<i class="fx-fog" style="top:${y}%;height:${hh}%;--c:${c};opacity:${o}"><b></b><b></b></i>`);
+  (F.rays||[]).forEach(([x,w,hh,rt])=>h+=`<i class="fx-ray" style="left:${x}%;width:${w}%;height:${hh}%;--r:${rt}deg;animation-delay:${n(-r()*6)}s"></i>`);
+  (F.glow||[]).forEach(([x,y,s,c,t,fl])=>h+=`<i class="fx-glow${fl?" fl":""}" style="left:${x}%;top:${y}%;--s:${s};--c:${c};--t:${t||3}s;animation-delay:${n(-r()*3)}s"></i>`);
+  (F.smoke||[]).forEach(([x,y,s])=>h+=`<i class="fx-smoke" style="left:${x}%;top:${y}%;--s:${s}">${[0,1,2].map(i=>`<b style="animation-delay:${n(-i*2.4-r())}s;--dr:${n(80+r()*120)}%"></b>`).join("")}</i>`);
+  (F.fire||[]).forEach(([x,y,s])=>h+=`<i class="fx-fire" style="left:${x}%;top:${y}%;--s:${s}"><b></b><b></b><b></b>${[0,1,2].map(()=>`<u style="--dx:${n((r()-.5)*2.6)}cqw;--dy:${n(-5-r()*6)}cqh;animation-delay:${n(-r()*2.2)}s"></u>`).join("")}</i>`);
+  (F.motes||[]).forEach(([x,y,w,hh,cnt,c,dir])=>{ for(let i=0;i<cnt;i++){ const dy=dir==="up"?-(4+r()*8):dir==="down"?4+r()*8:(r()-.5)*4;
+    h+=`<i class="fx-mote" style="left:${n(x+r()*w)}%;top:${n(y+r()*hh)}%;--c:${c};--dx:${n((r()-.5)*4)}cqw;--dy:${n(dy)}cqh;--t:${n(6+r()*6)}s;animation-delay:${n(-r()*12)}s"></i>`; } });
+  (F.storm||[]).forEach(([x,y,c,t,d])=>h+=`<i class="fx-storm" style="--x:${x}%;--y:${y}%;--c:${c};animation-duration:${t}s;animation-delay:${d}s"></i>`);
+  if(F.rain) h+=`<i class="fx-rain" style="opacity:${F.rain}"></i>`;
+  return h; }
+function placeBgfx(x,y,w,h,d){ const el=$("bgfx"); if(!el) return; if(!d){ el.style.display="none"; return; }
+  const k=d.src.split("/").pop().replace(/\.\w+$/,""); if(el.dataset.k!==k){ el.dataset.k=k; el.innerHTML=bgfxHTML(k); }
+  Object.assign(el.style,{display:"",left:x+"px",top:y+"px",width:w+"px",height:h+"px",filter:d.filter||""}); }
 function drawArena(){
   const c=$("arena"), f=$("field"), dpr=Math.min(2,devicePixelRatio||1), W=f.clientWidth, H=f.clientHeight;
   c.width=W*dpr; c.height=H*dpr; const x=c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0);
   const bi=B&&bgImg(B.mi);
+  if(!bi) placeBgfx();
   if(bi){ // fill the screen, keeping the painting's horizon on the field's horizon
     const iw=bi.naturalWidth, ih=bi.naturalHeight, k=Math.max(W/iw,H/ih), dw=iw*k, dh=ih*k, hz=H*FORM.hz;
     const dy=Math.min(0,Math.max(H-dh, hz-(BATTLE_BG[B.mi].hz||.31)*dh));
-    if(BATTLE_BG[B.mi].filter) x.filter=BATTLE_BG[B.mi].filter; x.drawImage(bi,(W-dw)/2,dy,dw,dh); x.filter="none";
+    if(BATTLE_BG[B.mi].filter) x.filter=BATTLE_BG[B.mi].filter; x.drawImage(bi,(W-dw)/2,dy,dw,dh); x.filter="none"; placeBgfx((W-dw)/2,dy,dw,dh,BATTLE_BG[B.mi]);
     const t=x.createLinearGradient(0,0,0,H); t.addColorStop(0,"rgba(0,0,0,.45)"); t.addColorStop(.16,"rgba(0,0,0,0)"); t.addColorStop(.8,"rgba(0,0,0,0)"); t.addColorStop(1,"rgba(0,0,0,.5)");
     x.fillStyle=t; x.fillRect(0,0,W,H);   // keeps the HUD readable over any painting
     return; }
