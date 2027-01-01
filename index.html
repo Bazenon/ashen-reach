@@ -2366,6 +2366,39 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .wl-sw{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:800 italic 12px var(--U);text-transform:uppercase;letter-spacing:.08em;color:#fff}
 .wl-tg{min-width:54px;height:26px;background:#000;border:2px solid #ffffff4d;color:#fff;font:800 italic 12px var(--U);text-transform:uppercase;cursor:pointer;transform:skewX(-12deg)}
 .wl-tg.on{background:var(--y);border-color:var(--y);color:#000}
+.rwb{position:relative;padding:0 8px}.rwb .rwi svg{width:19px;height:19px;display:block}.rwb .dot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#ff4a3d;box-shadow:0 0 0 2px #0c0f15;display:none}.rwb.ready .dot{display:block;animation:rwp 1.4s ease-in-out infinite}
+@keyframes rwp{50%{transform:scale(1.35)}}
+.gpill svg,#progPill svg{width:16px;height:16px}
+#acctBtn .at{white-space:nowrap}
+@media (max-width:1000px){ #topbar .res .lbl{display:none} }
+@media (max-width:560px){ #progPill{display:none} #topbar .rwb,#topbar .setb{padding:0 6px} }.gpill{cursor:pointer;display:inline-flex;align-items:center;gap:5px}.gpill svg{width:16px;height:16px}
+.rw-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.rw-tabs .wl-tg{padding:0 12px}.rw-gold{margin-left:auto;display:flex;align-items:center;gap:5px;font:700 16px var(--U);color:#ffd95e}.rw-gold svg{width:18px;height:18px}
+.rw-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.rw-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;background:#0008;border:1px solid #ffffff1f;font:700 12px var(--U);color:#d8d4cc}.rw-day small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}.rw-day svg{width:18px;height:18px}
+.rw-day.done{opacity:.55}.rw-day.now{border-color:var(--y);background:#e0b45a26;color:#fff;box-shadow:0 0 12px #e0b45a55}
+.rw-login{margin:8px 0 0;padding:0 18px;height:36px}
+.rw-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #ffffff14}.rw-row.got{opacity:.55}
+.rw-tx{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px}.rw-tx b{grid-column:1/-1;font:700 15px/1.15 var(--U);color:#fff}.rw-tx small{grid-column:1/-1;font:600 12px/1.25 var(--U);color:var(--dim)}
+.rw-bar{height:6px;background:#ffffff1a;overflow:hidden}.rw-bar i{display:block;height:100%;background:linear-gradient(90deg,#b98a2e,#ffd95e)}.rw-tx em{font:700 12px var(--U);font-style:normal;color:#d8d4cc}
+.rw-claim{flex:none;min-width:84px;height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--y);border:0;color:#000;font:800 italic 14px var(--U);cursor:pointer;transform:skewX(-10deg)}.rw-claim svg{width:16px;height:16px}
+.rw-claim:disabled{background:#2a2e38;color:#8b8f99;cursor:default}.rw-claim.arm{background:#ff7a3d;color:#fff}
+.rw-done{flex:none;display:inline-flex;align-items:center;gap:4px;font:700 13px var(--U);color:#9ad17a}.rw-done svg{width:15px;height:15px}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.sh-it{display:flex;align-items:center;gap:10px;padding:6px 8px;background:#0006;border:1px solid #ffffff14}.sh-it>div{flex:1;min-width:0}.sh-it b{display:block;font:700 14px/1.1 var(--U);color:#fff}.sh-it small{display:block;font:600 12px/1.2 var(--U);color:var(--dim)}
+.sh-it .r2-face{width:42px;height:42px;flex:none}.sh-ic{width:42px;height:42px;display:grid;place-items:center;flex:none}.sh-ic svg{width:28px;height:28px}
+.sh-walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sh-wall{display:flex;flex-direction:column;gap:5px;padding:6px;background:#0006;border:1px solid #ffffff14}.sh-wall .wl-th{display:block;aspect-ratio:16/9;background-size:cover}.sh-wall b{font:700 13px var(--U);color:#fff}.sh-wall .rw-claim{width:100%}
+.tw-card{position:relative;display:flex;align-items:center;gap:18px;padding:16px 18px;border:1px solid var(--edge);background:linear-gradient(90deg,#0a0c12f0 35%,#0a0c1299),var(--bg) center/cover;overflow:hidden}.tw-card.boss{border-color:#c44a4a;box-shadow:inset 0 0 40px #c44a4a44}
+.tw-fl{display:flex;flex-direction:column;align-items:center;min-width:86px}.tw-fl small{font:800 italic 12px var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}.tw-fl b{font:400 64px/1 var(--H);color:#fff}.tw-fl em{font:800 italic 12px var(--U);text-transform:uppercase;letter-spacing:.1em;color:#fff;background:#c44a4a;padding:2px 8px}
+.tw-mid{display:flex;flex-direction:column;gap:8px;min-width:0}.tw-mid>small{font:700 12px var(--U);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}.tw .r2-chip svg{width:14px;height:14px;vertical-align:-2px}
+.tw-ups{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tw-up{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0006;border:1px solid #ffffff14}.tw-up b{font:400 26px/1 var(--H);color:#fff}.tw-up small{font:700 12px var(--U);color:var(--dim);display:flex;align-items:center;gap:3px}.tw-up small svg{width:13px;height:13px}.tw-up.boss{border-color:#c44a4a88}.tw-up .ar-f{width:30px;height:30px}
+@media (max-width:760px){ .tw-ups{grid-template-columns:repeat(2,1fr)} .tw-fl b{font-size:48px} .rw-claim{min-width:74px} .sh-grid{grid-template-columns:1fr} }
+@media (max-height:520px){ .tw-card{padding:10px 14px} .tw-fl b{font-size:46px} }
+.st-grp{margin:14px 0 6px;font:800 italic 12px var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #ffffff14}
+.st-row b{display:block;font:700 15px/1.1 var(--U);color:#fff}.st-row small{display:block;margin-top:2px;font:600 12px/1.25 var(--U);color:var(--dim)}
+.st-ch{display:flex;gap:6px;flex:none}.st-row>.wl-tg{flex:none}
+.st-note{margin:4px 0 0;font:600 13px/1.4 var(--U);color:#d8d4cc}.st-note b{color:#fff}
+#topbar .setb{padding:0 9px}#topbar .setb .ai{width:18px;height:18px}
 .wl-h{margin:12px 0 6px;font:800 italic 12px var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}
 .wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .wl-opt{display:flex;flex-direction:column;gap:4px;padding:5px;background:#ffffff0d;border:1px solid #ffffff1f;color:#fff;cursor:pointer;text-align:left;min-width:0}
@@ -2745,6 +2778,39 @@ hollowCopy("hollow_knight","knotwarden",{ bossK:1.06, name:"The Knotwarden", tit
           {name:"Lock of Vows", kind:"skill", power:1.3, cd:4, range:"ranged", area:"single", status:{type:"stun",turns:1,chance:.6}, desc:"Knots a foe's bond into a lock. 60% to Stun."},
           {name:"Bound Guard", kind:"skill", shield:1.3, cd:4, area:"self", desc:"Wraps itself in ribbons."} ] });
 UNITS.knotwarden.moves.forEach(m=>{ if(m.power) m.power=+(m.power*.6).toFixed(2); });
+/* ---- Chapter VII bosses (art/enemies). The Hollow King is Prince Vael Ardent wearing the crown; his faction hero id is "king". ---- */
+Object.assign(UNITS,{
+  forgemother_hollow:{ name:"The Forgemother", title:"Boss · Hollowed Forge-Queen", el:"fire", hp:4000, atk:118, def:92, spd:92, enemy:true, boss:true, fac:"hollow", tint:"#7a5cd6",
+    lore:"The Cinderworks' oldest smith. She went north to burn the crown plans before anyone could read them, and the Hollow read her instead.",
+    moves:[ {name:"Hollow Hammer", kind:"basic", power:1.1, range:"melee", area:"single", combo:"knockdown", desc:"A forge hammer brought down like a verdict. Knocks Down."},
+            {name:"Slag Pour", kind:"skill", power:.8, cd:3, range:"ranged", area:"row", status:{type:"burn",turns:2,chance:.8}, desc:"Tips molten violet slag over a whole row. 80% to Burn."},
+            {name:"Temper", kind:"skill", shield:1.6, cd:4, area:"self", desc:"Quenches herself in Hollow light: gains a big shield."},
+            {name:"Crownforge", kind:"ult", power:1.35, cost:5, range:"ranged", area:"all", combo:"knockdown", status:{type:"burn",turns:2,chance:.6}, desc:"Strikes the anvil of the crown itself. Hits every foe. 60% to Burn."} ] },
+  ossian_echo:{ name:"Ossian's Echo", title:"Boss · The Warden Who Remembers", el:"earth", hp:4050, atk:115, def:96, spd:100, enemy:true, boss:true, fac:"hollow", tint:"#8fd4e8", passive:"hollowcap",
+    lore:"What the vaultglass kept of Captain Ossian after his chain came home. It still teaches. It just does not know it is dead.",
+    moves:[ {name:"Echo Blade", kind:"basic", power:1.05, range:"melee", area:"single", combo:"stagger", desc:"A Warden's cut, a half-second behind itself. Staggers."},
+            {name:"Chains of the Past", kind:"skill", power:.7, cd:3, range:"ranged", area:"row", status:{type:"stun",turns:1,chance:.5}, desc:"Ghost chains across a row. 50% to Bind each fighter (Stun)."},
+            {name:"Hollow Oath", kind:"skill", shield:1.6, cd:4, area:"self", drainGrit:1, desc:"Swears the oath backwards: gains a shield and steals all of Riven's Grit."},
+            {name:"The Last Lesson", kind:"ult", power:1.35, cost:5, range:"ranged", area:"all", combo:"knockdown", desc:"Drives every chain he ever carried into the ground under every foe."} ] },
+  vael_prince:{ name:"Prince Vael", title:"Boss · The Prince in the Glass", el:"storm", hp:3980, atk:116, def:84, spd:112, enemy:true, boss:true, fac:"hollow", tint:"#c8344a",
+    lore:"Vael Ardent as he was on the night he made the crown: nineteen, brave, and sure he was saving the coast. The glass kept this part of him safe from the Hollow.",
+    moves:[ {name:"Storm Rapier", kind:"basic", power:1.05, range:"melee", area:"single", combo:"launch", desc:"A duelist's thrust wrapped in lightning. Launches."},
+            {name:"Crimson Tempest", kind:"skill", power:.85, cd:3, range:"ranged", area:"row", status:{type:"weaken",turns:2,chance:.6}, desc:"Calls a crimson storm down on a row. 60% to Weaken."},
+            {name:"Royal Parry", kind:"skill", shield:1.5, cd:4, area:"self", desc:"Takes a stance the Court still teaches. Gains a shield."},
+            {name:"The Storm He Stopped", kind:"ult", power:1.4, cost:5, range:"ranged", area:"all", status:{type:"stun",turns:1,chance:.35}, desc:"Brings back the storm he saved the coast from, for a moment. Hits every foe. 35% to Stun."} ] },
+  hollow_crown:{ name:"The Hollow Crown", title:"Boss · The Crown Made Whole", el:"storm", hp:4520, atk:106, def:110, spd:96, enemy:true, boss:true, fac:"hollow", tint:"#9b6bff",
+    lore:"Every shard the team fought over, pulled back together over the throne. It is not a thing you wear. It is a thing that wears you.",
+    moves:[ {name:"Shard Rain", kind:"basic", power:1.0, range:"ranged", area:"single", desc:"Black crown shards fall on one foe."},
+            {name:"Crown's Mercy", kind:"skill", heal:1.3, cd:3, area:"allies", desc:"Pours Hollow light into every ally. Heals them."},
+            {name:"Hollow Pulse", kind:"skill", power:.6, cd:3, range:"ranged", area:"all", status:{type:"weaken",turns:2,chance:.7}, desc:"A violet pulse through the whole field. 70% to Weaken."},
+            {name:"Crownfall", kind:"ult", power:1.5, cost:5, range:"ranged", area:"all", combo:"knockdown", desc:"The crown drops its full weight on every foe."} ] },
+  king:{ name:"The Hollow King", title:"Final Boss · Vael Crowned", el:"storm", hp:5800, atk:118, def:96, spd:110, enemy:true, boss:true, fac:"hollow", tint:"#7a5cd6",
+    lore:"Prince Vael Ardent, three hundred years inside the crown he made. The Hollow was never a king. It needed one.",
+    moves:[ {name:"Violet Edge", kind:"basic", power:1.1, range:"melee", area:"single", combo:"stagger", desc:"A crowned blade that cuts the light out of a foe. Staggers."},
+            {name:"Kneel", kind:"skill", power:.8, cd:3, range:"ranged", area:"row", status:{type:"stun",turns:1,chance:.5}, desc:"One word, and a whole row goes down. 50% to Stun."},
+            {name:"Hollow Throne", kind:"skill", shield:2.0, cd:4, area:"self", desc:"The throne shields its king. Gains a huge shield."},
+            {name:"The Crown Remembers", kind:"ult", power:1.6, cost:5, range:"ranged", area:"all", execute:.15, status:{type:"weaken",turns:2,chance:.8}, desc:"Every storm the crown ever held, at once. Hits every foe, finishes anyone under 15% HP, 80% to Weaken."} ] } });
+
 /* formation breakers: enemies that drag, shove or reach past your Vanguard */
 const mvSet=(id,name,o)=>{ const m=UNITS[id]&&UNITS[id].moves.find(x=>x.name===name); if(m) Object.assign(m,o); };
 mvSet("hex","Hex Bolt",{pull:1, desc:"A storm bolt that hooks the target and drags it into your Vanguard."});
@@ -2896,8 +2962,10 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
   <div class="logo" id="logo"></div>
   <div class="spacer"></div>
   <button class="res capbtn" id="capBtn" title="Your captain"><span id="capAv"></span><span class="lbl">Captain </span>Lv <b id="plv">1</b></button>
-  <div class="res">💰 <b id="pgold">0</b></div>
-  <div class="res">⚔️<span class="lbl"> Story</span> <b id="pprog">0</b></div>
+  <button class="res gpill" id="goldPill" title="Shop"><b id="pgold">0</b></button>
+  <div class="res" id="progPill"><span class="lbl"> Story</span> <b id="pprog">0</b></div>
+  <button class="res rwb" id="rwBtn" title="Rewards and shop" aria-label="Rewards and shop"><span class="rwi"></span><i class="dot"></i></button>
+  <button class="res setb" id="setBtn" title="Settings" aria-label="Settings"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3"/></svg></button>
   <button class="res acct" id="acctBtn"><svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="at">Sign in</span></button>
 </div>
 
@@ -2909,6 +2977,7 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
     <button data-tab="roster"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg></span> Roster</button>
     <button data-tab="codex"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h8"/></svg></span> Codex</button>
     <button data-tab="arena"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/><path d="m11 19-6-6M8 16l-4 4M5 21l-2-2"/></svg></span> Arena</button>
+    <button data-tab="tower"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V9h10v12"/><path d="M6 9V4h2v2h2V4h4v2h2V4h2v5"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M4 21h16"/><path d="M10 12h4"/></svg></span> Tower</button>
     <button data-tab="training"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span> Training</button>
     <div class="foot">Progress saves automatically.<button class="btn ghost" id="resetBtn">Reset save</button><button class="btn ghost" id="tutBtn">Replay tutorial</button></div>
   </div>
@@ -3104,7 +3173,7 @@ const CROWN='<svg class="cr" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L
 function bigName(n){ const t=(n+" ").toUpperCase().repeat(4); return `<div class="bigname" aria-hidden="true"><span>${t}</span><span>${t}</span></div>`; }
 // outfits: a hero with skins:[...] can wear another set of drawings. The first is the default; S.skins remembers the pick.
 // an outfit with lock:{arenaWins:n} opens after n arena wins
-function skinOpen(s){ if(!s||!s.lock) return true; let w=0; try{ w=(S.arena&&S.arena.w)||0; }catch(e){} return w>=s.lock.arenaWins; }
+function skinOpen(s){ if(!s||!s.lock) return true; if(S.buy&&S.buy["skin:"+s.id]) return true; let w=0; try{ w=(S.arena&&S.arena.w)||0; }catch(e){} return w>=s.lock.arenaWins; }
 function skinOf(id){ const d=UNITS[id]; if(!d||!d.skins) return null; let k; try{ k=(S.skins||{})[id]; }catch(e){} const s=d.skins.find(s=>s.id===k); return s&&skinOpen(s)?s:d.skins[0]; }
 // every locked outfit, for the arena's reward list
 const ICONS={"gold": "<circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#f2c13a\" stroke=\"#8a5a06\" stroke-width=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"#ffd95e\" stroke=\"#b07a10\" stroke-width=\"1.2\"/><path d=\"M12 8.6l1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z\" fill=\"#b07a10\"/>", "xp": "<path d=\"M12 1.8l2.4 7.8 7.8 2.4-7.8 2.4L12 22.2l-2.4-7.8L1.8 12l7.8-2.4z\" fill=\"#8fd6ff\"/><path d=\"M12 7l1 4 4 1-4 1-1 4-1-4-4-1 4-1z\" fill=\"#fff\"/>", "up": "<rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"4.5\" fill=\"#2f9e5b\"/><path d=\"M12 17.2V7.4M7.6 11.6 12 7.2l4.4 4.4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "play": "<path d=\"M7 4.6v14.8a1 1 0 0 0 1.5.9l11.6-7.4a1 1 0 0 0 0-1.8L8.5 3.7A1 1 0 0 0 7 4.6z\" fill=\"currentColor\"/>", "next": "<path d=\"M9 5l7 7-7 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "replay": "<path d=\"M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 3.8v4.6h4.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "lock": "<rect x=\"4.5\" y=\"10.5\" width=\"15\" height=\"10.5\" rx=\"2.2\" fill=\"currentColor\"/><path d=\"M8 10.5V7.6a4 4 0 0 1 8 0v2.9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "check": "<path d=\"M4.5 12.5l4.8 4.8L19.5 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "close": "<path d=\"M6 6l12 12M18 6L6 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", "swap": "<path d=\"M4 8h15l-4-4M20 16H5l4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\"/>", "gem": "<path d=\"M12 2.5l8.5 9.5-8.5 9.5L3.5 12z\" fill=\"#7fc4ff\"/><path d=\"M12 2.5l8.5 9.5H3.5z\" fill=\"#b9e0ff\"/><path d=\"M12 2.5v19\" stroke=\"#4f93d6\" stroke-width=\"1\"/>", "swords": "<path d=\"M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "sword": "<path d=\"M20.5 3.5v4l-10 10-4-4 10-10zM8.5 15.5l-3 3M4 17l3 3M3 21l1.5-1.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "shield": "<path d=\"M12 2.6l8 3.2v6.1c0 4.8-3.3 8.3-8 9.6-4.7-1.3-8-4.8-8-9.6V5.8z\" fill=\"#8fb3d9\" stroke=\"#3d5f86\" stroke-width=\"1.4\"/><path d=\"M12 5.2v14.1c3.3-1.1 5.6-3.8 5.6-7.4V7.5z\" fill=\"#c3d8ee\"/>", "fire": "<path d=\"M12 1.8c1 3.6 6.3 6 6.3 12A6.3 6.3 0 0 1 12 20.2a6.3 6.3 0 0 1-6.3-6.4c0-3 1.6-5 3.1-6.5.1 2.2 1 3.6 2.3 4.1-.6-3.7.2-7 .9-9.6z\" fill=\"#ff5a2e\" stroke=\"#2a1408\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M12 20.2a3 3 0 0 1-3-3c0-1.9 1.5-2.8 3-4.6 1.5 1.8 3 2.7 3 4.6a3 3 0 0 1-3 3z\" fill=\"#ffd25e\"/>", "blueflame": "<path d=\"M12 1.8c1 3.6 6.3 6 6.3 12A6.3 6.3 0 0 1 12 20.2a6.3 6.3 0 0 1-6.3-6.4c0-3 1.6-5 3.1-6.5.1 2.2 1 3.6 2.3 4.1-.6-3.7.2-7 .9-9.6z\" fill=\"#3d8bff\" stroke=\"#0b1f45\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M12 20.2a3 3 0 0 1-3-3c0-1.9 1.5-2.8 3-4.6 1.5 1.8 3 2.7 3 4.6a3 3 0 0 1-3 3z\" fill=\"#bfe1ff\"/>", "wind": "<path d=\"M3 8.5h11.5a3 3 0 1 0-3-3M3 12.5h16a3 3 0 1 1-3 3M3 16.5h8\" fill=\"none\" stroke=\"#06281d\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M3 8.5h11.5a3 3 0 1 0-3-3M3 12.5h16a3 3 0 1 1-3 3M3 16.5h8\" fill=\"none\" stroke=\"#7ff0c8\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "earth": "<path d=\"M1.8 20.5 8.6 7.8l3.8 6.2 2.6-3.6 7.2 10.1z\" fill=\"#d9a866\" stroke=\"#2a1408\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M8.6 7.8l2.3 3.8-1.3-.7-1 1.4-1.2-1.6z\" fill=\"#f3e2c4\"/><path d=\"M15 10.4l1.8 2.5-1-.4-.9.9z\" fill=\"#f3e2c4\"/>", "storm": "<path d=\"M13.8 1.8 4.6 13.6h6.2L9.2 22.2l10.2-12.6h-6.4z\" fill=\"#ffe14d\" stroke=\"#3a2a00\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>", "water": "<path d=\"M12 2.4c3.9 5 6.6 8.5 6.6 12.2a6.6 6.6 0 0 1-13.2 0c0-3.7 2.7-7.2 6.6-12.2z\" fill=\"#5aa8ff\" stroke=\"#0b2547\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M8.6 14.4a3.4 3.4 0 0 0 2.6 3.6\" fill=\"none\" stroke=\"#bfe0ff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>", "blood": "<path d=\"M12 2.4c3.9 5 6.6 8.5 6.6 12.2a6.6 6.6 0 0 1-13.2 0c0-3.7 2.7-7.2 6.6-12.2z\" fill=\"#e0203e\" stroke=\"#3d0010\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M8.6 14.4a3.4 3.4 0 0 0 2.6 3.6\" fill=\"none\" stroke=\"#ff8a9b\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>", "hollow": "<circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"#9b6bff\"/><circle cx=\"12\" cy=\"12\" r=\"5.6\" fill=\"#2a1650\"/><circle cx=\"13.6\" cy=\"10.4\" r=\"1.6\" fill=\"#d8c6ff\"/>", "havoc": "<path d=\"M12 2l8.6 5v10L12 22l-8.6-5V7z\" fill=\"#e3273c\"/><path d=\"M12 2l8.6 5L12 12 3.4 7z\" fill=\"#ff6d7d\"/><path d=\"M12 12v10\" stroke=\"#8f0f1f\" stroke-width=\"1.2\"/>", "wave": "<path d=\"M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M5 12c.4-4.6 3.6-8 8-8 2.4 0 4 1.2 4.6 2.6-3.2-.4-5.4 1.6-5.6 5.4\" fill=\"none\" stroke=\"#4aa3ff\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "stun": "<path d=\"M12 12.6a.6.6 0 1 0 0-1.2 2.6 2.6 0 1 0 2.6 2.6 4.8 4.8 0 1 0-4.8 4.8 7 7 0 1 0-7-7\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "weaken": "<path d=\"M3.5 6.5h17L12 20z\" fill=\"#e5484d\"/><path d=\"M12 9.5v4.5\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "haste": "<path d=\"M5 5l7 7-7 7M12 5l7 7-7 7\" fill=\"none\" stroke=\"#6fe3ff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "chain": "<path d=\"M10 14l4-4M8.3 10.6l-2.1 2.1a3.6 3.6 0 0 0 5.1 5.1l2.1-2.1M15.7 13.4l2.1-2.1a3.6 3.6 0 0 0-5.1-5.1l-2.1 2.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "wanted": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"#ff5a5a\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"4.6\" fill=\"none\" stroke=\"#ff5a5a\" stroke-width=\"2\"/><path d=\"M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5\" stroke=\"#ff5a5a\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "seal": "<rect x=\"4\" y=\"3\" width=\"13\" height=\"18\" rx=\"1.6\" fill=\"#e8d9b0\"/><path d=\"M7 7.5h7M7 11h7M7 14.5h4\" stroke=\"#8a7445\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"17\" cy=\"17\" r=\"4.2\" fill=\"#c8102e\"/><path d=\"M15.4 17h3.2\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>", "noheal": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"#ff5a5a\" stroke-width=\"2.2\"/><path d=\"M12 7.5v9M7.5 12h9\" stroke=\"#7be08a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M5.6 5.6l12.8 12.8\" stroke=\"#ff5a5a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "evolve": "<path d=\"M7 2.5c0 6.5 10 6 10 12.5 0 3-1.5 5-2.3 6.5M17 2.5c0 6.5-10 6-10 12.5 0 3 1.5 5 2.3 6.5\" fill=\"none\" stroke=\"#7be08a\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M8.6 6h6.8M8 18h8M9.5 10.3h5\" stroke=\"#bff3c6\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>", "tie": "<circle cx=\"8.8\" cy=\"12\" r=\"5.6\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2.2\"/><circle cx=\"15.2\" cy=\"12\" r=\"5.6\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2.2\"/>", "crown": "<path d=\"M3 18.5h18l1.2-11-5.7 4.2L12 4.2l-4.5 7.5L1.8 7.5z\" fill=\"#f2c13a\" stroke=\"#8a5a06\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><rect x=\"3\" y=\"18.5\" width=\"18\" height=\"2.6\" rx=\".8\" fill=\"#c9951c\"/>", "burst": "<path d=\"M12 1.5l2.2 6 5.8-2.6-2.6 5.8 6 2.2-6 2.2 2.6 5.8-5.8-2.6-2.2 6-2.2-6-5.8 2.6 2.6-5.8-6-2.2 6-2.2-2.6-5.8 5.8 2.6z\" fill=\"#ff8a2e\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"#ffe07a\"/>", "bell": "<path d=\"M6 16.5v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "horn": "<path d=\"M3 10v4h4l8 5V5l-8 5zM18 9a4.5 4.5 0 0 1 0 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "dagger": "<path d=\"M19.5 4.5 9 15l-1.8-1.8L17.7 2.7zM6 12l6 6M7.5 16.5l-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "shard": "<path d=\"M12 2.5l6 8-6 11-6-11z\" fill=\"#5fc8ff\"/><path d=\"M12 2.5l6 8H6z\" fill=\"#b5e7ff\"/>", "rock": "<path d=\"M3.5 17.5l2.2-7.6 5.6-4.4 6.4 2.2 3 6.4-2.4 5.4H6z\" fill=\"#9c7a52\"/><path d=\"M5.7 9.9l5.6-4.4 6.4 2.2-5.3 2.6z\" fill=\"#c9a77a\"/>", "party": "<path d=\"M3 21l4.5-12 7.5 7.5zM14 3l.6 2M19 8l2-.6M17 4.5l-1.5 1.5M13.5 9.5C15 8 17 8 18.5 9.5\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "gift": "<rect x=\"4\" y=\"10.5\" width=\"16\" height=\"10\" rx=\"1.4\" fill=\"#e3273c\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" fill=\"#ff5a6a\"/><path d=\"M12 7v13.5\" stroke=\"#ffd23f\" stroke-width=\"2.2\"/><path d=\"M12 7c-1.8-3.4-5.6-3.6-5.6-1.3S12 7 12 7zm0 0c1.8-3.4 5.6-3.6 5.6-1.3S12 7 12 7z\" fill=\"none\" stroke=\"#ffd23f\" stroke-width=\"1.8\"/>", "mirror": "<ellipse cx=\"12\" cy=\"10\" rx=\"6.4\" ry=\"7.6\" fill=\"#b9a6ff\" stroke=\"#6b52c9\" stroke-width=\"1.6\"/><path d=\"M9.4 6.6c-1 1-1.4 2.4-1.2 3.8\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M12 17.6V22M9 22h6\" stroke=\"#6b52c9\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "warn": "<path d=\"M12 2.8 22.2 20.5H1.8z\" fill=\"#ffb02e\" stroke=\"#8a5a06\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M12 9.5v5\" stroke=\"#3a2600\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"17.4\" r=\"1.2\" fill=\"#3a2600\"/>", "skull": "<path fill-rule=\"evenodd\" d=\"M12 2.5a8.5 8.5 0 0 0-8.5 8.5c0 2.9 1.4 4.9 3.2 6.2V21h10.6v-3.8c1.8-1.3 3.2-3.3 3.2-6.2A8.5 8.5 0 0 0 12 2.5zM8.6 9.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6.8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 14.2l-1.3 2.3h2.6z\" fill=\"currentColor\"/>", "phone": "<rect x=\"6.5\" y=\"2\" width=\"11\" height=\"20\" rx=\"2.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10.5 18.5h3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "expand": "<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "spark": "<path d=\"M12 2.5l2.1 7.4 7.4 2.1-7.4 2.1L12 21.5l-2.1-7.4L2.5 12l7.4-2.1z\" fill=\"currentColor\"/>", "combo": "<path d=\"M13 2.5 5 13h6l-1.5 8.5L19 10h-6.3z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "heal": "<rect x=\"2.5\" y=\"2.5\" width=\"19\" height=\"19\" rx=\"5\" fill=\"#2f9e5b\"/><path d=\"M12 7v10M7 12h10\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>", "area": "<circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\"/><path d=\"M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.5 2.5M16.2 16.2l2.5 2.5M5.3 18.7l2.5-2.5M16.2 7.8l2.5-2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "fist": "<path d=\"M7 11V7.5a1.6 1.6 0 0 1 3.2 0V10M10.2 9.5V6.6a1.6 1.6 0 0 1 3.2 0v3M13.4 9.5V7.4a1.6 1.6 0 0 1 3.2 0v3.4M16.6 10.4a1.6 1.6 0 0 1 3.2 0V14a7 7 0 0 1-7 7h-1.4A6.4 6.4 0 0 1 5 14.6V12a2 2 0 0 1 2-2h3.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "arrow": "<path d=\"M4 20 19.5 4.5M19.5 4.5h-6.5M19.5 4.5V11M4 20l3-.6M4 20l.6-3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "formation": "<rect x=\"9.5\" y=\"2.5\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 12 5)\" fill=\"currentColor\"/><rect x=\"9.5\" y=\"16.5\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 12 19)\" fill=\"currentColor\"/><rect x=\"2.5\" y=\"9.5\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 5 12)\" fill=\"currentColor\"/><rect x=\"16.5\" y=\"9.5\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 19 12)\" fill=\"currentColor\"/>", "bolt": "<path d=\"M13.8 1.8 4.6 13.6h6.2L9.2 22.2l10.2-12.6h-6.4z\" fill=\"currentColor\"/>"};
@@ -3171,7 +3240,7 @@ function statsOf(def,lvl){ const k=scale(lvl); return {hp:Math.round(def.hp*k), 
 let tab="home", selFighter=null;
 function refreshTop(){
   $("logo").innerHTML = CROWN+`<span>${WORLD.title}</span>`; hubBg();
-  $("pgold").textContent = S.gold;
+  $("pgold").textContent = S.gold; { const gp=$("goldPill"); if(gp&&!gp._i){ gp._i=1; gp.insertAdjacentHTML("afterbegin",icon("gold")); } const pp=$("progPill"); if(pp&&!pp._i){ pp._i=1; pp.insertAdjacentHTML("afterbegin",icon("swords")); } const ri=document.querySelector("#rwBtn .rwi"); if(ri&&!ri.innerHTML) ri.innerHTML=icon("gift"); } rwDot();
   $("pprog").textContent = `${S.cleared}/${MISSIONS.length}`;
   $("plv").textContent = 1 + S.cleared; capTop();
   document.title = WORLD.title;
@@ -3192,7 +3261,7 @@ function renderHub(){ makeFigFaces(); requestAnimationFrame(fitBanNames); setTim
   if(tab==="roster"&&(!selFighter||!S.owned[selFighter])) selFighter=S.leader&&S.owned[S.leader]?S.leader:Object.keys(S.owned)[0];
   const fl=(tab==="roster"&&selFighter&&UNITS[selFighter])?UNITS[selFighter]:(S.leader&&UNITS[S.leader]);
   document.documentElement.style.setProperty("--hc", fl?EL[fl.el].color:"#e0b45a");
-  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Story",squad:"Formation",codex:"Codex",arena:"Arena",training:"Training"};
+  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Story",squad:"Formation",codex:"Codex",arena:"Arena",training:"Training",tower:"Tower"};
   const hb=$("hubBg"); if(hb&&hb._t!==TT[tab]){ hb._t=TT[tab]; hb.innerHTML=bigName(TT[tab]); }
   if(tab==="home") m.innerHTML = homeHTML();
   if(tab==="missions") m.innerHTML = storyHTML();
@@ -3201,7 +3270,8 @@ function renderHub(){ makeFigFaces(); requestAnimationFrame(fitBanNames); setTim
   if(tab==="codex") m.innerHTML = codexHTML();
   if(tab==="arena") m.innerHTML = arenaHTML();
   if(tab==="training") m.innerHTML = trainHTML();
-  bindHub(); if(tab==="arena") arenaBind(); if(tab==="training") trainBind();
+  if(tab==="tower") m.innerHTML = towerHTML();
+  bindHub(); if(tab==="arena") arenaBind(); if(tab==="training") trainBind(); if(tab==="tower") towerBind();
 }
 /* ---- refreshed menus: shared pieces ---- */
 function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
@@ -3216,10 +3286,11 @@ const ENEMY_ART={ forge_raider:[.44,.07,.10,1], forge_warden:[.38,.08,.10,1.03],
   brute:[.50,.08,.10,1.05], hex:[.53,.12,.10,1], wolf:[.81,.24,.22,.72], echo:[.67,.06,.09,.95], drake:[.86,.25,.25,.95],
   regalis_crowned:[.56,.12,.10,1.05], court_duelist:[.29,.11,.10,1], blood_herald:[.45,.10,.09,1], storm_squire:[.45,.13,.09,1],
   ossian:[.46,.14,.10,1.1], hollow_sentry:[.37,.11,.10,1],
-  shade:[.42,.11,.09,1], hollow_knight:[.46,.10,.10,1.03], golem:[.55,.17,.14,1.15] };
-/* drawn for Chapter V (not in a battle yet): forgemother_hollow, ossian_echo, vael_prince, vael_crowned, hollow_crown */
+  shade:[.42,.11,.09,1], hollow_knight:[.46,.10,.10,1.03], golem:[.55,.17,.14,1.15],
+  forgemother_hollow:[.53,.18,.11,1.08], ossian_echo:[.52,.13,.12,1.1], vael_prince:[.52,.12,.10,1.05], vael_crowned:[.5,.16,.11,1.12], hollow_crown:[.5,.5,.3,.92] };
+/* Chapter VII bosses: vael_crowned is the drawing of the Hollow King (unit id king) */
 // enemies only: the Court three's recruit versions (and the Ember Drone helper) keep placeholders until their own art is drawn
-const ART_FOR={ golem:["golem","training_golem"], hollow_knight:["hollow_knight","knotwarden"], court_duelist:["court_duel"], blood_herald:["court_herald"], storm_squire:["court_squire"] };
+const ART_FOR={ vael_crowned:["king"], golem:["golem","training_golem"], hollow_knight:["hollow_knight","knotwarden"], court_duelist:["court_duel"], blood_herald:["court_herald"], storm_squire:["court_squire"] };
 Object.entries(ENEMY_ART).forEach(([k,[x,y,hk,s]])=>{ (ART_FOR[k]||[k]).forEach(id=>{ const d=UNITS[id]; if(!d) return;
   delete d.rig; delete d.odImg; delete d.bustImg; d.stand=`art/enemies/${k}.webp`; d.img=`art/enemies/${k}_face.webp`; d.figK=s; d.ownArt=1;
   FACES[id]={x,y,k:hk}; }); });
@@ -3254,7 +3325,7 @@ const WALLS=[ {id:"poster",name:"Poster",kind:"poster"},
     .map(([f,n,c])=>({id:f,name:n,kind:"scene",src:`art/bg/${f}.webp`,pos:"50% 55%",ch:"Chapter "+c})) ];
 /* wallpapers unlock by recruiting a hero (need), finishing a story chapter (ch) or seeing a hero's evolution in the story (evo) */
 const chapterDone=c=>{ let last=-1; MISSIONS.forEach((m,i)=>{ if(m.chapter===c) last=i; }); return last>=0&&S.cleared>last; };
-const wallOpen=w=>(!w.need||!!S.owned[w.need])&&(!w.ch||chapterDone(w.ch))&&(!w.evo||!evoLocked(w.evo));
+const wallOpen=w=>!!(S.buy&&S.buy["wall:"+w.id])||((!w.need||!!S.owned[w.need])&&(!w.ch||chapterDone(w.ch))&&(!w.evo||!evoLocked(w.evo)));
 const wallLock=w=>w.need&&!S.owned[w.need]?"Recruit "+UNITS[w.need].name:w.ch&&!chapterDone(w.ch)?"Finish "+w.ch:w.evo?"Awaken "+UNITS[w.evo].evo.name:"";
 function wallNow(){ return WALLS.find(w=>w.id===S.wall&&wallOpen(w))||WALLS[0]; }
 function lineOn(){ const w=wallNow(); return S.wallLine==null?w.kind!=="art":!!S.wallLine; }
@@ -3310,11 +3381,164 @@ function lineSpot(i){ const L=lineNow(), cur=L[i], C=capOf(S.captain), box=$("ln
   box.querySelector("[data-lnreset]").onclick=()=>{ delete S.homeLine; save(); lineClose(); renderHub(); };
   $("lnDlg").classList.remove("hidden"); }
 function lineClose(){ $("lnDlg").classList.add("hidden"); }
+/* Settings: stored in S.set. Battle buttons (speed, auto, cut-ins) also write here, so the last choice becomes the default. */
+const SETD={speed:1, auto:false, cine:true, rally:"full", bgfx:true, shake:true};
+function SET(){ return Object.assign({},SETD,S.set||{}); }
+function setSet(k,v){ S.set=Object.assign(SET(),{[k]:v}); save(); }
+function setDialog(){ const V=SET(), box=$("lnBody");
+  const tg=(k,on)=>`<button class="wl-tg${on?" on":""}" data-st="${k}">${on?"On":"Off"}</button>`;
+  const ch=(k,opts)=>`<span class="st-ch">${opts.map(([v,l])=>`<button class="wl-tg${V[k]===v?" on":""}" data-sc="${k}" data-v="${v}">${l}</button>`).join("")}</span>`;
+  const row=(t,sub,ctl)=>`<div class="st-row"><div><b>${t}</b><small>${sub}</small></div>${ctl}</div>`;
+  box.innerHTML=`<h2>Settings</h2>
+    <div class="st-grp">Battle</div>
+    ${row("Battle speed","Speed every battle starts at",ch("speed",[[1,"1x"],[2,"2x"],[3,"3x"]]))}
+    ${row("Auto battle","Start battles on auto",tg("auto",V.auto))}
+    ${row("Ultimate cut-ins","The close-up when a hero uses an ultimate",tg("cine",V.cine))}
+    ${row("Faction rally","The leader's eyes and flag for a full faction",ch("rally",[["full","Full"],["short","Short"],["off","Off"]]))}
+    <div class="st-grp">Effects</div>
+    ${row("Moving backgrounds","Fire, smoke, fog and rain in battle. Turn off on an older phone",tg("bgfx",V.bgfx))}
+    ${row("Screen shake","The field shakes on big hits",tg("shake",V.shake))}
+    ${STANDALONE?"":`<div class="st-grp">Play as an app</div>
+    <p class="st-note">Add Crownfall to your home screen to play full screen without the browser bars. On iPhone: tap Share, then <b>Add to Home Screen</b>. On Android: open the browser menu and tap <b>Install app</b>. The app keeps its own save on the phone, so sign in once inside it and your cloud save comes across.</p>`}`;
+  box.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ const k=b.dataset.st; setSet(k,!SET()[k]); if(k==="cine") CINE.on=SET().cine; setDialog(); });
+  box.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{ const k=b.dataset.sc, v=b.dataset.v; setSet(k,k==="speed"?+v:v); setDialog(); });
+  $("lnDlg").classList.remove("hidden"); }
 document.addEventListener("click",e=>{
   if(e.target.closest("#lnDlg [data-capopen]")) lineClose();
   if(e.target.closest("[data-lnedit]")){ LN_EDIT=!LN_EDIT; renderHub(); return; }
   const b=e.target.closest("[data-lnspot]"); if(b){ lineSpot(+b.dataset.lnspot); return; }
   if(e.target.id==="lnDlg"||e.target.closest("#lnX")) lineClose(); });
+/* ---- Daily missions, login rewards, achievements, shop. Counters: track(k) from battles; S.daily (today), S.stat (all time). ---- */
+const LOGIN_GOLD=[100,150,200,250,300,400,800];
+const DAILY_POOL=[
+  {k:"win",n:3,t:"Win 3 battles",g:120}, {k:"story",n:2,t:"Win 2 story battles (replays count)",g:100},
+  {k:"ko",n:20,t:"Knock out 20 enemies",g:120}, {k:"ult",n:5,t:"Use 5 ultimates",g:100},
+  {k:"flawless",n:1,t:"Win a battle without losing a fighter",g:120}, {k:"arena",n:1,t:"Fight an Arena battle",g:100},
+  {k:"tower",n:2,t:"Climb 2 Tower floors",g:150}, {k:"train",n:1,t:"Finish a Training fight",g:60} ];
+const DAILY_ALL=200;
+function dailyNow(){ const d=dayKey(); if(!S.daily||S.daily.day!==d){ let h=7; for(const c of d) h=(h*31+c.charCodeAt(0))>>>0;
+    const pool=DAILY_POOL.map((q,i)=>i), pick=[]; while(pick.length<3){ h=(Math.imul(h,1103515245)+12345)>>>0; pick.push(pool.splice(h%pool.length,1)[0]); }
+    S.daily={day:d,q:pick.map(i=>DAILY_POOL[i].k),c:{},got:[],all:0}; } return S.daily; }
+function track(k,n=1){ try{ if(!S||(B&&B.training&&k!=="train")) return; const D=dailyNow(); D.c[k]=(D.c[k]||0)+n; S.stat=S.stat||{}; S.stat[k]=(S.stat[k]||0)+n; }catch(e){} }
+function loginNow(){ const L=S.login||{n:0}; return {ready:L.day!==dayKey(), idx:(L.n||0)%7, n:L.n||0}; }
+const starTotal=()=>Object.values(S.stars||{}).reduce((a,b)=>a+(b&1)+((b>>1)&1)+((b>>2)&1),0);
+const topLvl=()=>Math.max(0,...Object.values(S.owned).map(o=>o.lvl));
+const ACH=[
+  ...["I","II","III","IV","V","VI","VII"].map((c,i)=>({id:"ch"+(i+1),t:"Chapter "+c,d:`Finish Chapter ${c} of the story`,v:()=>chapterDone("Chapter "+c)?1:0,n:1,g:200+i*150})),
+  ...[[5,150],[10,300],[20,600]].map(([n,g])=>({id:"own"+n,t:"Recruiter",d:`Have ${n} fighters`,v:()=>Object.keys(S.owned).length,n,g})),
+  ...[[10,150],[50,400],[200,1000]].map(([n,g])=>({id:"win"+n,t:"Veteran",d:`Win ${n} battles`,v:()=>(S.stat||{}).win||0,n,g})),
+  ...[[100,150],[500,400],[2000,1000]].map(([n,g])=>({id:"ko"+n,t:"Headhunter",d:`Knock out ${n} enemies`,v:()=>(S.stat||{}).ko||0,n,g})),
+  ...[[25,150],[150,500]].map(([n,g])=>({id:"ult"+n,t:"Showstopper",d:`Use ${n} ultimates`,v:()=>(S.stat||{}).ult||0,n,g})),
+  ...[[10,200],[50,600]].map(([n,g])=>({id:"fl"+n,t:"Untouchable",d:`Win ${n} battles without losing a fighter`,v:()=>(S.stat||{}).flawless||0,n,g})),
+  ...[[30,200],[90,500],[171,1200]].map(([n,g])=>({id:"st"+n,t:"Star Collector",d:`Earn ${n} story stars`,v:starTotal,n,g})),
+  ...[[10,300],[25,700],[50,1500]].map(([n,g])=>({id:"tw"+n,t:"Climber",d:`Reach Tower floor ${n}`,v:()=>(S.tower||{}).best||0,n,g})),
+  ...[[10,300],[50,800]].map(([n,g])=>({id:"ar"+n,t:"Gladiator",d:`Win ${n} Arena battles`,v:()=>(S.arena&&S.arena.w)||0,n,g})),
+  ...[[15,200],[25,600]].map(([n,g])=>({id:"lv"+n,t:"Seasoned",d:`Raise a fighter to Lv ${n}`,v:topLvl,n,g})) ];
+const achDone=a=>a.v()>=a.n, achGot=a=>!!(S.ach&&S.ach[a.id]);
+function rwReady(){ try{ const D=dailyNow(); return loginNow().ready || D.q.some(k=>{ const q=DAILY_POOL.find(x=>x.k===k); return (D.c[k]||0)>=q.n&&!D.got.includes(k); })
+    || (!D.all&&D.got.length>=3) || ACH.some(a=>achDone(a)&&!achGot(a)); }catch(e){ return false; } }
+function rwDot(){ const b=$("rwBtn"); if(b) b.classList.toggle("ready",rwReady()); }
+/* shop */
+const lvlPrice=l=>120+l*45, SKIN_PRICE=2500, AR_TICKET=150, AR_TICKETS=3;
+const wallPrice=w=>w.kind==="art"?900:600;
+function shopDay(){ const d=dayKey(); if(!S.shop||S.shop.day!==d) S.shop={day:d,ar:0}; return S.shop; }
+function buyKey(k){ S.buy=Object.assign({},S.buy,{[k]:1}); }
+let RW_TAB="daily";
+function rwDialog(t){ if(t) RW_TAB=t; const box=$("lnBody"), D=dailyNow(), L=loginNow(), G=icon("gold");
+  const tabs=`<div class="rw-tabs">${[["daily","Daily"],["ach","Achievements"],["shop","Shop"]].map(([k,n])=>`<button class="wl-tg${RW_TAB===k?" on":""}" data-rwt="${k}">${n}</button>`).join("")}<span class="rw-gold">${G}<b>${S.gold}</b></span></div>`;
+  const bar=(v,n)=>`<span class="rw-bar"><i style="width:${Math.min(100,v/n*100)}%"></i></span><em>${Math.min(v,n)}/${n}</em>`;
+  let body="";
+  if(RW_TAB==="daily"){
+    const days=LOGIN_GOLD.map((g,i)=>{ const done=L.ready?i<L.idx:i<=((L.n-1)%7); const today=L.ready&&i===L.idx; return `<span class="rw-day${done?" done":""}${today?" now":""}"><small>Day ${i+1}</small>${done?icon("check"):G}<b>${g}</b></span>`; }).join("");
+    const rows=D.q.map(k=>{ const q=DAILY_POOL.find(x=>x.k===k), v=D.c[k]||0, got=D.got.includes(k), ok=v>=q.n;
+      return `<div class="rw-row${got?" got":""}"><div class="rw-tx"><b>${q.t}</b>${bar(v,q.n)}</div>${got?`<span class="rw-done">${icon("check")} Claimed</span>`:`<button class="rw-claim" data-dq="${k}" ${ok?"":"disabled"}>${G} ${q.g}</button>`}</div>`; }).join("");
+    const allOk=D.got.length>=3;
+    body=`<div class="st-grp">Login reward</div><div class="rw-days">${days}</div>
+      ${L.ready?`<button class="rw-claim rw-login" data-login>Claim day ${L.idx+1} · ${G} ${LOGIN_GOLD[L.idx]}</button>`:`<p class="st-note">Come back tomorrow for day ${(L.idx)+1}.</p>`}
+      <div class="st-grp">Today's missions</div>${rows}
+      <div class="rw-row${D.all?" got":""}"><div class="rw-tx"><b>Finish all 3 missions</b>${bar(D.got.length,3)}</div>${D.all?`<span class="rw-done">${icon("check")} Claimed</span>`:`<button class="rw-claim" data-dall ${allOk?"":"disabled"}>${G} ${DAILY_ALL}</button>`}</div>
+      <p class="st-note">New missions every day at midnight.</p>`;
+  }
+  if(RW_TAB==="ach"){
+    const list=ACH.slice().sort((a,b)=>((achDone(b)&&!achGot(b))-(achDone(a)&&!achGot(a)))||(achGot(a)-achGot(b)));
+    body=list.map(a=>{ const v=a.v(), got=achGot(a), ok=v>=a.n;
+      return `<div class="rw-row${got?" got":""}"><div class="rw-tx"><b>${a.t}</b><small>${a.d}</small>${a.n>1?bar(v,a.n):""}</div>${got?`<span class="rw-done">${icon("check")} Claimed</span>`:`<button class="rw-claim" data-ach="${a.id}" ${ok?"":"disabled"}>${G} ${a.g}</button>`}</div>`; }).join("");
+  }
+  if(RW_TAB==="shop"){ const sd=shopDay();
+    const heroes=Object.keys(S.owned).filter(id=>UNITS[id]).sort((a,b)=>(b===S.leader)-(a===S.leader)||S.owned[b].lvl-S.owned[a].lvl).map(id=>{ const l=S.owned[id].lvl, p=lvlPrice(l);
+      return `<div class="sh-it" style="--ec:${EL[UNITS[id].el].color}">${r2face(id,"r2-face")}<div><b>${UNITS[id].name}</b><small>Lv ${l} to Lv ${l+1}</small></div><button class="rw-claim" data-buy="lv:${id}" ${S.gold<p?"disabled":""}>${G} ${p}</button></div>`; }).join("");
+    const skins=SKIN_REWARDS().filter(r=>!skinOpen(r.s)).map(r=>`<div class="sh-it">${r.s.img?`<span class="r2-face"><img src="${r.s.img}" alt=""></span>`:""}<div><b>${esc(r.s.name)}</b><small>${UNITS[r.id].name} outfit. Or win ${r.s.lock.arenaWins} Arena battles</small></div><button class="rw-claim" data-buy="skin:${r.s.id}" ${S.gold<SKIN_PRICE?"disabled":""}>${G} ${SKIN_PRICE}</button></div>`).join("");
+    const walls=WALLS.filter(w=>!wallOpen(w)&&w.src).map(w=>`<div class="sh-wall"><span class="wl-th ${w.kind}" style="background-image:url(${w.src});background-position:${w.pos}"></span><b>${esc(w.name)}</b><button class="rw-claim" data-buy="wall:${w.id}" ${S.gold<wallPrice(w)?"disabled":""}>${G} ${wallPrice(w)}</button></div>`).join("");
+    body=`<p class="st-note">Tap a price, then tap again to buy.</p>
+      <div class="st-grp">Arena</div><div class="sh-grid"><div class="sh-it"><span class="sh-ic">${icon("swords")}</span><div><b>Extra Arena fight</b><small>One more fight today. ${AR_TICKETS-sd.ar} left to buy today</small></div><button class="rw-claim" data-buy="ar" ${S.gold<AR_TICKET||sd.ar>=AR_TICKETS?"disabled":""}>${G} ${AR_TICKET}</button></div></div>
+      ${skins?`<div class="st-grp">Outfits</div><div class="sh-grid">${skins}</div>`:""}
+      ${walls?`<div class="st-grp">Wallpapers</div><div class="sh-walls">${walls}</div>`:""}
+      <div class="st-grp">Level up a fighter</div><div class="sh-grid">${heroes}</div>`;
+  }
+  box.innerHTML=`<h2>Rewards</h2>${tabs}<div class="rw-body">${body}</div>`;
+  const pay=g=>{ S.gold+=g; save(); refreshTop(); rwDialog(); };
+  box.querySelectorAll("[data-rwt]").forEach(b=>b.onclick=()=>rwDialog(b.dataset.rwt));
+  const lg=box.querySelector("[data-login]"); if(lg) lg.onclick=()=>{ const L2=loginNow(); if(!L2.ready) return; S.login={day:dayKey(),n:L2.n+1}; pay(LOGIN_GOLD[L2.idx]); };
+  box.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dq, q=DAILY_POOL.find(x=>x.k===k); if(D.got.includes(k)||(D.c[k]||0)<q.n) return; D.got.push(k); pay(q.g); });
+  const da=box.querySelector("[data-dall]"); if(da) da.onclick=()=>{ if(D.all||D.got.length<3) return; D.all=1; pay(DAILY_ALL); };
+  box.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>{ const a=ACH.find(x=>x.id===b.dataset.ach); if(!a||achGot(a)||!achDone(a)) return; S.ach=Object.assign({},S.ach,{[a.id]:1}); pay(a.g); });
+  box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
+    if(!b.classList.contains("arm")){ box.querySelectorAll(".rw-claim.arm").forEach(x=>{ x.classList.remove("arm"); x.innerHTML=x._h; }); b._h=b.innerHTML; b.classList.add("arm"); b.textContent="Tap to buy"; return; }
+    const [k,id]=b.dataset.buy.split(":"); let cost=0;
+    if(k==="lv"){ const o=S.owned[id]; if(!o) return; cost=lvlPrice(o.lvl); if(S.gold<cost) return; S.gold-=cost; o.lvl++; }
+    if(k==="ar"){ const sd=shopDay(); if(S.gold<AR_TICKET||sd.ar>=AR_TICKETS) return; const me=arenaTick(); S.gold-=AR_TICKET; sd.ar++; me.left=(me.left||0)+1; }
+    if(k==="skin"){ if(S.gold<SKIN_PRICE) return; S.gold-=SKIN_PRICE; buyKey("skin:"+id); }
+    if(k==="wall"){ const w=WALLS.find(x=>x.id===id); if(!w||S.gold<wallPrice(w)) return; S.gold-=wallPrice(w); buyKey("wall:"+id); }
+    pay(0); renderHub(); });
+  $("lnDlg").classList.remove("hidden"); }
+document.addEventListener("click",e=>{ if(e.target.closest("#rwBtn")) rwDialog(); else if(e.target.closest("#goldPill")) rwDialog("shop"); });
+
+/* ---- Tower: an endless climb. Floor n gets stronger every floor; every 5th floor is a boss. Progress is S.tower.best. ---- */
+const TOWER_FOES=["wolf","echo","hex","shade","brute","forge_raider","hollow_drone","cinder_drone","hollow_sentry","court_squire","forge_warden","drake","hollow_knight","court_duel","court_herald"];
+const TOWER_BOSS=["ossian","mirror_boss","regalis_crowned","torch_hollow","knotwarden","dracnis_hollow","kindrix_hollow","forgemother_hollow","ossian_echo","vael_prince","hollow_crown","king"];
+const TOWER_BG=["gate","camp","forge","coast","chapel","harbour","keep","mirror","sunken"];
+function towerFloor(n){ let h=(n*2654435761)>>>0; const r=k=>{ h=(Math.imul(h,1103515245)+12345)>>>0; return h%k; };
+  const boss=n%5===0, lvl=Math.min(80,2+Math.round(n*1.15)), pool=TOWER_FOES.slice(0,Math.min(TOWER_FOES.length,4+Math.floor(n/2))).filter(u=>UNITS[u]);
+  const bosses=TOWER_BOSS.filter(u=>UNITS[u]), bu=boss?bosses[(n/5-1)%bosses.length]:null;
+  const slots=boss?(n>=15?[3,1,7,5]:[3,1,7]):(n>=6?[3,1,7,5]:[3,1,7]);
+  const enemies=slots.map((slot,i)=>({u:i===0&&bu?bu:pool[r(pool.length)],slot,lvl:i===0&&bu?lvl+1:lvl}));
+  const bg=TOWER_BG[(Math.ceil(n/5)-1)%TOWER_BG.length];
+  return {chapter:"Tower", name:`Floor ${n}${boss?" · Boss":""}`, enemies, boss:bu, hpK:+(1+n*.04).toFixed(2), atkK:+(1+n*.015).toFixed(3), leadE:bu||null,
+    gold:Math.round((50+n*10)*(boss?2.5:1)), xp:30+n*6, bgi:Math.max(0,MISSIONS.findIndex(m=>m.bg===bg))}; }
+const towerNext=()=>((S.tower&&S.tower.best)||0)+1;
+function towerHTML(){ const n=towerNext(), F=towerFloor(n), best=(S.tower&&S.tower.best)||0;
+  const face=u=>`<span class="ar-f" style="--ec:${EL[UNITS[u].el].color}" title="${UNITS[u].name}">${r2face(u,"r2-face")}</span>`;
+  const faces=sq=>sq.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)).map(q=>face(q.id)).join("");
+  const up=[1,2,3,4].map(k=>n+k).map(m=>{ const f=towerFloor(m); return `<div class="tw-up${f.boss?" boss":""}"><b>${m}</b>${f.boss?`${face(f.boss)}<small>Boss</small>`:`<small>${icon("gold")} ${f.gold}</small>`}</div>`; }).join("");
+  const bg=BATTLE_BG[F.bgi];
+  return `${r2hd("Tower","")}<div class="r2 ar tr tw">
+    <p class="tr-note">Climb floor by floor. Enemies get stronger on every floor, every 5th floor is a boss, and there is no top. Lose and you can try the same floor again.</p>
+    <div class="tw-card${F.boss?" boss":""}" style="${bg?`--bg:url('${bg.src}')`:""}">
+      <div class="tw-fl"><small>Floor</small><b>${n}</b>${F.boss?`<em>Boss</em>`:""}</div>
+      <div class="tw-mid"><small>Enemies · Lv ${F.enemies[0].lvl}</small><div class="ar-team">${[...new Set(F.enemies.map(e=>e.u))].map(face).join("")}</div>
+        <div class="r2-rw"><span class="r2-chip">${icon("gold")} ${F.gold}</span><span class="r2-chip">${F.xp} XP</span><span class="r2-chip">Best: floor ${best}</span></div></div>
+    </div>
+    <div class="ar-hd"><b>Next floors</b></div><div class="tw-ups">${up}</div>
+    <div class="ar-hd"><b>Your team</b></div>
+    <div class="tr-row"><div class="ar-team">${faces(S.squad)}</div><button class="ar-rf" data-tgo="squad">Edit Formation</button></div>
+    <button class="r2-cta wide" id="twStart"><span>Climb floor ${n}</span></button>
+  </div>`; }
+function towerBind(){ document.querySelectorAll("[data-tgo]").forEach(b=>b.onclick=()=>{ tab=b.dataset.tgo; renderHub(); }); const g=$("twStart"); if(g) g.onclick=()=>towerStart(); }
+function towerStart(){ if(!S.squad.length) return; if(squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
+  if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull();
+  const n=towerNext(), F=towerFloor(n); startBattle(F.bgi,{ms:F,tower:n}); }
+function towerEnd(win){ const n=B.tower, F=B.ms; let html;
+  if(win){ S.tower=Object.assign({best:0},S.tower); S.tower.best=Math.max(S.tower.best,n); S.gold+=F.gold; track("tower"); track("win"); if(!B.units.some(u=>u.side==="p"&&!u.alive)) track("flawless");
+    const ups=[]; S.squad.forEach(s=>{ const o=S.owned[s.id]; o.xp+=F.xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} to Lv ${o.lvl}`); } });
+    html=`<h2>Floor ${n} cleared</h2><div class="rw">${icon("gold")} <b>+${F.gold}</b> ${WORLD.currency} · <b>+${F.xp}</b> XP each${ups.length?"<br>"+ups.join("<br>"):""}</div>`;
+  } else html=`<h2 style="color:var(--red)">Knocked out on floor ${n}</h2><div class="rw">The floor stays where it is. Level up, change your formation and try again.</div>`;
+  save();
+  html+=`${win?`<button class="btn ov-next" id="ovNext"><small>Keep climbing</small><b>Floor ${n+1}${towerFloor(n+1).boss?" · Boss":""}</b></button>`:""}<div class="ov-row"><button class="btn ${win?"ghost":""}" id="ovHub">Back to Tower</button> ${win?"":`<button class="btn ghost" id="ovRetry">Retry</button>`}</div>`;
+  $("ovBox").innerHTML=html; $("overlay").classList.remove("hidden");
+  const nx=$("ovNext"); if(nx) nx.onclick=()=>{ $("overlay").classList.add("hidden"); towerStart(); };
+  $("ovHub").onclick=()=>{ $("overlay").classList.add("hidden"); closeBattle(); };
+  const rt=$("ovRetry"); if(rt) rt.onclick=()=>{ $("overlay").classList.add("hidden"); towerStart(); }; }
+
 function homeHTML(){
   if(!NAVIC.missions) document.querySelectorAll("#nav button[data-tab]").forEach(b=>{ const i=b.querySelector(".ic"); if(i) NAVIC[b.dataset.tab]=i.innerHTML; });
   const ni=Math.min(S.cleared, MISSIONS.length-1), next=MISSIONS[ni], done=S.cleared>=MISSIONS.length, bg=BATTLE_BG[ni];
@@ -3792,6 +4016,24 @@ const CH6=[
  { chapter:"Chapter VI", name:"Sold Out", bg:"emberhollow", desc:"The Ring's camp is burning. In the smoke stands {rcap1}, holding a shard that glows hollow violet. Boss battle.",
    enemies:[{u:"@rcap1",slot:3,lvl:23},{u:"shade",slot:1,lvl:22},{u:"shade",slot:7,lvl:22},{u:"hex",slot:5,lvl:22}], hpK:2.1, atkK:1.5, gold:900, xp:470, recruit:["@rcap1"] } ];
 CH6.forEach(m=>{ m._tpl=JSON.parse(JSON.stringify(m)); MISSIONS.push(m); });
+CHAPTERS["Chapter VII"]={ title:"The Hollow Throne", color:"#7a5cd6", blurb:"Behind Vael's door the Deepvault goes down to a throne room that should not exist. Bram is down there, and so is the prince who made the crown." };
+const CH7=[
+ { chapter:"Chapter VII", name:"Vael's Door", bg:"vault", desc:"The Deepvault's inner door stands open for the first time in three hundred years. Its guards never left.",
+   enemies:[{u:"hollow_knight",slot:3,lvl:24},{u:"hollow_knight",slot:1,lvl:24},{u:"shade",slot:7,lvl:24},{u:"hex",slot:5,lvl:23}], hpK:2.2, atkK:1.55, gold:920, xp:480 },
+ { chapter:"Chapter VII", name:"The Forgemother", bg:"emberhollow", desc:"A forge burns violet in the dark below the door. The Forgemother came north to burn the crown plans. The Hollow got to her first. Boss battle.",
+   enemies:[{u:"forgemother_hollow",slot:3,lvl:25},{u:"forge_warden",slot:1,lvl:24},{u:"forge_warden",slot:7,lvl:24}], hpK:2.25, atkK:1.55, gold:980, xp:500 },
+ { chapter:"Chapter VII", name:"The Warden's Echo", bg:"sunken", need:["riven"], desc:"Ossian's chain starts to shake on Riven's belt. Something in the water below wears his teacher's armour. Boss battle. Riven must fight.",
+   enemies:[{u:"ossian_echo",slot:3,lvl:25},{u:"echo",slot:1,lvl:24},{u:"echo",slot:7,lvl:24}], hpK:2.25, atkK:1.58, gold:1000, xp:510 },
+ { chapter:"Chapter VII", name:"Crimson Hall", bg:"keepstorm", desc:"A copy of the Crimson keep stands under the earth, full of the Court's soldiers from the old war.",
+   enemies:[{u:"court_duel",slot:3,lvl:25},{u:"hollow_knight",slot:1,lvl:25},{u:"court_squire",slot:7,lvl:25},{u:"court_herald",slot:5,lvl:25}], hpK:2.35, atkK:1.6, gold:1020, xp:520 },
+ { chapter:"Chapter VII", name:"The Prince in the Glass", bg:"mirror", desc:"At the end of the hall, a young prince in crimson storm-plate blocks the way to the throne. He thinks you are the Hollow. Boss battle.",
+   enemies:[{u:"vael_prince",slot:3,lvl:26},{u:"shade",slot:1,lvl:25},{u:"shade",slot:7,lvl:25}], hpK:2.3, atkK:1.6, gold:1060, xp:540 },
+ { chapter:"Chapter VII", name:"The Hollow Crown", bg:"throne", need:["hugo"], desc:"Every shard hangs over the throne, pulled back into one crown. Bram is chained under it. Boss battle. Hugo must fight.",
+   enemies:[{u:"hollow_crown",slot:3,lvl:26},{u:"hollow_sentry",slot:1,lvl:25},{u:"hollow_sentry",slot:7,lvl:25},{u:"hollow_drone",slot:5,lvl:25}], hpK:2.4, atkK:1.65, gold:1100, xp:560 },
+ { chapter:"Chapter VII", name:"The Hollow King", bg:"throne", desc:"The crown comes down onto the only head it was ever made for. Final boss battle.",
+   enemies:[{u:"king",slot:3,lvl:28},{u:"hollow_knight",slot:1,lvl:26},{u:"shade",slot:7,lvl:26},{u:"hex",slot:5,lvl:26}], hpK:2.5, atkK:1.7, gold:1500, xp:700, leadE:"king" } ];
+CH7.forEach(m=>{ m._tpl=JSON.parse(JSON.stringify(m)); MISSIONS.push(m); });
+
 let CAP_RESOLVED=null;
 function capResolve(){ const me=S&&S.captain||CAPTAINS[0].id; if(CAP_RESOLVED===me) return; CAP_RESOLVED=me;
   const rest=CAPTAINS.filter(c=>c.id!==me), id=k=>rest[(+k.slice(4)-1)%rest.length].id, nm=t=>t.replace(/\{(rcap\d)\}/g,(x,k)=>capOf(id(k)).name);
@@ -3947,7 +4189,7 @@ function trainStart(){ const T={...TRAIN}, sq=T.side==="solo"?[{id:T.hero}]:S.sq
   const bgi=T.foe==="story"?T.mi:Math.max(0,MISSIONS.findIndex(m=>m.bg==="forge"));
   const ms={chapter:"Training", name:T.foe==="story"?MISSIONS[T.mi].name:"Practice", enemies, gold:0, xp:0, solo:T.side==="solo"?T.hero:null};
   startBattle(bgi,{ms,training:T}); }
-function trainEnd(win){ const T=B.training;
+function trainEnd(win){ const T=B.training; track("train"); save();
   $("ovBox").innerHTML=`<h2>${win?"Training complete":"Knocked out"}</h2><div class="rw">⚔ Damage dealt <b>${(B.tdmg||0).toLocaleString()}</b> in ${B.round} ${B.round===1?"round":"rounds"}<br><small>Training gives no rewards and saves nothing.</small></div>
     <div class="ov-row"><button class="btn" id="ovTrain">Back to Training</button> <button class="btn ghost" id="ovRetry">Train again</button></div>`;
   $("overlay").classList.remove("hidden");
@@ -3956,6 +4198,7 @@ function trainEnd(win){ const T=B.training;
 function arenaEnd(win){ const me=arenaMe(), o=B.arena, ex=1/(1+Math.pow(10,(o.rating-me.rating)/400)), d=Math.round(32*((win?1:0)-ex)), gold=win?60+Math.max(0,Math.round((o.rating-800)/10)):15;
   const lockedB=SKIN_REWARDS().filter(r=>!skinOpen(r.s)); me.rating=Math.max(0,me.rating+d); win?me.w++:me.l++; S.gold+=gold; const opened=lockedB.filter(r=>skinOpen(r.s));
   const nr=arRank(me.rating), ups=[]; for(let j=(me.best||0)+1;j<=nr;j++){ ups.push(AR_RANKS[j]); S.gold+=AR_RANKS[j].up; } me.best=Math.max(me.best||0,nr);
+  track("arena"); if(win){ track("win"); if(!B.units.some(u=>u.side==="p"&&!u.alive)) track("flawless"); }
   const first=win&&me.fw!==dayKey(); if(first){ me.fw=dayKey(); S.gold+=AR_FIRSTWIN; }
   if(!o.rival&&CLOUD.user&&CLOUD.sb) CLOUD.sb.from("arena_log").insert({defender:o.id, attacker_name:me.name, attacker_won:!!win}).then(()=>{},()=>{});
   const xp=win?40:10; S.squad.forEach(s=>{ const ow=S.owned[s.id]; ow.xp+=xp; while(ow.xp>=xpNeed(ow.lvl)){ ow.xp-=xpNeed(ow.lvl); ow.lvl++; } });
@@ -4496,7 +4739,7 @@ function areaTargets(u,m,t){
 function violetHere(i,opt){ if(opt&&(opt.arena||opt.ms)) return false; const w=MISSIONS.findIndex(m=>m.whisper); return w>=0&&i>w&&MISSIONS[i]&&MISSIONS[i].chapter===MISSIONS[w].chapter; }
 function startBattle(i,opt){
   const ms=(opt&&opt.ms)||MISSIONS[i];
-  B={mi:i, ms, arena:(opt&&opt.arena)||null, training:(opt&&opt.training)||null, tdmg:0, units:[], energy:{p:2,e:2}, speed:B?B.speed:1, auto:B?B.auto:false, round:0, over:false, pending:null, picked:null, order:[], cur:null};
+  B={mi:i, ms, arena:(opt&&opt.arena)||null, training:(opt&&opt.training)||null, tower:(opt&&opt.tower)||null, tdmg:0, units:[], energy:{p:2,e:2}, speed:SET().speed, auto:SET().auto, round:0, over:false, pending:null, picked:null, order:[], cur:null}; CINE.on=SET().cine;
   fixLeader(S); const LD=UNITS[S.leader];
   B.sq=ms.solo&&S.owned[ms.solo]?[{id:ms.solo,slot:3}]:S.squad;   // solo battles: one fighter only
   B.sq.forEach(s=>{ const u=makeUnit(s.id,S.owned[s.id].lvl,"p",s.slot); if(s.id===(ms.solo||S.leader)) u.lead=true; if(s.id==="jex"&&S.violet&&violetHere(i,opt)) makeViolet(u); if(u.d.skins) u.skinRig=rigOf(s.id);
@@ -4651,7 +4894,7 @@ function bgfxHTML(k){
   (F.storm||[]).forEach(([x,y,c,t,d])=>h+=`<i class="fx-storm" style="--x:${x}%;--y:${y}%;--c:${c};animation-duration:${t}s;animation-delay:${d}s"></i>`);
   if(F.rain) h+=`<i class="fx-rain" style="opacity:${F.rain}"></i>`;
   return h; }
-function placeBgfx(x,y,w,h,d){ const el=$("bgfx"); if(!el) return; if(!d){ el.style.display="none"; return; }
+function placeBgfx(x,y,w,h,d){ const el=$("bgfx"); if(!el) return; if(!d||!SET().bgfx){ el.style.display="none"; return; }
   const k=d.src.split("/").pop().replace(/\.\w+$/,""); if(el.dataset.k!==k){ el.dataset.k=k; el.innerHTML=bgfxHTML(k); }
   Object.assign(el.style,{display:"",left:x+"px",top:y+"px",width:w+"px",height:h+"px",filter:d.filter||""}); }
 function drawArena(){
@@ -5117,7 +5360,7 @@ function sparks(x,y,col,n,o={}){ for(let i=0;i<n;i++){ const a=(o.angle??-Math.P
   FX.parts.push({x:x+(Math.random()-.5)*(o.jit??10),y:y+(Math.random()-.5)*(o.jit??10),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:(o.life??.5)*(.6+Math.random()*.7),size:(o.size??16)*(.6+Math.random()*.8),grav:o.grav??260,col}); } }
 function ring(x,y,col,r,heavy){ FX.rings.push({x,y,col,r,life:0,max:heavy?.5:.32,w:heavy?10:6}); }
 function streakBurst(x,y,r,col){ for(let i=0;i<12;i++){ const a=Math.random()*6.283; FX.streaks.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,a,len:r*(.6+Math.random()*.7),w:2+Math.random()*4,life:0,max:.16,col}); } }
-function shakeField(m){ FX.shake=Math.max(FX.shake,m); }
+function shakeField(m){ if(!SET().shake) return; FX.shake=Math.max(FX.shake,m); }
 function projectile(from,to,col,size,onArrive,dur=.32,o){ const p={sx:from[0],sy:from[1],tx:to[0],ty:to[1],x:from[0],y:from[1],px:from[0],py:from[1],t:0,dur,col,size,onArrive,arc:o&&o.arc!=null?o.arc:30}; FX.projs.push(p);
   if(o&&o.ball){ const goingLeft=to[0]<from[0];
     p.spr=fxs("fireball",o.el,p.x,p.y,o.ball,{loop:true,flip:goingLeft,follow:()=>{ const a=Math.atan2(p.y-p.py,p.x-p.px); return [p.x,p.y,goingLeft?a-Math.PI:a]; }}); } }
@@ -5717,6 +5960,7 @@ function camReset(){ camSet(1,0,0,.45/(B?B.speed:1)); }
    src = close-up art, cx/cy = the point between the eyes (fractions of the image), span = how much of the image width the strip shows,
    eyes = glowing eye spots (image fractions). Tuned by eye. */
 const RALLY={
+  hollow:{src:"art/cutin/hollow_king_close.webp", cx:.5, cy:.45, span:.5, eyes:[[.44,.44],[.56,.44]], line:"Kneel. The crown was always mine.", need:1, ok:0},   // ok:1 once art/cutin/hollow_king_close.webp is drawn
   chainbound:{src:"art/cutin/riven_close.webp", cx:.6, cy:.53, span:.36, eyes:[[.535,.5]], line:"The chain holds. So do we."},
   cinderworks:{src:"art/cutin/torch_eye.webp", cx:.47, cy:.36, span:.62, eyes:[[.477,.34]], line:"Reactor's hot. Let's burn."},
   crimson:{src:"art/cutin/regalis_close.webp", cx:.5, cy:.58, span:.62, eyes:[[.525,.58]], line:"Kneel. The Court is in session."},
@@ -5733,8 +5977,9 @@ function placeFlag(side,drop){ const f=B.perks&&B.perks[side], F=f&&FAC[f], st=$
   el.onclick=e=>{ e.stopPropagation(); el.classList.add("tip"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("tip"),2800); };
   st.appendChild(el); return el; }
 async function rallyStart(){ const me=B; if(!B||!B.perks) return;
-  for(const side of ["p","e"]){ const f=B.perks[side], R=f&&RALLY[f], F=f&&FAC[f]; if(!R||me!==B||me.over) continue;
-    const fast=B.speed>1||B.auto, T=fast?1300:2600;
+  for(const side of ["p","e"]){ const f=B.perks[side], R=f&&RALLY[f], F=f&&FAC[f]; if(!R||me!==B||me.over||(R.need&&!R.ok)) continue;
+    const mode=SET().rally, fast=B.speed>1||B.auto||mode==="short", T=fast?1300:2600;
+    if(mode==="off"){ placeFlag(side,false); B.flags=(B.flags||[]).concat(side); log(`${F.name} passive active: <b>${F.perk.name}</b>. ${F.perk.desc}`,"c"); continue; }
     let ov=$("rally"); if(!ov){ ov=document.createElement("div"); ov.id="rally"; $("battle").appendChild(ov); }
     const L=UNITS[F.hero]||{name:F.short};
     ov.className=side; ov.style.setProperty("--fc",F.color);
@@ -5982,7 +6227,7 @@ function hurt(t,d,by){
   if(d>0&&t.alive&&B) grudgeUp(t);
   if(d>0&&t.alive&&t.hp-d>0&&t.hp-d<t.maxhp*.3) eldestCheck(t);
   if(B&&B.training&&t.side==="e"&&d>0&&t.alive){ B.tdmg+=Math.min(d,t.hp); const n=$("bName"); if(n) n.textContent=`Training — ${B.tdmg.toLocaleString()} damage dealt`; }
-  t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ const by=t.st.bleed&&t.st.bleedBy; if(by) setTimeout(()=>oathKill(by,t),0); if(t._wanted) setTimeout(()=>wantedPaid(t),0); t.alive=false; t.combo=null; t.st={}; if(t._rsh) rampartOff(t); t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
+  t.hp=Math.max(0,t.hp-d); if(t.hp<=0 && t.alive){ const by=t.st.bleed&&t.st.bleedBy; if(by) setTimeout(()=>oathKill(by,t),0); if(t._wanted) setTimeout(()=>wantedPaid(t),0); if(t.side==="e") track("ko"); t.alive=false; t.combo=null; t.st={}; if(t._rsh) rampartOff(t); t.shield=0; if(t.lead) log(`👑 ${t.name} has fallen — ${auraFor(t.id).name} fades.`,"c"); }
 }
 function calc(a,t,power,m=null){
   const eff=effMult(a.el,t.el);
@@ -5997,6 +6242,7 @@ function hitFx(t){ const el=$(t.uid); if(!el) return; el.classList.remove("hit")
 
 /* ---------- animated fighters: their moves play in the rig scene (torch-battle.html) ---------- */
 const CINE={el:null,frame:null,ready:false,on:true,id:0,res:null};
+document.addEventListener("click",e=>{ if(e.target.closest("#setBtn")) setDialog(); });
 function cineInit(){
   if(CINE.el) return;
   const d=document.createElement("div"); d.id="cine";
@@ -6028,7 +6274,7 @@ async function perform(u,m,t){
   B.energy[u.side]-= (m.cost||0); if(B.training&&B.training.spirit&&u.side==="p") B.energy.p=WORLD.energyMax;
   if(m.cd) u.cds[m.name]=m.cd+1;
   ruleToll(u,m);   // +1 because endTurn ticks immediately
-  const ult=m.kind==="ult", cine=cineCan(u,m);
+  const ult=m.kind==="ult", cine=cineCan(u,m); if(ult&&u.side==="p") track("ult");
   log(`<b>${u.name}</b> uses ${ult?"★ ":""}${m.name}${t&&t!==u&&needsTarget(m)?" on "+t.name:""}.`, u.side);
   if((ult||m.cutin) && !cine){ if(CINE.on) await cutIn(u,m); else await announce(`★ ${u.name} — ${m.name} ★`); }
   updAll();
@@ -6291,6 +6537,9 @@ const SPEAKERS={ blue_back:{name:"???", art:"art/blue/blue_back.webp", look:"r",
   mirror_torch:{name:"Torch?", mirror:"torch", color:"#9b6bff"},
   mirror_riven:{name:"Riven?", mirror:"riven", color:"#9b6bff"}, knotwarden:{name:"The Knotwarden", sil:1, color:"#8f86a8"},   // shadow until its drawing comes
   hugo_open:{name:"Slayer Hugo", art:"art/hugo/hugo_form_coatopen.webp", look:"l", color:"#3fae8c"}, survivor:{name:"Mill Survivor", sil:1, color:"#8a8f99"}, mirror_jex:{name:"Jex?", mirror:"jex", color:"#9b6bff"},
+  forgemother_hollow:{name:"The Forgemother", art:"art/enemies/forgemother_hollow.webp", look:"r", color:"#7a5cd6"}, ossian_echo:{name:"Ossian's Echo", art:"art/enemies/ossian_echo.webp", look:"r", color:"#8fd4e8"},
+  vael_prince:{name:"Prince Vael", art:"art/enemies/vael_prince.webp", look:"r", color:"#c8344a"}, hollow_crown:{name:"The Hollow Crown", art:"art/enemies/hollow_crown.webp", look:"r", color:"#9b6bff"},
+  king:{name:"The Hollow King", art:"art/enemies/vael_crowned.webp", look:"l", color:"#7a5cd6"}, bram:{name:"Bram", sil:1, color:"#d9a05a"},
   narr:{name:""} };
 const SCENES={
   /* ================= Chapter I: The Broken Seal ================= */
@@ -6937,9 +7186,84 @@ const OATH_SCENE=[
 /* your captain's call before every boss fight: slipped in before the boss's last line */
 Object.entries({"2": "He's a Warden on old orders. Don't break him. Just get past that cannon.", "9": "Watch his chains. When he pulls them back, he's about to swing wide.", "18": "He hits twice for everyone else's once. Keep the Vanguard up and don't give him an opening.", "19": "You heard him. Hit hard, hit fast, and get that thing out of his core.", "24": "He fights like the tide: he pulls back, then crashes in. Hold the line when he does.", "29": "That crown is feeding on him. Break his guard before it finishes the job.", "39": "It knows how you fight. So fight different.", "42": "Masked, fast, angry. Don't trade blows one-on-one. Make him fight all of us.", "48": "The Hound bites back hardest when he's hurt. Finish it clean.", "49": "Cut the ribbons, not the cage. Whatever's in there might still be someone."}).forEach(([i,t])=>{ const p=SCENES[i]&&SCENES[i].pre; if(p&&p.length) p.splice(p.length-1,0,{who:"me",text:t}); });
 Object.assign(SCENES,{"50": {"pre": [{"text": "CHAPTER VI · THE CAPTAINS' RING"}, {"text": "The road north to Vael's door runs through a narrow pass. Someone has built a wall of carts across it, hung with red ribbons."}, {"who": "riven", "text": "A barricade. Hollow?"}, {"who": "me", "side": "r", "text": "Worse. The Ring. Captains close a road when they want to see who's strong enough to use it."}, {"who": "rcap2", "side": "r", "text": "@cameo"}, {"who": "rcap2", "side": "r", "text": "Nobody goes north without the Ring's word. Beat my team, and you'll have mine."}, {"who": "me", "text": "Fine by me. Line up."}], "post": [{"who": "rcap2", "side": "r", "text": "...Okay. You're the real thing. My word is yours, and so is my blade."}, {"who": "rcap1", "side": "r", "text": "Not bad! I told everyone this captain was worth watching."}, {"who": "me", "text": "{rcap1}? What are you doing up here?"}, {"who": "rcap1", "side": "r", "text": "The Ring's split. Half the captains want the north road shut forever. I can get you to the ones who matter. Trust me."}]}, "51": {"pre": [{"who": "rcap1", "side": "r", "text": "Shortcut through the Ring's camp. The guards owe me money. They'll look the other way."}, {"text": "They do not look the other way."}, {"who": "jex", "text": "...You said they owed you money."}, {"who": "rcap1", "side": "r", "text": "I said they owed me. I didn't say they knew it."}], "post": [{"who": "rcap1", "side": "r", "text": "Okay, okay. That one's on me. The Banner Field is next. {rcap3} holds it."}]}, "52": {"pre": [{"text": "Banners of every captain in the Ring snap in the wind over an empty field. One captain waits under them."}, {"who": "rcap3", "side": "r", "text": "@cameo"}, {"who": "rcap3", "side": "r", "text": "The Ring sent me to stop you. Honestly, I'd rather see what you've got."}], "post": [{"who": "rcap3", "side": "r", "text": "Good fight. Here's something for free: be careful who you trust in the Ring. Somebody's been selling our routes to the Hollow."}, {"who": "me", "text": "Who?"}, {"who": "rcap3", "side": "r", "text": "If I knew, they'd already be in a cage."}, {"who": "rcap1", "side": "r", "text": "Come on, the pass is this way. We're losing light."}]}, "53": {"pre": [{"who": "rcap1", "side": "r", "text": "The old smugglers' pass. Nobody uses it anymore. We'll be at the Judge's tent by dawn."}, {"who": "jex", "text": "Riven... the glass in these rocks. It's whispering again."}, {"text": "Shapes step out of the rock walls on both sides. The Hollow was waiting for them."}], "post": [{"who": "riven", "text": "They knew we'd come this way."}, {"who": "me", "text": "Only one person knew we'd come this way."}, {"who": "rcap1", "side": "r", "text": "Hey. Look at me. I fought them too. If I wanted you dead, I'd have just walked off."}, {"who": "me", "text": "...Let's go see the Judge."}]}, "54": {"pre": [{"text": "The Ring's Judge holds the last gate before the north. By Ring law, every captain who wants through must beat the Judge's team."}, {"who": "rcap4", "side": "r", "text": "@cameo"}, {"who": "rcap4", "side": "r", "text": "I'm the Judge this year. Lucky me. Show me your team, captain."}], "post": [{"who": "rcap4", "side": "r", "text": "You pass. And here's my verdict on something else: the Hollow had a map of that smugglers' pass. Someone in the Ring drew it."}, {"who": "riven", "text": "{rcap1} took us that way."}, {"who": "rcap1", "side": "r", "text": "...I need to check on something. Back soon."}, {"text": "{rcap1} slips away into the dark before anyone can answer."}]}, "55": {"pre": [{"text": "The gate is open, but two captains stand in it. Someone has told them the team sold out the Ring."}, {"who": "rcap5", "side": "r", "text": "@cameo"}, {"who": "rcap6", "side": "r", "text": "@cameo"}, {"who": "me", "text": "We didn't sell anyone out. Someone sold us."}, {"who": "rcap5", "side": "r", "text": "Then prove it the Ring way. Both of us. At once."}], "post": [{"who": "rcap6", "side": "r", "text": "...A traitor fights to win. You fought to keep your people standing."}, {"who": "rcap5", "side": "r", "text": "Then who sold us? ...Wait. Where's {rcap1}?"}, {"text": "Behind them, the Ring's camp goes up in violet fire."}]}, "56": {"pre": [{"text": "The camp is burning. In the middle of the smoke stands {rcap1}, holding a shard that glows hollow violet."}, {"who": "rcap1", "side": "r", "text": "Don't look at me like that. Vael's people came to me with a deal. One shard, and they leave my crew alone. Forever."}, {"who": "me", "text": "And the Ring? The captains you sold out?"}, {"who": "rcap1", "side": "r", "text": "Every captain looks out for their own crew. You'd have done the same."}, {"who": "me", "text": "No. I wouldn't."}, {"who": "rcap1", "side": "r", "text": "Then let's find out which of us is right."}], "post": [{"text": "The shard cracks in {rcap1}'s hand. The violet light leaks out of it and is gone."}, {"who": "rcap1", "side": "r", "text": "...They were never going to leave my crew alone, were they?"}, {"who": "me", "text": "No. But we can still go and get them back."}, {"who": "rcap1", "side": "r", "text": "After all this? You'd still take me?"}, {"who": "riven", "text": "We've all walked out of a vault we shouldn't have. Get up."}, {"text": "END OF CHAPTER VI · THE CAPTAINS' RING"}]}});
+Object.assign(SCENES,{
+ 57:{ pre:[
+    {text:"CHAPTER VII · THE HOLLOW THRONE"},
+    {text:"The inner door of the Deepvault is open. Past it, the stairs go down much further than the vault ever went."},
+    {who:"riven", text:"I was a Warden here for six years. There was a wall at the bottom of these stairs."},
+    {who:"hugo_open", text:"Bram went down them this morning. I'm not waiting for the wall to come back."},
+    {who:"me", side:"r", text:"Then we go together. Nobody runs ahead this time."} ],
+  post:[
+    {text:"The last guard kneels and crumbles. Far below, a forge is burning with violet fire."},
+    {who:"torch", side:"r", text:"That's a Cinderworks furnace. I'd know that roar anywhere."} ] },
+ 58:{ pre:[
+    {text:"A whole forge has been built under the Deepvault. Crown shards cool on the anvils in rows."},
+    {who:"forgemother_hollow", side:"r", text:"Torch. You came. Good. I need someone to carry these north to the throne."},
+    {who:"torch", text:"Forgemother? You told us to burn the crown plans. You said nobody should ever build it again."},
+    {who:"forgemother_hollow", side:"r", text:"I read them first, boy. Then I understood. Stand still."} ],
+  post:[
+    {text:"The violet fire goes out of the Forgemother's eyes. She sits down hard on the anvil."},
+    {who:"forgemother_hollow", side:"r", text:"...I reforged every shard you brought back. Every one. He asked so politely."},
+    {who:"torch", text:"Then we'll break them again. Go home. Tell the Cinderworks what's down here."},
+    {who:"forgemother_hollow", side:"r", text:"Torch. The crown isn't finished. It needs a head. He found one."} ] },
+ 59:{ pre:[
+    {text:"Black water fills the lower vault. Ossian's chain is rattling on Riven's belt, pulling toward it."},
+    {who:"ossian_echo", side:"r", text:"Warden Riven. You're late for drill."},
+    {who:"riven", text:"Captain. You're dead. I buried your chain myself."},
+    {who:"ossian_echo", side:"r", text:"Then dig it up, Warden. Show me what I taught you."} ],
+  post:[
+    {text:"The echo stops mid-swing. For a moment the glass armour looks like steel again."},
+    {who:"ossian_echo", side:"r", text:"...Good. That one I didn't teach you."},
+    {who:"ossian_echo", side:"r", text:"Listen. Vael isn't the Hollow. The Hollow is the crown. It has been using him for three hundred years."},
+    {who:"riven", text:"Then why are you telling me to fight him?"},
+    {who:"ossian_echo", side:"r", text:"I'm not. I'm telling you to take it off him."},
+    {text:"The echo fades. Ossian's chain goes quiet."} ] },
+ 60:{ pre:[
+    {text:"A copy of the Crimson keep stands under the earth, lit by candles that never went out."},
+    {who:"court_duelist", side:"r", text:"These are our soldiers. The ones who marched with Vael the night of the storm."},
+    {who:"jex", text:"They don't look like they want to talk."} ],
+  post:[
+    {who:"court_duelist", side:"r", text:"Three hundred years of standing guard. Rest, all of you."},
+    {text:"At the end of the hall, behind a door of vaultglass, someone in crimson armour is waiting."} ] },
+ 61:{ pre:[
+    {who:"vael_prince", side:"r", text:"Stop there. Nobody touches the crown. It is holding the storm back from the coast."},
+    {who:"riven", text:"Prince Vael? The storm ended three hundred years ago."},
+    {who:"vael_prince", side:"r", text:"That's what the Hollow says. You sound exactly like it. En garde."} ],
+  post:[
+    {text:"The prince lowers his rapier. The glass around him is cracking."},
+    {who:"vael_prince", side:"r", text:"Three hundred years... And the coast?"},
+    {who:"me", side:"l", text:"Still there. The crown has been eating it, not saving it."},
+    {who:"vael_prince", side:"r", text:"Then I made a monster and called it mercy. I am only the part of me it didn't want."},
+    {who:"vael_prince", side:"r", text:"The rest of me is on the throne. Please. Take it off him."},
+    {text:"The glass shatters. Past it is a throne room under a sky of violet storm."} ] },
+ 62:{ pre:[
+    {text:"Every crown shard hangs over the throne, turning slowly, pulled back into one crown."},
+    {text:"Under it, chained by a red ribbon, a small boy is asleep."},
+    {who:"hugo_open", text:"Bram!"},
+    {who:"hollow_crown", side:"r", text:"HARL'S SONS. THE ONE WHO STAYS AND THE ONE WHO RAN. I ONLY NEED ONE OF YOU."},
+    {who:"hugo_open", text:"I'm the key. You said so. Come and take me."} ],
+  post:[
+    {text:"The crown screams as its shards split apart. Hugo cuts the ribbon and catches his brother."},
+    {who:"bram", side:"r", text:"...Hugo? You came back."},
+    {who:"hugo_open", text:"I'm never leaving again. Close your eyes."},
+    {text:"The shards pull together one last time and drop onto the head of the figure on the throne."} ] },
+ 63:{ pre:[
+    {text:"The figure on the throne stands up. It wears Vael's face, and the crown's eyes."},
+    {who:"king", side:"r", text:"Three hundred years I have held this coast together. And you brought me a Warden, a smith's son and a crown. Thank you."},
+    {who:"riven", text:"You're not Vael. You're the thing he put on."},
+    {who:"king", side:"r", text:"He put me on to stop a storm. I am the storm now. Kneel."},
+    {who:"me", side:"l", text:"Everyone up. This is the last one."} ],
+  post:[
+    {text:"The crown cracks across the middle. Violet light pours out of it, and then there is nothing left inside."},
+    {text:"It falls off Vael's head and breaks on the floor, and this time it stays broken."},
+    {who:"vael_prince", side:"r", text:"...It's quiet. I haven't heard quiet since I was nineteen."},
+    {who:"riven", text:"Ossian said to take it off you. We did."},
+    {who:"vael_prince", side:"r", text:"Then let me spend whatever time I have left undoing what it did."},
+    {who:"hugo_open", text:"Let's go home."},
+    {text:"END OF CHAPTER VII · THE HOLLOW THRONE"} ] } });
 const SCENE_LOOK={ reisu:"r", reisu_rival:"r", roy:"r", roy_rival:"r", iron_sentry:"r", sentry_rival:"r", hugo:"r", moses:"r", hattori:"r", seal_keeper:"r", forgemother:"r", riven:"l", jex:"r", torch:"r", blue:"l", agroth:"r", regalis:"r",
   forge_raider:"r", forge_warden:"r", cinder_drone:"r", hollow_drone:"r", brute:"r", hex:"r", wolf:"r", echo:"r", drake:"r",
-  regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r" };
+  regalis_crowned:"r", court_duelist:"r", court_duel:"r", blood_herald:"r", court_herald:"r", storm_squire:"r", court_squire:"r", ossian:"r", hollow_sentry:"r", shade:"r", hollow_knight:"r", golem:"r", forgemother_hollow:"r", ossian_echo:"r", vael_prince:"r", hollow_crown:"r", king:"l" };
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(k==="me"||/^rcap\d$/.test(k)) return capSpeaker(k); if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
@@ -7231,9 +7555,9 @@ function leaveFull(){ if(document.fullscreenElement && document.exitFullscreen) 
 $("fsBtn").onclick=()=>{ document.fullscreenElement ? leaveFull() : goFull(); };
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>{ if(B && !$("battle").classList.contains("hidden")) layoutStage(); },250));
 $("uprightBtn").onclick=()=>{ $("battle").classList.add("upright"); layoutStage(); };
-$("cineBtn").onclick=()=>{ CINE.on=!CINE.on; setBtns(); };
-$("autoBtn").onclick=()=>{ B.auto=!B.auto; setBtns(); if(B.auto&&B.pending){ const u=B.pending.u; finishChoice(aiChoose(u)); } };
-$("speedBtn").onclick=()=>{ B.speed = B.speed===1?2:B.speed===2?3:1; setBtns(); };
+$("cineBtn").onclick=()=>{ CINE.on=!CINE.on; setSet("cine",CINE.on); setBtns(); };
+$("autoBtn").onclick=()=>{ B.auto=!B.auto; setSet("auto",B.auto); setBtns(); if(B.auto&&B.pending){ const u=B.pending.u; finishChoice(aiChoose(u)); } };
+$("speedBtn").onclick=()=>{ B.speed = B.speed===1?2:B.speed===2?3:1; setSet("speed",B.speed); setBtns(); };
 $("fleeBtn").onclick=()=>{ if(confirm("Retreat from this battle?")){ B.over=true; if(B.pending) B.pending=null; closeBattle(); } };
 
 function checkEnd(){
@@ -7249,6 +7573,7 @@ function endBattle(win){
   renderWaiting(win?"Victory!":"Defeat…");
   if(B.arena) return arenaEnd(win);
   if(B.training) return trainEnd(win);
+  if(B.tower) return towerEnd(win);
   const ms=B.ms; let html;
   if(win){
     const first = B.mi===S.cleared;
@@ -7258,7 +7583,7 @@ function endBattle(win){
     (B.sq||S.squad).forEach(s=>{ const o=S.owned[s.id]; o.xp+=xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} → Lv ${o.lvl}`);} });
     let rec=""; B._new=[];
     const got=1|(B.units.some(u=>u.side==="p"&&!u.alive)?0:2)|(B.round<=STAR_ROUNDS?4:0), had=starsOf(B.mi), fresh=got&~had, bonus=[2,4].filter(b=>fresh&b).length*Math.round(ms.gold*.25);
-    S.stars=S.stars||{}; S.stars[B.mi]=had|got; S.gold+=bonus;
+    S.stars=S.stars||{}; S.stars[B.mi]=had|got; S.gold+=bonus; track("win"); track("story"); if(got&2) track("flawless");
     const starBox=`<div class="ov-stars">${starRow(had|got,"big")}<div>${starGoals().map((g,k)=>`<span class="${got&(1<<k)?"on":""} ${fresh&(1<<k)?"new":""}">★ ${g}</span>`).join("")}</div>${bonus?`<b>+${bonus} ${WORLD.currency} for new stars</b>`:""}</div>`;
     if(first){ S.cleared++; B._post=SCENES[B.mi]&&SCENES[B.mi].post; if(ms.whisper) S.violet=1;
       if(ms.recruit){ const nw=ms.recruit.filter(id=>UNITS[id]&&!S.owned[id]);
@@ -7279,7 +7604,7 @@ function endBattle(win){
   $("ovHub").onclick=()=>{ $("overlay").classList.add("hidden"); closeBattle(); };
   $("ovRetry").onclick=()=>{ $("overlay").classList.add("hidden"); startBattle(B.mi); };
 }
-function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab=B&&B.arena?"arena":B&&B.training?"training":"missions"; storySel=null; renderHub(); }
+function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab=B&&B.arena?"arena":B&&B.training?"training":B&&B.tower?"tower":"missions"; storySel=null; renderHub(); }
 
 
 /* ---- start screen: shown once each time the game opens ---- */
