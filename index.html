@@ -384,6 +384,9 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 #rallyStamp b .fmk{width:1.15em;height:1.15em}
 #rallyStamp span{display:block;font:600 12px/1.3 var(--U);color:#d8d4cc}
 #battle.upright #rallyStamp{top:14%}
+@media (min-width:1500px) and (min-height:600px){ .r2.ar{zoom:1.15} }
+@media (min-width:1800px) and (min-height:600px){ .r2.ar{zoom:1.3} }
+@media (min-width:2300px) and (min-height:800px){ .r2.ar{zoom:1.5} }
 #bgfx{position:absolute;z-index:0;pointer-events:none;mix-blend-mode:screen;container-type:size;overflow:hidden}
 #bgfx>i{position:absolute;display:block}
 #bgfx .fx-fire{width:calc(var(--s)*1cqw);aspect-ratio:1/1.7;translate:-50% -100%}
@@ -1744,6 +1747,8 @@ html{background:#08090e}body{background:transparent!important}
 .r2-face{position:relative;display:block;height:58px;overflow:hidden;background:linear-gradient(180deg,var(--ec),#120f24);transform:skewX(-10deg);border-bottom:3px solid var(--ec)}
 .r2-face img{position:absolute;left:50%;top:38%;height:var(--fh,200%);max-width:none;transform:translate(calc(-1*var(--hx,50%)),calc(-1*var(--hy,12%))) skewX(10deg)}
 .r2-face.pf img{top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:skewX(10deg) scale(1.25)}
+#capDlg .cd-fee{margin:2px 0 8px;font:700 12px/1.3 var(--U);color:var(--y)} #capDlg .r2-cta[disabled]{filter:grayscale(1);opacity:.6;cursor:not-allowed} #capDlg .r2-cta .ic-gold,#capDlg .r2-cta svg{width:1em;height:1em;vertical-align:-.12em}
+.r2-face.ic img,.bf.ic img{-webkit-mask-image:linear-gradient(#000 76%,transparent 97%);mask-image:linear-gradient(#000 76%,transparent 97%)}
 .r2-face.lt b,.bf.lt b{position:absolute;inset:0;display:grid;place-items:center;font:400 34px var(--H);color:rgba(255,255,255,.55);transform:skewX(10deg)}
 .r2-tmi.ld .r2-face{box-shadow:inset 0 0 0 2px var(--y)}
 .r2-tmi .nm{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;font:400 17px/1 var(--H);letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2294,7 +2299,7 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .ln-floor{position:absolute;left:4%;right:4%;bottom:46px;height:46px;pointer-events:none;
   background:radial-gradient(ellipse 22% 60% at 50% 50%,rgba(10,8,16,.55),transparent 70%),radial-gradient(ellipse 18% 45% at 26% 55%,rgba(10,8,16,.4),transparent 70%),radial-gradient(ellipse 18% 45% at 74% 55%,rgba(10,8,16,.4),transparent 70%),radial-gradient(ellipse 14% 35% at 8% 60%,rgba(10,8,16,.3),transparent 70%),radial-gradient(ellipse 14% 35% at 92% 60%,rgba(10,8,16,.3),transparent 70%)}
 .ln-row{position:absolute;left:0;right:0;bottom:56px;top:40px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;container-type:size;--H:min(100cqh,46cqw)}
-.ln-fig{position:relative;height:calc(var(--H)*.8);margin:0 -2.6cqw;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;display:flex;align-items:flex-end;transition:transform .15s}
+.ln-fig{position:relative;height:calc(var(--H)*.8);margin:0 max(-2.6cqw,calc(var(--H)*-.056));padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;display:flex;align-items:flex-end;transition:transform .15s}
 .ln-fig img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.28))}
 .ln-fig:hover{transform:translateY(-4px)}
 .ln-fig.cap{height:var(--H);z-index:4}.ln-fig.lead{height:calc(var(--H)*.94);z-index:3}.ln-fig.mid{height:calc(var(--H)*.86);z-index:2}.ln-fig.far{height:calc(var(--H)*.78);z-index:1}
@@ -3128,7 +3133,7 @@ const IDLE={ roy:{src:"art/roy/roy_idle.webp", face:{x:.49,y:.12,k:.11}, look:"l
   hattori:{src:"art/hattori/hattori.webp", face:{x:.51,y:.085,k:.09}, look:"r"},
   reisu:{src:"art/reisu/reisu_idle.webp", face:{x:.56,y:.09,k:.11}, look:"r"},
   hugo:{src:"art/hugo/hugo_idle.webp", face:{x:.57,y:.11,k:.10}, look:"r"},
-  iron_sentry:{src:"art/sentry/sentry_idle.webp", face:{x:.50,y:.18,k:.10}, look:"l"} };
+  iron_sentry:{src:"art/sentry/sentry_idle.webp", face:{x:.49,y:.18,k:.13}, look:"l"} };
 function idleOf(id){ const I=IDLE[id], d=UNITS[id]; return I&&d&&rigOf(id)===d.rig?I:null; }
 function heroArt(id){ const I=idleOf(id); return I?I.src:battleArt(id); }
 // a hero's other look, shown from the roster: a minion's evolution, Torch's Overdrive
@@ -3203,7 +3208,7 @@ function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
   return `<div class="r2-hd"><i class="r2-bar"></i><div class="r2-ttl">${title.slice(0,k)}<em>${title.slice(k)}</em></div>${right?`<div class="r2-ct">${right}</div>`:""}</div>`; }
 /* where each drawing's head is (centre x, centre y, head height; fractions of the full drawing). Set by eye from a gridded sheet so every
    roster card, face icon and map medal frames the fighters the same way. Add every new drawing here. */
-const FACES={ hugo:{x:.58,y:.13,k:.09}, moses:{x:.53,y:.11,k:.1}, hattori:{x:.51,y:.085,k:.09}, seal_keeper:{x:.44,y:.125,k:.085}, riven:{x:.33,y:.09,k:.11}, jex:{x:.55,y:.075,k:.10}, blue:{x:.53,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.11},
+const FACES={ hugo:{x:.58,y:.13,k:.09}, moses:{x:.53,y:.11,k:.1}, hattori:{x:.51,y:.085,k:.09}, seal_keeper:{x:.44,y:.125,k:.085}, riven:{x:.33,y:.09,k:.11}, jex:{x:.44,y:.075,k:.10}, blue:{x:.49,y:.1,k:.095}, agroth:{x:.56,y:.115,k:.1}, torch:{x:.52,y:.135,k:.11}, regalis:{x:.50,y:.12,k:.125},
   dracnis:{x:.44,y:.20,k:.14}, kindrix:{x:.49,y:.19,k:.19} };
 /* the enemy drawings (art/enemies): flipped to face east like every fighter, with the head marked for face icons.
    [head x, head y, head height, size in battle]. */
@@ -3221,9 +3226,15 @@ Object.entries(ENEMY_ART).forEach(([k,[x,y,hk,s]])=>{ (ART_FOR[k]||[k]).forEach(
 function faceVars(id){ if(UNITS[id].figFace) return "--fh:100%;--hx:50%;--hy:50%"; const d=UNITS[id], sk=skinOf(id), p=d.rig&&window.SPRITES&&SPRITES[rigOf(id)]&&SPRITES[rigOf(id)].poses.base, an=p&&p.an;
   const I=idleOf(id), F=(I&&I.face)||(sk&&sk.face)||FACES[id]||FACES[UNITS[id].mirrorOf]||d.face, hx=F?F.x:an&&an.head?an.head[0]/p.w:.5, hy=F?F.y:an&&an.head?an.head[1]/p.h:.12, k=F?F.k:an&&an.head&&an.chest?(an.chest[1]-an.head[1])/p.h:.25;
   return `--fh:${(52/k).toFixed(0)}%;--hx:${(hx*100).toFixed(1)}%;--hy:${(hy*100).toFixed(1)}%`; }
+/* where the face sits in each drawn face icon (eye line x, y and head height, fractions of the icon), so icons frame the same as body crops */
+const ICON_FACE={ iron_sentry:{x:.57,y:.62,k:.6}, hugo:{x:.56,y:.44,k:.46}, roy:{x:.5,y:.46,k:.38}, reisu:{x:.5,y:.45,k:.44}, seal_keeper:{x:.55,y:.53,k:.38},
+  moses:{x:.46,y:.59,k:.36}, hattori:{x:.44,y:.53,k:.4}, cap1:{x:.54,y:.45,k:.42}, cap2:{x:.52,y:.45,k:.48}, cap3:{x:.5,y:.51,k:.36}, cap4:{x:.52,y:.51,k:.36},
+  cap5:{x:.52,y:.47,k:.4}, cap6:{x:.5,y:.51,k:.48}, cap7:{x:.41,y:.55,k:.4} };
 /* roster rows: push a few portraits right so the face clears the fade on the left of the picture */
 const ROW_NUDGE={ riven:14, regalis:12, jex:14, agroth:14 };
 function r2face(id,cls){ const d=UNITS[id], icon=d.ownArt||(d.faceIcon&&!skinOf(id)?.rig), full=icon?null:heroArt(id), a=full||d.img;   // the enemy drawings use their square face icon
+  const IF=icon&&!d.enemy&&ICON_FACE[id];
+  if(IF&&d.img) return `<span class="${cls} ic" style="--fh:${Math.max(100,52/IF.k).toFixed(0)}%;--hx:${(IF.x*100).toFixed(1)}%;--hy:${(IF.y*100).toFixed(1)}%${ROW_NUDGE[id]?`;--rx:${ROW_NUDGE[id]}%`:""}"><img src="${d.img}" alt=""></span>`;
   return a?`<span class="${cls} ${full?"":"pf"}${icon?" own":""}${icon&&!d.enemy?" fi":""}" style="${faceVars(id)}${d.iconY?`;--iy:${d.iconY}%`:""}${ROW_NUDGE[id]?`;--rx:${ROW_NUDGE[id]}%`:""}"><img src="${a}" alt=""></span>`:`<span class="${cls} lt"><b>${d.name[0]}</b></span>`; }
 const r2stars=id=>`<span class="r2-stars">${"★".repeat(UNITS[id].minion?3:5)}</span>`;
 /* Home lineup: your captain in the middle, the leader at their right hand, the rest of the team around them.
@@ -3253,7 +3264,7 @@ function wallDialog(){ const box=$("lnBody"), cur=wallNow();
       <span class="wl-th ${w.kind}" ${w.src?`style="background-image:url(${w.src});background-position:${w.pos}"`:""}></span><b>${esc(w.name)}</b>${open?"":`<small>${esc(wallLock(w))}</small>`}</button>`; };
   const grp=(k,t)=>`<h3 class="wl-h">${t}</h3><div class="wl-grid">${WALLS.filter(w=>w.kind===k).map(opt).join("")}</div>`;
   box.innerHTML=`<h2>Wallpaper</h2>
-    <div class="wl-sw"><span>Show lineup</span><button class="wl-tg${lineOn()?" on":""}" data-wline>${lineOn()?"On":"Off"}</button></div>
+    <div class="wl-sw"><span>Show my team</span><button class="wl-tg${lineOn()?" on":""}" data-wline>${lineOn()?"On":"Off"}</button></div>
     ${grp("poster","Plain")}${grp("art","Full art")}${grp("scene","Battle scenes")}`;
   box.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{ S.wall=b.dataset.wall; S.wallLine=null; save(); renderHub(); wallDialog(); });
   box.querySelector("[data-wline]").onclick=()=>{ S.wallLine=!lineOn(); save(); renderHub(); wallDialog(); };
@@ -3762,6 +3773,7 @@ CAPTAINS.forEach(c=>{ const K=CAP_KIT[c.id], [hx,hy]=CAP_HEAD[c.id], fl=CAP_LOOK
   UNITS[c.id+"_boss"].moves.forEach(m=>{ if(m.power) m.power=+(m.power*.82).toFixed(2); });   // tougher than Chapter V bosses: 2 actions once the crew is down
   FACES[c.id+"_boss"]=FACES[c.id]; });
 UNITS.cap6.iconY=-6;   // Null: his face icon sits low in the roster row
+FACES.cap6.k=FACES.cap6_boss.k=.1;   // Null's hood makes his head bigger than the other captains'
 /* Chapter VI. "@rcapN" stands for the Nth captain who isn't yours, so the story always uses the other six. */
 CHAPTERS["Chapter VI"]={ title:"The Captains' Ring", color:"#f2c13a", blurb:"The north road is closed. The Captains' Ring wants to see what kind of captain marches on Vael's door, and an old rival offers to vouch for you." };
 const CH6=[
@@ -3791,16 +3803,18 @@ function capQuip(win){ const c=capOf(S.captain); if(!c) return ""; const L=win?c
 
 function capAvatar(id,cls=""){ const c=capOf(id); return `<span class="cap-av ${cls}" style="--cc:${c?c.c:"#5a6275"}">${c?`<img src="art/captains/${c.id}_face.webp" alt="${esc(c.name)}">`:`<svg viewBox="0 0 24 24" fill="none" stroke="#c9cfdb" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4.5 21c0-4.2 3.4-6.6 7.5-6.6s7.5 2.4 7.5 6.6"/></svg>`}</span>`; }
 function capTop(){ capResolve(); const b=$("capAv"); if(b) b.innerHTML=capAvatar(S.captain,"top")+(S.captain?"":`<i class="cap-new"></i>`); }
-let CAP_RES=null;
+let CAP_RES=null; const CAP_FEE=300;
 function capDialog(first){ CAP_RESOLVED=null; let pick=S.captain||CAPTAINS[0].id; const box=$("capBody"); $("capDlg").classList.remove("hidden"); $("capDlg").classList.toggle("first",!!first);
+  const fee=!first&&!!S.captain;   // the first pick is free; changing later costs gold
   const draw=()=>{ const c=capOf(pick);
     box.innerHTML=`<div class="cd-art" style="--cc:${c.c}"><img src="art/captains/${c.id}.webp" alt=""></div>
       <div class="cd-info"><small>${first?"Before you set out: choose your captain":"Choose your captain"}</small><h2>${esc(c.name)}</h2><b class="cd-t" style="color:${c.c}">${esc(c.title)}</b><p>${esc(c.bio)}</p>
         <div class="cd-grid">${CAPTAINS.map(k=>`<button class="${k.id===pick?"on":""}" data-cap="${k.id}" title="${esc(k.name)}">${capAvatar(k.id)}</button>`).join("")}</div>
         <p class="cd-note">${first?"You lead the team as its captain: you call the moves, the heroes fight. Other players see your captain in the Arena.":"Your captain is the face other players see in the Arena. It doesn't fight."}</p>
-        <button class="r2-cta" id="capOk"><span>${S.captain===pick?"Your captain":"Choose "+esc(c.name)}</span></button></div>`;
+        ${fee&&S.captain!==pick?`<p class="cd-fee">Changing captain costs ${CAP_FEE} gold. You have ${S.gold}.</p>`:""}
+        <button class="r2-cta" id="capOk"${fee&&S.captain!==pick&&S.gold<CAP_FEE?" disabled":""}><span>${S.captain===pick?"Your captain":fee?(S.gold<CAP_FEE?`Need ${CAP_FEE} gold`:`Choose ${esc(c.name)} · ${icon("gold")} ${CAP_FEE}`):"Choose "+esc(c.name)}</span></button></div>`;
     box.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{ pick=b.dataset.cap; draw(); });
-    $("capOk").onclick=()=>{ S.captain=pick; save(); capTop(); capClose(); try{ arenaSync(); }catch(e){} if(typeof renderHub==="function") renderHub(); }; };
+    $("capOk").onclick=()=>{ if(S.captain===pick){ capClose(); return; } if(fee){ if(S.gold<CAP_FEE) return; S.gold-=CAP_FEE; } S.captain=pick; save(); capTop(); capClose(); try{ arenaSync(); }catch(e){} if(typeof renderHub==="function") renderHub(); }; };
   draw(); return new Promise(r=>{ CAP_RES=()=>{ if(first&&!S.captain){ S.captain=pick; save(); capTop(); if(typeof renderHub==="function") renderHub(); } r(); }; }); }
 function capClose(){ $("capDlg").classList.add("hidden"); const r=CAP_RES; CAP_RES=null; if(r) r(); }
 function arenaMe(){ if(!S.arena) S.arena={rating:1000,w:0,l:0,name:"Captain "+(1000+Math.floor(Math.random()*9000))}; return S.arena; }
