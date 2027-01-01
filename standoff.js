@@ -111,7 +111,7 @@ function mkSide(who,deckIds,cap,leader){
 }
 let _u=0; const uidN=()=>"c"+(++_u);
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function draw(sd,n){ for(let i=0;i<n;i++){ if(sd.hand.length>=HAND_MAX||!sd.deck.length) return; sd.hand.push(sd.deck.shift()); } }
+function draw(sd,n){ const got=[]; for(let i=0;i<n;i++){ if(sd.hand.length>=HAND_MAX||!sd.deck.length) break; const c=sd.deck.shift(); sd.hand.push(c); got.push(c); } return got; }
 const side=w=>w==="p"?G.p:G.e, foe=w=>w==="p"?"e":"p";
 const pieceAt=(x,y)=>G.pieces.find(q=>q.alive&&q.x===x&&q.y===y);
 const piecesOf=w=>G.pieces.filter(q=>q.alive&&q.side===w);
@@ -154,6 +154,7 @@ const areaMult=m=>["all","row","column","allies"].includes(m.area)?0.75:1;
 /* ---------- actions ---------- */
 async function doStep(q,x,y){ q.x=x; q.y=y; q.stepped=true; fx("hop",q); snap(`${UNITS[q.id].name} moves.`); render(); await sleep(G.fast?0:260); }
 async function doSummon(w,ci,x,y){ const sd=side(w), c=sd.hand[ci]; const s=stats(c.id); if(sd.en<s.cost) return false;
+  if(w==="e"&&canFx()){ const g0=G; await revealEnemy(c,ci,x,y); if(G!==g0||G.over) return false; }
   sd.en-=s.cost; sd.hand.splice(ci,1); const q=newPiece(c.id,w,x,y); G.pieces.push(q);
   const mv=cardMoves(c.id).map(m=>({k:"mv",id:c.id,m,u:uidN(),pu:q.uid}));
   if(mv.length){ const first=mv.shift(); if(sd.hand.length<HAND_MAX) sd.hand.push(first); else mv.push(first);
@@ -162,6 +163,7 @@ async function doSummon(w,ci,x,y){ const sd=side(w), c=sd.hand[ci]; const s=stat
   log(w,`${UNITS[c.id].name} joins the board.${mv.length+1>1?" Their moves join the deck.":""}`);
   render(); fx("drop",q); await sleep(G.fast?0:380); return true; }
 async function doMove(q,m,t,cardIdx){ const sd=side(q.side);
+  if(cardIdx!=null&&q.side==="e"&&sd.hand[cardIdx]&&sd.en>=moveCost(m)&&canFx()){ const g0=G; await revealEnemy(sd.hand[cardIdx],cardIdx,t&&t.x!=null?t.x:q.x,t&&t.y!=null?t.y:q.y); if(G!==g0||G.over) return; }
   if(cardIdx!=null){ const c=sd.hand[cardIdx]; if(sd.en<moveCost(m)) return; sd.en-=moveCost(m); sd.hand.splice(cardIdx,1); }
   q.acted=true; banner(m.name,UNITS[q.id].name,q.side,m.kind==="ult");
   await sleep(G.fast?0:420);
@@ -220,9 +222,10 @@ async function startTurn(w){ const sd=side(w); sd.turns++; G.turn=w; G.blood=nul
   if(G.m&&w==="p") G.m.maxHeld=Math.max(G.m.maxHeld,held);
   if(held){ sd.pts+=gain; hc.forEach(([x,y])=>fx("crown",pieceAt(x,y),"+"+crownVal(x,y))); log(w,`Held ${held} Crown tile${held>1?"s":""}: +${gain}.`); if(await checkEnd()) return; }
   const surge=G.rule==="surge"?1:0;
-  sd.en=Math.min(6+surge,2+sd.turns+surge)+held+(sd.hard?1:0)-(sd.easy&&sd.turns>1?1:0); draw(sd,sd.turns===1?0:2);
+  sd.en=Math.min(6+surge,2+sd.turns+surge)+held+(sd.hard?1:0)-(sd.easy&&sd.turns>1?1:0); const got=draw(sd,sd.turns===1?0:2), deal=w==="p"?(sd.turns===1?sd.hand.slice():got):[];
   piecesOf(w).forEach(q=>{ q.fresh=false; q.stepped=false; q.acted=false; if(q.st.knockdown===1) q.stepped=q.acted=true; if(q.st.stagger===1) q.acted=true; });
-  render(); if(!G.fast){ turnFlash(w==="p"?"Your turn":"Enemy turn",w); } }
+  if(deal.length&&canFx()) deal.forEach(c=>G._fly.add(c.u));
+  render(); if(!G.fast){ turnFlash(w==="p"?"Your turn":"Enemy turn",w); } if(deal.length) animDraw(deal); }
 async function endTurn(w){ if(G.over) return; const sd=side(w);
   // states tick down on the side that just finished its turn
   piecesOf(w).forEach(q=>{ for(const k in q.st){ q.st[k]--; if(q.st[k]<=0) delete q.st[k]; } });
@@ -230,7 +233,7 @@ async function endTurn(w){ if(G.over) return; const sd=side(w);
   render(); await sleep(G.fast?0:300); if(await checkEnd()) return;
   if(w!==G.first){ const d0=darkCrown(); G.round++; const d1=darkCrown(); if(d1&&d1!==d0&&!G.fast){ banner("A Crown goes dark",RULES.shift.name,"p"); await sleep(700); } }
   if(G.round>MAX_ROUNDS){ return finish(G.p.pts>G.e.pts?"p":G.p.pts<G.e.pts?"e":"draw","Time"); }
-  await startTurn(foe(w)); if(foe(w)==="e"&&!G.net) await aiTurn(); }
+  const g0=G; await startTurn(foe(w)); if(G===g0&&foe(w)==="e"&&!G.net){ try{ await aiTurn(); } catch(err){ if(G===g0) throw err; } } }
 async function checkEnd(){ if(G.over) return true; if(G.tut) return false;
   if(G.p.pts>=WIN||G.e.pts>=WIN){ await finish(G.p.pts>=WIN&&G.p.pts>=G.e.pts?"p":"e","Crowns"); return true; }
   for(const w of ["p","e"]){ const sd=side(w); if(sd.turns>=2&&!piecesOf(w).length&&!sd.hand.some(c=>c.k==="sum")&&!sd.deck.some(c=>c.k==="sum")){ await finish(foe(w),"Wipe"); return true; } }
@@ -387,18 +390,21 @@ function render(){ if(!G||G.sim||!$s("std")) return; const o=$s("std"); fitBoard
   if(G._sp!=null&&P.pts>G._sp) G._bump="p"; else if(G._se!=null&&E.pts>G._se) G._bump="e"; G._sp=P.pts; G._se=E.pts;
   o.querySelector(".sd-top").innerHTML=`
     <div class="sd-who e">${capAvatar(E.cap,"md")}<div><small>${G.net?"Friend":"Opponent"}${E.title?" · "+esc(E.title):""}${G.style?" · "+esc(G.style):""}</small><b>${esc(E.name||(C?C.name:"Captain"))}</b></div>
-      <div class="sd-mini"><span>${icon("bolt")}${E.en}</span><span class="sd-eh">${backFan(E.hand.length,E.back)}${E.hand.length}</span><span>${E.deck.length} deck</span></div></div>
+      <div class="sd-mini"><span>${icon("bolt")}${E.en}</span><span>${E.hand.length} hand</span><span>${E.deck.length} deck</span></div></div>
     <div class="sd-score ${G.turn}${G._bump?" bump-"+G._bump:""}"><div class="sc p"><small>You</small><b>${Math.min(P.pts,WIN)}</b></div>
       <div class="mid"><small>Score · first to ${WIN}</small><div class="bars"><i class="p" style="width:${Math.min(P.pts,WIN)/WIN*100}%"></i><i class="e" style="width:${Math.min(E.pts,WIN)/WIN*100}%"></i></div><em>${G.turn==="p"?"Your turn":"Enemy turn"}</em></div>
       <div class="sc e"><small>Enemy</small><b>${Math.min(E.pts,WIN)}</b></div></div>
     <div class="sd-round">${G.rule?`<button class="sd-rule" id="sdRule" title="${esc(ruleDesc(G.rule))}">${esc(RULES[G.rule].name)}</button>`:""}<small>Round</small><b>${Math.min(G.round,MAX_ROUNDS)}<span>/${MAX_ROUNDS}</span></b>${G.net&&G.net.left!=null?`<span class="sd-clock${G.net.left<=20?" low":""}">${G.net.left}s</span>`:""}<button class="sd-x" id="sdHelp" title="How to play">?</button><button class="sd-x" id="sdQuit" title="Match menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`;
   o.querySelector(".sd-me").innerHTML=`
     <div class="sd-who p">${capAvatar(P.cap,"md")}<div><small>You${P.title?" · "+esc(P.title):""}</small><b>${esc(MC?MC.name:"Captain")}</b></div></div>
-    <div class="sd-en"><small>${WORLD.energyName}</small><b>${P.en}</b><span class="${P.hand.length>=HAND_MAX?"full":""}">Hand ${P.hand.length}/${HAND_MAX} · ${backFan(1,P.back)}${P.deck.length} deck</span></div>
+    <div class="sd-en"><small>${WORLD.energyName}</small><b>${P.en}</b><span class="${P.hand.length>=HAND_MAX?"full":""}">Hand ${P.hand.length}/${HAND_MAX}</span></div>
     <button class="sd-cmd${P.cmdUsed?" used":""}" id="sdCmd" ${P.cmdUsed||G.turn!=="p"?"disabled":""} title="${esc(cmdDesc(P.cap))}"><small>Command</small><b>${esc(cmdOf(P.cap).name)}</b></button>
     <button class="sd-end" id="sdEnd" ${G.turn!=="p"||G.busy?"disabled":""}>${G.turn==="p"?"End turn":"Enemy turn…"}</button>`;
   o.classList.toggle("turn-e",G.turn==="e"); G._bump=null;
   o.querySelector(".sd-hand").innerHTML=P.hand.map((c,i)=>cardHTML(c,i,"p")).join("")||`<p class="sd-empty">No cards in hand.</p>`;
+  if(G._fly&&G._fly.size) P.hand.forEach((c,i)=>{ if(G._fly.has(c.u)){ const el=o.querySelector(`.sd-hand .sd-card[data-ci="${i}"]`); if(el) el.classList.add("sd-hid"); } });
+  { let eh=o.querySelector(".sd-erow"); if(!eh){ eh=document.createElement("div"); eh.className="sd-erow"; o.querySelector(".sd-stage").appendChild(eh); } eh.innerHTML=erowHTML(E);
+    let pr=o.querySelector(".sd-prow"); if(!pr){ pr=document.createElement("div"); pr.className="sd-prow"; o.querySelector(".sd-stage").appendChild(pr); } pr.innerHTML=`${pileHTML(P,"p")}<small>Your deck</small>`; }
   o.querySelector(".sd-info").innerHTML=infoHTML();
   o.querySelector(".sd-log").innerHTML=G.log.slice(-3).map(l=>`<p class="${l.w}">${esc(l.t)}</p>`).join("")+(G.log.length>3?`<p class="more">Tap for the full log</p>`:"");
   bindUI(); if(G&&G.tut) tutTick(); }
@@ -452,8 +458,8 @@ async function tapTile(x,y){ if(!G||G.turn!=="p"||G.busy||G.over||G.replaying) r
   } finally { G.busy=false; render(); } }
 function bindUI(){ const o=$s("std");
   o.querySelectorAll(".sd-card").forEach(b=>b.onclick=()=>{ if(G.turn!=="p"||G.busy||G.replaying) return; const i=+b.dataset.ci; if(G.tut&&!tutAllow("card",i)) return; G.sel=G.sel&&G.sel.ci===i?null:{ci:i}; render(); });
-  const e=$s("sdEnd"); if(e) e.onclick=async()=>{ if(G.turn!=="p"||G.busy) return; if(G.tut&&!tutAllow("end")) return; G.busy=true; G.sel=null; render(); try{ await endTurn("p"); netSend({t:"end"}); } finally{ G.busy=false; render(); } };
-  const c=$s("sdCmd"); if(c) c.onclick=async()=>{ if(G.turn!=="p"||G.busy||G.p.cmdUsed||G.tut) return; if(!confirmCmd()) return; G.busy=true; try{ await useCmd("p"); netSend({t:"cmd"}); } finally{ G.busy=false; render(); } };
+  const e=$s("sdEnd"); if(e) e.onclick=async()=>{ if(G.turn!=="p"||G.busy) return; if(G.tut&&!tutAllow("end")) return; G.busy=true; G.sel=null; render(); try{ await endTurn("p"); if(G) netSend({t:"end"}); } finally{ if(G){ G.busy=false; render(); } } };
+  const c=$s("sdCmd"); if(c) c.onclick=async()=>{ if(G.turn!=="p"||G.busy||G.p.cmdUsed||G.tut) return; if(!confirmCmd()) return; G.busy=true; try{ await useCmd("p"); if(G) netSend({t:"cmd"}); } finally{ if(G){ G.busy=false; render(); } } };
   const q=$s("sdQuit"); if(q) q.onclick=()=>{ if(G.tut){ tutEnd(false); return; } if(G.over){ closeStd(); return; } matchMenu(); };
   const h=$s("sdHelp"); if(h) h.onclick=()=>helpBox();
   const r=$s("sdReplay"); if(r) r.onclick=e=>{ e.stopPropagation(); replay(); };
@@ -508,7 +514,7 @@ function openMatch(capId,tier,opts={}){ closeStd(true); _u=0;
   const n=opts.net; RNG=n?seeded(n.seed):Math.random;
   const skin=opts.skin&&SKINS[opts.skin]?SKINS[opts.skin]:skinOf(capId), eq=equip();
   G={p:null,e:null,pieces:[],log:[],round:1,turn:"p",first:"p",sel:null,tier:Math.min(tier,2),tier0:tier,capId,over:false,skin,
-    mode:opts.mode||"cap",rule,layout:L.name,champ:tier===3,m:{kos:0,chases:0,maxHeld:0,cmd:false,summons:[]}};
+    mode:opts.mode||"cap",rule,layout:L.name,champ:tier===3,m:{kos:0,chases:0,maxHeld:0,cmd:false,summons:[]},_fly:new Set(),_efly:-1};
   if(n){ const A=mkSide("p",n.A.deck,n.A.cap,n.A.leader), B=mkSide("e",n.B.deck,n.B.cap,n.B.leader);
     draw(A,4); draw(B,4); B.hand.push(...B.deck.splice(0,1));   // going second: one extra card
     const me=n.me==="A"?A:B, them=me===A?B:A, pm=n.me==="A"?n.A:n.B, pt=n.me==="A"?n.B:n.A;
@@ -517,7 +523,7 @@ function openMatch(capId,tier,opts={}){ closeStd(true); _u=0;
   else { const deck=myDeck(), lead=myLeader(deck);
     G.p=mkSide("p",deck,S.captain||"cap5",lead); Object.assign(G.p,{title:titleName(eq.title),back:eq.back}); G.deckIds=deck.slice();
     const od=oppDeck(capId); G.e=mkSide("e",od,capId,od.find(id=>!UNITS[id].minion)||od[0]); G.e.hard=tier>=2; G.e.easy=tier===0; G.e.champ=tier===3;
-    G.e.title=tier===3?"Champion":""; G.style=styleOf(capId).name;
+    G.e.title=tier===3?"Champion":""; G.style=styleOf(capId).name; G.e.back=CAP_BACK[capId]?capId:"royal";
     for(const sd of [G.p,G.e]) draw(sd,4);
     G.e.hand.push(...G.e.deck.splice(0,1)); }   // going second: one extra card
   const o=document.createElement("div"); o.id="std";
@@ -988,6 +994,99 @@ const MODE_CSS=`
 @media (max-width:700px) and (orientation:portrait){.sd-rule{font-size:8px;padding:2px 5px;margin-right:4px}}
 `;
 (function(){ const st=document.createElement("style"); st.id="stdModeCss"; st.textContent=MODE_CSS; document.head.appendChild(st); })();
+/* ---------- card backs on the table ---------- */
+const canFx=()=>G&&!G.fast&&!G.sim&&!G.replaying&&!!$s("std");
+function pileHTML(sd,w){ const n=sd.deck.length, b=sd.back||"royal";
+  return `<span class="sd-pile ${w}${n?"":" empty"}" title="${n} card${n===1?"":"s"} left in ${w==="p"?"your":"their"} deck">${n?Array.from({length:Math.min(3,n)},(_,i)=>`<i class="cb cb-${b}" style="--i:${i}"></i>`).join(""):`<i class="cb none"></i>`}<em>${n}</em></span>`; }
+function erowHTML(E){ const b=E.back||"royal", n=E.hand.length;
+  return `<div class="sd-ed">${pileHTML(E,"e")}<small>Deck</small></div><div class="sd-eh2"><div class="sd-fan" style="--n:${n}">${E.hand.map((_,i)=>`<i class="cb cb-${b}${i===G._efly?" gone":""}" data-i="${i}" style="--i:${i}"></i>`).join("")}</div><small>${G.net?"Friend's":"Enemy"} hand · ${n}</small></div>`; }
+// a card that flies from one box to another, turning from its back to its face
+function flyCard(from,to,back,face,ms,opt){ opt=opt||{}; return new Promise(done=>{ const o=$s("std"); if(!o){ done(); return; }
+  const f=document.createElement("div"); f.className="sd-fly"; f.innerHTML=`<div class="fi"><div class="ff">${face}</div><i class="fb cb cb-${back||"royal"}"></i></div>`;
+  Object.assign(f.style,{left:to.left+"px",top:to.top+"px",width:to.width+"px"}); o.appendChild(f);
+  let h=to.height; if(!h){ const ff=f.querySelector(".ff"); ff.style.position="relative"; h=ff.offsetHeight||Math.round(to.width*1.35); ff.style.position=""; } f.style.height=h+"px";
+  const sx=from.width/to.width, sy=from.height/h, dx=from.left+from.width/2-(to.left+to.width/2), dy=from.top+from.height/2-(to.top+h/2);
+  const fi=f.querySelector(".fi"); fi.style.transition="none"; fi.style.transform=`translate(${dx}px,${dy}px) scale(${sx},${sy}) rotateY(180deg)`;
+  f.offsetWidth; fi.style.transition=`transform ${ms}ms cubic-bezier(.2,.8,.25,1)`; fi.style.transform="translate(0,0) scale(1) rotateY(0deg)";
+  setTimeout(()=>{ if(opt.keep){ done(f); return; } f.remove(); done(); },ms+20); }); }
+function animDraw(cards){ const o=$s("std"); if(!canFx()||!o){ G&&G._fly&&G._fly.clear(); return; } const spd=SPD();
+  cards.forEach((c,k)=>setTimeout(()=>{ if(!G||!o.isConnected) return; const i=G.p.hand.findIndex(z=>z.u===c.u), el=o.querySelector(`.sd-hand .sd-card[data-ci="${i}"]`), pile=o.querySelector(".sd-prow .sd-pile");
+      if(!el||!pile){ G._fly.delete(c.u); if(el) el.classList.remove("sd-hid"); return; }
+      const r=el.getBoundingClientRect(), pr=pile.getBoundingClientRect(), face=el.outerHTML.replace(" sd-hid","");
+      if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth){ G._fly.delete(c.u); el.classList.remove("sd-hid"); return; }
+      flyCard(pr,r,G.p.back,face,Math.round(460*spd)).then(()=>{ if(!G) return; G._fly.delete(c.u); const i2=G.p.hand.findIndex(z=>z.u===c.u), e2=o.querySelector(`.sd-hand .sd-card[data-ci="${i2}"]`); if(e2) e2.classList.remove("sd-hid"); });
+    },Math.round(k*150*spd))); }
+// the enemy's card leaves their hand face down, turns over in the middle of the board, then goes to its tile
+async function revealEnemy(c,ci,x,y){ if(!canFx()) return; for(let k=0;k<30&&$s("std")&&$s("std").querySelector(".sd-turn");k++) await new Promise(z=>setTimeout(z,60)); if(!canFx()) return; const o=$s("std"), st=o.querySelector(".sd-stage"), slot=o.querySelector(`.sd-erow .sd-fan .cb[data-i="${ci}"]`); if(!st||!slot) return;
+  const spd=SPD(), sr=st.getBoundingClientRect(), from=slot.getBoundingClientRect(), hc=o.querySelector(".sd-hand .sd-card");
+  const W=Math.round(Math.min(150,Math.max(96,(hc?hc.offsetWidth:100)*1.3),sr.height*.42));
+  const tmp=cardHTML(c,-1,"e").replace(/ dis(?=[" ])/,"").replace(/<em class="sd-why">.*?<\/em>/,"");
+  G._efly=ci; const eh=o.querySelector(".sd-erow"); if(eh) eh.innerHTML=erowHTML(G.e);
+  const to={left:sr.left+sr.width/2-W/2,top:sr.top+sr.height*.42,width:W,height:0};
+  const g0=G, gone=()=>G!==g0||!o.isConnected;
+  const f=await flyCard(from,to,G.e.back,tmp,Math.round(520*spd),{keep:true}); if(!f||gone()){ if(f) f.remove(); if(G) G._efly=-1; return; }
+  f.classList.add("shown"); f.insertAdjacentHTML("afterbegin",`<span class="sd-flycap">${G.net?"Your friend":"Enemy"} ${c.k==="sum"?"summons":"plays a skill"}</span>`); f.style.top=(sr.top+sr.height*.45-f.offsetHeight/2)+"px"; f.querySelector(".fi").style.transition="none";
+  await new Promise(z=>setTimeout(z,Math.round(650*spd))); if(gone()){ f.remove(); return; }
+  let tx=sr.left+sr.width/2, ty=sr.top+sr.height/2; if(GEO&&x!=null){ const mr=o.querySelector(".sd-map").getBoundingClientRect(), [px,py]=GEO.pt(x+.5,y+.5); tx=mr.left+px; ty=mr.top+py; }
+  const fr=f.getBoundingClientRect(), fi=f.querySelector(".fi"); fi.style.transition=`transform ${Math.round(300*spd)}ms ease-in, opacity ${Math.round(300*spd)}ms ease-in`;
+  fi.style.transform=`translate(${tx-(fr.left+fr.width/2)}px,${ty-(fr.top+fr.height/2)}px) scale(.25)`; fi.style.opacity="0"; const cap=f.querySelector(".sd-flycap"); if(cap) cap.remove();
+  await new Promise(z=>setTimeout(z,Math.round(300*spd))); f.remove(); if(G) G._efly=-1; }
+const BACK_CSS=`
+[class*="cb-f-"]::before{content:"";position:absolute;inset:16% 12%;z-index:1;background:var(--fc);-webkit-mask:var(--fm) center/contain no-repeat;mask:var(--fm) center/contain no-repeat;filter:drop-shadow(0 0 2px #000)}
+.cb-f-chainbound{--fc:#f3d29a;--fm:url('art/factions/chainbound.webp');background:repeating-linear-gradient(45deg,#00000030 0 2px,transparent 2px 7px),linear-gradient(160deg,#6a4522,#24160a)}
+.cb-f-cinderworks{--fc:#ffb070;--fm:url('art/factions/cinderworks.webp');background:radial-gradient(circle at 50% 60%,#ff6a2a88,transparent 60%),linear-gradient(160deg,#3a1a10,#120806)}
+.cb-f-crimson{--fc:#f2c13a;--fm:url('art/factions/crimson.webp');background:linear-gradient(90deg,transparent 46%,#f2c13a55 46% 54%,transparent 54%),linear-gradient(160deg,#8a1a2c,#2a060e)}
+.cb-f-divide{--fc:#b9f5dd;--fm:url('art/factions/divide.webp');background:linear-gradient(120deg,#1e5a48 0 49%,#0d2a22 51%)}
+.cb-f-deepwake{--fc:#bfe0ff;--fm:url('art/factions/deepwake.webp');background:repeating-radial-gradient(ellipse 120% 60% at 50% 110%,#2a64ad 0 3px,#15355e 3px 7px)}
+.cb-f-framezero{--fc:#ff4a4a;--fm:url('art/factions/framezero.webp');background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px),linear-gradient(160deg,#1c1c22,#050507)}
+.cb-f-mending{background:radial-gradient(circle at 50% 50%,#fff3c8 0 9%,transparent 10%),radial-gradient(circle at 50% 50%,#e3b65a66 0 30%,transparent 46%),linear-gradient(160deg,#f4efe4,#c9bfa8)}
+.cb-f-mending::before{content:"";position:absolute;inset:22% 18%;z-index:1;background:linear-gradient(#b8862a,#b8862a) center/22% 100% no-repeat,linear-gradient(#b8862a,#b8862a) center/100% 22% no-repeat;-webkit-mask:none;mask:none;filter:none}
+.cb-f-ring{--fc:#ffe08a;--fm:url('art/factions/ring.webp');background:repeating-radial-gradient(circle at 50% 50%,transparent 0 5px,#f2c13a22 5px 6px),linear-gradient(160deg,#3a2a0a,#120c02)}
+.cb-f-hollow{--fc:#c9b6ff;--fm:url('art/factions/hollow.webp');background:radial-gradient(circle at 50% 45%,#7a5cd688,transparent 62%),linear-gradient(160deg,#1c1230,#07040e)}
+.cb.cb-f-mending::after{border-color:#b8862a88}
+.cb::after{content:"";position:absolute;inset:14%;border:1px solid #ffffff55;border-radius:2px;pointer-events:none}
+.cb.none{background:repeating-linear-gradient(45deg,#ffffff10 0 3px,transparent 3px 6px);border-style:dashed;box-shadow:none}
+.cb.none::after{display:none}
+.cb-cap1{background:linear-gradient(55deg,transparent 30%,#ff5a4a 31% 36%,transparent 37% 46%,#ff5a4a 47% 52%,transparent 53% 62%,#ff5a4a 63% 68%,transparent 69%),linear-gradient(160deg,#3a0a10,#12040a)}
+.cb-cap2{background:repeating-radial-gradient(ellipse 140% 70% at 50% 120%,#f2c13a 0 3px,#a86e18 3px 7px),#6a420c}
+.cb-cap3{background:repeating-radial-gradient(circle at 50% 50%,#e0457b 0 1.5px,transparent 1.5px 5px),radial-gradient(circle at 50% 50%,#3a1028,#12060e)}
+.cb-cap4{background:linear-gradient(160deg,transparent 80%,#12060a 80%) ,linear-gradient(200deg,transparent 80%,#12060a 80%),linear-gradient(90deg,#1c0a0a 0 26%,#f2c13a 26% 30%,#d8452f 30% 70%,#f2c13a 70% 74%,#1c0a0a 74%)}
+.cb-cap5{background:linear-gradient(110deg,transparent 44%,#fff 45% 48%,transparent 49%),linear-gradient(70deg,transparent 48%,#bff0ff 49% 52%,transparent 53%),linear-gradient(160deg,#1a6fa8,#0a1f3a)}
+.cb-cap6{background:linear-gradient(180deg,transparent 42%,#8fb39a 43% 50%,transparent 51%),radial-gradient(ellipse at 50% 46%,#3a4a40,#0b0f0d 70%)}
+.cb-cap7{background:linear-gradient(62deg,#0d2250 0 34%,#cfe8ff 34% 37%,#2a5bb0 37% 60%,#9fd0ff 60% 63%,#173a80 63% 82%,#e6f4ff 82% 84%,#0d2250 84%)}
+.sd-pile{position:relative;display:inline-block;width:34px;height:46px;cursor:help;flex:none}
+.sd-pile .cb{position:absolute;left:calc(var(--i)*2px);top:calc(var(--i)*-2px);width:30px;height:42px;margin:0;border-radius:3px;box-shadow:0 1px 3px #000a,0 0 0 1px #fff3}
+.sd-pile .cb.none{left:0;top:0}
+.sd-pile em{position:absolute;right:-7px;bottom:-5px;z-index:2;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#0b0a10;border:1px solid #fff5;color:#fff;font:700 10px/15px var(--U);font-style:normal;text-align:center}
+.sd-pile.empty em{color:#ff9a8a}
+.sd-erow{position:absolute;top:8px;left:10px;z-index:4;display:flex;align-items:flex-start;gap:10px;padding:6px 10px 5px 8px;border-radius:8px;background:#0b0a10b8;border:1px solid #ffffff1c;pointer-events:none}
+.sd-erow small{display:block;margin-top:5px;font:700 9px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;color:#c9c4e2;white-space:nowrap;text-align:center}
+.sd-ed{display:flex;flex-direction:column;align-items:center}.sd-ed .sd-pile{margin:0 6px 0 0}
+.sd-eh2{display:flex;flex-direction:column;align-items:flex-start}
+.sd-prow{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;flex-direction:column;align-items:center;padding:8px 10px 5px;border-radius:8px;background:#0b0a10b8;border:1px solid #ffffff1c;pointer-events:none}
+.sd-prow .sd-pile{margin-right:4px}
+.sd-fan{display:flex;height:46px;align-items:flex-end;padding-left:2px;min-width:30px}
+.sd-fan .cb{width:30px;height:42px;margin:0 0 0 -11px;border-radius:3px;box-shadow:0 1px 3px #000b,0 0 0 1px #fff3;transform:rotate(calc((var(--i) - (var(--n) - 1)/2)*5deg));transform-origin:50% 120%;transition:opacity .2s}
+.sd-fan .cb:first-child{margin-left:0}
+.sd-fan .cb.gone{opacity:0}
+.sd-card.sd-hid{visibility:hidden}
+.sd-fly{position:fixed;z-index:9000;pointer-events:none;perspective:900px}
+.sd-fly .fi{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.sd-fly .ff,.sd-fly .fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sd-fly .ff>.sd-card{width:100%;height:100%;pointer-events:none;margin:0}
+.sd-fly .fb{display:block;width:auto;height:auto;margin:0;border-radius:6px;border:2px solid #000;box-shadow:0 0 0 2px #fff4,0 10px 24px #000a;transform:rotateY(180deg)}
+.sd-fly .fb::after{inset:10%;border-width:2px}
+.sd-flycap{position:absolute;left:50%;bottom:100%;margin-bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:4px 10px;border-radius:4px;background:#ff4a3a;color:#fff;font:700 11px/1 var(--U);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 12px #000a}
+.sd-fly.shown .ff>.sd-card{box-shadow:0 0 0 3px #ff4a3a,0 0 30px #ff4a3a88,0 14px 30px #000c}
+@media (max-height:520px){.sd-erow{top:5px;left:6px;padding:4px 7px 3px 6px;gap:6px}.sd-fan{height:26px}.sd-fan .cb{width:18px;height:25px;margin-left:-7px}.sd-erow small{font-size:8px;margin-top:3px}
+  .sd-erow .sd-pile em{min-width:14px;height:14px;font-size:9px;line-height:12px;right:-6px;bottom:-4px}
+  .sd-prow{right:6px;bottom:5px;padding:5px 7px 3px}.sd-prow small{font-size:8px;margin-top:3px}
+  .sd-erow .sd-pile,.sd-prow .sd-pile{width:20px;height:26px}.sd-erow .sd-pile .cb,.sd-prow .sd-pile .cb{width:17px;height:23px}.sd-prow .sd-pile em{min-width:14px;height:14px;font-size:9px;line-height:12px;right:-6px;bottom:-4px}}
+@media (max-width:640px){.sd-erow{top:5px;left:6px;padding:4px 7px 3px 6px;gap:6px}.sd-fan{height:32px}.sd-fan .cb{width:22px;height:30px;margin-left:-8px}.sd-erow small,.sd-prow small{font-size:8px;margin-top:3px}
+  .sd-erow .sd-pile,.sd-prow .sd-pile{width:24px;height:32px}.sd-erow .sd-pile .cb,.sd-prow .sd-pile .cb{width:21px;height:29px}.sd-prow{right:6px;bottom:5px;padding:5px 7px 3px}}
+`;
+(function(){ const st=document.createElement("style"); st.id="stdBackCss"; st.textContent=BACK_CSS; document.head.appendChild(st); })();
+
 const STAR=on=>`<svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.6.7-4.9 4.5 1.4 6.5L12 17l-5.9 3.3 1.4-6.5-4.9-4.5 6.6-.7z" fill="${on?"#f2c13a":"#2a2734"}" stroke="${on?"#8a5a06":"#4a4658"}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 const RANKS=["Bronze","Silver","Gold","Platinum","Crown"], RANK_COL=["#c98a4b","#c9d3e0","#f2c13a","#7fe3d8","#ff6ad5"], RANK_GOLD=[0,200,300,400,600];
 const rankBadge=r=>`<span class="sd-rank"><svg viewBox="0 0 30 34"><path d="M15 1.5 28 6v11c0 7.4-5.6 12.8-13 15.5C7.6 29.8 2 24.4 2 17V6z" fill="${RANK_COL[r]}" stroke="#000" stroke-width="1.6"/><path d="M15 5.5 24.5 9v8c0 5.4-4 9.4-9.5 11.6C9.5 26.4 5.5 22.4 5.5 17V9z" fill="#0006"/><text x="15" y="21.5" text-anchor="middle" font-size="12" font-family="var(--H)" fill="${RANK_COL[r]}">${["I","II","III","IV","V"][r]}</text></svg></span>`;
@@ -997,6 +1096,9 @@ const backFan=(n,b)=>{ b=b||"royal"; if(n<=1) return `<i class="cb cb-${b}"></i>
 function st0(){ const s=SD(); s.st=s.st||{}; const t=s.st; ["games","wins","kos","chases","streak","best","pvpW","pvpL"].forEach(k=>t[k]=t[k]||0); t.sum=t.sum||{}; s.loss=s.loss||{}; s.champ=s.champ||{}; return t; }
 function lad(){ const s=SD(); s.lad=s.lad||{r:0,s:0,best:0,w:0,l:0,n:0,cw:0}; return s.lad; }
 const oppIds=()=>oppList().map(c=>c.id);
+const FAC_BACK=[["chainbound","Chainbound"],["cinderworks","Cinderworks"],["crimson","Crimson Court"],["divide","The Divide"],["deepwake","Deepwake"],["framezero","Frame Zero"],["mending","Mending Order"],["ring","Captains' Ring"],["hollow","Hollow Host"]];
+const facName=f=>((typeof WORLD!=="undefined"&&WORLD.factions&&WORLD.factions[f])||{}).short||f;
+const CAP_BACK={cap1:"Pit Claws",cap2:"Dune Gold",cap3:"Still Ripples",cap4:"Crimson Banner",cap5:"Blue Spark",cap6:"Faceless",cap7:"Frost Shards"};
 const TITLE_OF={cap1:"Pit Breaker",cap2:"Dune Runner",cap3:"Still Water",cap4:"Banner Breaker",cap5:"Fast Courier",cap6:"Shadow Hunter",cap7:"Frost Walker"};
 const UNLOCKS={
   back:[{id:"royal",n:"Royal",how:"Yours from the start",ok:()=>true},
@@ -1006,7 +1108,11 @@ const UNLOCKS={
     {id:"frost",n:"Frost",how:"Reach Platinum on the ladder",ok:()=>lad().best>=3},
     {id:"sovereign",n:"Sovereign",how:"Reach Crown on the ladder",ok:()=>lad().best>=4},
     {id:"night",n:"Nightwatch",how:"Finish a weekly goal",ok:s=>(s.wkDone||0)>=1},
-    {id:"duelist",n:"Duelist",how:"Beat a friend online",ok:()=>st0().pvpW>=1}],
+    {id:"duelist",n:"Duelist",how:"Beat a friend online",ok:()=>st0().pvpW>=1},
+    ...Object.keys(CAP_BACK).map(c=>({id:c,n:CAP_BACK[c],cap:c,how:"Beat "+((typeof capOf==="function"&&capOf(c))||{name:"this captain"}).name,ok:s=>!!s.wins[c]})),
+    ...FAC_BACK.filter(([f])=>f!=="ring"&&f!=="hollow").map(([f,n])=>({id:"f-"+f,n,how:`Win 3 matches with a ${facName(f)} leader`,ok:s=>((s.facW||{})[f]||0)>=3})),
+    {id:"f-ring",n:"Captains' Ring",how:"Beat every captain",ok:s=>oppIds().every(c=>s.wins[c])},
+    {id:"f-hollow",n:"Hollow Host",how:"Win 30 matches",ok:()=>st0().wins>=30}],
   board:[{id:"rooftop",n:"Rooftop",how:"Yours from the start",ok:()=>true},
     {id:"forge",n:"The Forge",how:"Beat a captain who fights in the Forge",ok:s=>Object.keys(SKIN_OF).some(c=>SKIN_OF[c]==="forge"&&s.wins[c])},
     {id:"throne",n:"Throne Hall",how:"Beat a captain who fights in the Throne Hall",ok:s=>Object.keys(SKIN_OF).some(c=>SKIN_OF[c]==="throne"&&s.wins[c])}],
@@ -1027,7 +1133,7 @@ const UNLOCKS={
     {id:"regular",n:"Daily Regular",how:"Complete 15 daily goals",ok:s=>(s.dgDone||0)>=15},
     {id:"duelist",n:"Duelist",how:"Beat a friend online",ok:()=>st0().pvpW>=1}]};
 const KIND_NAME={back:"card back",board:"board",title:"title",frame:"card frame"};
-function unlockList(kind){ const s=SD(); st0(); return UNLOCKS[kind].filter(u=>kind!=="title"||!u.cap||oppIds().includes(u.cap)).map(u=>({...u,open:!!u.ok(s)})); }
+function unlockList(kind){ const s=SD(); st0(); return UNLOCKS[kind].filter(u=>!u.cap||oppIds().includes(u.cap)).map(u=>({...u,open:!!u.ok(s)})); }
 function unlockSet(){ const out=new Set(); for(const k in UNLOCKS) unlockList(k).forEach(u=>{ if(u.open) out.add(k+":"+u.id); }); return out; }
 function equip(){ const s=SD(); s.eq=s.eq||{}; const e=s.eq, ok=(k,id)=>unlockList(k).some(u=>u.id===id&&u.open);
   return {back:ok("back",e.back)?e.back:"royal", board:ok("board",e.board)?e.board:"rooftop", title:ok("title",e.title)?e.title:"none",
@@ -1085,6 +1191,7 @@ function ladderAfter(won,who){ const L=lad(), out=[]; let gold=0; L.n++;
 /* everything a finished match gives: returns the reward lines for the result screen */
 function progress(who,why){ const s=SD(), t=st0(), won=who==="p", before=unlockSet(), lines=[]; let gold=0;
   t.games++; if(won){ t.wins++; t.streak++; t.best=Math.max(t.best,t.streak); } else if(who==="e") t.streak=0;
+  if(won&&G.p&&G.p.leader){ const f=(UNITS[G.p.leader]||{}).fac; if(f){ s.facW=s.facW||{}; s.facW[f]=(s.facW[f]||0)+1; } }
   t.kos+=G.m.kos; t.chases+=G.m.chases; G.m.summons.forEach(id=>t.sum[id]=(t.sum[id]||0)+1);
   const C=capOf(G.capId);
   if(G.mode==="pvp"){ if(won) t.pvpW++; else if(who==="e") t.pvpL++; }
@@ -1148,7 +1255,7 @@ function collectionBox(kind){ kind=kind||"back"; const old=$s("sdCol"); if(old) 
     const pv=u=>kind==="back"?`<i class="cb cb-${u.id}"></i>`:kind==="board"?`<img src="${SKINS[u.id].bg}" alt="" loading="lazy">`:kind==="frame"?`<span class="sd-card sum${u.id==="none"?"":u.id==="foil"?" foil":" fr-"+u.id}" style="--ec:#8a7ab8"><span class="sd-cost">2</span><span class="sd-art"></span><b>Card</b></span>`:`<span class="tt">${esc(u.id==="none"?"No title":u.n)}</span>`;
     b.innerHTML=`<div class="sd-ob"><button class="sd-x close" data-x>${icon("close")}</button><small>Crown Standoff</small><h2>Collection</h2>
       <div class="sd-ctab">${Object.keys(UNLOCKS).map(k=>`<button class="${k===kind?"on":""}" data-k="${k}">${({back:"Card backs",board:"Boards",title:"Titles",frame:"Card frames"})[k]} · ${unlockList(k).filter(u=>u.open).length}/${unlockList(k).length}</button>`).join("")}</div>
-      <p class="hint">${({back:"Your card back shows on your deck and in your hand count, and your friend sees it online.",board:"Your board is used for ladder and friend matches. Captains keep their own arena.",title:"Your title shows under your name in every match.",frame:"Your frame goes around every card in your hand."})[kind]} ${have}/${list.length} unlocked.</p>
+      <p class="hint">${({back:"Your card back is on your deck pile and on every card you draw, and online your friend sees your hand in it. Beat a captain to win their card back.",board:"Your board is used for ladder and friend matches. Captains keep their own arena.",title:"Your title shows under your name in every match.",frame:"Your frame goes around every card in your hand."})[kind]} ${have}/${list.length} unlocked.</p>
       <div class="sd-cg">${list.map(u=>{ const on=eq[kind]===u.id; return `<button class="sd-ci${on?" on":""}${u.open?"":" lk"}" data-id="${u.id}" ${u.open?"":"disabled"}><span class="pv">${pv(u)}${u.open?"":`<span class="lk">${icon("lock")}</span>`}</span><b>${esc(u.n)}</b><small>${on?"In use":u.open?"Tap to use":esc(u.how)}</small></button>`; }).join("")}</div></div>`;
     b.querySelector("[data-x]").onclick=()=>{ b.remove(); if(tab==="standoff") renderHub(); };
     b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{ kind=x.dataset.k; draw_(); });
