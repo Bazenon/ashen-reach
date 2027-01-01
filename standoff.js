@@ -169,11 +169,13 @@ async function doMove(q,m,t,cardIdx){ const sd=side(q.side);
   await sleep(G.fast?0:420);
   if(m.kind==="ult"&&!q.form){ const F=formOf(q.id); if(F||G.net){ q.form=true; q.max+=3; q.hp+=3; q.atk=Math.round((q.atk+1)*10)/10; if(F) await formFlip(q,F); } }
   const list=hitList(q,m,t), mult=areaMult(m);
-  if(m.shield){ const amt=Math.round(m.shield*3); list.forEach(o=>{ o.shield+=amt; fx("shield",o,"+"+amt); }); log(q.side,`${UNITS[q.id].name}: ${m.name}, ${amt} shield.`); }
+  if(m.shield){ const amt=Math.round(m.shield*3); list.forEach(o=>{ o.shield+=amt; fx("shield",o,"+"+amt); shieldFx(o,q); }); log(q.side,`${UNITS[q.id].name}: ${m.name}, ${amt} shield.`); }
   if(m.heal&&!m.power){ list.forEach(o=>{ const h=Math.round(m.heal*4); o.hp=Math.min(o.max,o.hp+h); fx("heal",o,"+"+h); }); log(q.side,`${UNITS[q.id].name}: ${m.name}.`); }
-  if(m.power){ const states=[];
-    for(const o of list){ if(!o.alive) continue; hurt(o,dmgOf(q,m,o,mult),q); if(o.alive&&m.combo){ o.st[m.combo]=2; states.push([o,m.combo]); }
-      if(o.alive&&m.pull) shove(o,q,-1); if(o.alive&&m.push) shove(o,q,1); if(o.st.launch&&m.combo!=="launch") delete o.st.launch; }
+  if(m.power){ const states=[], A=m.area||"single";
+    if(t&&t.x!=null&&Math.max(Math.abs(t.x-q.x),Math.abs(t.y-q.y))>=2&&canFx()){ const g0=G; await boltFx(q,t); if(G!==g0||G.over) return; }
+    if(["all","splash","front","row","column"].includes(A)&&t&&t.x!=null&&canFx()&&(A==="row"?waveFx(t.y,q):blastFx(t.x,t.y,q))){ const g0=G; G._area=true; await sleep(A==="row"?300:200); if(G!==g0||G.over) return; }
+    try{ for(const o of list){ if(!o.alive) continue; hurt(o,dmgOf(q,m,o,mult),q); if(o.alive&&m.combo){ o.st[m.combo]=2; states.push([o,m.combo]); }
+      if(o.alive&&m.pull) shove(o,q,-1); if(o.alive&&m.push) shove(o,q,1); if(o.st.launch&&m.combo!=="launch") delete o.st.launch; } } finally{ if(G) G._area=false; }
     log(q.side,`${UNITS[q.id].name}: ${m.name}${list.length>1?` hits ${list.length}`:""}.`);
     render(); await sleep(G.fast?0:450);
     await chains(q.side,states,new Set([q.uid]));
@@ -181,7 +183,7 @@ async function doMove(q,m,t,cardIdx){ const sd=side(q.side);
   render(); await checkEnd(); }
 function shove(o,q,dir){ const dx=Math.sign(o.x-q.x)*dir, dy=Math.sign(o.y-q.y)*dir, nx=o.x+dx, ny=o.y+dy; if(inB(nx,ny)&&!pieceAt(nx,ny)){ o.x=nx; o.y=ny; } }
 function hurt(o,d,by){ if(o.tut) d=G._chasing?Math.max(d,o.hp+o.shield):Math.min(d,Math.max(0,o.hp-1)); let left=d; if(o.shield){ const a=Math.min(o.shield,left); o.shield-=a; left-=a; }
-  o.hp-=left; fx("hit",o,"-"+d); if(o.hp<=0){ o.hp=0; o.alive=false; ko(o,by); } }
+  o.hp-=left; fx("hit",o,"-"+d); if(by) impactFx(o,by); if(o.hp<=0){ o.hp=0; o.alive=false; ko(o,by); } }
 function ko(o,by){ const w=o.side, sd=side(w);
   sd.hand=sd.hand.filter(c=>!(c.k==="mv"&&c.pu===o.uid)); sd.deck=sd.deck.filter(c=>!(c.k==="mv"&&c.pu===o.uid));
   const v=G.rule==="bounty"?2:1; side(foe(w)).pts+=v; if(G.m&&foe(w)==="p") G.m.kos++; fx("ko",o); log(foe(w),`${UNITS[o.id].name} is knocked out. +${v} point${v>1?"s":""}.`); }
@@ -403,7 +405,7 @@ function render(){ if(!G||G.sim||!$s("std")) return; const o=$s("std"); fitBoard
   o.classList.toggle("turn-e",G.turn==="e"); G._bump=null;
   o.querySelector(".sd-hand").innerHTML=P.hand.map((c,i)=>cardHTML(c,i,"p")).join("")||`<p class="sd-empty">No cards in hand.</p>`;
   if(G._fly&&G._fly.size) P.hand.forEach((c,i)=>{ if(G._fly.has(c.u)){ const el=o.querySelector(`.sd-hand .sd-card[data-ci="${i}"]`); if(el) el.classList.add("sd-hid"); } });
-  { let eh=o.querySelector(".sd-erow"); if(!eh){ if(PORTAL_ART&&!portalPre){ portalPre=1; fetch(PORTAL_ART).catch(()=>{}); } eh=document.createElement("div"); eh.className="sd-erow"; o.querySelector(".sd-stage").appendChild(eh); } eh.innerHTML=erowHTML(E);
+  { let eh=o.querySelector(".sd-erow"); if(!eh){ if(PORTAL_ART&&!portalPre){ portalPre=1; [PORTAL_ART,IMPACT_ART,BLAST_ART,SHIELD_ART,WAVE_ART,BOLT_ART].forEach(u=>fetch(u).catch(()=>{})); } eh=document.createElement("div"); eh.className="sd-erow"; o.querySelector(".sd-stage").appendChild(eh); } eh.innerHTML=erowHTML(E);
     let pr=o.querySelector(".sd-prow"); if(!pr){ pr=document.createElement("div"); pr.className="sd-prow"; o.querySelector(".sd-stage").appendChild(pr); } pr.innerHTML=`${pileHTML(P,"p")}<small>Your deck</small>`; }
   o.querySelector(".sd-info").innerHTML=infoHTML();
   o.querySelector(".sd-log").innerHTML=G.log.slice(-3).map(l=>`<p class="${l.w}">${esc(l.t)}</p>`).join("")+(G.log.length>3?`<p class="more">Tap for the full log</p>`:"");
@@ -1051,6 +1053,36 @@ async function portalRise(q){ const o=$s("std"), lay=o&&o.querySelector(".sd-pie
   if(vid) p.style.setProperty("--po",T(420)+"ms");
   p.classList.add("close"); setTimeout(()=>p.remove(),T(vid?460:360)); await sleep(160); }
 let portalPre=0;
+// a hit: the impact video plays on the unit that was struck, in the attacker's element colour
+const IMPACT_ART="std_fx/fx_impact.mp4", BLAST_ART="std_fx/fx_blast.mp4", SHIELD_ART="std_fx/fx_shield.mp4", WAVE_ART="std_fx/fx_wave.mp4", BOLT_ART="std_fx/fx_bolt.mp4";
+// plays an effect video on tile x,y: w = width in tiles, ar = height/width, ay = where the tile sits in the video (0 top, 1 bottom), up = lift in tiles
+function vfxAt(src,x,y,col,o){ if(!canFx()||!GEO) return false; const st=$s("std"), lay=st&&st.querySelector(".sd-pieces"); if(!lay||lay.querySelectorAll(".sd-vfx").length>=6) return false;
+  const spd=SPD(), [px,py]=GEO.pt(x+.5,y+.55), tw=GEO.tw(y+.5)*1.12, W=tw*o.w, H=W*o.ar;
+  const p=document.createElement("div"); p.className="sd-vfx"+(o.cls?" "+o.cls:"");
+  Object.assign(p.style,{left:(px-W/2)+"px",top:(py-liftAt(x,y)-H*o.ay-(o.up||0)*tw)+"px",width:W+"px",height:H+"px",zIndex:12+y*2});
+  p.style.setProperty("--pc",col||"#ffffff"); p.style.setProperty("--fd",Math.round(o.dur*spd)+"ms"); p.innerHTML=`<i class="tint"></i>`;
+  const v=document.createElement("video"); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted",""); v.preload="auto"; v.src=src;
+  p.prepend(v); lay.appendChild(p);
+  v.play().then(()=>{ v.playbackRate=Math.max(.5,Math.min(6,1/spd)); p.classList.add("go"); },()=>p.remove());
+  setTimeout(()=>p.remove(),Math.round(o.dur*spd)+400); return true; }
+function impactFx(o,by){ if(G&&G._area) return; vfxAt(IMPACT_ART,o.x,o.y,(EL[by.el]||{}).color,{w:1.55,ar:284/300,ay:.5,up:.6,dur:970}); }
+function shieldFx(o,by){ vfxAt(SHIELD_ART,o.x,o.y,(EL[by.el]||{}).color,{w:2.05,ar:294/360,ay:.74,dur:1533,cls:"nomask"}); }
+function waveFx(y,by){ return vfxAt(WAVE_ART,(N-1)/2,y,(EL[by.el]||{}).color,{w:N/1.12*1.08,ar:210/560,ay:.5,dur:1567,cls:"flat"}); }
+// a ranged strike: the bolt flies from the attacker to the target, then the hit lands
+async function boltFx(q,t){ if(!canFx()||!GEO) return; const st=$s("std"), lay=st&&st.querySelector(".sd-pieces"); if(!lay) return;
+  const at=(x,y)=>{ const [px,py]=GEO.pt(x+.5,y+.55), tw=GEO.tw(y+.5)*1.12; return [px,py-liftAt(x,y)-tw*.55,tw]; };
+  const [x0,y0,tw]=at(q.x,q.y), [x1,y1]=at(t.x,t.y), dx=x1-x0, dy=y1-y0, dist=Math.hypot(dx,dy), ang=Math.atan2(dy,dx)*180/Math.PI;
+  const W=tw*1.9, H=W*126/400, spd=SPD(), ms=Math.round(Math.max(260,Math.min(520,dist*1.1))*spd);
+  const p=document.createElement("div"); p.className="sd-vfx bolt";
+  Object.assign(p.style,{left:(x0-W*.86)+"px",top:(y0-H/2)+"px",width:W+"px",height:H+"px",zIndex:60,transformOrigin:"86% 50%"});
+  p.style.setProperty("--pc",(EL[q.el]||{}).color||"#ffffff"); p.innerHTML=`<i class="tint"></i>`;
+  const v=document.createElement("video"); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.loop=true; v.setAttribute("playsinline",""); v.setAttribute("muted",""); v.preload="auto"; v.src=BOLT_ART;
+  p.prepend(v); lay.appendChild(p);
+  const ok=await Promise.race([v.play().then(()=>true,()=>false), new Promise(z=>setTimeout(()=>z(false),250))]);
+  if(!ok||!p.isConnected){ p.remove(); return; }
+  const a=p.animate([{transform:`translate(0,0) rotate(${ang}deg) scale(.6)`,opacity:0},{transform:`translate(${dx*.12}px,${dy*.12}px) rotate(${ang}deg) scale(1)`,opacity:1,offset:.15},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg) scale(1)`,opacity:1}],{duration:ms,easing:"cubic-bezier(.4,0,.9,.6)",fill:"forwards"});
+  await new Promise(z=>{ a.onfinish=z; setTimeout(z,ms+150); }); p.remove(); }
+function blastFx(x,y,by){ return vfxAt(BLAST_ART,x,y,(EL[by.el]||{}).color,{w:3.1,ar:270/480,ay:.78,dur:1267}); }
 const PORTAL_ART="std_fx/portal.mp4";   // the summon portal video (white, tinted per element)
 // the enemy's card leaves their hand face down, turns over in the middle of the board, then goes to its tile
 async function revealEnemy(c,ci,x,y){ if(!canFx()) return; for(let k=0;k<30&&$s("std")&&$s("std").querySelector(".sd-turn");k++) await new Promise(z=>setTimeout(z,60)); if(!canFx()) return; const o=$s("std"), st=o.querySelector(".sd-stage"), slot=o.querySelector(`.sd-erow .sd-fan .cb[data-i="${ci}"]`); if(!st||!slot) return;
@@ -1101,6 +1133,16 @@ const BACK_CSS=`
 .sd-pc.rise .sd-bar,.sd-pc.rise .sd-tags,.sd-pc.rise .sd-acts{animation:sdRiseUi var(--rd,.78s) both}
 @keyframes sdRiseUi{0%,80%{opacity:0}100%{opacity:1}}
 .sd-portal{position:absolute;width:0;height:0;pointer-events:none}
+.sd-vfx{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:0;-webkit-mask:radial-gradient(closest-side,#000 70%,transparent 100%);mask:radial-gradient(closest-side,#000 70%,transparent 100%)}
+.sd-vfx.nomask{-webkit-mask:none;mask:none}
+.sd-vfx.bolt{opacity:1;-webkit-mask:linear-gradient(90deg,transparent,#000 35%);mask:linear-gradient(90deg,transparent,#000 35%)}
+.sd-vfx.flat{-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(0deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+.sd-vfx.nomask{--vo:.6}
+.sd-vfx.nomask video{filter:brightness(1.05) contrast(1.2)}
+.sd-vfx.go{animation:sdVfx var(--fd,.97s) linear forwards}
+@keyframes sdVfx{0%{opacity:var(--vo,1)}72%{opacity:var(--vo,1)}100%{opacity:0}}
+.sd-vfx video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;filter:brightness(1.2)}
+.sd-vfx .tint{position:absolute;inset:0;background:color-mix(in srgb,var(--pc) 55%,#fff);mix-blend-mode:multiply}
 .sd-portal .vid{display:none}
 .sd-portal.art{mix-blend-mode:screen}
 .sd-portal.art .disk,.sd-portal.art b{display:none}
@@ -1505,7 +1547,7 @@ addEventListener("pagehide",()=>{ if(NET.ch) netPost({k:"bye"}); });
 
 /* test hooks for local checks: STD.sim plays computer against computer */
 function flipBoard(){ const g=G; [g.p,g.e]=[g.e,g.p]; g.pieces.forEach(q=>{ q.side=q.side==="p"?"e":"p"; q.y=N-1-q.y; }); g.turn=g.turn==="p"?"e":"p"; }
-window.STD={ reveal:(c,ci,x,y)=>revealEnemy(c,ci,x,y), hash:()=>netHash(), ladder:ladderMatch, champ:champMatch, lobby:lobbyBox, col:collectionBox, statsBox, lad, dayRoll, equip, NET, get RULES(){ return RULES; }, tut:openTutorial, tutPick, setWin:v=>WIN=v, open:openMatch, get G(){ return G; }, stats, oppDeck, myDeck, close:closeStd, cmd:CMD,
+window.STD={ reveal:(c,ci,x,y)=>revealEnemy(c,ci,x,y), vfx:(k,o,by)=>({bolt:()=>boltFx(by,o),wave:()=>waveFx(o.y,by),impact:()=>impactFx(o,by),shield:()=>shieldFx(o,by),blast:()=>blastFx(o.x,o.y,by)})[k](), hash:()=>netHash(), ladder:ladderMatch, champ:champMatch, lobby:lobbyBox, col:collectionBox, statsBox, lad, dayRoll, equip, NET, get RULES(){ return RULES; }, tut:openTutorial, tutPick, setWin:v=>WIN=v, open:openMatch, get G(){ return G; }, stats, oppDeck, myDeck, close:closeStd, cmd:CMD,
   async sim(n=20,tierE=1,tierP=1,cap){ const res={p:0,e:0,draw:0,rounds:[],pts:[],stall:0};
     for(let i=0;i<n;i++){ openMatch(cap||oppList()[0].id,tierE); const me=G; me.fast=true; me.sim=true; let guard=0;
       while(!me.over&&guard++<200){ if(me.turn==="p"){ flipBoard(); me._noEnd=true; me.tier=tierP; await aiTurn(); me._noEnd=false; me.tier=tierE; flipBoard(); if(!me.over) await endTurn("p"); } else await sleep(0); }
