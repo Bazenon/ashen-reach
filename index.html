@@ -2452,7 +2452,7 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .rw-done{flex:none;display:inline-flex;align-items:center;gap:4px;font:700 13px var(--U);color:#9ad17a}.rw-done svg{width:15px;height:15px}
 .sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
 .sh-it{display:flex;align-items:center;gap:10px;padding:6px 8px;background:#0006;border:1px solid #ffffff14}.sh-it>div{flex:1;min-width:0}.sh-it b{display:block;font:700 14px/1.1 var(--U);color:#fff}.sh-it small{display:block;font:600 12px/1.2 var(--U);color:var(--dim)}
-.sh-it .r2-face{width:42px;height:42px;flex:none}.sh-ic{width:42px;height:42px;display:grid;place-items:center;flex:none}.sh-ic svg{width:28px;height:28px}
+.sh-it .r2-face{width:42px;height:42px;flex:none}.sh-gift,.sh-deal{border-color:#ffd24a66;background:linear-gradient(90deg,#ffd24a22,#0006 60%)}.sh-off{display:inline-block;margin-left:4px;padding:1px 5px;background:#e8433a;color:#fff;font:800 11px/1.2 var(--U);font-style:normal;vertical-align:1px}.sh-deal s{opacity:.7}.sh-chest svg{filter:drop-shadow(0 0 6px var(--rc));color:var(--rc)}.sh-chest svg *{fill:var(--rc)}.sh-deal .wl-th{display:block;width:42px;height:42px;background-size:cover}.bst-note{color:var(--gold);font-weight:700}.sh-ic{width:42px;height:42px;display:grid;place-items:center;flex:none}.sh-ic svg{width:28px;height:28px}
 .sh-walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sh-wall{display:flex;flex-direction:column;gap:5px;padding:6px;background:#0006;border:1px solid #ffffff14}.sh-wall .wl-th{display:block;aspect-ratio:16/9;background-size:cover}.sh-wall b{font:700 13px var(--U);color:#fff}.sh-wall .rw-claim{width:100%}
 .tw-card{position:relative;display:flex;align-items:center;gap:18px;padding:16px 18px;border:1px solid var(--edge);background:linear-gradient(90deg,#0a0c12f0 35%,#0a0c1299),var(--bg) center/cover;overflow:hidden}.tw-card.boss{border-color:#c44a4a;box-shadow:inset 0 0 40px #c44a4a44}
 .tw-fl{display:flex;flex-direction:column;align-items:center;min-width:86px}.tw-fl small{font:800 italic 12px var(--U);letter-spacing:.14em;text-transform:uppercase;color:var(--y)}.tw-fl b{font:400 64px/1 var(--H);color:#fff}.tw-fl em{font:800 italic 12px var(--U);text-transform:uppercase;letter-spacing:.1em;color:#fff;background:#c44a4a;padding:2px 8px}
@@ -3683,29 +3683,63 @@ const wallPrice=w=>w.kind==="art"?900:600;
 function shopDay(){ const d=dayKey(); if(!S.shop||S.shop.day!==d) S.shop={day:d,ar:0}; return S.shop; }
 function buyKey(k){ S.buy=Object.assign({},S.buy,{[k]:1}); }
 let RW_TAB="daily";
-function shopBody(){ const G=icon("gold"), sd=shopDay();
-    const heroes=Object.keys(S.owned).filter(id=>UNITS[id]).sort((a,b)=>(b===S.leader)-(a===S.leader)||S.owned[b].lvl-S.owned[a].lvl).map(id=>{ const l=S.owned[id].lvl, p=lvlPrice(l);
-      return `<div class="sh-it" style="--ec:${EL[UNITS[id].el].color}">${r2face(id,"r2-face")}<div><b>${UNITS[id].name}</b><small>Lv ${l} to Lv ${l+1}</small></div><button class="rw-claim" data-buy="lv:${id}" ${S.gold<p?"disabled":""}>${G} ${p}</button></div>`; }).join("");
-    const skins=SKIN_REWARDS().filter(r=>!skinOpen(r.s)).map(r=>`<div class="sh-it">${r.s.img?`<span class="r2-face"><img src="${r.s.img}" alt=""></span>`:""}<div><b>${esc(r.s.name)}</b><small>${UNITS[r.id].name} outfit. Or win ${r.s.lock.arenaWins} Arena battles</small></div><button class="rw-claim" data-buy="skin:${r.s.id}" ${S.gold<SKIN_PRICE?"disabled":""}>${G} ${SKIN_PRICE}</button></div>`).join("");
-    const walls=WALLS.filter(w=>!wallOpen(w)&&w.src).map(w=>`<div class="sh-wall"><span class="wl-th ${w.kind}" style="background-image:url(${w.src});background-position:${w.pos}"></span><b>${esc(w.name)}</b><button class="rw-claim" data-buy="wall:${w.id}" ${S.gold<wallPrice(w)?"disabled":""}>${G} ${wallPrice(w)}</button></div>`).join("");
-    const frames=FRAMES.filter(f=>f.gold&&!frOpen(f)).map(f=>`<div class="sh-it"><span class="sh-ic">${profAv({av:myProf().av,fr:f.id},S.captain,"md")}</span><div><b>${esc(f.name)} frame</b><small>For your profile picture</small></div><button class="rw-claim" data-buy="frame:${f.id}" ${S.gold<f.gold?"disabled":""}>${G} ${f.gold}</button></div>`).join("");
+/* Shop items. Research notes: a free daily gift gives a reason to open the shop every day, one rotating deal adds a reason to check back,
+   and a few different kinds of item beat one item in bigger sizes. Gold only: nothing here costs real money. */
+const CHESTS=[{id:"iron",name:"Iron chest",r:[0,1],p:450,d:"One gear piece, Common or Rare"},{id:"steel",name:"Steel chest",r:[1,2],p:1300,d:"One gear piece, Rare or Epic"},{id:"royal",name:"Royal chest",r:[2,3],p:3200,d:"One gear piece, Epic or Legendary. 2 a day",day:2}];
+const BOOSTS=[{id:"x",name:"XP boost",ic:"xp",p:400,d:"+50% XP for your next 5 wins"},{id:"g",name:"Gold boost",ic:"gold",p:600,d:"+50% gold for your next 5 wins"}];
+const BOOST_WINS=5, BAG_STEP=20, BAG_MAX=160, DEAL_OFF=.4;
+const gearCap=()=>GEAR_CAP+(S.bagPlus||0)*BAG_STEP, bagPrice=()=>800+(S.bagPlus||0)*400, giftGold=()=>60+Math.min(77,S.cleared||0)*5;
+const chestLv=()=>{ const l=S.squad.map(q=>S.owned[q.id]&&S.owned[q.id].lvl||1); return Math.max(1,Math.round(l.reduce((a,b)=>a+b,0)/Math.max(1,l.length))); };
+const bagFree=()=>gearCap()-(S.gear||[]).filter(g=>!gearWorn(g.id)).length;
+function boostK(){ const b=S.boost||{}; return {g:b.g>0?1.5:1,x:b.x>0?1.5:1}; }
+function boostTick(){ const b=S.boost; if(!b) return ""; const t=[]; for(const B2 of BOOSTS) if(b[B2.id]>0){ b[B2.id]--; t.push(`${B2.name} on · ${b[B2.id]} ${b[B2.id]===1?"win":"wins"} left`); } return t.length?`<br><small class="bst-note">${t.join(" · ")}</small>`:""; }
+function dealItems(){ const out=[];
+  SKIN_REWARDS().filter(r=>!skinOpen(r.s)).forEach(r=>out.push({k:"skin:"+r.s.id,name:r.s.name,sub:UNITS[r.id].name+" outfit",p:SKIN_PRICE,img:r.s.img}));
+  WALLS.filter(w=>!wallOpen(w)&&w.src).forEach(w=>out.push({k:"wall:"+w.id,name:w.name,sub:"Home wallpaper",p:wallPrice(w),bg:w.src,pos:w.pos}));
+  FRAMES.filter(f=>f.gold&&!frOpen(f)).forEach(f=>out.push({k:"frame:"+f.id,name:f.name+" frame",sub:"Profile frame",p:f.gold,fr:f.id}));
+  return out; }
+function dealToday(){ const sd=shopDay(), L=dealItems(); if(!L.length) return null; if(sd.deal&&!L.some(x=>x.k===sd.deal)) return null;
+  if(!sd.deal){ let h=0; for(const c of sd.day) h=(h*31+c.charCodeAt(0))>>>0; sd.deal=L[h%L.length].k; }
+  const it=L.find(x=>x.k===sd.deal); return Object.assign({},it,{was:it.p,p:Math.round(it.p*(1-DEAL_OFF)/10)*10}); }
+function shopBody(){ const G=icon("gold"), sd=shopDay(), dl=dealToday(), free=bagFree(), btn=(k,p,off)=>`<button class="rw-claim" data-buy="${k}" ${off||S.gold<p?"disabled":""}>${G} ${p}</button>`;
+    const gift=`<div class="sh-it sh-gift"><span class="sh-ic">${icon("gift")}</span><div><b>Daily gift</b><small>${sd.gift?"Come back tomorrow for another":"Free, once a day"}</small></div><button class="rw-claim" data-buy="gift" ${sd.gift?"disabled":""}>${sd.gift?icon("check"):`${G} +${giftGold()}`}</button></div>`;
+    const deal=dl?`<div class="sh-it sh-deal"><span class="sh-ic">${dl.img?`<span class="r2-face"><img src="${dl.img}" alt=""></span>`:dl.bg?`<span class="wl-th art" style="background-image:url(${dl.bg});background-position:${dl.pos||"center"}"></span>`:dl.fr?profAv({av:myProf().av,fr:dl.fr},S.captain,"md"):icon("spark")}</span><div><b>${esc(dl.name)} <em class="sh-off">-${Math.round(DEAL_OFF*100)}%</em></b><small>${dl.sub} · <s>${dl.was}</s> · new deal tomorrow</small></div>${btn("deal",dl.p)}</div>`:"";
+    const chests=CHESTS.map(c=>{ const n=(sd.ch&&sd.ch[c.id])||0, out=c.day&&n>=c.day; return `<div class="sh-it" style="--rc:${GEAR_RAR[c.r[1]][1]}"><span class="sh-ic sh-chest">${icon("gem")}</span><div><b>${c.name}</b><small>${c.d}${c.day?` · ${c.day-n} left today`:""} · Lv ${chestLv()}</small></div>${btn("chest:"+c.id,c.p,out||free<=0)}</div>`; }).join("");
+    const boosts=BOOSTS.map(b=>{ const on=(S.boost&&S.boost[b.id])||0; return `<div class="sh-it"><span class="sh-ic">${icon(b.ic)}</span><div><b>${b.name}</b><small>${b.d}${on?` · ${on} ${on===1?"win":"wins"} left now`:""}</small></div>${btn("boost:"+b.id,b.p)}</div>`; }).join("");
+    const bag=gearCap()<BAG_MAX?`<div class="sh-it"><span class="sh-ic">${icon("expand")}</span><div><b>Bigger gear bag</b><small>+${BAG_STEP} spaces · now ${gearCap()}, up to ${BAG_MAX}</small></div>${btn("bag",bagPrice())}</div>`:"";
+    const skins=SKIN_REWARDS().filter(r=>!skinOpen(r.s)).map(r=>`<div class="sh-it">${r.s.img?`<span class="r2-face"><img src="${r.s.img}" alt=""></span>`:""}<div><b>${esc(r.s.name)}</b><small>${UNITS[r.id].name} outfit. Or win ${r.s.lock.arenaWins} Arena battles</small></div>${btn("skin:"+r.s.id,SKIN_PRICE)}</div>`).join("");
+    const walls=WALLS.filter(w=>!wallOpen(w)&&w.src).map(w=>`<div class="sh-wall"><span class="wl-th ${w.kind}" style="background-image:url(${w.src});background-position:${w.pos}"></span><b>${esc(w.name)}</b>${btn("wall:"+w.id,wallPrice(w))}</div>`).join("");
+    const frames=FRAMES.filter(f=>f.gold&&!frOpen(f)).map(f=>`<div class="sh-it"><span class="sh-ic">${profAv({av:myProf().av,fr:f.id},S.captain,"md")}</span><div><b>${esc(f.name)} frame</b><small>For your profile picture</small></div>${btn("frame:"+f.id,f.gold)}</div>`).join("");
     return `<p class="st-note">Tap a price, then tap again to buy.</p>
-      <div class="st-grp">Arena</div><div class="sh-grid"><div class="sh-it"><span class="sh-ic">${icon("swords")}</span><div><b>Extra Arena fight</b><small>One more fight today. ${AR_TICKETS-sd.ar} left to buy today</small></div><button class="rw-claim" data-buy="ar" ${S.gold<AR_TICKET||sd.ar>=AR_TICKETS?"disabled":""}>${G} ${AR_TICKET}</button></div></div>
+      <div class="st-grp">Today</div><div class="sh-grid">${gift}${deal}</div>
+      <div class="st-grp">Gear chests</div><div class="sh-grid">${chests}</div>${free<=0?`<p class="st-note">Your gear bag is full. Salvage gear or buy a bigger bag first.</p>`:""}
+      <div class="st-grp">Boosts and upgrades</div><div class="sh-grid">${boosts}${bag}</div>
+      <div class="st-grp">Arena</div><div class="sh-grid"><div class="sh-it"><span class="sh-ic">${icon("swords")}</span><div><b>Extra Arena fight</b><small>One more fight today. ${AR_TICKETS-sd.ar} left to buy today</small></div>${btn("ar",AR_TICKET,sd.ar>=AR_TICKETS)}</div></div>
       ${skins?`<div class="st-grp">Outfits</div><div class="sh-grid">${skins}</div>`:""}
       ${walls?`<div class="st-grp">Wallpapers</div><div class="sh-walls">${walls}</div>`:""}
-      ${frames?`<div class="st-grp">Profile frames</div><div class="sh-grid">${frames}</div>`:""}
-      <div class="st-grp">Level up a fighter</div><div class="sh-grid">${heroes}</div>`;
+      ${frames?`<div class="st-grp">Profile frames</div><div class="sh-grid">${frames}</div>`:""}`;
 }
+function shopPop(html){ const box=$("lnBody"); box.innerHTML=`<h3>${html}</h3><button class="btn" id="spOk">OK</button>`; $("lnDlg").classList.remove("hidden"); $("spOk").onclick=()=>$("lnDlg").classList.add("hidden"); }
+function buyItem(key){ const [k,id]=key.split(":");
+  if(k==="skin"){ S.gold-=SKIN_PRICE; buyKey("skin:"+id); }
+  if(k==="frame"){ const f=FRAMES.find(x=>x.id===id); S.gold-=f.gold; buyKey("frame:"+id); }
+  if(k==="wall"){ const w=WALLS.find(x=>x.id===id); S.gold-=wallPrice(w); buyKey("wall:"+id); } }
 function shopBind(box,done){
   box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
-    if(!b.classList.contains("arm")){ box.querySelectorAll(".rw-claim.arm").forEach(x=>{ x.classList.remove("arm"); x.innerHTML=x._h; }); b._h=b.innerHTML; b.classList.add("arm"); b.textContent="Tap to buy"; return; }
-    const [k,id]=b.dataset.buy.split(":"); let cost=0;
-    if(k==="lv"){ const o=S.owned[id]; if(!o) return; cost=lvlPrice(o.lvl); if(S.gold<cost) return; S.gold-=cost; o.lvl++; }
-    if(k==="ar"){ const sd=shopDay(); if(S.gold<AR_TICKET||sd.ar>=AR_TICKETS) return; const me=arenaTick(); S.gold-=AR_TICKET; sd.ar++; me.left=(me.left||0)+1; }
-    if(k==="skin"){ if(S.gold<SKIN_PRICE) return; S.gold-=SKIN_PRICE; buyKey("skin:"+id); }
-    if(k==="frame"){ const f=FRAMES.find(x=>x.id===id); if(!f||!f.gold||S.gold<f.gold) return; S.gold-=f.gold; buyKey("frame:"+id); }
-    if(k==="wall"){ const w=WALLS.find(x=>x.id===id); if(!w||S.gold<wallPrice(w)) return; S.gold-=wallPrice(w); buyKey("wall:"+id); }
-    save(); refreshTop(); done(); }); }
+    const key=b.dataset.buy, [k,id]=key.split(":");
+    if(k!=="gift"&&!b.classList.contains("arm")){ box.querySelectorAll(".rw-claim.arm").forEach(x=>{ x.classList.remove("arm"); x.innerHTML=x._h; }); b._h=b.innerHTML; b.classList.add("arm"); b.textContent="Tap to buy"; return; }
+    const sd=shopDay(); let pop="";
+    if(k==="gift"){ if(sd.gift) return; sd.gift=1; S.gold+=giftGold(); }
+    if(k==="deal"){ const dl=dealToday(); if(!dl||S.gold<dl.p) return; const [dk,did]=dl.k.split(":"); buyKey(dl.k); S.gold-=dl.p; sd.deal="done"; }
+    if(k==="chest"){ const c=CHESTS.find(x=>x.id===id); sd.ch=sd.ch||{}; if(!c||S.gold<c.p||bagFree()<=0||(c.day&&(sd.ch[id]||0)>=c.day)) return;
+      const g=gearDrop(chestLv(),c.r[0],c.r[1]); if(!g) return; S.gold-=c.p; sd.ch[id]=(sd.ch[id]||0)+1; pop=`${c.name} opened${gearNote(g)}`; }
+    if(k==="boost"){ const B2=BOOSTS.find(x=>x.id===id); if(!B2||S.gold<B2.p) return; S.gold-=B2.p; S.boost=S.boost||{}; S.boost[id]=(S.boost[id]||0)+BOOST_WINS; }
+    if(k==="bag"){ if(gearCap()>=BAG_MAX||S.gold<bagPrice()) return; S.gold-=bagPrice(); S.bagPlus=(S.bagPlus||0)+1; }
+    if(k==="ar"){ if(S.gold<AR_TICKET||sd.ar>=AR_TICKETS) return; const me=arenaTick(); S.gold-=AR_TICKET; sd.ar++; me.left=(me.left||0)+1; }
+    if(k==="skin"&&S.gold>=SKIN_PRICE) buyItem(key);
+    if(k==="frame"){ const f=FRAMES.find(x=>x.id===id); if(f&&f.gold&&S.gold>=f.gold) buyItem(key); }
+    if(k==="wall"){ const w=WALLS.find(x=>x.id===id); if(w&&S.gold>=wallPrice(w)) buyItem(key); }
+    save(); refreshTop(); done(); if(pop) shopPop(pop); }); }
 function shopHTML(){ return `${r2hd("Shop",`${icon("gold")} ${S.gold.toLocaleString()}`)}<div class="r2 shop2">${shopBody()}</div>`; }
 function rwDialog(t){ if(t==="shop"){ tab="shop"; selFighter=null; renderHub(); $("main").scrollTop=0; return; } if(t) RW_TAB=t; if(RW_TAB==="shop") RW_TAB="daily"; const box=$("lnBody"), D=dailyNow(), L=loginNow(), G=icon("gold");
   const tabs=`<div class="rw-tabs">${[["daily","Daily"],["ach","Achievements"],["shop","Shop"]].map(([k,n])=>`<button class="wl-tg${RW_TAB===k?" on":""}" data-rwt="${k}">${n}</button>`).join("")}<span class="rw-gold">${G}<b>${S.gold}</b></span></div>`;
@@ -3810,10 +3844,10 @@ function rematchStart(i){ if(rmLeft()<=0) return; if(squadCost()>COST_CAP){ aler
   if(SMALL.matches || matchMedia("(pointer:coarse)").matches) goFull();
   S.rematch.n++; save(); startBattle(i,{ms:rmMission(i),rematch:i}); }
 function rematchEnd(win){ const ms=B.ms; let html;
-  if(win){ S.gold+=ms.gold; track("win"); if(!B.units.some(u=>u.side==="p"&&!u.alive)) track("flawless");
-    const ups=[]; (B.sq||S.squad).forEach(s=>{ const o=S.owned[s.id]; o.xp+=ms.xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} to Lv ${o.lvl}`); } });
+  if(win){ const BK=boostK(), rg=Math.round(ms.gold*BK.g), rx=Math.round(ms.xp*BK.x), bst=boostTick(); S.gold+=rg; track("win"); if(!B.units.some(u=>u.side==="p"&&!u.alive)) track("flawless");
+    const ups=[]; (B.sq||S.squad).forEach(s=>{ const o=S.owned[s.id]; o.xp+=rx; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} to Lv ${o.lvl}`); } });
     const gd=gearDrop(ms.rmLv,2,3);
-    html=`<h2>Rematch won</h2><div class="rw">${icon("gold")} <b>+${ms.gold}</b> ${WORLD.currency} · <b>+${ms.xp}</b> XP each${ups.length?"<br>"+ups.join("<br>"):""}${gd?gearNote(gd):"<br>Your gear bag is full. Salvage some gear to make room."}</div>`;
+    html=`<h2>Rematch won</h2><div class="rw">${icon("gold")} <b>+${rg}</b> ${WORLD.currency} · <b>+${rx}</b> XP each${bst}${ups.length?"<br>"+ups.join("<br>"):""}${gd?gearNote(gd):"<br>Your gear bag is full. Salvage some gear to make room."}</div>`;
   } else html=`<h2 style="color:var(--red)">Rematch lost</h2><div class="rw">The boss was too strong this time. Build your team's stats and gear, then try again.</div>`;
   save();
   html+=`<div class="ov-row"><button class="btn" id="ovHub">Back to Tower</button></div>`;
@@ -3828,10 +3862,10 @@ function addBattleStats(){ const box=$("ovBox"); if(!box||!B||!B.stat) return; c
     ${me.map(u=>{ const r=row(u); return `<tr class="${u===mvp?"mvp":""}${u.alive?"":" down"}"><td>${u.name}</td><td>${n(r.dmg)}</td><td>${n(r.heal)}</td><td>${r.ko}</td><td>${n(r.taken)}</td></tr>`; }).join("")}</tbody></table></details>`;
   const at=box.querySelector(".ov-next,.ov-row,#ovHub,.btn"); if(at) at.insertAdjacentHTML("beforebegin",html); else box.insertAdjacentHTML("beforeend",html); }
 function towerEnd(win){ const n=B.tower, F=B.ms; let html;
-  if(win){ S.tower=Object.assign({best:0},S.tower); S.tower.best=Math.max(S.tower.best,n); S.gold+=F.gold; track("tower"); track("win"); if(!B.units.some(u=>u.side==="p"&&!u.alive)) track("flawless");
-    const ups=[]; S.squad.forEach(s=>{ const o=S.owned[s.id]; o.xp+=F.xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} to Lv ${o.lvl}`); } });
+  if(win){ S.tower=Object.assign({best:0},S.tower); S.tower.best=Math.max(S.tower.best,n); const BK=boostK(), tg=Math.round(F.gold*BK.g), tx=Math.round(F.xp*BK.x), bst=boostTick(); S.gold+=tg; track("tower"); track("win"); if(!B.units.some(u=>u.side==="p"&&!u.alive)) track("flawless");
+    const ups=[]; S.squad.forEach(s=>{ const o=S.owned[s.id]; o.xp+=tx; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} to Lv ${o.lvl}`); } });
     const lv=F.enemies[0].lvl, gd=F.boss?gearDrop(lv,1,3):Math.random()<.4?gearDrop(lv,0,2):null;
-    html=`<h2>Floor ${n} cleared</h2><div class="rw">${icon("gold")} <b>+${F.gold}</b> ${WORLD.currency} · <b>+${F.xp}</b> XP each${ups.length?"<br>"+ups.join("<br>"):""}${gearNote(gd)}</div>`;
+    html=`<h2>Floor ${n} cleared</h2><div class="rw">${icon("gold")} <b>+${tg}</b> ${WORLD.currency} · <b>+${tx}</b> XP each${bst}${ups.length?"<br>"+ups.join("<br>"):""}${gearNote(gd)}</div>`;
   } else html=`<h2 style="color:var(--red)">Knocked out on floor ${n}</h2><div class="rw">The floor stays where it is. Level up, change your formation and try again.</div>`;
   save();
   html+=`${win?`<button class="btn ov-next" id="ovNext"><small>Keep climbing</small><b>Floor ${n+1}${towerFloor(n+1).boss?" · Boss":""}</b></button>`:""}<div class="ov-row"><button class="btn ${win?"ghost":""}" id="ovHub">Back to Tower</button> ${win?"":`<button class="btn ghost" id="ovRetry">Retry</button>`}</div>`;
@@ -5314,7 +5348,7 @@ function gearRoll(lv,r,slot,set){ const s=slot||GEAR_SLOTS[Math.floor(Math.rando
   const keys=Object.keys(GEAR_SETS); S.gearN=(S.gearN||0)+1;
   return {id:"g"+Date.now().toString(36)+S.gearN, s, set:set||keys[Math.floor(Math.random()*keys.length)], r, lv:Math.max(1,Math.round(lv)), main:{k:mk,v:+(GEAR_V[mk]*rk*lk).toFixed(mk==="spd"?0:3)}, subs}; }
 const GEAR_CAP=80;
-function gearDrop(lv,rMin,rMax){ if(!S.gear) S.gear=[]; if(S.gear.filter(g=>!gearWorn(g.id)).length>=GEAR_CAP) return null;
+function gearDrop(lv,rMin,rMax){ if(!S.gear) S.gear=[]; if(S.gear.filter(g=>!gearWorn(g.id)).length>=gearCap()) return null;
   let r=rMin; while(r<rMax&&Math.random()<.35) r++; const g=gearRoll(lv,r); S.gear.push(g); return g; }
 function gearWorn(gid){ for(const k in (S.owned||{})){ const G=S.owned[k].gear; if(G&&Object.values(G).includes(gid)) return k; } return null; }
 const gearName=g=>`${GEAR_SETS[g.set].name} ${GEAR_SLOTS.find(x=>x[0]===g.s)[1]}`;
@@ -8423,7 +8457,7 @@ function endBattle(win){
   const ms=B.ms; let html;
   if(win){
     const first = B.mi===S.cleared;
-    const gold = first? ms.gold : Math.round(ms.gold*0.4), xp = first? ms.xp : Math.round(ms.xp*0.6);
+    const BK=boostK(), gold = Math.round((first? ms.gold : ms.gold*0.4)*BK.g), xp = Math.round((first? ms.xp : ms.xp*0.6)*BK.x), bst=boostTick();
     S.gold+=gold;
     const ups=[];
     (B.sq||S.squad).forEach(s=>{ const o=S.owned[s.id]; o.xp+=xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} → Lv ${o.lvl}`);} });
@@ -8439,7 +8473,7 @@ function endBattle(win){
         if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${nw.map(id=>UNITS[id].name).join(", ")} ${nw.length>1?"join":"joins"} your team!</div>`; }
       if(ms.recruitFac){ const F=FAC[ms.recruitFac], nw=facUnits(ms.recruitFac).filter(id=>!S.owned[id]); B._new.push(...nw.sort((a,b)=>!!UNITS[a].minion-!!UNITS[b].minion)); nw.forEach(id=>S.owned[id]={lvl:Math.max(1,ms.enemies[0].lvl-1),xp:0}); if(nw.length) rec+=`<div style="color:var(--gold);font-size:16px">🎉 ${F.name} join you: ${nw.map(id=>UNITS[id].name).join(", ")}!</div>`; } }
     save();
-    html=`<h2>Victory</h2>${capQuip(1)}${starBox}<div class="rw">💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?"":" (replay)"}<br>${ups.map(x=>`⬆ ${x}`).join("<br>")}${rec}</div>`;
+    html=`<h2>Victory</h2>${capQuip(1)}${starBox}<div class="rw">💰 <b>+${gold}</b> ${WORLD.currency} · ✨ <b>+${xp}</b> XP each${first?"":" (replay)"}${bst}<br>${ups.map(x=>`⬆ ${x}`).join("<br>")}${rec}</div>`;
   } else html=`<h2 style="color:var(--red)">Defeat</h2>${capQuip(0)}<div class="rw">Train your fighters, rethink your formation, or exploit element weaknesses and try again.</div>`;
   const nx=win&&B.mi+1<MISSIONS.length&&B.mi+1<=S.cleared?B.mi+1:-1;
   html+=`${nx>=0?`<button class="btn ov-next" id="ovNext"><small>Next battle</small><b>${MISSIONS[nx].name} ▶</b></button>`:""}<div class="ov-row"><button class="btn ${nx>=0?"ghost":""}" id="ovHub">Return to Hub</button> <button class="btn ghost" id="ovRetry">${win?"Fight again":"Retry"}</button></div>`;
