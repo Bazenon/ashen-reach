@@ -419,6 +419,7 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 #bgfx .fx-rain{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='180'%3E%3Cpath d='M12 8l-6 12M57 38l-6 12M32 88l-6 12M82 118l-6 12M70 156l-6 12M22 146l-6 12M45 70l-5 10' stroke='%23d2dcef' stroke-opacity='.55' stroke-width='1.1'/%3E%3C/svg%3E") 0 0/90px 180px;animation:fxRn .5s linear infinite}
 @keyframes fxRn{to{background-position:-90px 180px}}
 @media (prefers-reduced-motion:reduce){#bgfx *,#bgfx *::before{animation:none!important}#bgfx .fx-storm,#bgfx .fx-mote,#bgfx .fx-fire u,#bgfx .fx-smoke,#bgfx .fx-rain{display:none}}
+@media (orientation:landscape) and (max-height:500px){ img.st.tall{height:126%!important} }
 @media (orientation:landscape) and (max-height:500px){ .rl-flag{--fk:.78} #rally .rl-strip{top:18%;height:40%} #rally .rl-txt{top:60%} }
 #battle.upright .rl-flag{--fk:.7} #battle.upright #rally .rl-strip{top:27%;height:19%} #battle.upright #rally .rl-txt{top:47%}
 .ci{position:absolute;inset:0;z-index:85;pointer-events:none;visibility:hidden;overflow:hidden}
@@ -4444,6 +4445,22 @@ const CH9=[
  { chapter:"Chapter IX", name:"Contract's End", bg:"gorgedeep", desc:"The captain of Unit 02 has found a living healer, and he means to carry her up to whoever paid for her. Boss battle. Win and Cassius joins you.",
    enemies:[{u:"cassius_boss",slot:5,lvl:35},{u:"mz_drone",slot:3,lvl:34},{u:"mz_drone",slot:1,lvl:34},{u:"mz_drone",slot:7,lvl:34}], hpK:1.9, atkK:1.56, gold:1700, xp:800, recruit:["cassius"] } ];
 CH9.forEach(m=>{ m._tpl=JSON.parse(JSON.stringify(m)); MISSIONS.push(m); });
+/* ===== THE LAMPEATER: Chapter IX finale (mission 76, "The Nest"). Drawn by the owner. It drinks healing light:
+   it sips 35% of every heal its foes get, and Snuff Out blocks healing. At half HP the stolen lanterns on its belt
+   break: the freed light heals and cleanses your team once, it stops drinking, and it fights 20% harder. ===== */
+hollowCopy("hollow_knight","lampeater",{ name:"The Lampeater", title:"Boss · The Nest", el:"storm", fac:null, boss:true, bossK:1.08, bossActs:2,
+  hp:5900, atk:138, def:74, spd:124, stand:"art/enemies/lampeater.webp", img:"art/enemies/lampeater_face.webp", figK:1.42, ownArt:1, passive:"lampthief",
+  lore:"Something old that lives under the south and drinks light. It hunts healers because their lamps burn the brightest, and it keeps what it takes in the lanterns on its belt.",
+  moves:[ {name:"Hook Claw", kind:"basic", power:1.05, range:"melee", area:"single", combo:"stagger", desc:"Long hooked claws. Staggers."},
+          {name:"Snuff Out", kind:"skill", power:1.2, cd:2, range:"ranged", area:"single", snuff:2, desc:"Reaches into the light and pinches it out. The target can't be healed or shielded for 2 turns."},
+          {name:"Lantern Drain", kind:"skill", power:0.7, cd:3, range:"ranged", area:"all", desc:"Pulls the light out of every foe at once."},
+          {name:"Lights Out", kind:"ult", power:1.5, cost:5, range:"ranged", area:"all", status:{type:"stun",turns:1,chance:.25}, desc:"Ultimate. Every light in the gorge goes out. 25% chance to Stun each foe."} ],
+  chase:{on:"stagger", name:"Second Hook", power:0.75, applies:"knockdown"} });
+delete UNITS.lampeater.rig; delete UNITS.lampeater.odImg; delete UNITS.lampeater.bustImg; delete UNITS.lampeater.tint; delete UNITS.lampeater.retreatAt;
+FACES.lampeater={x:.69,y:.14,k:.15};
+MISSIONS.push(Object.assign({ chapter:"Chapter IX", name:"The Nest", bg:"nest", desc:"At the very bottom of the gorge, the stolen lamps light a cave of cold blue glass, and the healers of the Order hang asleep in its walls. Their light is what it eats. Final boss of the chapter.",
+  enemies:[{u:"lampeater",slot:3,lvl:36},{u:"shade",slot:1,lvl:35},{u:"shade",slot:7,lvl:35}], hpK:1.75, atkK:1.38, gold:2200, xp:900 }, {}));
+MISSIONS[MISSIONS.length-1]._tpl=JSON.parse(JSON.stringify(MISSIONS[MISSIONS.length-1]));
 
 let CAP_RESOLVED=null;
 function capResolve(){ const me=S&&S.captain||CAPTAINS[0].id; if(CAP_RESOLVED===me) return; CAP_RESOLVED=me;
@@ -5200,7 +5217,7 @@ const STAT_FLAVOR={ riven:{res:.25,crit:.05}, torch:{ehit:.2}, regalis:{crit:.15
 Object.assign(STAT_FLAVOR,{ maelis:{heal:1.25,res:.15}, linnet:{heal:1.2,crit:.12}, oriel:{heal:1.15,res:.3} });
 /* Mending Order passives and Maelis's leader aura */
 const mostHurt=side=>B.units.filter(x=>x.side===side&&x.alive&&x.hp<x.maxhp&&!x.st.noheal).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];
-function healUnit(by,a,h,tag){ h=Math.min(a.maxhp-a.hp,Math.round(h*(a.d.healIn||1))); if(h<=0||!a.alive) return 0; a.hp+=h; float(a,"+"+h,"heal"); if(B.stat&&by) statAdd(by,"heal",h); if(tag) log(tag,by?by.side:"c"); updUnit(a); return h; }
+function healUnit(by,a,h,tag){ h=Math.min(a.maxhp-a.hp,Math.round(h*(a.d.healIn||1))); if(h<=0||!a.alive) return 0; a.hp+=h; float(a,"+"+h,"heal"); lampSip(a,h); if(B.stat&&by) statAdd(by,"heal",h); if(tag) log(tag,by?by.side:"c"); updUnit(a); return h; }
 Object.assign(PASSIVES,{
   triage:{ name:"Triage", icon:"heal", desc:"35% of the damage Maelis deals heals her most hurt ally.",
     init(u){ u.pv={}; },
@@ -5231,6 +5248,17 @@ Object.assign(PASSIVES,{
     struck(u,att){ if(!att||att.side===u.side||!u.alive) return; mzBack(u,att,u.atk*.5*(100/(100+att.def))*2.2,"he swings back."); } } });
 LEADS.cassius={ name:"Signed in Blue", desc:"Mezzania allies deal +12% damage, and every other ally deals +5%. A good contract pays everyone.",
   dmg(L,a){ return a.d.fac===L.d.fac?1.12:1.05; } };
+function lampSip(a,h){ if(!B||!B.units||!a||h<=0) return; const L=B.units.find(x=>x.alive&&x.side!==a.side&&x.pv&&x.pv.drinks); if(!L) return;
+  const s=Math.round(h*.35); if(s<=0) return; L.hp=Math.min(L.maxhp,L.hp+s); float(L,"+"+s,"heal"); updUnit(L); }
+Object.assign(PASSIVES,{
+  lampthief:{ name:"Lamp Thief", icon:"noheal", desc:"It drinks 35% of every heal its foes get. At half HP its stolen lanterns break: the light heals and cleanses its foes once, and it deals 20% more damage from then on.",
+    init(u){ u.pv={drinks:1, broke:0}; },
+    dealt(u,x,part,m){ if(m&&m.snuff&&x.alive){ x.st.noheal=Math.max(x.st.noheal||0,m.snuff); float(x,"NO HEALING","weak"); } },
+    struck(u){ if(u.pv.broke||!u.alive||u.hp>u.maxhp*.5) return; u.pv.broke=1; u.pv.drinks=0;
+      log(`The lanterns on the Lampeater's belt crack and burst. The stolen light pours out, back to where it belongs.`,"c"); float(u,"LANTERNS BREAK","weak");
+      for(const a of B.units.filter(x=>x.alive&&x.side!==u.side)){ for(const k of BAD_ST) delete a.st[k]; healUnit(null,a,a.maxhp*.15); }
+      log(`The Lampeater screams. Without its light it fights like a cornered animal.`,u.side); },
+    dmg(u){ return u.pv.broke?1.2:1; } } });
 const STAT_INFO=[
   ["hp","HP","How much damage this hero can take before falling."],
   ["atk","Attack","Raises all damage. Healing and shields also grow with Attack."],
@@ -5391,7 +5419,7 @@ const unitK=u=>u.d.boss?(u.d.bossK||1.2):(u.id==="golem"||u.id==="training_golem
 function figureHTML(u){
   const d=u.d;
   if(spriteOf(u)) return `<img class="pose" alt="">`;
-  if(d.stand){ const st=(d.figK?`height:${d.figK*100}%;`:"")+(d.sink?`translate:0 ${d.sink}%;`:""); return `<img class="st" src="${d.stand}" alt=""${st?` style="${st}"`:""}>`; }   // sink: feet drawn above the bottom edge sit down onto the shadow   // figK: size for art with wide poses
+  if(d.stand){ const st=(d.figK?`height:${d.figK*100}%;`:"")+(d.sink?`translate:0 ${d.sink}%;`:""); return `<img class="st${d.figK>1.3?" tall":""}" src="${d.stand}" alt=""${st?` style="${st}"`:""}>`; }   // sink: feet drawn above the bottom edge sit down onto the shadow   // figK: size for art with wide poses
   const c=d.tint||EL[u.el].color, g="g"+u.uid, eye=u.side==="e"?"#ff4a3a":"#bfe8ff";
   const grad=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14161d"/></linearGradient></defs>`;
   if(BEASTS.has(u.id)) return `<svg viewBox="0 0 160 200">${grad}
@@ -5469,7 +5497,7 @@ const BGS={ mirror:{src:"art/bg/bg7_mirror.webp",hz:.36},
   greyforge:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"grayscale(.85) brightness(.66) contrast(1.08)"},
   greyroad:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"grayscale(.7) brightness(.74) hue-rotate(120deg) saturate(.8)"},
   mirrorfire:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"hue-rotate(215deg) saturate(.9) brightness(.62)"},
-  sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, gorge:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-18deg) saturate(.85) brightness(.66) contrast(1.1)"}, gorgedeep:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-30deg) saturate(.7) brightness(.48) contrast(1.15)"}, gorgecamp:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"hue-rotate(190deg) saturate(.5) brightness(.5) contrast(1.1)"}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
+  sunken:{src:"art/bg/bg9_sunken.webp",hz:.5}, gorge:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-18deg) saturate(.85) brightness(.66) contrast(1.1)"}, nest:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(150deg) saturate(.75) brightness(.42) contrast(1.2)"}, gorgedeep:{src:"art/bg/bg9_sunken.webp",hz:.5,filter:"hue-rotate(-30deg) saturate(.7) brightness(.48) contrast(1.15)"}, gorgecamp:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"hue-rotate(190deg) saturate(.5) brightness(.5) contrast(1.1)"}, drowned:{src:"art/bg/bg10_harbour.webp",hz:.45}, keep:{src:"art/bg/bg8_keep.webp",hz:.39}, keepstorm:{src:"art/bg/bg8_keep.webp",hz:.39,filter:"saturate(1.1) brightness(.62) contrast(1.1)"}, emberhollow:{src:"art/bg/bg5_forge.webp",hz:.325,filter:"saturate(.6) hue-rotate(-25deg) brightness(.7)"}, grey:{src:"art/bg/bg2_camp.webp",hz:.38,filter:"grayscale(.9) brightness(.78) contrast(1.05)"}, vault:{src:"art/bg/bg1_gate.webp",hz:.41,filter:"saturate(.5) hue-rotate(215deg) brightness(.72)"}, gate:{src:"art/bg/bg1_gate.webp",hz:.41}, camp:{src:"art/bg/bg2_camp.webp",hz:.38}, chapel:{src:"art/bg/bg3_chapel.webp",hz:.32}, coast:{src:"art/bg/bg4_coast.webp",hz:.42}, forge:{src:"art/bg/bg5_forge.webp",hz:.325}, throne:{src:"art/bg/bg6_throne.webp",hz:.42} };
 const BATTLE_BG=Object.assign({},MISSIONS.map(m=>BGS[m.bg]||BGS.gate));
 BATTLE_BG.tower={src:"art/bg/bg11_tower.webp",hz:.63,fit:1}; BATTLE_BG.arena={src:"art/bg/bg12_arena.webp",hz:.57,fit:1};   // fit: zoom in until the painted floor reaches the back row's feet
 const bgKey=()=>B&&(B.bgk||B.mi);
@@ -6925,7 +6953,7 @@ async function perform(u,m,t){
   const onHit=(i,frac,final,heavy)=>{
     const x=targets[i], r=rolls[i]; if(!r||!x.alive) return;
     const done=dealt.get(x)||0, part=final ? r.d-done : Math.round(r.d*frac); if(part<=0) return;
-    dealt.set(x,done+part); hurt(x,part,u); hitReact(u,x,heavy); pvCall(u,"dealt",x,part);
+    dealt.set(x,done+part); hurt(x,part,u); hitReact(u,x,heavy); pvCall(u,"dealt",x,part,m);
     if(!done){ pvCall(u,"onHit",x,m); orderAlly(u,x); tieOnHit(u,x,m); if(x.alive){ pvCall(x,"struck",u); tieStruck(x); } ruleThorns(u,x,m); }
     if(r.eff>1) eff=1.5; else if(r.eff<1 && eff===1) eff=0.75;
     float(x,(r.crit&&!done?"CRIT ":"")+part, r.crit?"crit":r.eff>1?"eff":r.eff<1?"weak":"");
@@ -6944,7 +6972,7 @@ async function perform(u,m,t){
   };
   let supported=false;
   const onSupport=()=>{ if(supported) return; supported=true;
-    if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ if(a.st.noheal){ float(a,"HEAL BLOCKED","weak"); continue; } const h=Math.round(u.atk*m.heal*(u.heal||1)*(u.fxK||1)*tieK(u,a,"heal")*leadHealK(u)*(a.d.healIn||1)*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); if(u.d.passive==="express"&&a!==u) a.st.haste=Math.max(a.st.haste||0,1); if(u.sets&&u.sets.grace===3){ a.shield=Math.min(a.maxhp,a.shield+Math.round(h*.3)); } if(B.stat) statAdd(u,"heal",h); } }
+    if(m.heal){ for(const a of (isSupport(m)?targets:alliesOf(u))){ if(a.st.noheal){ float(a,"HEAL BLOCKED","weak"); continue; } const h=Math.round(u.atk*m.heal*(u.heal||1)*(u.fxK||1)*tieK(u,a,"heal")*leadHealK(u)*(a.d.healIn||1)*(0.95+Math.random()*0.1)); a.hp=Math.min(a.maxhp,a.hp+h); float(a,"+"+h,"heal"); lampSip(a,h); if(u.d.passive==="express"&&a!==u) a.st.haste=Math.max(a.st.haste||0,1); if(u.sets&&u.sets.grace===3){ a.shield=Math.min(a.maxhp,a.shield+Math.round(h*.3)); } if(B.stat) statAdd(u,"heal",h); } }
     { const sup=isSupport(m)?targets.filter(a=>a.alive):alliesOf(u);
       if(m.regen) for(const a of sup){ if(a.st.noheal) continue; a.st.regen=Math.max(a.st.regen||0,m.regen.turns); a.st.regenP=Math.max(a.st.regenP||0,+Math.min(.08,m.regen.p*(u.heal||1)*leadHealK(u)).toFixed(3));   /* capped: stacked Heal Power made teams unkillable */ a.st.regenBy=u.uid; float(a,"REGEN","heal"); }
       if(m.cleanse) for(const a of sup) cleanseU(a);
@@ -8055,9 +8083,32 @@ Object.assign(SCENES,{
     {who:"wren", side:"r", text:"...It's taking the rest of them deeper. To its nest. It's so cold down there..."},
     {who:"maelis", text:"We'll bring them home, Wren. Every one of them."},
     {text:"High on the rim of the gorge, a figure in an orange hood watches them for a long moment, then turns and walks away before anyone looks up."},
-    {text:"END OF CHAPTER IX, PART ONE · THE MEZZANIA CONTRACT"},
-    {text:"TO BE CONTINUED · THE LAMPEATER'S NEST"} ] } });
-Object.assign(SCENE_LOOK,{ aoyume:"r", varro:"r", cassius:"l", aoyume_boss:"r", varro_boss:"r", cassius_boss:"l" });
+    {text:"Far below them, down where the gorge has no floor, something cold and blue is glowing."} ] },
+ 76:{ pre:[
+    {text:"At the very bottom, the gorge opens into a cave of blue glass. Stolen lamps hang from the ceiling like fruit, and every one is burning cold."},
+    {text:"In the glass walls, people are sleeping: healers in white coats, and nine in blue. Thin threads of light run out of each of them, up into the dark."},
+    {who:"wren", side:"r", text:"There. That's where it keeps us. It takes a little light every night, until there's none left."},
+    {who:"aoyume", side:"r", text:"Unit 01. That's Unit 01! They're alive!"},
+    {text:"Something unfolds from the ceiling: crimson armor, a black rag around its neck, four cold eyes in a smooth red face. Lanterns clink on its belt."},
+    {who:"cassius", side:"r", text:"So that's what the contract wanted alive."},
+    {who:"riven", text:"Nobody is carrying it anywhere."},
+    {text:"It tilts its head toward Maelis, and the lanterns on its belt pulse brighter."},
+    {who:"maelis", text:"It wants my lamp. It can't have it."},
+    {who:"me", side:"l", text:"It drinks part of every heal we cast, and Snuff Out stops healing cold. Hit it hard first. Get it to half and those lanterns break, and the light comes back to us. After that it gets angry, so finish it fast."} ],
+  post:[
+    {text:"The Lampeater folds up like a broken umbrella. The last lanterns on its belt burst, and the light runs back down the threads into the glass walls."},
+    {text:"One by one, the sleepers open their eyes."},
+    {who:"wren", side:"r", text:"...It's warm. It's warm again."},
+    {who:"maelis", text:"Everyone, on your feet. The Order is going home."},
+    {who:"cassius", side:"r", text:"Unit 01. You're late for roll call."},
+    {text:"Riven kneels by the broken armor. Where a heart should be there is only a small iron plate, and on it a seal: a shut vault door with a chain across it."},
+    {who:"riven", text:"The Warden seal again. Somebody didn't just pay for this thing. Somebody built it."},
+    {who:"riven", text:"And whoever it was had the Deepvault's key."},
+    {who:"cassius", side:"r", text:"Then Mezzania has a new contract. We find who."},
+    {text:"On the rim of the gorge, the figure in the orange hood lifts a long scythe with a hammer head on its back, and whistles. Three more shapes step up beside it."},
+    {text:"END OF CHAPTER IX · THE MEZZANIA CONTRACT"},
+    {text:"TO BE CONTINUED · THE FREE BLADES"} ] } });
+Object.assign(SCENE_LOOK,{ aoyume:"r", varro:"r", cassius:"l", aoyume_boss:"r", varro_boss:"r", cassius_boss:"l", lampeater:"r" });
 /* characters with a drawing for each direction: the scene uses the one that already looks inward instead of mirroring */
 const SCENE_ART={ jex:{ l:"art/jex/jex_west.webp", r:"art/jex/jex_base.webp" } };
 function sceneWho(k){ if(!k) return null; if(k==="me"||/^rcap\d$/.test(k)) return capSpeaker(k); if(SPEAKERS[k]&&SPEAKERS[k].sil) return {name:SPEAKERS[k].name,sil:1,color:SPEAKERS[k].color};
@@ -8210,7 +8261,7 @@ const SVG_P={
 const svgI=(k,c="")=>`<svg class="si ${c}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SVG_P[k]||SVG_P.burst}</svg>`;
 const elSvg=el=>`<span class="elb el-${el}">${svgI(el)}</span>`;
 /* drawn faction emblems (black art, tinted with the faction colour through a mask); factions without one fall back */
-const FAC_EMB={chainbound:1,cinderworks:1,crimson:1,divide:1,deepwake:1,framezero:1,hollow:1,ring:1};
+const FAC_EMB={chainbound:1,cinderworks:1,crimson:1,divide:1,deepwake:1,framezero:1,hollow:1,ring:1,mending:1,mezzania:1,freeblades:1};
 const facMark=(k,fb="")=>FAC_EMB[k]?`<i class="fmk" style="--fm:url('art/factions/${k}.webp')"></i>`:fb;
 function moveIconSvg(m){
   if(m.art) return `<img class="mart" src="${m.art}" alt="" draggable="false">`;
