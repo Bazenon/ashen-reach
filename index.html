@@ -2254,6 +2254,71 @@ body.inbattle .sm-card,body:has(#battle:not(.hidden)) .sm-card{display:none!impo
 .cap-av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;background:radial-gradient(circle at 50% 30%,#2b3346,#10131b);box-shadow:0 0 0 2px var(--cc),0 2px 6px #000a}
 .cap-av img{width:100%;height:100%;object-fit:cover;display:block}.cap-av svg{width:62%;height:62%}
 .cap-av.top{width:24px;height:24px;box-shadow:0 0 0 1.5px var(--cc)}.cap-av.xs{width:22px;height:22px;box-shadow:0 0 0 1.5px var(--cc)}.cap-av.md{width:34px;height:34px}.cap-av.lg{width:62px;height:62px;box-shadow:0 0 0 3px var(--cc),0 4px 12px #000c}
+/* ---- profile: frames are a gradient ring drawn as the avatar's border ---- */
+@property --fa{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes frSpin{to{--fa:360deg}}
+.cap-av.xl{width:96px;height:96px;box-shadow:0 0 0 4px var(--cc),0 6px 16px #000c}
+.cap-av.fr{box-sizing:border-box;border:var(--bw,2px) solid transparent;background:radial-gradient(circle at 50% 30%,#2b3346,#10131b) padding-box,var(--frg) border-box;box-shadow:var(--frs,0 2px 6px #000a)}
+.cap-av.md.fr,.cap-av.pfo.fr{--bw:3px}.cap-av.lg.fr{--bw:4px}.cap-av.xl.fr{--bw:6px}
+.cap-av.fr-iron{--frg:linear-gradient(160deg,#d3d8e0,#4a505b 55%,#9aa0ab)}
+.cap-av.fr-bronze{--frg:linear-gradient(135deg,#ffc894,#8a4b1f 50%,#e39a5c)}
+.cap-av.fr-silver{--frg:linear-gradient(135deg,#fff,#8e98a8 50%,#eef2f8);--frs:0 0 6px #dfe8ff66,0 2px 6px #000a}
+.cap-av.fr-gold{--frg:linear-gradient(135deg,#fff4b8,#c8901c 50%,#ffe27a);--frs:0 0 8px #ffcf4a77,0 2px 6px #000a}
+.cap-av.fr-crown{--frg:conic-gradient(from var(--fa),#ffd95e,#fff6c8,#d89a1c,#ff4458,#ffd95e);--frs:0 0 10px #ffcf4aaa,0 2px 6px #000a;animation:frSpin 4s linear infinite}
+.cap-av.fr-ember{--frg:conic-gradient(from var(--fa),#ff5a1f,#ffd24a,#8a1a00,#ff5a1f);--frs:0 0 10px #ff6a2a99,0 2px 6px #000a;animation:frSpin 2.6s linear infinite}
+.cap-av.fr-champion{--frg:linear-gradient(135deg,#ff3b3b,#ffd95e 50%,#ff3b3b);--frs:0 0 9px #ff445888,0 2px 6px #000a}
+.cap-av.fr-storm{--frg:conic-gradient(from var(--fa),#8fd3ff,#3f7fe0,#fff,#8fd3ff);--frs:0 0 10px #6fc0ff99,0 2px 6px #000a;animation:frSpin 3s linear infinite}
+.cap-av.fr-sky{--frg:linear-gradient(135deg,#d6f3ff,#7a5cd6 55%,#c9b8ff);--frs:0 0 9px #a98cff88,0 2px 6px #000a}
+.cap-av.fr-star{--frg:repeating-conic-gradient(from var(--fa),#fff 0 12deg,#ffd95e 12deg 30deg);--frs:0 0 8px #fff3,0 2px 6px #000a;animation:frSpin 8s linear infinite}
+.cap-av.fr-ghost{--frg:linear-gradient(160deg,#effff8,#5ac8a0 55%,#c4f5e2);--frs:0 0 9px #6ff0c288,0 2px 6px #000a}
+.cap-av.fr-hunter{--frg:repeating-conic-gradient(#d23a2c 0 18deg,#1a0d0d 18deg 36deg);--frs:0 0 7px #d23a2c66,0 2px 6px #000a}
+.cap-av.fr-prism{--frg:conic-gradient(from var(--fa),#ff5a2e,#ffe14d,#7ff0c8,#5aa8ff,#d9a866,#ff5a2e);--frs:0 0 9px #fff4,0 2px 6px #000a;animation:frSpin 5s linear infinite}
+.cap-av.fr-royal{--frg:linear-gradient(135deg,#7a5cd6,#ffd95e 50%,#7a5cd6);--frs:0 0 9px #a98cff77,0 2px 6px #000a}
+.cap-av.fr-void{--frg:conic-gradient(from var(--fa),#000,#7a5cd6,#000,#ff5af0,#000);--frs:0 0 12px #b35cffaa,0 2px 6px #000a;animation:frSpin 3.4s linear infinite}
+@media (prefers-reduced-motion:reduce){ .cap-av.fr{animation:none} }
+/* a hero as the avatar: the roster face crop, unskewed to fit the circle */
+.cap-av.pav .r2-face{width:100%;height:100%;border:0;transform:skewX(-10deg) scale(1.2);background:linear-gradient(180deg,var(--ec),#120f24)}
+.cap-av.pav .r2-face img{width:auto;height:var(--fh,200%);object-fit:fill}.cap-av.pav .r2-face.pf img{width:100%;height:100%;object-fit:cover}.cap-av.pav .r2-face.pf.own.fi img{width:auto;height:135%;object-fit:contain}
+/* the Profile page */
+.pf2{display:flex;flex-direction:column;gap:14px;padding-bottom:20px}
+.pf-card{position:relative;isolation:isolate;display:flex;align-items:center;gap:20px;padding:18px 22px;min-height:136px;border:1px solid #ffffff1f;background:linear-gradient(135deg,#1c2233,#0d1018);overflow:hidden}
+.pf-card::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bn) center/cover;filter:var(--bnf) brightness(1.9)}
+.pf-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b0d14e0 28%,#0b0d1440 75%,#0b0d1400)}
+.pf-av{flex:none;display:grid;place-items:center}
+.pf-id{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pf-id small{display:flex;align-items:center;gap:6px;font:700 12px var(--U);color:#cfd6e3;letter-spacing:.06em;text-transform:uppercase}
+.pf-id b{font:400 34px/1 var(--H);color:#fff;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-id em{font:800 italic 15px var(--U);color:var(--y)}
+.pf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pf-note{position:absolute;right:16px;bottom:10px;margin:0;max-width:34%;font:600 12px/1.25 var(--U);color:#cfd6e3;text-align:right}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pf-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 9px;background:#0006;border:1px solid #ffffff14;color:#fff;cursor:pointer;font:700 12px/1.1 var(--U);text-align:center}
+.pf-o>span:not(.cap-av){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-o .cap-av{width:58px;height:58px}
+.pf-o.on{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y);background:#3a2f1766}
+.pf-o.lk{cursor:default}.pf-o.lk .cap-av{filter:grayscale(.85) brightness(.6)}.pf-o.lk>span{color:#9aa3b4}
+.pf-o small{font:600 10px/1.15 var(--U);color:var(--dim)}
+.pf-lk{position:absolute;top:6px;right:6px;width:15px;height:15px;color:#cfd6e3}.pf-lk svg{display:block;width:100%;height:100%}
+.pf-tis{display:flex;flex-wrap:wrap;gap:6px}
+.pf-ti{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 12px;background:#0006;border:1px solid #ffffff1f;color:#fff;font:800 italic 14px var(--U);cursor:pointer;text-align:left}
+.pf-ti.on{background:var(--y);border-color:var(--y);color:#000}.pf-ti.lk{cursor:default;color:#8d96a8}
+.pf-ti small{font:600 10px var(--U);font-style:normal;color:var(--dim)}
+.pf-bns{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.pf-bn{position:relative;isolation:isolate;height:70px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:1px;padding:6px 9px;border:1px solid #ffffff1f;background:#151a26;color:#fff;overflow:hidden;cursor:pointer;text-align:left}
+.pf-bn::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bn) center/cover;filter:var(--bnf) brightness(1.9)}
+.pf-bn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#000d,#0000 75%)}
+.pf-bn b{font:800 italic 13px/1.1 var(--U)}.pf-bn small{font:600 10px var(--U);color:#cfd6e3}
+.pf-bn.on{outline:2px solid var(--y);outline-offset:-2px}.pf-bn.lk{cursor:default}.pf-bn.lk::before{filter:var(--bnf) grayscale(1) brightness(.8)}
+.pf-more{display:none}
+@media (max-height:520px){ .pf-card{min-height:0;padding:10px 14px;gap:14px} .pf-card .cap-av.xl{width:64px;height:64px} .pf-id b{font-size:26px} .pf-note{display:none} .pf-o{padding:8px 3px 6px} .pf-o .cap-av{width:44px;height:44px} .pf-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))} .pf-bn{height:54px} }
+@media (max-width:760px){ .pf-more{display:block} .pf-note{display:none} .pf-card{gap:12px;padding:12px} .pf-card .cap-av.xl{width:68px;height:68px} .pf-id b{font-size:24px} .pf-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))} .pf-o .cap-av{width:46px;height:46px} .pf-bns{grid-template-columns:1fr 1fr} }
+/* titles and banners in the Arena */
+.ar-ti,.lb-ti{display:block;font:700 italic 11px/1.2 var(--U);color:var(--y);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-ti{margin-left:4px}
+.ar-nm{flex-wrap:wrap;row-gap:0}.ar-nm .ar-ti{flex-basis:100%;margin:-2px 0 0 40px}
+.ar-op.bnr{position:relative;isolation:isolate}.ar-op.bnr::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bn) center/cover;filter:var(--bnf) brightness(1.6);opacity:.45}
+/* Codex now sits in the menu foot */
+#nav .foot .navx{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px}#nav .foot .navx .ic svg{width:15px;height:15px;display:block}
 .capbtn{cursor:pointer;color:inherit;font:inherit;gap:7px!important;padding-left:8px!important}.capbtn:hover{filter:brightness(1.2)}
 #capAv{position:relative;display:inline-flex}.cap-new{position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:#ff4458;box-shadow:0 0 0 2px #000}
 .ar-cap{position:relative;background:none;border:0;padding:0;cursor:pointer;flex:none;align-self:center}.ar-cap .ar-badge{position:absolute;right:-6px;bottom:-4px}
@@ -3097,11 +3162,11 @@ const START = { leader:"riven", owned:["riven"], squad:[{id:"riven",slot:3}], go
     <button data-tab="missions"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span> Story</button>
     <button data-tab="squad"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></span> Formation</button>
     <button data-tab="roster"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg></span> Roster</button>
-    <button data-tab="codex"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h8"/></svg></span> Codex</button>
     <button data-tab="arena"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/><path d="m11 19-6-6M8 16l-4 4M5 21l-2-2"/></svg></span> Arena</button>
     <button data-tab="tower"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V9h10v12"/><path d="M6 9V4h2v2h2V4h4v2h2V4h2v5"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M4 21h16"/><path d="M10 12h4"/></svg></span> Tower</button>
     <button data-tab="training"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span> Training</button>
-    <div class="foot">Progress saves automatically.<button class="btn ghost" id="resetBtn">Reset save</button><button class="btn ghost" id="tutBtn">Replay tutorial</button></div>
+    <button data-tab="shop"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></svg></span> Shop</button>
+    <div class="foot"><button class="btn ghost navx" data-tab="codex"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h8"/></svg></span> Codex</button>Progress saves automatically.<button class="btn ghost" id="resetBtn">Reset save</button><button class="btn ghost" id="tutBtn">Replay tutorial</button></div>
   </div>
   <div id="main"></div>
 </div>
@@ -3370,7 +3435,7 @@ function refreshTop(){
   $("plv").textContent = 1 + S.cleared; capTop();
   document.title = WORLD.title;
 }
-document.querySelectorAll("#nav button[data-tab]").forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; selFighter=null; renderHub(); });
+document.querySelectorAll("#nav button[data-tab]").forEach(b=>b.onclick=()=>{ const nt=b.dataset.tab!==tab; tab=b.dataset.tab; selFighter=null; renderHub(); if(nt){ $("main").scrollTop=0; if(innerWidth<=760) window.scrollTo(0,0); } });
 $("tutBtn").onclick=()=>{ S.tips={}; save(); renderHub(); };
 $("resetBtn").onclick=()=>{ if(confirm("Erase all progress?")){ S=fresh(); save(); renderHub(); } };
 
@@ -3386,7 +3451,7 @@ function renderHub(){ makeFigFaces(); requestAnimationFrame(fitBanNames); setTim
   if(tab==="roster"&&(!selFighter||!S.owned[selFighter])) selFighter=S.leader&&S.owned[S.leader]?S.leader:Object.keys(S.owned)[0];
   const fl=(tab==="roster"&&selFighter&&UNITS[selFighter])?UNITS[selFighter]:(S.leader&&UNITS[S.leader]);
   document.documentElement.style.setProperty("--hc", fl?EL[fl.el].color:"#e0b45a");
-  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Story",squad:"Formation",codex:"Codex",arena:"Arena",training:"Training",tower:"Tower"};
+  const TT={home:fl?fl.name:"Crownfall",roster:fl?fl.name:"Roster",missions:"Story",squad:"Formation",codex:"Codex",arena:"Arena",profile:"Profile",shop:"Shop",training:"Training",tower:"Tower"};
   const hb=$("hubBg"); if(hb&&hb._t!==TT[tab]){ hb._t=TT[tab]; hb.innerHTML=bigName(TT[tab]); }
   if(tab==="home") m.innerHTML = homeHTML();
   if(tab==="missions") m.innerHTML = storyHTML();
@@ -3394,9 +3459,11 @@ function renderHub(){ makeFigFaces(); requestAnimationFrame(fitBanNames); setTim
   if(tab==="roster") m.innerHTML = rosterHTML();
   if(tab==="codex") m.innerHTML = codexHTML();
   if(tab==="arena") m.innerHTML = arenaHTML();
+  if(tab==="profile") m.innerHTML = profileHTML();
+  if(tab==="shop") m.innerHTML = shopHTML();
   if(tab==="training") m.innerHTML = trainHTML();
   if(tab==="tower"){ m.innerHTML = towerHTML(); requestAnimationFrame(()=>{ const w=m.querySelector(".tw-w.now .tw-in"); if(w&&innerWidth>760&&w.getBoundingClientRect().bottom>innerHeight-40) w.scrollIntoView({block:"center"}); }); }
-  bindHub(); if(tab==="arena") arenaBind(); if(tab==="training") trainBind(); if(tab==="tower") towerBind();
+  bindHub(); if(tab==="arena") arenaBind(); if(tab==="training") trainBind(); if(tab==="tower") towerBind(); if(tab==="profile") profileBind(); if(tab==="shop") shopBind($("main"),()=>{ const y=m.scrollTop; renderHub(); m.scrollTop=y; });
 }
 /* ---- refreshed menus: shared pieces ---- */
 function r2hd(title,right){ const k=Math.max(2,Math.floor(title.length*.45));
@@ -3615,7 +3682,31 @@ const wallPrice=w=>w.kind==="art"?900:600;
 function shopDay(){ const d=dayKey(); if(!S.shop||S.shop.day!==d) S.shop={day:d,ar:0}; return S.shop; }
 function buyKey(k){ S.buy=Object.assign({},S.buy,{[k]:1}); }
 let RW_TAB="daily";
-function rwDialog(t){ if(t) RW_TAB=t; const box=$("lnBody"), D=dailyNow(), L=loginNow(), G=icon("gold");
+function shopBody(){ const G=icon("gold"), sd=shopDay();
+    const heroes=Object.keys(S.owned).filter(id=>UNITS[id]).sort((a,b)=>(b===S.leader)-(a===S.leader)||S.owned[b].lvl-S.owned[a].lvl).map(id=>{ const l=S.owned[id].lvl, p=lvlPrice(l);
+      return `<div class="sh-it" style="--ec:${EL[UNITS[id].el].color}">${r2face(id,"r2-face")}<div><b>${UNITS[id].name}</b><small>Lv ${l} to Lv ${l+1}</small></div><button class="rw-claim" data-buy="lv:${id}" ${S.gold<p?"disabled":""}>${G} ${p}</button></div>`; }).join("");
+    const skins=SKIN_REWARDS().filter(r=>!skinOpen(r.s)).map(r=>`<div class="sh-it">${r.s.img?`<span class="r2-face"><img src="${r.s.img}" alt=""></span>`:""}<div><b>${esc(r.s.name)}</b><small>${UNITS[r.id].name} outfit. Or win ${r.s.lock.arenaWins} Arena battles</small></div><button class="rw-claim" data-buy="skin:${r.s.id}" ${S.gold<SKIN_PRICE?"disabled":""}>${G} ${SKIN_PRICE}</button></div>`).join("");
+    const walls=WALLS.filter(w=>!wallOpen(w)&&w.src).map(w=>`<div class="sh-wall"><span class="wl-th ${w.kind}" style="background-image:url(${w.src});background-position:${w.pos}"></span><b>${esc(w.name)}</b><button class="rw-claim" data-buy="wall:${w.id}" ${S.gold<wallPrice(w)?"disabled":""}>${G} ${wallPrice(w)}</button></div>`).join("");
+    const frames=FRAMES.filter(f=>f.gold&&!frOpen(f)).map(f=>`<div class="sh-it"><span class="sh-ic">${profAv({av:myProf().av,fr:f.id},S.captain,"md")}</span><div><b>${esc(f.name)} frame</b><small>For your profile picture</small></div><button class="rw-claim" data-buy="frame:${f.id}" ${S.gold<f.gold?"disabled":""}>${G} ${f.gold}</button></div>`).join("");
+    return `<p class="st-note">Tap a price, then tap again to buy.</p>
+      <div class="st-grp">Arena</div><div class="sh-grid"><div class="sh-it"><span class="sh-ic">${icon("swords")}</span><div><b>Extra Arena fight</b><small>One more fight today. ${AR_TICKETS-sd.ar} left to buy today</small></div><button class="rw-claim" data-buy="ar" ${S.gold<AR_TICKET||sd.ar>=AR_TICKETS?"disabled":""}>${G} ${AR_TICKET}</button></div></div>
+      ${skins?`<div class="st-grp">Outfits</div><div class="sh-grid">${skins}</div>`:""}
+      ${walls?`<div class="st-grp">Wallpapers</div><div class="sh-walls">${walls}</div>`:""}
+      ${frames?`<div class="st-grp">Profile frames</div><div class="sh-grid">${frames}</div>`:""}
+      <div class="st-grp">Level up a fighter</div><div class="sh-grid">${heroes}</div>`;
+}
+function shopBind(box,done){
+  box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
+    if(!b.classList.contains("arm")){ box.querySelectorAll(".rw-claim.arm").forEach(x=>{ x.classList.remove("arm"); x.innerHTML=x._h; }); b._h=b.innerHTML; b.classList.add("arm"); b.textContent="Tap to buy"; return; }
+    const [k,id]=b.dataset.buy.split(":"); let cost=0;
+    if(k==="lv"){ const o=S.owned[id]; if(!o) return; cost=lvlPrice(o.lvl); if(S.gold<cost) return; S.gold-=cost; o.lvl++; }
+    if(k==="ar"){ const sd=shopDay(); if(S.gold<AR_TICKET||sd.ar>=AR_TICKETS) return; const me=arenaTick(); S.gold-=AR_TICKET; sd.ar++; me.left=(me.left||0)+1; }
+    if(k==="skin"){ if(S.gold<SKIN_PRICE) return; S.gold-=SKIN_PRICE; buyKey("skin:"+id); }
+    if(k==="frame"){ const f=FRAMES.find(x=>x.id===id); if(!f||!f.gold||S.gold<f.gold) return; S.gold-=f.gold; buyKey("frame:"+id); }
+    if(k==="wall"){ const w=WALLS.find(x=>x.id===id); if(!w||S.gold<wallPrice(w)) return; S.gold-=wallPrice(w); buyKey("wall:"+id); }
+    save(); refreshTop(); done(); }); }
+function shopHTML(){ return `${r2hd("Shop",`${icon("gold")} ${S.gold.toLocaleString()}`)}<div class="r2 shop2">${shopBody()}</div>`; }
+function rwDialog(t){ if(t==="shop"){ tab="shop"; selFighter=null; renderHub(); $("main").scrollTop=0; return; } if(t) RW_TAB=t; if(RW_TAB==="shop") RW_TAB="daily"; const box=$("lnBody"), D=dailyNow(), L=loginNow(), G=icon("gold");
   const tabs=`<div class="rw-tabs">${[["daily","Daily"],["ach","Achievements"],["shop","Shop"]].map(([k,n])=>`<button class="wl-tg${RW_TAB===k?" on":""}" data-rwt="${k}">${n}</button>`).join("")}<span class="rw-gold">${G}<b>${S.gold}</b></span></div>`;
   const bar=(v,n)=>`<span class="rw-bar"><i style="width:${Math.min(100,v/n*100)}%"></i></span><em>${Math.min(v,n)}/${n}</em>`;
   let body="";
@@ -3635,34 +3726,16 @@ function rwDialog(t){ if(t) RW_TAB=t; const box=$("lnBody"), D=dailyNow(), L=log
     body=list.map(a=>{ const v=a.v(), got=achGot(a), ok=v>=a.n;
       return `<div class="rw-row${got?" got":""}"><div class="rw-tx"><b>${a.t}</b><small>${a.d}</small>${a.n>1?bar(v,a.n):""}</div>${got?`<span class="rw-done">${icon("check")} Claimed</span>`:`<button class="rw-claim" data-ach="${a.id}" ${ok?"":"disabled"}>${G} ${a.g}</button>`}</div>`; }).join("");
   }
-  if(RW_TAB==="shop"){ const sd=shopDay();
-    const heroes=Object.keys(S.owned).filter(id=>UNITS[id]).sort((a,b)=>(b===S.leader)-(a===S.leader)||S.owned[b].lvl-S.owned[a].lvl).map(id=>{ const l=S.owned[id].lvl, p=lvlPrice(l);
-      return `<div class="sh-it" style="--ec:${EL[UNITS[id].el].color}">${r2face(id,"r2-face")}<div><b>${UNITS[id].name}</b><small>Lv ${l} to Lv ${l+1}</small></div><button class="rw-claim" data-buy="lv:${id}" ${S.gold<p?"disabled":""}>${G} ${p}</button></div>`; }).join("");
-    const skins=SKIN_REWARDS().filter(r=>!skinOpen(r.s)).map(r=>`<div class="sh-it">${r.s.img?`<span class="r2-face"><img src="${r.s.img}" alt=""></span>`:""}<div><b>${esc(r.s.name)}</b><small>${UNITS[r.id].name} outfit. Or win ${r.s.lock.arenaWins} Arena battles</small></div><button class="rw-claim" data-buy="skin:${r.s.id}" ${S.gold<SKIN_PRICE?"disabled":""}>${G} ${SKIN_PRICE}</button></div>`).join("");
-    const walls=WALLS.filter(w=>!wallOpen(w)&&w.src).map(w=>`<div class="sh-wall"><span class="wl-th ${w.kind}" style="background-image:url(${w.src});background-position:${w.pos}"></span><b>${esc(w.name)}</b><button class="rw-claim" data-buy="wall:${w.id}" ${S.gold<wallPrice(w)?"disabled":""}>${G} ${wallPrice(w)}</button></div>`).join("");
-    body=`<p class="st-note">Tap a price, then tap again to buy.</p>
-      <div class="st-grp">Arena</div><div class="sh-grid"><div class="sh-it"><span class="sh-ic">${icon("swords")}</span><div><b>Extra Arena fight</b><small>One more fight today. ${AR_TICKETS-sd.ar} left to buy today</small></div><button class="rw-claim" data-buy="ar" ${S.gold<AR_TICKET||sd.ar>=AR_TICKETS?"disabled":""}>${G} ${AR_TICKET}</button></div></div>
-      ${skins?`<div class="st-grp">Outfits</div><div class="sh-grid">${skins}</div>`:""}
-      ${walls?`<div class="st-grp">Wallpapers</div><div class="sh-walls">${walls}</div>`:""}
-      <div class="st-grp">Level up a fighter</div><div class="sh-grid">${heroes}</div>`;
-  }
   box.innerHTML=`<h2>Rewards</h2>${tabs}<div class="rw-body">${body}</div>`;
   const pay=g=>{ S.gold+=g; save(); refreshTop(); rwDialog(); };
-  box.querySelectorAll("[data-rwt]").forEach(b=>b.onclick=()=>rwDialog(b.dataset.rwt));
+  box.querySelectorAll("[data-rwt]").forEach(b=>b.onclick=()=>{ if(b.dataset.rwt==="shop") $("lnDlg").classList.add("hidden"); rwDialog(b.dataset.rwt); });
   const lg=box.querySelector("[data-login]"); if(lg) lg.onclick=()=>{ const L2=loginNow(); if(!L2.ready) return; S.login={day:dayKey(),n:L2.n+1}; pay(LOGIN_GOLD[L2.idx]); };
   box.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{ const k=b.dataset.dq, q=DAILY_POOL.find(x=>x.k===k); if(D.got.includes(k)||(D.c[k]||0)<q.n) return; D.got.push(k); pay(q.g); });
   const da=box.querySelector("[data-dall]"); if(da) da.onclick=()=>{ if(D.all||D.got.length<3) return; D.all=1; pay(DAILY_ALL); };
   box.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>{ const a=ACH.find(x=>x.id===b.dataset.ach); if(!a||achGot(a)||!achDone(a)) return; S.ach=Object.assign({},S.ach,{[a.id]:1}); pay(a.g); });
-  box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
-    if(!b.classList.contains("arm")){ box.querySelectorAll(".rw-claim.arm").forEach(x=>{ x.classList.remove("arm"); x.innerHTML=x._h; }); b._h=b.innerHTML; b.classList.add("arm"); b.textContent="Tap to buy"; return; }
-    const [k,id]=b.dataset.buy.split(":"); let cost=0;
-    if(k==="lv"){ const o=S.owned[id]; if(!o) return; cost=lvlPrice(o.lvl); if(S.gold<cost) return; S.gold-=cost; o.lvl++; }
-    if(k==="ar"){ const sd=shopDay(); if(S.gold<AR_TICKET||sd.ar>=AR_TICKETS) return; const me=arenaTick(); S.gold-=AR_TICKET; sd.ar++; me.left=(me.left||0)+1; }
-    if(k==="skin"){ if(S.gold<SKIN_PRICE) return; S.gold-=SKIN_PRICE; buyKey("skin:"+id); }
-    if(k==="wall"){ const w=WALLS.find(x=>x.id===id); if(!w||S.gold<wallPrice(w)) return; S.gold-=wallPrice(w); buyKey("wall:"+id); }
-    pay(0); renderHub(); });
+
   $("lnDlg").classList.remove("hidden"); }
-document.addEventListener("click",e=>{ if(e.target.closest("#rwBtn")) rwDialog(); else if(e.target.closest("#goldPill")) rwDialog("shop"); });
+document.addEventListener("click",e=>{ if(e.target.closest("#rwBtn")) rwDialog(); else if(e.target.closest("#goldPill")&&$("battle").classList.contains("hidden")) rwDialog("shop"); });
 
 /* ---- Tower: an endless climb. Floor n gets stronger every floor; every 5th floor is a boss. Progress is S.tower.best. ---- */
 const TOWER_FOES=["wolf","echo","hex","shade","brute","forge_raider","hollow_drone","cinder_drone","hollow_sentry","court_squire","forge_warden","drake","hollow_knight","court_duel","court_herald"];
@@ -3714,7 +3787,7 @@ async function lbDialog(){ const box=$("lnBody"), me=arenaMe();
       CLOUD.sb.from("arena").select("user_id,name,rating,wins,losses,power,team").order("rating",{ascending:false}).limit(50),
       CLOUD.sb.from("arena").select("user_id",{count:"exact",head:true}).gt("rating",me.rating)]);
     const rows=(top.data||[]), myPlace=(above.count||0)+1, inTop=rows.some(r=>r.user_id===CLOUD.user.id);
-    const li=(r,i)=>{ const mine=r.user_id===CLOUD.user.id; return `<tr class="${mine?"me":""}"><td>${i}</td><td class="lb-n">${rankBadge(arRank(+r.rating||1000),"sm")}${capAvatar(mine?S.captain:(r.team&&r.team.cap),"xs")}<b>${esc(String(r.name||"Captain").slice(0,20))}</b></td><td>${+r.rating||1000}</td><td>${+r.wins||0}-${+r.losses||0}</td><td>${(+r.power||0).toLocaleString()}</td></tr>`; };
+    const li=(r,i)=>{ const mine=r.user_id===CLOUD.user.id; return `<tr class="${mine?"me":""}"><td>${i}</td><td class="lb-n">${rankBadge(arRank(+r.rating||1000),"sm")}${mine?meAv("xs"):theirAv(arenaClean(r.team),"xs")}<b>${esc(String(r.name||"Captain").slice(0,20))}</b>${(mine?myProf().ti:(r.team&&r.team.prof&&r.team.prof.tn))?`<em class="lb-ti">${esc(String(mine?myProf().ti:r.team.prof.tn).slice(0,28))}</em>`:""}</td><td>${+r.rating||1000}</td><td>${+r.wins||0}-${+r.losses||0}</td><td>${(+r.power||0).toLocaleString()}</td></tr>`; };
     box.innerHTML=`<h2>Arena leaderboard</h2><p class="st-note">You are <b>#${myPlace}</b> with ${me.rating} rating.</p>
       <table class="lb"><thead><tr><th>#</th><th>Captain</th><th>Rating</th><th>W-L</th><th>Power</th></tr></thead><tbody>${rows.map((r,i)=>li(r,i+1)).join("")}
       ${inTop?"":`<tr class="gap"><td colspan="5">…</td></tr>${li({user_id:CLOUD.user.id,name:me.name,rating:me.rating,wins:me.w,losses:me.l,power:teamPower()},myPlace)}`}</tbody></table>`;
@@ -4382,7 +4455,96 @@ function capQuip(win){ const c=capOf(S.captain); if(!c) return ""; const L=win?c
   return `<div class="ov-cap">${capAvatar(c.id,"md")}<div><small>Captain ${esc(c.name)}</small><span>"${esc(t)}"</span></div></div>`; }
 
 function capAvatar(id,cls=""){ const c=capOf(id); return `<span class="cap-av ${cls}" style="--cc:${c?c.c:"#5a6275"}">${c?`<img src="art/captains/${c.id}_face.webp" alt="${esc(c.name)}">`:`<svg viewBox="0 0 24 24" fill="none" stroke="#c9cfdb" stroke-width="2"><circle cx="12" cy="9" r="4"/><path d="M4.5 21c0-4.2 3.4-6.6 7.5-6.6s7.5 2.4 7.5 6.6"/></svg>`}</span>`; }
-function capTop(){ capResolve(); const b=$("capAv"); if(b) b.innerHTML=capAvatar(S.captain,"top")+(S.captain?"":`<i class="cap-new"></i>`); }
+function capTop(){ capResolve(); const b=$("capAv"); if(b) b.innerHTML=meAv("top")+(S.captain?"":`<i class="cap-new"></i>`); }
+/* ===== PROFILE: how other captains see you. Avatar (your captain or any hero you own), frame, title and banner.
+   Saved as S.prof={av,fr,ti,bn}; sent with the Arena team as prof so the ranking board and opponents show it. ===== */
+const chEnd=ch=>MISSIONS.map(m=>m.chapter).lastIndexOf(ch);
+const chDone=ch=>{ const e=chEnd(ch); return e>=0&&S.cleared>e; };
+const pst=k=>(S.stat||{})[k]||0, arW=()=>(S.arena&&S.arena.w)||0, twB=()=>(S.tower&&S.tower.best)||0, ownN=()=>Object.keys(S.owned).filter(id=>UNITS[id]).length;
+const FRAMES=[
+ {id:"plain",   name:"Captain's Ring", need:"Yours from the start", ok:()=>1},
+ {id:"iron",    name:"Iron",        need:"Clear Chapter I",   ok:()=>chDone("Chapter I")},
+ {id:"bronze",  name:"Bronze",      need:"Clear Chapter III", ok:()=>chDone("Chapter III")},
+ {id:"silver",  name:"Silver",      need:"Clear Chapter V",   ok:()=>chDone("Chapter V")},
+ {id:"gold",    name:"Gold",        need:"Clear Chapter VII", ok:()=>chDone("Chapter VII")},
+ {id:"crown",   name:"Crownfall",   need:"Clear Chapter IX",  ok:()=>chDone("Chapter IX")},
+ {id:"ember",   name:"Ember",       need:"Win 10 Arena battles", ok:()=>arW()>=10},
+ {id:"champion",name:"Champion",    need:"Win 50 Arena battles", ok:()=>arW()>=50},
+ {id:"storm",   name:"Tower Storm", need:"Reach Tower floor 10", ok:()=>twB()>=10},
+ {id:"sky",     name:"Skybreaker",  need:"Reach Tower floor 25", ok:()=>twB()>=25},
+ {id:"star",    name:"Starlit",     need:"Earn 90 story stars",  ok:()=>starTotal()>=90},
+ {id:"ghost",   name:"Untouched",   need:"Win 10 battles without losing a fighter", ok:()=>pst("flawless")>=10},
+ {id:"hunter",  name:"Headhunter",  need:"Knock out 500 enemies", ok:()=>pst("ko")>=500},
+ {id:"prism",   name:"Five Elements", need:"Own 25 heroes", ok:()=>ownN()>=25},
+ {id:"royal",   name:"Royal Velvet", need:"Buy in the Shop", gold:1500},
+ {id:"void",    name:"Void Crown",  need:"Buy in the Shop", gold:3000} ];
+const TITLES=[
+ {id:"bell",    name:"Bell Answerer", need:"Yours from the start", ok:()=>1},
+ {id:"seal",    name:"Sealbreaker",   need:"Clear Chapter I",    ok:()=>chDone("Chapter I")},
+ {id:"forge",   name:"Forge-Tested",  need:"Clear Chapter II",   ok:()=>chDone("Chapter II")},
+ {id:"coast",   name:"Stormrider",    need:"Clear Chapter III",  ok:()=>chDone("Chapter III")},
+ {id:"mirror",  name:"Mirrorwalker",  need:"Clear Chapter IV",   ok:()=>chDone("Chapter IV")},
+ {id:"divide",  name:"Crosser of the Divide", need:"Clear Chapter V", ok:()=>chDone("Chapter V")},
+ {id:"ring",    name:"Ringmaster",    need:"Clear Chapter VI",   ok:()=>chDone("Chapter VI")},
+ {id:"throne",  name:"Throne Breaker",need:"Clear Chapter VII",  ok:()=>chDone("Chapter VII")},
+ {id:"lamp",    name:"Lampkeeper",    need:"Clear Chapter VIII", ok:()=>chDone("Chapter VIII")},
+ {id:"contract",name:"Contract Breaker", need:"Clear Chapter IX", ok:()=>chDone("Chapter IX")},
+ {id:"glad",    name:"Gladiator",     need:"Win 10 Arena battles", ok:()=>arW()>=10},
+ {id:"champ",   name:"Arena Champion",need:"Win 50 Arena battles", ok:()=>arW()>=50},
+ {id:"climber", name:"Climber",       need:"Reach Tower floor 10", ok:()=>twB()>=10},
+ {id:"skyward", name:"Storm Walker",  need:"Reach Tower floor 25", ok:()=>twB()>=25},
+ {id:"stars",   name:"Star Collector",need:"Earn 90 story stars",  ok:()=>starTotal()>=90},
+ {id:"flaw",    name:"Untouchable",   need:"Win 10 battles without losing a fighter", ok:()=>pst("flawless")>=10},
+ {id:"hunt",    name:"Headhunter",    need:"Knock out 500 enemies", ok:()=>pst("ko")>=500},
+ {id:"keeper",  name:"Keeper of Heroes", need:"Own 25 heroes", ok:()=>ownN()>=25} ];
+/* banners: the last battleground of every chapter you have cleared */
+function BANNERS(){ return [{id:"none",name:"Plain",need:"Yours from the start",ok:()=>1},
+  ...Object.keys(CHAPTERS).sort((a,b)=>chEnd(a)-chEnd(b)).map(ch=>{ const e=chEnd(ch), b=e>=0&&BATTLE_BG[e]; return b&&b.src?{id:"ch:"+ch, name:CHAPTERS[ch].title, need:"Clear "+ch, ok:()=>chDone(ch), src:b.src, filter:b.filter||""}:null; }).filter(Boolean)]; }
+const frOpen=f=>f.gold?!!(S.buy&&S.buy["frame:"+f.id]):!!f.ok();
+const seasonTitles=()=>((S.arena&&S.arena.titles)||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).map(t=>({id:"season:"+t,name:t,need:"Arena season reward",ok:()=>1}));
+const allTitles=()=>[...TITLES,...seasonTitles()];
+function profClean(p,mine){ p=p&&typeof p==="object"?p:{};
+  const av=p.av==="cap"||(UNITS[p.av]&&!UNITS[p.av].enemy&&!UNITS[p.av].figFace&&(!mine||S.owned[p.av]))?p.av:"cap";
+  const F=FRAMES.find(f=>f.id===p.fr), fr=F&&(!mine||frOpen(F))?F.id:"plain";
+  const T=mine?allTitles().find(t=>t.id===p.ti&&t.ok()):null;
+  const ti=mine?(T?T.name:""):String(p.tn||"").slice(0,28);
+  const bn=typeof p.bn==="string"&&p.bn.startsWith("ch:")&&CHAPTERS[p.bn.slice(3)]&&(!mine||chDone(p.bn.slice(3)))?p.bn:"none";
+  return {av,fr,ti,bn}; }
+const myProf=()=>profClean(S.prof,true);
+function rivalProf(r){ const fr=FRAMES.filter(f=>!f.gold), ti=TITLES.slice(1), n=Math.max(1,Math.min(fr.length,Math.round((r-900)/60)));
+  return {av:"cap", fr:fr[Math.floor(Math.random()*n)].id, tn:Math.random()<.7?ti[Math.floor(Math.random()*Math.min(ti.length,n+2))].name:"", bn:"none"}; }
+/* what goes to the Arena table: the title travels as text, so a season title shows the same for everyone */
+const profShare=()=>{ const p=myProf(); return {av:p.av,fr:p.fr,tn:p.ti,bn:p.bn}; };
+function profAv(p,cap,cls=""){ const F=p&&p.fr&&p.fr!=="plain"?` fr fr-${p.fr}`:"";
+  if(p&&p.av&&p.av!=="cap"&&UNITS[p.av]){ const d=UNITS[p.av]; return `<span class="cap-av pav ${cls}${F}" style="--cc:${EL[d.el].color};--ec:${EL[d.el].color}">${r2face(p.av,"r2-face")}</span>`; }
+  return capAvatar(cap,cls+F); }
+const meAv=cls=>profAv(myProf(),S.captain,cls);
+const theirAv=(team,cls)=>profAv(team&&profClean(team.prof),team&&team.cap,cls);
+function bannerCss(bn){ const B=BANNERS().find(b=>b.id===bn); return B&&B.src?`--bn:url('${B.src}');--bnf:${B.filter||"none"}`:""; }
+function profileHTML(){ const p=myProf(), me=arenaMe(), C=capOf(S.captain), rk=arRank(me.rating);
+  const fr=FRAMES.map(f=>({...f,open:frOpen(f)})), ti=allTitles().map(t=>({...t,open:!!t.ok()})), bn=BANNERS().map(b=>({...b,open:!!b.ok()}));
+  const avs=["cap",...Object.keys(S.owned).filter(id=>UNITS[id]&&!UNITS[id].enemy&&!UNITS[id].figFace).sort((a,b)=>(UNITS[a].minion?1:0)-(UNITS[b].minion?1:0)||UNITS[a].name.localeCompare(UNITS[b].name))];
+  const got=fr.filter(x=>x.open).length+ti.filter(x=>x.open).length+bn.filter(x=>x.open).length, all=fr.length+ti.length+bn.length;
+  const lock=`<i class="pf-lk">${icon("lock")}</i>`;
+  return `${r2hd("Profile",`${got}<small> / ${all} unlocked</small>`)}<div class="r2 pf2">
+    <div class="pf-card" style="${bannerCss(p.bn)}">
+      <div class="pf-av">${meAv("xl")}</div>
+      <div class="pf-id"><small>${rankBadge(rk,"sm")} ${esc(AR_RANKS[rk].n)} · ${me.rating}</small><b>${esc(me.name)}</b><em>${p.ti?esc(p.ti):"No title"}</em>
+        <div class="pf-acts"><button class="r2-ghost" id="pfName">Rename</button><button class="r2-ghost" data-capopen>${C?"Captain "+esc(C.name):"Choose a captain"}</button></div></div>
+      <p class="pf-note">Other captains see this card in the Arena and on the ranking board.</p>
+    </div>
+    <section><div class="r2-sec">Avatar</div><div class="pf-grid av">${avs.map(a=>`<button class="pf-o${p.av===a?" on":""}" data-pf="av:${a}" title="${a==="cap"?(C?"Captain "+esc(C.name):"Your captain"):esc(UNITS[a].name)}">${a==="cap"?capAvatar(S.captain,"pfo"):profAv({av:a},null,"pfo")}<span>${a==="cap"?"Captain":esc(UNITS[a].name)}</span></button>`).join("")}</div></section>
+    <section><div class="r2-sec">Frame</div><div class="pf-grid">${fr.map(f=>`<button class="pf-o${p.fr===f.id?" on":""}${f.open?"":" lk"}" data-pf="fr:${f.id}" ${f.open?"":"disabled"}>${profAv({av:p.av,fr:f.id},S.captain,"pfo")}${f.open?"":lock}<span>${esc(f.name)}</span>${f.open?"":`<small>${esc(f.need)}${f.gold?` · ${f.gold} gold`:""}</small>`}</button>`).join("")}</div></section>
+    <section><div class="r2-sec">Title</div><div class="pf-tis">${ti.map(t=>`<button class="pf-ti${p.ti===t.name&&t.open?" on":""}${t.open?"":" lk"}" data-pf="ti:${t.id}" ${t.open?"":"disabled"}><b>${esc(t.name)}</b>${t.open?"":`<small>${esc(t.need)}</small>`}</button>`).join("")}</div></section>
+    <section><div class="r2-sec">Banner</div><div class="pf-bns">${bn.map(b=>`<button class="pf-bn${p.bn===b.id?" on":""}${b.open?"":" lk"}" data-pf="bn:${b.id}" ${b.open?"":"disabled"} style="${b.src?`--bn:url('${b.src}');--bnf:${b.filter||"none"}`:""}"><b>${esc(b.name)}</b>${b.open?"":`${lock}<small>${esc(b.need)}</small>`}</button>`).join("")}</div></section>
+    <section class="pf-more"><div class="r2-sec">More</div><div class="pf-acts"><button class="r2-ghost" data-go="codex">Codex</button><button class="r2-ghost" onclick="$('tutBtn').click()">Replay tutorial</button></div></section>
+  </div>`; }
+function profileBind(){ const m=$("main");
+  m.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{ const [k,...r]=b.dataset.pf.split(":"), v=r.join(":"), p=Object.assign({},S.prof);
+    if(k==="ti"){ const T=allTitles().find(t=>t.id===v); p.ti=T&&p.ti!==v?v:""; } else p[k]=v;
+    S.prof=p; save(); capTop(); try{ arenaSync(); }catch(e){} const y=m.scrollTop; renderHub(); m.scrollTop=y; });
+  const rn=$("pfName"); if(rn) rn.onclick=()=>{ const v=prompt("Captain name (shown to other players):",arenaMe().name); if(v==null) return; const t=v.replace(/[<>]/g,"").trim().slice(0,16); if(t){ arenaMe().name=t; save(); try{ arenaSync(); }catch(e){} renderHub(); } }; }
+
 let CAP_RES=null; const CAP_FEE=300;
 function capDialog(first){ CAP_RESOLVED=null; let pick=S.captain||CAPTAINS[0].id; const box=$("capBody"); $("capDlg").classList.remove("hidden"); $("capDlg").classList.toggle("first",!!first);
   const fee=!first&&!!S.captain;   // the first pick is free; changing later costs gold
@@ -4421,7 +4583,8 @@ function arenaTeam(){ const src=arenaDef()||S.squad; return {squad:src.map(q=>Ob
 // other players' data is untrusted: keep only real fighters, sane levels and diamond slots
 function arenaClean(t){ if(!t||!Array.isArray(t.squad)) return null; const used=new Set();
   const sq=t.squad.filter(q=>q&&UNITS[q.id]&&!UNITS[q.id].enemy&&SLOTS.includes(+q.slot)&&!used.has(+q.slot)&&used.add(+q.slot)).slice(0,4).map(q=>({id:q.id,lvl:Math.max(1,Math.min(99,Math.round(+q.lvl)||1)),slot:+q.slot}));
-  return sq.length?{squad:sq,leader:sq.some(q=>q.id===t.leader)?t.leader:null,cap:capOf(t.cap)?t.cap:null}:null; }
+  const pr=t.prof&&typeof t.prof==="object"?{av:String(t.prof.av||"cap"),fr:String(t.prof.fr||"plain"),tn:String(t.prof.tn||"").replace(/[<>]/g,"").slice(0,28),bn:String(t.prof.bn||"none")}:null;
+  return sq.length?{squad:sq,leader:sq.some(q=>q.id===t.leader)?t.leader:null,cap:capOf(t.cap)?t.cap:null,prof:pr}:null; }
 const teamPow=sq=>sq.reduce((t,q)=>t+powOf(heroStats(q.id,q.lvl,q.bd||{pts:{},items:[]})),0);
 function arenaRivals(){ const me=arenaMe(), lv=Math.max(1,Math.round(S.squad.reduce((t,q)=>t+S.owned[q.id].lvl,0)/Math.max(1,S.squad.length)));
   let pool=Object.keys(S.owned).filter(id=>UNITS[id]&&!UNITS[id].enemy); if(pool.length<4) pool=[...new Set([...pool,"wolf","brute","hex","echo","drake"])].filter(id=>UNITS[id]);
@@ -4435,16 +4598,16 @@ function arenaRivals(){ const me=arenaMe(), lv=Math.max(1,Math.round(S.squad.red
     if(f){ const mem=shuffle(pool.filter(id=>UNITS[id].fac===f&&id!==FAC[f].hero)).slice(0,3); ids=[FAC[f].hero,...mem]; tag=FAC[f].short||FAC[f].name; }
     else ids=[]; ids=[...ids,...shuffle(pool.filter(id=>!ids.includes(id)))].slice(0,4);
     const squad=place(ids).map(q=>({...q,lvl:Math.max(1,lv+k)})), ld=f?{id:FAC[f].hero}:squad.find(q=>{ const d=UNITS[q.id]; return d.fac&&FAC[d.fac]&&FAC[d.fac].hero===q.id; });
-    return {id:"rival"+k, name:"Captain "+names[Math.floor(Math.random()*names.length)], tag, rating:Math.max(600,me.rating+k*60+Math.round((Math.random()-.5)*30)), team:{squad,leader:ld?ld.id:null,cap:CAPTAINS[Math.floor(Math.random()*CAPTAINS.length)].id}, rival:1}; }); }
+    return {id:"rival"+k, name:"Captain "+names[Math.floor(Math.random()*names.length)], tag, rating:Math.max(600,me.rating+k*60+Math.round((Math.random()-.5)*30)), team:{squad,leader:ld?ld.id:null,cap:CAPTAINS[Math.floor(Math.random()*CAPTAINS.length)].id,prof:rivalProf(me.rating+k*60)}, rival:1}; }); }
 async function arenaSync(){ const me=arenaMe(); if(!CLOUD.user||!CLOUD.sb||!S.squad.length) return false;
-  const {error}=await CLOUD.sb.from("arena").upsert({user_id:CLOUD.user.id, name:me.name, team:Object.assign(arenaTeam(),{cap:S.captain||null}), power:teamPower(), rating:me.rating, wins:me.w, losses:me.l, updated_at:new Date().toISOString()});
+  const {error}=await CLOUD.sb.from("arena").upsert({user_id:CLOUD.user.id, name:me.name, team:Object.assign(arenaTeam(),{cap:S.captain||null,prof:profShare()}), power:teamPower(), rating:me.rating, wins:me.w, losses:me.l, updated_at:new Date().toISOString()});
   return !error; }
 async function arenaLoad(force){ if(ARENA.busy) return; if(ARENA.opps&&!force) return; ARENA.busy=true; const me=arenaMe(); let opps=null, board=null;
   try{ if(CLOUD.user&&CLOUD.sb){ const ok=await arenaSync();
       if(ok){ const {data}=await CLOUD.sb.from("arena").select("user_id,name,team,rating,wins,losses").neq("user_id",CLOUD.user.id).order("updated_at",{ascending:false}).limit(40);
         const list=(data||[]).map(r=>({id:r.user_id,name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,team:arenaClean(r.team)})).filter(r=>r.team);
         opps=list.sort((a,b)=>Math.abs(a.rating-me.rating)-Math.abs(b.rating-me.rating)).slice(0,8).sort(()=>Math.random()-.5).slice(0,3);
-        const b=await CLOUD.sb.from("arena").select("name,rating,wins,losses,user_id,team").order("rating",{ascending:false}).limit(10); board=(b.data||[]).map(r=>({name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,w:+r.wins||0,l:+r.losses||0,cap:r.team&&capOf(r.team.cap)?r.team.cap:null,me:r.user_id===CLOUD.user.id}));
+        const b=await CLOUD.sb.from("arena").select("name,rating,wins,losses,user_id,team").order("rating",{ascending:false}).limit(10); board=(b.data||[]).map(r=>({name:String(r.name||"Captain").slice(0,20),rating:+r.rating||1000,w:+r.wins||0,l:+r.losses||0,cap:r.team&&capOf(r.team.cap)?r.team.cap:null,prof:r.team&&r.team.prof,me:r.user_id===CLOUD.user.id}));
         const lg=await CLOUD.sb.from("arena_log").select("attacker_name,attacker_won,created_at").eq("defender",CLOUD.user.id).order("created_at",{ascending:false}).limit(8);
         ARENA.log=lg.error?null:(lg.data||[]).map(r=>({name:String(r.attacker_name||"A captain").slice(0,20),won:!!r.attacker_won,at:r.created_at}));
         ARENA.online=true; ARENA.note=opps.length?"Other captains' teams":"No other captains yet: fight rivals until they arrive"; }
@@ -4459,14 +4622,14 @@ function arenaHTML(){ const me=arenaTick();
   if(!ARENA.opps) arenaLoad();
   const faces=(sq,info)=>sq.slice().sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)).map(q=>`<span class="ar-f" style="--ec:${EL[UNITS[q.id].el].color}" ${info?`data-foe="${q.id}" data-lv="${q.lvl}" data-sl="${q.slot}" role="button" tabindex="0" title="${esc(UNITS[q.id].name)} Lv ${q.lvl}: tap for info"`:`title="${esc(UNITS[q.id].name)} Lv ${q.lvl}"`}>${r2face(q.id,"r2-face")}<em>${q.lvl}</em></span>`).join("");
   const rk=arRank(me.rating), R=AR_RANKS[rk], N=AR_RANKS[rk+1], pct=N?Math.max(0,Math.min(100,(me.rating-R.min)/(N.min-R.min)*100)):100, out=me.left<=0, fw=me.fw===dayKey();
-  const opp=(o,i)=>{ const ok=arRank(o.rating); return `<div class="ar-op"><i class="ar-vs">VS</i><div class="ar-nm">${capAvatar(o.team.cap,"md")}<b>${esc(o.name)}</b><span>${rankBadge(ok,"sm")} ${o.rating}${o.rival?" · Rival":""}</span></div>${o.tag?`<small class="ar-tag">${esc(o.tag)} team</small>`:""}<div class="ar-team">${faces(o.team.squad,1)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()} power · tap a fighter for info</div><button class="r2-cta sm" data-arena="${i}" ${out?"disabled":""}><span>${out?"No fights left":"▶ Fight"}</span></button></div>`; };
+  const opp=(o,i)=>{ const ok=arRank(o.rating), P=profClean(o.team.prof); return `<div class="ar-op${P.bn!=="none"?" bnr":""}" style="${bannerCss(P.bn)}"><i class="ar-vs">VS</i><div class="ar-nm">${theirAv(o.team,"md")}<b>${esc(o.name)}</b><span>${rankBadge(ok,"sm")} ${o.rating}${o.rival?" · Rival":""}</span>${P.ti?`<em class="ar-ti">${esc(P.ti)}</em>`:""}</div>${o.tag?`<small class="ar-tag">${esc(o.tag)} team</small>`:""}<div class="ar-team">${faces(o.team.squad,1)}</div><div class="ar-pw">⚔ ${teamPow(o.team.squad).toLocaleString()} power · tap a fighter for info</div><button class="r2-cta sm" data-arena="${i}" ${out?"disabled":""}><span>${out?"No fights left":"▶ Fight"}</span></button></div>`; };
   const dots=Array.from({length:AR_DAILY},(_,k)=>`<i class="${k<me.left?"on":""}"></i>`).join("");
   const sn=ARENA.seasonNote; ARENA.seasonNote=null;
   const log=ARENA.log;
   return `${r2hd("Arena",`${me.rating}<small> rating</small>`)}<div class="r2 ar colo">${coloStands()}${window.stdCard?stdCard():""}
     ${sn?`<div class="ar-season-end">${icon("crown")}<span>Season over. You finished <b>${esc(sn.t)}</b>: <b>+${sn.g}</b> gold. Your rating moved halfway back to 1000 for the new season.</span></div>`:""}
     <div class="ar-me">
-      <div class="ar-rank"><button class="ar-cap" id="arCap" title="Change captain">${capAvatar(S.captain,"lg")}${rankBadge(rk,"sm")}</button><div><small>Captain${me.title?` · ${esc(me.title)}`:""}</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button>
+      <div class="ar-rank"><button class="ar-cap" id="arCap" title="Edit profile">${meAv("lg")}${rankBadge(rk,"sm")}</button><div><small>Captain${myProf().ti?` · ${esc(myProf().ti)}`:""}</small><b>${esc(me.name)}</b> <button class="ar-rn" id="arName">Rename</button>
         <div class="ar-rk"><b style="color:${R.c}">${R.n}</b><span>${me.rating} rating · ${me.w} W · ${me.l} L</span></div>
         <div class="ar-bar"><i style="width:${pct}%;background:${R.c}"></i></div><small class="ar-nx">${N?`${N.min-me.rating} to ${N.n} · +${N.up} gold`:"Top rank"}</small></div></div>
       <div class="ar-day"><small>Fights today</small><div class="ar-dots">${dots}</div><span>${me.left}/${AR_DAILY} left · refills at midnight</span><span class="${fw?"done":""}">${fw?"First win bonus claimed":`First win today: +${AR_FIRSTWIN} gold`}</span></div>
@@ -4478,10 +4641,10 @@ function arenaHTML(){ const me=arenaTick();
     <div class="ar-hd"><b>Opponents</b><em>${esc(ARENA.note||"Looking for captains…")}</em><button class="ar-rf" id="arRefresh">↻ New opponents</button></div>
     <div class="ar-ops">${ARENA.opps?ARENA.opps.map(opp).join(""):`<p class="ar-wait">Looking for captains…</p>`}</div>
     ${ARENA.online?`<div class="ar-hd"><b>Defence log</b><em>Captains who attacked your defence team</em></div>${log==null?`<p class="ar-wait">The defence log isn't set up on the server yet.</p>`:log.length?`<ol class="ar-log">${log.map(r=>`<li class="${r.won?"lost":"held"}">${icon(r.won?"close":"shield")}<b>${esc(r.name)}</b><span>${r.won?"broke your defence":"was held off"}</span><em>${agoTxt(r.at)}</em></li>`).join("")}</ol>`:`<p class="ar-wait">No one has attacked your defence team yet.</p>`}`:`<p class="ar-wait">Sign in to see who attacks your defence team.</p>`}
-    ${ARENA.board&&ARENA.board.length?`<div class="ar-hd"><b>Ranking</b></div><ol class="ar-board">${ARENA.board.map(r=>`<li class="${r.me?"me":""}">${rankBadge(arRank(r.rating),"sm")}${capAvatar(r.me?S.captain:r.cap,"xs")}<b>${esc(r.name)}</b><span>${r.rating}</span><em>${r.w}W ${r.l}L</em></li>`).join("")}</ol><button class="r2-cta sm wide ghost" data-lboard="1"><span>Full leaderboard</span></button>`:""}
+    ${ARENA.board&&ARENA.board.length?`<div class="ar-hd"><b>Ranking</b></div><ol class="ar-board">${ARENA.board.map(r=>`<li class="${r.me?"me":""}">${rankBadge(arRank(r.rating),"sm")}${r.me?meAv("xs"):profAv(profClean(r.prof),r.cap,"xs")}<b>${esc(r.name)}</b><span>${r.rating}</span><em>${r.w}W ${r.l}L</em></li>`).join("")}</ol><button class="r2-cta sm wide ghost" data-lboard="1"><span>Full leaderboard</span></button>`:""}
   </div>`; }
 const agoTxt=t=>{ const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4)); return m<60?`${m||1}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`; };
-function arenaBind(){ const ac=$("arCap"); if(ac) ac.onclick=()=>capDialog(); const n=$("arName"); if(n) n.onclick=()=>{ const v=prompt("Captain name (shown to other players):",arenaMe().name); if(v==null) return; const t=v.replace(/[<>]/g,"").trim().slice(0,16); if(t){ arenaMe().name=t; save(); arenaSync(); renderHub(); } };
+function arenaBind(){ const ac=$("arCap"); if(ac) ac.onclick=()=>{ tab="profile"; renderHub(); $("main").scrollTop=0; }; const n=$("arName"); if(n) n.onclick=()=>{ const v=prompt("Captain name (shown to other players):",arenaMe().name); if(v==null) return; const t=v.replace(/[<>]/g,"").trim().slice(0,16); if(t){ arenaMe().name=t; save(); arenaSync(); renderHub(); } };
   const r=$("arRefresh"); if(r) r.onclick=()=>{ ARENA.opps=null; renderHub(); arenaLoad(true); };
   const ds=$("arDefSave"); if(ds) ds.onclick=()=>{ const me=arenaMe(); me.def=S.squad.map(q=>({id:q.id,slot:q.slot})); me.defLead=S.leader||null; save(); arenaSync(); renderHub(); };
   const dl=$("arDefLive"); if(dl) dl.onclick=()=>{ const me=arenaMe(); me.def=null; me.defLead=null; save(); arenaSync(); renderHub(); };
@@ -8277,7 +8440,7 @@ function titleScreen(){
 renderHub();
 if(!/[?&]notitle/.test(location.search)) titleScreen();
 $("acctBtn").onclick=()=>acctDialog();
-$("capBtn").onclick=()=>capDialog(); $("capX").onclick=()=>capClose(); $("capDlg").onclick=e=>{ if(e.target.id==="capDlg") capClose(); };
+$("capBtn").onclick=()=>{ if(!$("battle").classList.contains("hidden")) return; tab="profile"; selFighter=null; renderHub(); $("main").scrollTop=0; }; $("capX").onclick=()=>capClose(); $("capDlg").onclick=e=>{ if(e.target.id==="capDlg") capClose(); };
 document.addEventListener("click",e=>{ if(e.target.closest("[data-capopen]")) capDialog(); });
 $("aClose").onclick=()=>$("acct").classList.add("hidden");
 $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"); };
