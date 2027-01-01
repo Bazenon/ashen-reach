@@ -8069,8 +8069,11 @@ function titleScreen(){
     for(const p of P){ p.y-=p.v*dt; p.w+=dt*1.3; if(p.y<-.05){ p.y=1.05; p.x=Math.random(); } const x=(p.x+Math.sin(p.w)*.01)*W, y=p.y*H, a=Math.min(1,(1-p.y)*1.4)*(.5+.5*Math.sin(p.w*2.1));
       cx.fillStyle=p.hot?`rgba(255,${150+((p.r*30)|0)},80,${a*.85})`:`rgba(200,190,255,${a*.5})`; cx.beginPath(); cx.arc(x,y,p.r*dpr,0,6.28); cx.fill(); }
     requestAnimationFrame(tick); })(last);
-  const go=()=>{ if(t.classList.contains("out")) return; t.classList.add("out"); setTimeout(()=>{ run=false; t.remove(); tutHub(); },720); };
-  t.addEventListener("click",e=>{ if(e.target.id==="tAcct"&&!CLOUD.user){ e.stopPropagation(); go(); setTimeout(()=>acctDialog(),300); return; } go(); });
+  // a new player picks their captain first, as its own screen (waits for a signed-in save to load, so a saved captain is never asked for again)
+  const go=signin=>{ if(t.classList.contains("out")) return; t.classList.add("out"); setTimeout(async()=>{ run=false; t.remove();
+    if(!signin&&!S.captain){ await Promise.race([CLOUD.ready,new Promise(r=>setTimeout(r,4000))]); if(!S.captain&&$("battle").classList.contains("hidden")&&!TUT) await capDialog(true); }
+    tutHub(); },720); };
+  t.addEventListener("click",e=>{ if(e.target.id==="tAcct"&&!CLOUD.user){ e.stopPropagation(); go(true); setTimeout(()=>acctDialog(),300); return; } go(); });
   addEventListener("keydown",function k(e){ if(e.key==="Enter"||e.key===" "){ removeEventListener("keydown",k); go(); } });
 }
 renderHub();
@@ -8080,7 +8083,7 @@ $("capBtn").onclick=()=>capDialog(); $("capX").onclick=()=>capClose(); $("capDlg
 document.addEventListener("click",e=>{ if(e.target.closest("[data-capopen]")) capDialog(); });
 $("aClose").onclick=()=>$("acct").classList.add("hidden");
 $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"); };
-cloudInit();
+CLOUD.ready=cloudInit().catch(()=>{});
 </script>
 <script src="standoff.js"></script>
 </body>
