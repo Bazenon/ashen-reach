@@ -53,7 +53,9 @@ const hashStr=s=>[...String(s)].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))|
 /* map skins: painted arena + block and Crown sprites. quad = the board's four floor corners in the painting (TL TR BR BL);
    bt / ct = how much of the block / Crown sprite is top face (the rest is the front face) */
 const SK=(n,o)=>Object.assign({bg:`art/std/${n}_bg.webp`,block:`art/std/${n}_block.webp`,crown:`art/std/${n}_crown.webp`,W:1152,H:864,quad:[[250,235],[905,235],[1040,755],[115,755]],bt:.56,ct:.78},o);
-const SKINS={rooftop:SK("rooftop"),forge:SK("forge",{ct:.8}),throne:SK("throne",{ct:.76,quad:[[225,312],[930,312],[1050,738],[105,738]]})};
+const SKINS={rooftop:SK("rooftop"),forge:SK("forge",{ct:.8}),throne:SK("throne",{ct:.76,quad:[[225,312],[930,312],[1050,738],[105,738]]}),
+  /* Relic Bridge only: a painted 5x7 marble arena with the Crowns painted in (the Crown sprite is empty, so heroes stand flat) */
+  marble:SK("marble",{sq:1,W:1344,H:756,block:"art/std/throne_block.webp",ct:1,quad:[[371,74],[975,74],[1055,704],[289,704]]})};
 const SKIN_OF={cap3:"forge",cap4:"forge",cap6:"throne",cap7:"throne"};
 const skinOf=cap=>SKINS[SKIN_OF[cap]]||SKINS.rooftop;
 function homog(q){ const src=[[0,0],[NX,0],[NX,NY],[0,NY]], A=[], b=[];
@@ -528,7 +530,7 @@ function render(){ if(!G||G.sim||!$s("std")) return; const o=$s("std"); fitBoard
     seen.add(q.uid); const A=pieceArt(q);
     if(!el){ el=document.createElement("div"); el.className="sd-pc "+q.side; el.dataset.pu=q.uid; el.innerHTML=`<div class="sd-base"></div><div class="sd-up"><img alt=""><div class="sd-bar"><i></i><em></em></div><div class="sd-tags"></div><div class="sd-acts"></div></div>`; lay.appendChild(el); }
     const im=el.querySelector("img"); if(im.getAttribute("src")!==A.src) im.src=A.src; im.classList.toggle("fl",A.flip);
-    if(GEO){ const [px,py]=GEO.pt(q.x+.5,q.y+.55); el.style.left=px+"px"; el.style.top=(py-liftAt(q.x,q.y))+"px"; el.style.setProperty("--pw",(GEO.tw(q.y+.5)*(G.relic?.6:.72))+"px"); } el.style.zIndex=11+q.y*2;
+    if(GEO){ const [px,py]=GEO.pt(q.x+.5,q.y+.55); el.style.left=px+"px"; el.style.top=(py-liftAt(q.x,q.y))+"px"; el.style.setProperty("--pw",(GEO.tw(q.y+.5)*(G.relic?(G.skin.sq?.92:.6):.72))+"px"); } el.style.zIndex=11+q.y*2;
     el.classList.toggle("pre",!!(G._rise&&G._rise.has(q.uid))); el.classList.toggle("sel",!!(G.sel&&G.sel.pu===q.uid)); el.classList.toggle("tired",q.side===G.turn&&q.acted&&q.stepped);
     el.classList.toggle("tgt",!!hl[q.x+","+q.y]&&/tgt|ally/.test(hl[q.x+","+q.y])); el.classList.toggle("swp",hl[q.x+","+q.y]==="swap");
     el.querySelector(".sd-bar i").style.width=Math.max(0,q.hp/q.max*100)+"%"; el.querySelector(".sd-bar em").textContent=q.hp+(q.shield?` +${q.shield}`:"");
@@ -720,7 +722,7 @@ function propsHTML(){ const K=G.skin;
     CROWNS.map(([x,y])=>`<div class="sd-prop crown" data-x="${x}" data-y="${y}" style="--ct:${K.ct}"><img alt="" src="${K.crown}"><i class="hl"></i></div>`).join(""); }
 let GEO=null;
 const CROWN_AR=.78, BLOCK_AR=1.33;   // sprite height / width
-const DEP=()=>G&&G.relic?NX/NY:1;   // a deeper board has shallower rows, so props and heroes are drawn flatter / smaller
+const DEP=()=>G&&G.relic&&!G.skin.sq?NX/NY:1;   // a deeper board has shallower rows, so props and heroes are drawn flatter / smaller
 function fitBoard(){ const o=$s("std"); if(!o||!G) return; const box=o.querySelector(".sd-stage"), map=o.querySelector(".sd-map"); if(!box||!map) return;
   const ub=o.querySelector(".sd-ubar"), L=ub?ub.offsetLeft+ub.offsetWidth+2:0, W=box.clientWidth-L, H=box.clientHeight, K=G.skin, key=W+"x"+H+K.bg; if(GEO&&GEO.key===key) return;
   const P=homog(K.quad), xs=K.quad.map(p=>p[0]), top=K.quad[0][1], bot=K.quad[2][1];
@@ -744,7 +746,7 @@ function openMatch(capId,tier,opts={}){ closeStd(true); _u=0;
   NX=L.w||L.n||5; NY=L.h||L.n||5; CROWNS=L.crowns; WALLS=L.walls; MAX_ROUNDS=siege?SIEGE_ROUNDS:relic?RELIC_ROUNDS:14;
   if(winBase!=null){ WIN=winBase; winBase=null; } if(relic){ winBase=WIN; WIN=RELIC_WIN; }
   const n=opts.net; RNG=n?seeded(n.seed):Math.random;
-  const skin=opts.skin&&SKINS[opts.skin]?SKINS[opts.skin]:skinOf(capId), eq=equip();
+  const skin=relic?SKINS.marble:opts.skin&&SKINS[opts.skin]?SKINS[opts.skin]:skinOf(capId), eq=equip();
   G={p:null,e:null,pieces:[],log:[],round:1,turn:"p",first:"p",sel:null,tier:Math.min(tier,2),tier0:tier,capId,over:false,skin,
     mode:opts.mode||"cap",rule,layout:L.name,champ:tier===3,m:{kos:0,chases:0,maxHeld:0,cmd:false,summons:[]},_fly:new Set(),_efly:-1,_rise:new Set()};
   if(relic){ G.relic=true; const t0=shuffle(ITEM_KEYS.slice()); /* random start spot on your half (not the entry row), mirrored for the enemy so both are equally far */ const spots=[]; for(let y=NY-3;y<=NY-2;y++) for(let x=0;x<NX;x++) if(inB(x,y)&&!isCrown(x,y)&&!isWall(x,y)) spots.push([x,y]); const [sx,sy]=spots.length?spots[Math.floor(rnd()*spots.length)]:L.start.p;
