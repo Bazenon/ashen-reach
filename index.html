@@ -802,6 +802,27 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
   #hero .pv .pi.art img{width:26px;height:26px;object-fit:contain}
 }
 .sts .bf{filter:hue-rotate(195deg) saturate(1.6) brightness(1.15)}
+/* parts board */
+.pb-open{display:flex;align-items:center;gap:12px;width:100%;background:#ffffff08;border:1px solid #ffffff1f;border-radius:10px;padding:8px 10px;color:inherit;text-align:left;cursor:pointer;margin-bottom:6px}
+.pb-open b{display:block;font-size:14px}.pb-open small{opacity:.7;font-size:11px}
+.pb-g{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:min(230px,58vw);aspect-ratio:1;flex:none}
+.pb-g.sm{width:64px;gap:2px}
+.pb-c{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:4px;padding:0;min-width:0;cursor:pointer}
+.pb-g.sm .pb-c{border-radius:2px;display:block}
+.pb-c.on{background:color-mix(in srgb,var(--sc) 70%,#000);border-color:var(--rc);box-shadow:inset 0 0 0 1px #0006}
+.pb-c.sel{outline:2px solid #fff;outline-offset:-2px}
+.pb-g:not(.sm) .pb-c.on{border:none;border-radius:0;box-shadow:none;--k:3px solid #0d0b14}
+.pb-g:not(.sm) .pb-c.on[data-e*="t"]{border-top:var(--k)}.pb-g:not(.sm) .pb-c.on[data-e*="r"]{border-right:var(--k)}.pb-g:not(.sm) .pb-c.on[data-e*="b"]{border-bottom:var(--k)}.pb-g:not(.sm) .pb-c.on[data-e*="l"]{border-left:var(--k)}
+.pb-g:not(.sm) .pb-c.on.sel{outline:none;filter:brightness(1.25)}
+.pb-g:not(.sm){gap:0;padding:3px;background:#0d0b14;border-radius:6px}.pb-g:not(.sm) .pb-c:not(.on){border:2px solid #0d0b14;border-radius:5px}
+.pb-wrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:6px 0 10px}
+.pb-side{flex:1;min-width:150px}.pb-used{font-size:12px;opacity:.8;margin-bottom:6px}.pb-used.warn{color:#ffb070;opacity:1}
+.pb-sum span{display:inline-block;margin:0 6px 4px 0}
+.pb-how{opacity:.7;font-size:11px;align-self:center}.pb-max{opacity:.7;font-size:12px;align-self:center}
+.pt-t{position:relative;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:8px;background:#ffffff0a;border:2px solid var(--rc);padding:0;cursor:pointer}
+.pt-t.on{box-shadow:0 0 0 2px #fff}
+.pt-mini{position:relative;display:inline-block}.pt-mini i{position:absolute;background:var(--sc);border-radius:2px}
+.pt-lock{opacity:.55}
 </style>
 
 <style id="menuSkin">
@@ -3385,6 +3406,20 @@ function fresh(){
   return {v:6, tips:{}, gold:START.gold, owned, squad:JSON.parse(JSON.stringify(START.squad)), cleared:0, leader:START.leader};
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.owned&&(s.epoch||0)>=SAVE_EPOCH){ migrate(s); return s; } }catch(e){} const f=fresh(); f.epoch=SAVE_EPOCH; return f; }
+/* gear -> parts, once per save. Same rarity, set and main stat; the gear's bonus stats come unlocked; level from the gear's level.
+   Worn pieces are fitted onto the wearer's board. The old list stays in s.gearOld in case it is ever needed. */
+function gearToParts(s){ const G=s.gear||[]; if(!G.length) return; s.parts=s.parts||[]; const shape={w:"tee",a:"square",c:"elbow"}, map={};
+  G.forEach((g,i)=>{ if(!g||!g.main) return; const subs=(g.subs||[]).map(x=>({k:x.k,v:x.v,at:1})), pool=Object.keys(PART_SUBV).filter(k=>k!==g.main.k&&!subs.some(x=>x.k===k));
+    (subs.length===0?[6,9]:subs.length===1?[6]:[]).forEach(at=>{ const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0]; subs.push({k,v:+(PART_SUBV[k]*(.8+.2*(g.r||0))).toFixed(3),at}); });
+    const mk=PART_MAIN.includes(g.main.k)?g.main.k:"atkP", p={id:"p"+(g.id||("g"+i)), sh:shape[g.s]||"square", set:PART_SETS[g.set]?g.set:"thorn", r:g.r||0, lv:Math.min(PART_MAX,1+Math.floor((g.lv||1)/5)), mk, subs};
+    if(mk===g.main.k){ let lv=1; p.lv=1; while(lv<PART_MAX&&partMainV(p)<g.main.v){ lv++; p.lv=lv; } if(partMainV(p)<g.main.v) p.kx=+(g.main.v/partMainV(p)).toFixed(3); p.lv=Math.max(p.lv,Math.min(PART_MAX,1+Math.floor((g.lv||1)/5))); }
+    s.parts.push(p); map[g.id]=p; });
+  for(const id in (s.owned||{})){ const o=s.owned[id], worn=Object.values(o.gear||{}).map(gid=>map[gid]).filter(Boolean); o.board=o.board||[];
+    const grid=()=>{ const g=Array.from({length:PB},()=>Array(PB).fill(0)); o.board.forEach(b=>{ const q=s.parts.find(x=>x.id===b.pid); if(q) partCells(q.sh,b.rot).forEach(([x,y])=>g[b.y+y][b.x+x]=1); }); return g; };
+    for(const p of worn){ let done=false; const g=grid();
+      for(let r=0;r<4&&!done;r++) for(let y=0;y<PB&&!done;y++) for(let x=0;x<PB&&!done;x++) if(partCells(p.sh,r).every(([a,b])=>x+a<PB&&y+b<PB&&!g[y+b][x+a])){ o.board.push({pid:p.id,x,y,rot:r}); done=true; } }
+    if(o.gear){ o.gearOld=o.gear; delete o.gear; } }
+  s.gearOld=G; s.gear=[]; }
 function migrate(s){
   if(!s.gearGift&&(s.cleared||0)>=3) s.needGift=1;   // saves from before gear: a starter pack (given in refreshTop, once)
   if(s.owned.vex){ s.owned.regalis=s.owned.regalis||s.owned.vex; delete s.owned.vex; }   // Vex was replaced by Regalis
@@ -3495,8 +3530,10 @@ function statsOf(def,lvl){ const k=scale(lvl); return {hp:Math.round(def.hp*k), 
 /* ======================= HUB ======================= */
 let tab="home", selFighter=null;
 function refreshTop(){
-  if(S.needGift&&!S.gearGift){ S.gearGift=1; delete S.needGift; S.gear=S.gear||[]; const lv=Math.round(S.squad.reduce((t,q)=>t+S.owned[q.id].lvl,0)/Math.max(1,S.squad.length)), n=Math.min(12,3+Math.floor(S.cleared/5));
+  if(false&&S.needGift){ S.gearGift=1; delete S.needGift; S.gear=S.gear||[]; const lv=Math.round(S.squad.reduce((t,q)=>t+S.owned[q.id].lvl,0)/Math.max(1,S.squad.length)), n=Math.min(12,3+Math.floor(S.cleared/5));
     for(let i=0;i<n;i++) S.gear.push(gearRoll(lv,1,GEAR_SLOTS[i%3][0])); save(); }
+  if(!S.gearMoved){ S.gearMoved=1; gearToParts(S); save(); }   // gear became parts (runs here, after the parts code has loaded)
+  if(!S.partsGift&&(S.cleared||0)>=1){ S.partsGift=1; S.parts=S.parts||[]; ["square","tee","elbow","line","duo","hook"].forEach((k,i)=>S.parts.push(partRoll(0,i<2?1:0,k))); save(); }
   $("logo").innerHTML = `<i class="lg-m" aria-hidden="true"></i><i class="lg-w" role="img" aria-label="${WORLD.title}"></i>`; hubBg();
   $("pgold").textContent = S.gold; { const gp=$("goldPill"); if(gp&&!gp._i){ gp._i=1; gp.insertAdjacentHTML("afterbegin",icon("gold")); } const pp=$("progPill"); if(pp&&!pp._i){ pp._i=1; pp.insertAdjacentHTML("afterbegin",icon("swords")); } const ri=document.querySelector("#rwBtn .rwi"); if(ri&&!ri.innerHTML) ri.innerHTML=icon("gift"); } rwDot();
   $("pprog").textContent = `${S.cleared}/${MISSIONS.length}`;
@@ -3677,14 +3714,14 @@ function bdHTML(id,st){ const d=UNITS[id], o=S.owned[id];
   return `<div class="rd-sec sx-h">Stats <button class="sx-q" data-sxinfo="1" aria-label="What each stat does">?</button></div>
     <div class="sx">${rows}</div>
     <button class="r2-cta sm wide ghost sx-pts" data-pts="${id}"><span>Stat points${left?` · ${left} to spend`:" · all spent"}</span></button>
-    <div class="rd-sec">Gear</div><div class="gs">${GEAR_SLOTS.map(([sl,l,ic])=>{ const g=o.gear&&gearById(o.gear[sl]);
-      return `<button class="gs-t${g?" on":""}" style="--rc:${g?GEAR_RAR[g.r][1]:"#4a4656"}" data-gslot="${id}:${sl}">${gearTile(g,{ic,noWorn:1})}<em>${l}</em><small>${g?`${GEAR_LBL[g.main.k]} ${fmtGear(g.main.k,g.main.v)}`:"Tap to equip"}</small></button>`; }).join("")}</div>
-    ${(()=>{ const n={}; gearOf(id).forEach(g=>n[g.set]=(n[g.set]||0)+1); const E=Object.entries(n).sort((a,b)=>b[1]-a[1]); return E.length?`<div class="gs-sets">${E.map(([k,c])=>`<div class="${c>=2?"on":""}" style="--sc:${GEAR_SETS[k].c}"><b>${GEAR_SETS[k].name}</b><span class="gs-pp">${[1,2,3].map(i=>`<i class="${i<=c?"y":""}"></i>`).join("")}</span><small>${c>=3?GEAR_SETS[k].two+". "+GEAR_SETS[k].three:c>=2?GEAR_SETS[k].two+". 1 more piece: "+GEAR_SETS[k].three:"1 more piece: "+GEAR_SETS[k].two}</small></div>`).join("")}</div>`:""; })()}`; }
+    <div class="rd-sec">Gear · Parts board</div><button class="pb-open" data-pboard="${id}">${boardHTML(id,{small:1})}<span><b>Fit parts</b><small>${partsOf(id).length} fitted · ${(S.parts||[]).filter(p=>!partWorn(p.id)).length} in your bag</small></span></button>${partSetsHTML(id)}
+`; }
 function sxInfoDialog(){ const box=$("lnBody");
   box.innerHTML=`<h2>What the stats do</h2>${STAT_INFO.map(([k,l,t])=>`<div class="st-row"><div><b>${l}</b><small>${t}</small></div></div>`).join("")}
     <div class="st-grp">Stat points</div><p class="st-note">Every level gives ${PTS_PER_LVL} points. Put them into any stat from the hero's Stat points button. Resetting is free.</p>
-    <div class="st-grp">Gear sets</div>${Object.values(GEAR_SETS).map(g=>`<div class="st-row"><div><b style="color:${g.c}">${g.name}</b><small>2 pieces: ${g.two}. 3 pieces: ${g.three}.</small></div></div>`).join("")}
-    <p class="st-note">Gear drops from Tower floors, Arena wins and story battles. Bosses always drop something.</p>`;
+    <div class="st-grp">Parts board</div><p class="st-note">Every hero has a 5 by 5 board. Fit shaped parts on it without overlapping; rotate them to make room. Bigger parts give more. Upgrade parts with gold: Lv 6 and Lv 9 each unlock an extra stat.</p>
+    <div class="st-grp">Part sets</div>${Object.values(PART_SETS).map(g=>`<div class="st-row"><div><b style="color:${g.c}">${g.name}</b><small>3 parts: ${g.three}. 6 parts: ${g.six}.</small></div></div>`).join("")}
+    <p class="st-note">Parts drop from story battles, Tower floors, Arena wins and rematches. Shop chests sell them too.</p>`;
   $("lnDlg").classList.remove("hidden"); }
 const PT_SHOW={hp:v=>"+"+(v*100).toFixed(1)+"%",atk:v=>"+"+(v*100).toFixed(1)+"%",def:v=>"+"+(v*100).toFixed(1)+"%",spd:v=>"+"+v.toFixed(1),crit:v=>"+"+(v*100).toFixed(1)+"%",cdmg:v=>"+"+Math.round(v*100)+"%",res:v=>"+"+(v*100).toFixed(1)+"%",ehit:v=>"+"+(v*100).toFixed(1)+"%",heal:v=>"+"+Math.round(v*100)+"%"};
 function ptsDialog(id){ const o=S.owned[id], box=$("lnBody"); o.pts=o.pts||{}; const left=ptsTotal(o.lvl)-ptsUsed(o), st=heroStats(id,o.lvl);
@@ -3795,12 +3832,12 @@ function buyKey(k){ S.buy=Object.assign({},S.buy,{[k]:1}); }
 let RW_TAB="daily";
 /* Shop items. Research notes: a free daily gift gives a reason to open the shop every day, one rotating deal adds a reason to check back,
    and a few different kinds of item beat one item in bigger sizes. Gold only: nothing here costs real money. */
-const CHESTS=[{id:"iron",name:"Iron chest",r:[0,1],p:450,d:"One gear piece, Common or Rare"},{id:"steel",name:"Steel chest",r:[1,2],p:1300,d:"One gear piece, Rare or Epic"},{id:"royal",name:"Royal chest",r:[2,3],p:3200,d:"One gear piece, Epic or Legendary. 2 a day",day:2}];
+const CHESTS=[{id:"iron",name:"Iron chest",r:[0,1],p:450,d:"One part, Common or Rare"},{id:"steel",name:"Steel chest",r:[1,2],p:1300,d:"One part, Rare or Epic"},{id:"royal",name:"Royal chest",r:[2,3],p:3200,d:"One part, Epic or Legendary. 2 a day",day:2}];
 const BOOSTS=[{id:"x",name:"XP boost",ic:"xp",p:400,d:"+50% XP for your next 5 wins"},{id:"g",name:"Gold boost",ic:"gold",p:600,d:"+50% gold for your next 5 wins"}];
 const BOOST_WINS=5, BAG_STEP=20, BAG_MAX=160, DEAL_OFF=.4;
 const gearCap=()=>GEAR_CAP+(S.bagPlus||0)*BAG_STEP, bagPrice=()=>800+(S.bagPlus||0)*400, giftGold=()=>60+Math.min(77,S.cleared||0)*5;
 const chestLv=()=>{ const l=S.squad.map(q=>S.owned[q.id]&&S.owned[q.id].lvl||1); return Math.max(1,Math.round(l.reduce((a,b)=>a+b,0)/Math.max(1,l.length))); };
-const bagFree=()=>gearCap()-(S.gear||[]).filter(g=>!gearWorn(g.id)).length;
+const bagFree=()=>gearCap()-(S.parts||[]).filter(p=>!partWorn(p.id)).length;
 function boostK(){ const b=S.boost||{}; return {g:b.g>0?1.5:1,x:b.x>0?1.5:1}; }
 function boostTick(){ const b=S.boost; if(!b) return ""; const t=[]; for(const B2 of BOOSTS) if(b[B2.id]>0){ b[B2.id]--; t.push(`${B2.name} on · ${b[B2.id]} ${b[B2.id]===1?"win":"wins"} left`); } return t.length?`<br><small class="bst-note">${t.join(" · ")}</small>`:""; }
 function dealItems(){ const out=[];
@@ -3816,7 +3853,7 @@ function shopBody(){ const G=icon("gold"), sd=shopDay(), dl=dealToday(), free=ba
     const deal=dl?`<div class="sh-it sh-deal"><span class="sh-ic">${dl.img?`<span class="r2-face"><img src="${dl.img}" alt=""></span>`:dl.bg?`<span class="wl-th art" style="background-image:url(${dl.bg});background-position:${dl.pos||"center"}"></span>`:dl.fr?profAv({av:myProf().av,fr:dl.fr},S.captain,"md"):icon("spark")}</span><div><b>${esc(dl.name)} <em class="sh-off">-${Math.round(DEAL_OFF*100)}%</em></b><small>${dl.sub} · <s>${dl.was}</s> · new deal tomorrow</small></div>${btn("deal",dl.p)}</div>`:"";
     const chests=CHESTS.map(c=>{ const n=(sd.ch&&sd.ch[c.id])||0, out=c.day&&n>=c.day; return `<div class="sh-it" style="--rc:${GEAR_RAR[c.r[1]][1]}"><span class="sh-ic sh-chest">${icon("gem")}</span><div><b>${c.name}</b><small>${c.d}${c.day?` · ${c.day-n} left today`:""} · Lv ${chestLv()}</small></div>${btn("chest:"+c.id,c.p,out||free<=0)}</div>`; }).join("");
     const boosts=BOOSTS.map(b=>{ const on=(S.boost&&S.boost[b.id])||0; return `<div class="sh-it"><span class="sh-ic">${icon(b.ic)}</span><div><b>${b.name}</b><small>${b.d}${on?` · ${on} ${on===1?"win":"wins"} left now`:""}</small></div>${btn("boost:"+b.id,b.p)}</div>`; }).join("");
-    const bag=gearCap()<BAG_MAX?`<div class="sh-it"><span class="sh-ic">${icon("expand")}</span><div><b>Bigger gear bag</b><small>+${BAG_STEP} spaces · now ${gearCap()}, up to ${BAG_MAX}</small></div>${btn("bag",bagPrice())}</div>`:"";
+    const bag=gearCap()<BAG_MAX?`<div class="sh-it"><span class="sh-ic">${icon("expand")}</span><div><b>Bigger parts bag</b><small>+${BAG_STEP} spaces · now ${gearCap()}, up to ${BAG_MAX}</small></div>${btn("bag",bagPrice())}</div>`:"";
     const skins=SKIN_REWARDS().filter(r=>!skinOpen(r.s)).map(r=>`<div class="sh-it">${r.s.img?`<span class="r2-face"><img src="${r.s.img}" alt=""></span>`:""}<div><b>${esc(r.s.name)}</b><small>${UNITS[r.id].name} outfit. Or win ${r.s.lock.arenaWins} Arena battles</small></div>${btn("skin:"+r.s.id,SKIN_PRICE)}</div>`).join("");
     const walls=WALLS.filter(w=>!wallOpen(w)&&w.src).map(w=>`<div class="sh-wall"><span class="wl-th ${w.kind}" style="background-image:url(${w.src});background-position:${w.pos}"></span><b>${esc(w.name)}</b>${btn("wall:"+w.id,wallPrice(w))}</div>`).join("");
     const frames=FRAMES.filter(f=>f.gold&&!frOpen(f)).map(f=>`<div class="sh-it"><span class="sh-ic">${profAv({av:myProf().av,fr:f.id},S.captain,"md")}</span><div><b>${esc(f.name)} frame</b><small>For your profile picture</small></div>${btn("frame:"+f.id,f.gold)}</div>`).join("");
@@ -3957,7 +3994,7 @@ function rematchEnd(win){ const ms=B.ms; let html;
   if(win){ const BK=boostK(), rg=Math.round(ms.gold*BK.g), rx=Math.round(ms.xp*BK.x), bst=boostTick(); S.gold+=rg; track("win"); if(!B.units.some(u=>u.side==="p"&&!u.alive)) track("flawless");
     const ups=[]; (B.sq||S.squad).forEach(s=>{ const o=S.owned[s.id]; o.xp+=rx; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} to Lv ${o.lvl}`); } });
     const gd=gearDrop(ms.rmLv,2,3);
-    html=`<h2>Rematch won</h2><div class="rw">${icon("gold")} <b>+${rg}</b> ${WORLD.currency} · <b>+${rx}</b> XP each${bst}${ups.length?"<br>"+ups.join("<br>"):""}${gd?gearNote(gd):"<br>Your gear bag is full. Salvage some gear to make room."}</div>`;
+    html=`<h2>Rematch won</h2><div class="rw">${icon("gold")} <b>+${rg}</b> ${WORLD.currency} · <b>+${rx}</b> XP each${bst}${ups.length?"<br>"+ups.join("<br>"):""}${gd?gearNote(gd):"<br>Your parts bag is full. Salvage some parts to make room."}</div>`;
   } else html=`<h2 style="color:var(--red)">Rematch lost</h2><div class="rw">The boss was too strong this time. Build your team's stats and gear, then try again.</div>`;
   save();
   html+=`<div class="ov-row"><button class="btn" id="ovHub">Back to Tower</button></div>`;
@@ -4840,7 +4877,7 @@ function arenaTick(){ const me=arenaMe(), sid=seasonId();
   return me; }
 // your defence team: a saved copy of a Formation, or (default) whatever your Formation is right now
 function arenaDef(){ const me=arenaMe(), d=(me.def||[]).filter(q=>S.owned[q.id]&&UNITS[q.id]); return d.length?d:null; }
-function arenaTeam(){ const src=arenaDef()||S.squad; return {squad:src.map(q=>Object.assign({id:q.id,lvl:S.owned[q.id].lvl,slot:q.slot,bd:{pts:S.owned[q.id].pts||{},items:gearOf(q.id)}},skinOf(q.id)&&skinOf(q.id)!==UNITS[q.id].skins[0]?{skin:skinOf(q.id).id}:{})), leader:arenaDef()?(arenaMe().defLead&&arenaDef().some(q=>q.id===arenaMe().defLead)?arenaMe().defLead:null):(S.leader||null)}; }
+function arenaTeam(){ const src=arenaDef()||S.squad; return {squad:src.map(q=>Object.assign({id:q.id,lvl:S.owned[q.id].lvl,slot:q.slot,bd:{pts:S.owned[q.id].pts||{},parts:partsOf(q.id)}},skinOf(q.id)&&skinOf(q.id)!==UNITS[q.id].skins[0]?{skin:skinOf(q.id).id}:{})), leader:arenaDef()?(arenaMe().defLead&&arenaDef().some(q=>q.id===arenaMe().defLead)?arenaMe().defLead:null):(S.leader||null)}; }
 // other players' data is untrusted: keep only real fighters, sane levels and diamond slots
 function arenaClean(t){ if(!t||!Array.isArray(t.squad)) return null; const used=new Set();
   const sq=t.squad.filter(q=>q&&UNITS[q.id]&&!UNITS[q.id].enemy&&SLOTS.includes(+q.slot)&&!used.has(+q.slot)&&used.add(+q.slot)).slice(0,4).map(q=>({id:q.id,lvl:Math.max(1,Math.min(99,Math.round(+q.lvl)||1)),slot:+q.slot}));
@@ -5545,7 +5582,7 @@ const GEAR_RAR=[["Common","#a8a2b4"],["Rare","#4aa3ff"],["Epic","#b46cff"],["Leg
 const GEAR_MAIN={w:["atkP","crit","cdmg"],a:["hpP","defP"],c:["spd","res","ehit","heal"]};
 const GEAR_SUBS=["atkP","hpP","defP","spd","crit","cdmg","res","ehit","heal"];
 const GEAR_V={atkP:.12,hpP:.12,defP:.15,spd:8,crit:.08,cdmg:.18,res:.12,ehit:.12,heal:.15};
-const GEAR_LBL={atkP:"Attack",hpP:"HP",defP:"Defense",spd:"Speed",crit:"Crit Rate",cdmg:"Crit Damage",res:"Resist",ehit:"Effect Hit",heal:"Heal Power"};
+const GEAR_LBL={ctr:"Counter",atkP:"Attack",hpP:"HP",defP:"Defense",spd:"Speed",crit:"Crit Rate",cdmg:"Crit Damage",res:"Resist",ehit:"Effect Hit",heal:"Heal Power"};
 const fmtGear=(k,v)=>k==="spd"?"+"+Math.round(v):"+"+Math.round(v*100)+"%";
 const GEAR_SETS={
   fury:{name:"Fury",c:"#ff5a4a",two:"+8% Crit Rate",three:"+25% Crit Damage"},
@@ -5558,6 +5595,107 @@ const SET_TWO={fury:{crit:.08},bulwark:{defP:.12},gale:{spd:8},warding:{res:.15}
 function gearById(gid){ return (S.gear||[]).find(g=>g.id===gid)||null; }
 function gearOf(id,bd){ if(bd&&bd.items) return bd.items.filter(Boolean); const o=S.owned&&S.owned[id]; if(!o||!o.gear) return []; return Object.values(o.gear).map(gearById).filter(Boolean); }
 function setsOf(items){ const n={}; items.forEach(g=>n[g.set]=(n[g.set]||0)+1); const on={}; for(const k in n){ if(n[k]>=2) on[k]=n[k]>=3?3:2; } return on; }
+/* ======================= PARTS BOARD =======================
+   On top of the 3 gear slots, every hero has a 5x5 parts board. Parts are shaped blocks (2-4 squares) that
+   rotate and must fit without overlapping. Each part has one main stat (bigger shapes give more), levels 1-15,
+   an extra stat unlocked at Lv 6 and Lv 9, and a set: 3 parts of a set give one bonus, 6 give a second. */
+const PB=5, PART_MAX=15, PART_CAP=60;
+const PART_SHAPES={ duo:{n:"Pair",c:[[0,0],[1,0]]}, tri:{n:"Bar",c:[[0,0],[1,0],[2,0]]}, elbow:{n:"Elbow",c:[[0,0],[0,1],[1,1]]},
+  square:{n:"Square",c:[[0,0],[1,0],[0,1],[1,1]]}, line:{n:"Line",c:[[0,0],[1,0],[2,0],[3,0]]}, tee:{n:"Tee",c:[[0,0],[1,0],[2,0],[1,1]]},
+  hook:{n:"Hook",c:[[0,0],[0,1],[0,2],[1,2]]}, zig:{n:"Zig",c:[[0,0],[1,0],[1,1],[2,1]]} };
+const PART_MAIN=["atkP","hpP","defP","spd","crit","cdmg","res","ehit","heal"];
+const PART_CELL={atkP:.01,hpP:.012,defP:.015,spd:.8,crit:.007,cdmg:.02,res:.012,ehit:.012,heal:.015};   // main stat per square at Lv 1 (Common)
+const PART_SUBV={crit:.02,cdmg:.05,atkP:.03,hpP:.03,ctr:.03};                       // unlocked at Lv 6 and Lv 9
+const PART_SETS={
+  fury:{name:"Fury",c:"#ff5a4a",three:"+8% Crit Rate",six:"+25% Crit Damage",b3:{crit:.08},b6:{cdmg:.25}},
+  bulwark:{name:"Bulwark",c:"#c9a46a",three:"+12% Defense",six:"Starts each fight with a shield of 15% of max HP",b3:{defP:.12},b6:{}},
+  gale:{name:"Gale",c:"#7fe0c0",three:"+8 Speed",six:"+10% chance to act twice in a round",b3:{spd:8},b6:{}},
+  warding:{name:"Warding",c:"#8fb4ff",three:"+15% Resist",six:"Ignores the first enemy effect of each fight",b3:{res:.15},b6:{}},
+  venom:{name:"Venom",c:"#9be04a",three:"+15% Effect Hit",six:"Your burns, bleeds and other effects last 1 turn longer",b3:{ehit:.15},b6:{}},
+  grace:{name:"Grace",c:"#ffd6f2",three:"+15% Heal Power",six:"Heals also give a shield of 30% of the amount healed",b3:{heal:.15},b6:{}},
+  thorn:{name:"Thorn",c:"#e0703a",three:"+5% Counter chance",six:"+8% Attack and +5% Counter chance",b3:{ctr:.05},b6:{atkP:.08,ctr:.05}} };
+/* battle code reads u.sets[k]===3 for the big effects: 6 parts -> 3, 3 parts -> 2 */
+function partSetTiers(parts){ const n=partSetsOf(parts), on={}; for(const k in n) if(n[k]>=3) on[k]=n[k]>=6?3:2; return on; }
+const partRk=p=>.8+.2*p.r;
+const partById=pid=>(S.parts||[]).find(p=>p.id===pid)||null;
+function partCells(sh,rot){ let c=PART_SHAPES[sh].c.map(a=>a.slice()); for(let i=0;i<(rot||0)%4;i++) c=c.map(([x,y])=>[-y,x]);
+  const mx=Math.min(...c.map(a=>a[0])), my=Math.min(...c.map(a=>a[1])); return c.map(([x,y])=>[x-mx,y-my]); }
+const partMainV=p=>+(PART_CELL[p.mk]*PART_SHAPES[p.sh].c.length*partRk(p)*(1+.09*(p.lv-1))*(p.kx||1)).toFixed(p.mk==="spd"?1:4);   // kx: parts made from old gear keep the gear's full value
+function partSubs(p){ return (p.subs||[]).filter(x=>p.lv>=x.at); }
+function boardOf(id){ const o=S.owned&&S.owned[id]; if(!o) return []; o.board=(o.board||[]).filter(b=>partById(b.pid)); return o.board; }
+function partsOf(id){ return boardOf(id).map(b=>partById(b.pid)).filter(Boolean); }
+function partWorn(pid){ for(const k in (S.owned||{})) if((S.owned[k].board||[]).some(b=>b.pid===pid)) return k; return null; }
+function boardGrid(id,skip){ const g=Array.from({length:PB},()=>Array(PB).fill(null));
+  for(const b of boardOf(id)){ if(b.pid===skip) continue; const p=partById(b.pid); for(const [x,y] of partCells(p.sh,b.rot)) if(g[b.y+y]&&b.x+x<PB) g[b.y+y][b.x+x]=b.pid; } return g; }
+function canFit(id,p,x,y,rot,skip){ const g=boardGrid(id,skip||p.id); return partCells(p.sh,rot).every(([a,b])=>x+a>=0&&y+b>=0&&x+a<PB&&y+b<PB&&!g[y+b][x+a]); }
+function partSetsOf(parts){ const n={}; parts.forEach(p=>n[p.set]=(n[p.set]||0)+1); return n; }
+/* what the board adds, as gear-style keys (atkP, hpP ... ctr) */
+function partAdd(parts){ const add={}, put=(k,v)=>add[k]=(add[k]||0)+v;
+  parts.forEach(p=>{ put(p.mk,partMainV(p)); partSubs(p).forEach(x=>put(x.k,x.v)); });
+  const n=partSetsOf(parts); for(const k in n){ const P=PART_SETS[k]; if(!P) continue; if(n[k]>=3) for(const s in P.b3) put(s,P.b3[s]); if(n[k]>=6) for(const s in P.b6) put(s,P.b6[s]); }
+  return add; }
+function partRoll(lv,r,sh,set){ const shapes=Object.keys(PART_SHAPES), sets=Object.keys(PART_SETS); S.partN=(S.partN||0)+1;
+  const mk=PART_MAIN[Math.floor(Math.random()*PART_MAIN.length)], pool=Object.keys(PART_SUBV).filter(k=>k!==mk), subs=[];
+  for(const at of [6,9]){ const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0]; subs.push({k,v:+(PART_SUBV[k]*(.8+.2*r)).toFixed(3),at}); }
+  return {id:"p"+Date.now().toString(36)+S.partN, sh:sh||shapes[Math.floor(Math.random()*shapes.length)], set:set||sets[Math.floor(Math.random()*sets.length)], r, lv:1, mk, subs}; }
+function partDrop(rMin,rMax){ S.parts=S.parts||[]; if(S.parts.filter(p=>!partWorn(p.id)).length>=gearCap()) return null;
+  let r=rMin; while(r<rMax&&Math.random()<.35) r++; const p=partRoll(0,r); S.parts.push(p); return p; }
+const partName=p=>`${(PART_SETS[p.set]||{name:"Old"}).name} ${PART_SHAPES[p.sh].n}`;
+const partCost=p=>Math.round(25*p.lv*(p.r+1));
+const partSalv=p=>Math.round(15*(p.r+1)+partCost({lv:p.lv-1,r:p.r})*.4);
+function partMini(p,rot,px){ px=px||9; const c=partCells(p.sh,rot||0), w=Math.max(...c.map(a=>a[0]))+1, h=Math.max(...c.map(a=>a[1]))+1;
+  return `<span class="pt-mini" style="width:${w*px}px;height:${h*px}px">${c.map(([x,y])=>`<i style="left:${x*px}px;top:${y*px}px;width:${px-1}px;height:${px-1}px"></i>`).join("")}</span>`; }
+function partTile(p,o={}){ return `<${o.tag||"span"} class="pt-t r${p.r}${o.on?" on":""}" style="--rc:${GEAR_RAR[p.r][1]};--sc:${PART_SETS[p.set].c}" ${o.attr||""}>${partMini(p,o.rot)}<i class="gt-lv">${p.lv}</i></${o.tag||"span"}>`; }
+function partNote(p){ return p?`<div class="gd-drop" style="--rc:${GEAR_RAR[p.r][1]}">${partTile(p)}<span><b>${partName(p)}</b> · ${GEAR_RAR[p.r][0]} part · ${GEAR_LBL[p.mk]} ${fmtGear(p.mk,partMainV(p))}</span></div>`:""; }
+function boardHTML(id,o={}){ const g=boardGrid(id);
+  return `<div class="pb-g${o.small?" sm":""}">${g.map((row,y)=>row.map((pid,x)=>{ const p=pid&&partById(pid), diff=(xx,yy)=>!g[yy]||g[yy][xx]!==pid, e=o.small?"":(p?[diff(x,y-1)?"t":"",diff(x+1,y)?"r":"",diff(x,y+1)?"b":"",diff(x-1,y)?"l":""].join(""):""); return `<${o.small?"i":"button"} class="pb-c${p?" on":""}${o.sel&&pid===o.sel?" sel":""}" ${p?`data-e="${e}" style="--sc:${PART_SETS[p.set].c};--rc:${GEAR_RAR[p.r][1]}"`:""} ${o.small?"":`data-pcell="${id}:${x}:${y}" aria-label="Square ${x+1},${y+1}"`}></${o.small?"i":"button"}>`; }).join("")).join("")}</div>`; }
+function partSetsHTML(id){ const n=partSetsOf(partsOf(id)), E=Object.entries(n).sort((a,b)=>b[1]-a[1]);
+  return E.length?`<div class="gs-sets">${E.map(([k,c])=>{ const P=PART_SETS[k]; return `<div class="${c>=3?"on":""}" style="--sc:${P.c}"><b>${P.name}</b><span class="gs-pp">${[1,2,3,4,5,6].map(i=>`<i class="${i<=c?"y":""}"></i>`).join("")}</span><small>${c>=6?P.three+". "+P.six:c>=3?P.three+". "+(6-c)+" more: "+P.six:(3-c)+" more: "+P.three}</small></div>`; }).join("")}</div>`:""; }
+function partInfo(p){ const P=PART_SETS[p.set], sub=p.subs||[];
+  return `<b class="gi-n" style="color:${GEAR_RAR[p.r][1]}">${partName(p)}</b><em class="gi-r">${GEAR_RAR[p.r][0]} · Lv ${p.lv}/${PART_MAX} · ${PART_SHAPES[p.sh].c.length} squares · <span style="color:${P.c}">${P.name} set</span></em>
+  <div class="gi-m">${GEAR_LBL[p.mk]} <b>${fmtGear(p.mk,partMainV(p))}</b></div>
+  <div class="gi-s">${sub.map(x=>p.lv>=x.at?`<span>${GEAR_LBL[x.k]} ${fmtGear(x.k,x.v)}</span>`:`<span class="pt-lock">Lv ${x.at}: a new stat</span>`).join("")}</div>
+  <div class="gi-set" style="--sc:${P.c}">3 parts: ${P.three}. 6 parts: ${P.six}.</div>`; }
+let PD={sel:null,rot:0};
+function partsDialog(id){ const box=$("lnBody"); S.parts=S.parts||[]; if(PD.id!==id){ PD={id,sel:null,rot:0}; }
+  const onBoard=boardOf(id), placed=new Set(onBoard.map(b=>b.pid));
+  const bag=S.parts.filter(p=>!placed.has(p.id)).sort((a,b)=>b.r-a.r||b.lv-a.lv||a.set.localeCompare(b.set));
+  const sel=partById(PD.sel), selB=sel&&onBoard.find(b=>b.pid===sel.id);
+  const used=onBoard.reduce((t,b)=>t+PART_SHAPES[partById(b.pid).sh].c.length,0);
+  const add=partAdd(partsOf(id)), sum=Object.entries(add).filter(([k,v])=>v>0).map(([k,v])=>`<span>${GEAR_LBL[k]} ${fmtGear(k,v)}</span>`).join("");
+  const det=sel?`<div class="gi-det pb-det" style="--rc:${GEAR_RAR[sel.r][1]}">${partTile(sel,{rot:selB?selB.rot:PD.rot})}<div>${partInfo(sel)}
+      ${!selB&&partWorn(sel.id)?`<div class="gd-w">On ${UNITS[partWorn(sel.id)].name}'s board. Placing it here moves it.</div>`:""}
+      <div class="gi-a">${selB?`<button class="wl-tg" data-prot="${id}">Rotate</button><button class="wl-tg" data-poff="${id}">Take off</button>`:`<button class="wl-tg on" data-prot="${id}">Rotate</button><small class="pb-how">Tap a square on the board to place it</small>`}
+        ${sel.lv<PART_MAX?`<button class="wl-tg" data-pup="${id}">Upgrade ${icon("gold")} ${partCost(sel)}</button>`:`<span class="pb-max">Max level</span>`}
+        ${selB||partWorn(sel.id)?"":`<button class="wl-tg" data-psalv="${id}">Salvage ${icon("gold")} ${partSalv(sel)}</button>`}</div></div></div>`:`<p class="st-note">Pick a part from your bag, then tap a square on the board to place it. Tap a part on the board to rotate, upgrade or take it off.</p>`;
+  box.innerHTML=`<h2>${UNITS[id].name} · Parts</h2>
+    <div class="pb-wrap">${boardHTML(id,{sel:PD.sel})}<div class="pb-side"><div class="pb-used">${used}/${PB*PB} squares used</div>${sum?`<div class="gi-s pb-sum">${sum}</div>`:`<small class="st-note">No parts fitted yet.</small>`}${partSetsHTML(id)}</div></div>
+    ${det}
+    <div class="st-grp">Your parts (${bag.length}) <span class="gi-bag">Bag ${S.parts.filter(p=>!partWorn(p.id)).length}/${gearCap()}</span></div>
+    ${bag.length?`<div class="gi-grid">${bag.map(p=>partTile(p,{tag:"button",on:p.id===PD.sel,rot:p.id===PD.sel?PD.rot:0,attr:`data-psel="${id}:${p.id}"`})).join("")}</div>`:`<p class="st-note">No spare parts. They drop from story battles, Tower floors, Arena wins, rematches and Shop chests.</p>`}`;
+  $("lnDlg").classList.remove("hidden"); }
+function partHint(msg){ const h=$("lnBody").querySelector(".pb-used"); if(h){ h.textContent=msg; h.classList.add("warn"); } }
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-pboard],[data-psel],[data-pcell],[data-prot],[data-poff],[data-pup],[data-psalv]"); if(!t) return;
+  const D=t.dataset, id=(D.pboard||D.psel||D.pcell||D.prot||D.poff||D.pup||D.psalv).split(":")[0], o=S.owned[id]; if(!o) return; o.board=o.board||[];
+  if(D.pboard) return partsDialog(id);
+  if(D.psel){ const pid=D.psel.split(":")[1]; if(PD.sel===pid){ PD.rot=(PD.rot+1)%4; } else { PD.sel=pid; PD.rot=0; } return partsDialog(id); }
+  const sel=partById(PD.sel), selB=sel&&o.board.find(b=>b.pid===sel.id);
+  if(D.pcell){ const [,xs,ys]=D.pcell.split(":"), x=+xs, y=+ys, at=boardGrid(id)[y][x];
+    if(at){ PD.sel=at; return partsDialog(id); }            // tap a fitted part: select it
+    if(!sel||selB) return;
+    // place the picked part so that it covers the tapped square (try each of its squares there)
+    const at2=partCells(sel.sh,PD.rot).map(([cx,cy])=>[x-cx,y-cy]).find(([px,py])=>canFit(id,sel,px,py,PD.rot));
+    if(!at2) return partHint("It doesn't fit there. Rotate it or pick another square."); const [px,py]=at2;
+    const w=partWorn(sel.id); if(w) S.owned[w].board=S.owned[w].board.filter(b=>b.pid!==sel.id);
+    o.board.push({pid:sel.id,x:px,y:py,rot:PD.rot}); save(); renderHub(); return partsDialog(id); }
+  if(D.prot){ if(!sel) return; if(!selB){ PD.rot=(PD.rot+1)%4; return partsDialog(id); }
+    for(let k=1;k<4;k++){ const r=(selB.rot+k)%4; if(canFit(id,sel,selB.x,selB.y,r)){ selB.rot=r; save(); renderHub(); return partsDialog(id); } }
+    return partHint("No room to rotate it here."); }
+  if(D.poff){ if(!selB) return; o.board=o.board.filter(b=>b!==selB); save(); renderHub(); return partsDialog(id); }
+  if(D.pup){ if(!sel||sel.lv>=PART_MAX) return; const c=partCost(sel); if(S.gold<c) return partHint(`You need ${c} ${WORLD.currency}.`);
+    S.gold-=c; sel.lv++; const un=(sel.subs||[]).find(x=>x.at===sel.lv); save(); refreshTop(); renderHub(); partsDialog(id); if(un) partHint(`New stat: ${GEAR_LBL[un.k]} ${fmtGear(un.k,un.v)}`); return; }
+  if(D.psalv){ if(!sel||partWorn(sel.id)) return; if(!t.classList.contains("arm")){ t.classList.add("arm"); t.innerHTML="Tap again to salvage"; return; }
+    S.parts=S.parts.filter(p=>p.id!==sel.id); S.gold+=partSalv(sel); PD.sel=null; save(); refreshTop(); return partsDialog(id); } });
 /* every stat of a hero: base (grows 10% a level) + flavour + stat points + gear + set bonuses. bd = a build from an arena snapshot (pts, items) */
 function heroStats(id,lvl,bd){
   const d=UNITS[id], k=scale(lvl), F=Object.assign({},STAT_BASE,d.enemy&&d.boss?{res:.3,ehit:.2}:{},STAT_FLAVOR[id]||{},d.stat2||{});
@@ -5565,11 +5703,12 @@ function heroStats(id,lvl,bd){
   const mine=!d.enemy&&(bd||(S.owned&&S.owned[id]));
   if(mine){ const pts=(bd?bd.pts:S.owned[id].pts)||{};
     for(const s in pts){ const v=PT_VAL[s]*pts[s]; if(s==="hp"||s==="atk"||s==="def") st[s]+=d[s]*k*v; else st[s]+=v; }
-    const items=gearOf(id,bd), add={}; const put=(kk,v)=>add[kk]=(add[kk]||0)+v;
-    items.forEach(g=>{ put(g.main.k,g.main.v); g.subs.forEach(x=>put(x.k,x.v)); });
-    const sets=setsOf(items); for(const s in sets){ for(const kk in SET_TWO[s]) put(kk,SET_TWO[s][kk]); if(sets[s]===3) for(const kk in (SET_THREE[s]||{})) put(kk,SET_THREE[s][kk]); }
+    const add={}; const put=(kk,v)=>add[kk]=(add[kk]||0)+v; let sets;
+    if(bd&&bd.items&&!bd.parts){ const items=bd.items.filter(Boolean); items.forEach(g=>{ put(g.main.k,g.main.v); g.subs.forEach(x=>put(x.k,x.v)); });
+      sets=setsOf(items); for(const s in sets){ for(const kk in SET_TWO[s]) put(kk,SET_TWO[s][kk]); if(sets[s]===3) for(const kk in (SET_THREE[s]||{})) put(kk,SET_THREE[s][kk]); } }
+    else { const parts=bd?(bd.parts||[]):partsOf(id), pa=partAdd(parts); for(const kk in pa) put(kk,pa[kk]); sets=partSetTiers(parts); }
     st.hp*=1+(add.hpP||0); st.atk*=1+(add.atkP||0); st.def*=1+(add.defP||0);
-    ["spd","crit","cdmg","res","ehit","heal"].forEach(kk=>st[kk]+=add[kk]||0); st.sets=sets; }
+    ["spd","crit","cdmg","res","ehit","heal"].forEach(kk=>st[kk]+=add[kk]||0); st.ctr=add.ctr||0; st.sets=sets; }
   st.hp=Math.round(st.hp); st.atk=Math.round(st.atk); st.def=Math.round(st.def); st.spd=Math.round(st.spd); st.crit=Math.min(1,st.crit);
   return st; }
 /* a new piece of gear. lv = the level of the fight it came from, r = rarity 0-3 */
@@ -5579,11 +5718,11 @@ function gearRoll(lv,r,slot,set){ const s=slot||GEAR_SLOTS[Math.floor(Math.rando
   const keys=Object.keys(GEAR_SETS); S.gearN=(S.gearN||0)+1;
   return {id:"g"+Date.now().toString(36)+S.gearN, s, set:set||keys[Math.floor(Math.random()*keys.length)], r, lv:Math.max(1,Math.round(lv)), main:{k:mk,v:+(GEAR_V[mk]*rk*lk).toFixed(mk==="spd"?0:3)}, subs}; }
 const GEAR_CAP=80;
-function gearDrop(lv,rMin,rMax){ if(!S.gear) S.gear=[]; if(S.gear.filter(g=>!gearWorn(g.id)).length>=gearCap()) return null;
-  let r=rMin; while(r<rMax&&Math.random()<.35) r++; const g=gearRoll(lv,r); S.gear.push(g); return g; }
+function gearDrop(lv,rMin,rMax){ return partDrop(rMin,rMax); }   // gear was replaced by parts: every old drop now gives a part
 function gearWorn(gid){ for(const k in (S.owned||{})){ const G=S.owned[k].gear; if(G&&Object.values(G).includes(gid)) return k; } return null; }
 const gearName=g=>`${GEAR_SETS[g.set].name} ${GEAR_SLOTS.find(x=>x[0]===g.s)[1]}`;
-function gearNote(g){ return g?`<div class="gd-drop" style="--rc:${GEAR_RAR[g.r][1]}">${gearTile(g,{noWorn:1})}<span><b>${gearName(g)}</b> · ${GEAR_RAR[g.r][0]} · ${GEAR_LBL[g.main.k]} ${fmtGear(g.main.k,g.main.v)}</span></div>`:""; }
+function gearNote(g){ return partNote(g); }
+function oldGearNote(g){ return g?`<div class="gd-drop" style="--rc:${GEAR_RAR[g.r][1]}">${gearTile(g,{noWorn:1})}<span><b>${gearName(g)}</b> · ${GEAR_RAR[g.r][0]} · ${GEAR_LBL[g.main.k]} ${fmtGear(g.main.k,g.main.v)}</span></div>`:""; }
 /* battle: speed gives dodges and second turns */
 const dodgeCh=(a,t)=>Math.max(0,Math.min(.2,(t.spd/Math.max(1,a.spd)-1)*.5));
 function swiftCh(u){ const f=foesOf(u); if(!f.length) return 0; const avg=f.reduce((t,x)=>t+x.spd,0)/f.length; return Math.max(0,Math.min(.15,(u.spd/avg-1)*.5))+(u.sets&&u.sets.gale===3?.1:0); }
@@ -5593,7 +5732,7 @@ function makeUnit(id,lvl,side,slot,bd){
   const d={...UNITS[id]}, st=heroStats(id,lvl,side==='p'||bd?bd:{pts:{},items:[]});
   if(side==='e'&&!bd&&!d.dummy){ const g=1+Math.min(.25,lvl*.006); st.hp=Math.round(st.hp*g); st.atk=Math.round(st.atk*g); }   // enemies have no gear: they grow a little with level instead
   return {uid:"u"+(uidc++), id, d, name:d.name, el:d.el, lvl, side, slot, row:Math.floor(slot/3), col:slot%3,
-    maxhp:st.hp, hp:st.hp, atk:st.atk, def:Math.round(st.def*(slot===3?1.15:1)), spd:Math.round(st.spd*(slot===1?1.1:1)), crit:Math.min(1,st.crit+(slot===7?0.1:0)), cdmg:st.cdmg, res:st.res, ehit:st.ehit, heal:st.heal, sets:st.sets||{}, fxK:slot===5?1.2:1, pos:POS[slot]&&POS[slot].k, cds:{}, st:{}, shield:0, combo:null, alive:true, pv:{}};
+    maxhp:st.hp, hp:st.hp, atk:st.atk, def:Math.round(st.def*(slot===3?1.15:1)), spd:Math.round(st.spd*(slot===1?1.1:1)), crit:Math.min(1,st.crit+(slot===7?0.1:0)), cdmg:st.cdmg, res:st.res, ehit:st.ehit, heal:st.heal, ctr:st.ctr||0, sets:st.sets||{}, fxK:slot===5?1.2:1, pos:POS[slot]&&POS[slot].k, cds:{}, st:{}, shield:0, combo:null, alive:true, pv:{}};
 }
 const foesOf = u => B.units.filter(x=>x.side!==u.side && x.alive);
 const alliesOf = u => B.units.filter(x=>x.side===u.side && x.alive);
@@ -8776,7 +8915,7 @@ function endBattle(win){
     (B.sq||S.squad).forEach(s=>{ const o=S.owned[s.id]; o.xp+=xp; while(o.xp>=xpNeed(o.lvl)){ o.xp-=xpNeed(o.lvl); o.lvl++; ups.push(`${UNITS[s.id].name} → Lv ${o.lvl}`);} });
     let rec=""; B._new=[];
     { const lv=Math.round(ms.enemies.reduce((t,e)=>t+e.lvl,0)/Math.max(1,ms.enemies.length)), boss=ms.enemies.some(e=>UNITS[e.u]&&UNITS[e.u].boss);
-      const gd=(first&&(boss||Math.random()<.35))||(!first&&Math.random()<.15)?gearDrop(lv,first&&boss?1:0,first?2:1):null; if(gd) rec+=gearNote(gd); }
+      const gd=(first||Math.random()<.25)?gearDrop(lv,first&&boss?1:0,first?2:1):null; if(gd) rec+=gearNote(gd); }
     const got=1|(B.units.some(u=>u.side==="p"&&!u.alive)?0:2)|(B.round<=STAR_ROUNDS?4:0), had=starsOf(B.mi), fresh=got&~had, bonus=[2,4].filter(b=>fresh&b).length*Math.round(ms.gold*.25);
     S.stars=S.stars||{}; S.stars[B.mi]=had|got; S.gold+=bonus; track("win"); track("story"); if(got&2) track("flawless");
     const starBox=`<div class="ov-stars">${starRow(had|got,"big")}<div>${starGoals().map((g,k)=>`<span class="${got&(1<<k)?"on":""} ${fresh&(1<<k)?"new":""}">★ ${g}</span>`).join("")}</div>${bonus?`<b>+${bonus} ${WORLD.currency} for new stars</b>`:""}</div>`;
@@ -8924,6 +9063,6 @@ $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"
 CLOUD.ready=cloudInit().catch(()=>{});
 </script>
 <script src="standoff.js?v=20270101d"></script>
-<script src="grid.js?v=20270101d"></script>
+<script src="grid.js?v=20270101e"></script>
 </body>
 </html>

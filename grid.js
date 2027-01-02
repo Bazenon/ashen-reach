@@ -397,6 +397,7 @@ function build(){
     if(k==="auto"){ G.auto=!G.auto; b.classList.toggle("on",G.auto); if(G.auto&&G.waiting) { const w=G.waiting; G.waiting=null; w("auto"); } } });
   o.querySelector(".g-splash").addEventListener("click",()=>{ if(G.splash) G.splash(); });
   addEventListener("resize",onResize);
+  sizeCv();   // every new board gets fresh canvases: size them now, not only the first time
   renderOrder(); renderCard(null); renderSkills();
 }
 function onResize(){ if(!G.on) return; sizeCv(); fit(false); if(G.explore){ G.zEx=Math.min(G.base.z*1.55,.78); const L=G.units.find(u=>u.side==="p"); if(L) exCam(L); } }
@@ -661,7 +662,7 @@ async function act(u,m,t){
   else { await hop(u); if(m.area==="all"||m.area==="splash"||hits.length>2){ ringFx(tf.x,tf.y,col,true); }
     G.fx.push({t:"o",x0:uf.x,y0:uf.y-FIG_H*.55,x1:tf.x,y1:tf.y-FIG_H*.45,col,age:0,life:.2}); await sleep(200); await land(u,m,hits,t); }
   pv(u,"after",m); await chain(u,t);
-  if(!m.counter&&t.alive&&u.alive&&t.side!==u.side&&!(t.st.stun>0)){ const cb=basicOf(t); if(cb&&!supportM(cb)&&inRange(t,u,cb)&&Math.random()<(t.d.counter||.1)){
+  if(!m.counter&&t.alive&&u.alive&&t.side!==u.side&&!(t.st.stun>0)){ const cb=basicOf(t); if(cb&&!supportM(cb)&&inRange(t,u,cb)&&Math.random()<(t.d.counter||.1)+(t.ctr||0)){
     await sleep(160); pop(t,"COUNTER","chain"); const a=feetW(t), b=feetW(u); if(b.x!==a.x) t.face=b.x>a.x?"r":"l"; slashFx(b.x,b.y-FIG_H*.45,elCol(t.el));
     await land(t,Object.assign({},cb,{counter:1,combo:null,status:null}),[u],u); } }
   await sleep(220); unfocus(); }
