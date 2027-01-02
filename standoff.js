@@ -747,7 +747,8 @@ function openMatch(capId,tier,opts={}){ closeStd(true); _u=0;
   const skin=opts.skin&&SKINS[opts.skin]?SKINS[opts.skin]:skinOf(capId), eq=equip();
   G={p:null,e:null,pieces:[],log:[],round:1,turn:"p",first:"p",sel:null,tier:Math.min(tier,2),tier0:tier,capId,over:false,skin,
     mode:opts.mode||"cap",rule,layout:L.name,champ:tier===3,m:{kos:0,chases:0,maxHeld:0,cmd:false,summons:[]},_fly:new Set(),_efly:-1,_rise:new Set()};
-  if(relic){ G.relic=true; const t0=shuffle(ITEM_KEYS.slice()); G.items={p:{w:"p",type:t0[0],x:L.start.p[0],y:L.start.p[1],at:1},e:{w:"e",type:t0[1],x:L.start.e[0],y:L.start.e[1],at:1}}; G.itemBack={p:null,e:null}; }
+  if(relic){ G.relic=true; const t0=shuffle(ITEM_KEYS.slice()); /* random start spot on your half (not the entry row), mirrored for the enemy so both are equally far */ const spots=[]; for(let y=NY-3;y<=NY-2;y++) for(let x=0;x<NX;x++) if(inB(x,y)&&!isCrown(x,y)&&!isWall(x,y)) spots.push([x,y]); const [sx,sy]=spots.length?spots[Math.floor(rnd()*spots.length)]:L.start.p;
+    G.items={p:{w:"p",type:t0[0],x:sx,y:sy,at:1},e:{w:"e",type:t0[1],x:NX-1-sx,y:NY-1-sy,at:1}}; G.itemBack={p:null,e:null}; }
   if(siege){ G.siege=true; G.keep={p:KEEP_HP,e:KEEP_HP}; G.towers=L.towers.map(([side,x,y],i)=>({i,side,x,y,hp:TOWER_HP})); }
   if(n){ const A=mkSide("p",n.A.deck,n.A.cap,n.A.leader), B=mkSide("e",n.B.deck,n.B.cap,n.B.leader);
     draw(A,4); draw(B,4); B.hand.push(...B.deck.splice(0,1));   // going second: one extra card
@@ -1192,7 +1193,7 @@ function relicTutSteps(T){ const nA=esc(UNITS[T.id].name), nB=esc(UNITS[T.id2].n
    {t:`A taken item comes back ${ITEM_EVERY} rounds later on a random tile in that side's back two rows, and an item nobody takes for ${ITEM_EVERY} rounds changes into another one. So choose each turn: march straight to the Crowns, or send someone for the item first. The <b>Items</b> button at the top shows these rules again. Your first Relic Bridge match starts now.${SD().relicTut?"":" Finishing gives <b>+50 gold</b>."}`,hi:()=>["#sdRule"],next:true,last:true,low:true}]; }
 function openRelicTutorial(){ const c=relicOpp(); if(!c) return; const deck=myDeck(), id=myLeader(deck);
   openMatch(c.id,0,{mode:"relic"}); G.mode="relic"; const T={relic:true,id}; G.tut=T; T.i=0;
-  G.items.p.type="horn"; G.items.e.type="mark";
+  G.items.p.type="horn"; G.items.p.x=RELIC.start.p[0]; G.items.p.y=RELIC.start.p[1]; G.items.e.x=RELIC.start.e[0]; G.items.e.y=RELIC.start.e[1]; G.items.e.type="mark";
   G.p.deck=[]; G.p.hand=[]; G.e.deck=[]; G.e.hand=[]; G.e.leader=null; G.p.en=3;
   const id2=deck.find(k=>k!==id&&!UNITS[k].minion)||deck.find(k=>k!==id); T.id2=id2;
   const q=newPiece(id,"p",1,4), q2=newPiece(id2,"p",2,5); [q,q2].forEach(o=>{ o.fresh=false; o.stepped=false; o.acted=false; G.pieces.push(o); }); T.pa=q.uid; T.pb=q2.uid;
