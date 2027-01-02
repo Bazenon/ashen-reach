@@ -844,6 +844,36 @@ button,.unit,.fslot,.fcard{touch-action:manipulation}
 @keyframes tTap{0%,100%{opacity:.35}50%{opacity:1}}
 #title .t-foot{z-index:10;position:absolute;left:0;right:0;bottom:1.6%;display:flex;justify-content:space-between;padding:0 max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-left));font-size:11px;color:rgba(220,210,190,.55);font-family:"Barlow Condensed",sans-serif;letter-spacing:.08em}
 #title .t-acct{pointer-events:auto;background:none;border:1px solid rgba(224,180,90,.35);color:#e9d9b0;border-radius:14px;padding:3px 12px;font:inherit;letter-spacing:.08em}
+#title .t-fr{display:flex;gap:8px;align-items:center}
+#title .t-intro{pointer-events:auto;background:none;border:1px solid rgba(224,180,90,.35);color:#e9d9b0;border-radius:14px;padding:3px 12px;font:inherit;letter-spacing:.08em;display:inline-flex;align-items:center;gap:5px}
+#title .t-intro .ico{width:13px;height:13px}
+#title .t-h.mid img{filter:brightness(.78) saturate(.9)}
+/* ---- opening cinematic: shots played one after another, black bars, narration line, Skip ---- */
+#intro{position:fixed;inset:0;z-index:100000;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#intro .in-shot{position:absolute;inset:0;opacity:0;overflow:hidden}
+#intro .in-shot.on{opacity:1}
+#intro .in-bg{position:absolute;inset:-6%;background-size:cover;background-position:center}
+#intro .in-bars:before,#intro .in-bars:after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000;z-index:6}
+#intro .in-bars:before{top:0} #intro .in-bars:after{bottom:0}
+#intro .in-txt{position:absolute;left:50%;bottom:calc(9vh + 3vh);transform:translateX(-50%);width:min(92vw,900px);text-align:center;z-index:8;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.06em;
+  font-size:clamp(14px,3.6vmin,28px);color:#f6ecd2;text-shadow:0 0 14px rgba(0,0,0,.9),0 2px 3px #000;opacity:0;transition:opacity .45s}
+#intro .in-txt.on{opacity:1}
+#intro .in-skip{position:absolute;top:calc(9vh + 10px);right:max(14px,env(safe-area-inset-right));z-index:9;background:rgba(0,0,0,.45);border:1px solid rgba(240,220,170,.5);color:#f3e6c4;border-radius:16px;
+  padding:5px 14px;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px}
+#intro .in-skip .ico{width:14px;height:14px}
+#intro .in-flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:7;pointer-events:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+#intro .in-crown{position:absolute;left:50%;top:46%;width:min(34vmin,300px);aspect-ratio:384/400;transform:translate(-50%,-50%);background:linear-gradient(180deg,#fff6d8,#f0c86a 50%,#9a6a18);
+  -webkit-mask:url(art/logo_mark.webp) center/contain no-repeat;mask:url(art/logo_mark.webp) center/contain no-repeat;filter:drop-shadow(0 0 30px rgba(255,200,100,.7))}
+#intro .in-fig{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);height:82vh;width:auto;filter:drop-shadow(0 0 40px rgba(140,90,255,.55))}
+#intro .in-crest{position:absolute;left:50%;top:45%;width:min(40vmin,340px);transform:translate(-50%,-50%);filter:drop-shadow(0 0 24px rgba(120,200,255,.6))}
+#intro .in-crack{position:absolute;inset:0;z-index:4;pointer-events:none}
+#intro .in-strip{position:absolute;left:-10%;right:-10%;top:50%;height:46vh;transform:translateY(-50%) rotate(-6deg);background-size:cover;background-position:center 30%;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 40px rgba(0,0,0,.8)}
+#intro .in-lines{position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(-6deg,rgba(255,255,255,0) 0 22px,rgba(255,255,255,.07) 22px 24px)}
+#intro .in-logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(56vmin,460px);aspect-ratio:686/720;background:linear-gradient(180deg,#fff3c8 0%,#f0c86a 45%,#a8761f 100%);
+  -webkit-mask:url(art/logo.webp) center/contain no-repeat;mask:url(art/logo.webp) center/contain no-repeat;filter:drop-shadow(0 0 26px rgba(240,190,90,.5))}
+#intro .in-ring{position:absolute;left:50%;top:44%;width:20vmin;height:20vmin;border-radius:50%;border:3px solid rgba(255,220,150,.9);transform:translate(-50%,-50%);opacity:0}
+#intro.out{animation:tOut .7s ease-in forwards;pointer-events:none}
 #title.out{animation:tOut .7s ease-in forwards;pointer-events:none}
 #title.out .t-flash{opacity:1}
 #title .t-flash{z-index:20;position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#fff6dc,rgba(255,220,150,.0) 70%);opacity:0;transition:opacity .18s}
@@ -3612,7 +3642,7 @@ function lineSpot(i){ const L=lineNow(), cur=L[i], C=capOf(S.captain), box=$("ln
   $("lnDlg").classList.remove("hidden"); }
 function lineClose(){ $("lnDlg").classList.add("hidden"); }
 /* Settings: stored in S.set. Battle buttons (speed, auto, cut-ins) also write here, so the last choice becomes the default. */
-const SETD={speed:1, auto:false, cine:true, rally:"full", bgfx:true, shake:true};
+const SETD={speed:1, auto:false, cine:true, rally:"full", bgfx:true, shake:true, grid:true};
 function SET(){ return Object.assign({},SETD,S.set||{}); }
 function setSet(k,v){ S.set=Object.assign(SET(),{[k]:v}); save(); }
 function setDialog(){ const V=SET(), box=$("lnBody");
@@ -3621,6 +3651,7 @@ function setDialog(){ const V=SET(), box=$("lnBody");
   const row=(t,sub,ctl)=>`<div class="st-row"><div><b>${t}</b><small>${sub}</small></div>${ctl}</div>`;
   box.innerHTML=`<h2>Settings</h2>
     <div class="st-grp">Battle</div>
+    ${row("Grid battles","Story battles play on the tile board. Off: the classic battle",tg("grid",V.grid))}
     ${row("Battle speed","Speed every battle starts at",ch("speed",[[1,"1x"],[2,"2x"],[3,"3x"]]))}
     ${row("Auto battle","Start battles on auto",tg("auto",V.auto))}
     ${row("Ultimate cut-ins","The close-up when a hero uses an ultimate",tg("cine",V.cine))}
@@ -8475,13 +8506,13 @@ async function revealFighters(ids){ for(const id of ids) await revealOne(id); }
 async function storyReplay(i){ capResolve(); const sc=SCENES[i]; if(!sc) return; const ms=MISSIONS[i], bg=(BATTLE_BG[i]||{}).src, ttl=`${ms.chapter} · ${ms.name}`;
   if(sc.pre) await playScene(sc.pre,bg,ttl);
   if(sc.post) await playScene(sc.post,bg,ttl+" · After"); }
-/* story battles: the opening scene plays before a battle you haven't won yet; the closing scene after the first win */
+/* story battles: the opening scene plays every time a battle starts from the map (Skip ends it); the closing scene after the first win */
 async function storyStart(i){ capResolve(); const sc=SCENES[i], C=CHAPTERS[MISSIONS[i].chapter];
   const ms=MISSIONS[i], miss=(ms.need||[]).filter(id=>!S.squad.some(s=>s.id===id));
   if(miss.length){ alert(`${miss.map(id=>UNITS[id].name).join(" and ")} must be in your team for this battle. Add ${miss.length>1?"them":UNITS[miss[0]].name} in Formation first.`); tab="squad"; renderHub(); return; }
   if(!ms.solo&&squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
   if(!S.captain&&sc&&i>=S.cleared) await capDialog(true);
-  if(sc&&sc.pre&&i>=S.cleared) await playScene(sc.pre,(BATTLE_BG[i]||{}).src,`${MISSIONS[i].chapter} · ${MISSIONS[i].name}`);
+  if(sc&&sc.pre) await playScene(sc.pre,(BATTLE_BG[i]||{}).src,`${MISSIONS[i].chapter} · ${MISSIONS[i].name}`);   // every time, replays too: Skip ends it
   startBattle(i); }
 /* ======================= TUTORIAL =======================
    Chapter I teaches one thing at a time. Each tip shows once (S.tips), dims the screen, spotlights what it talks about,
@@ -8770,21 +8801,99 @@ function endBattle(win){
 function closeBattle(){ leaveFull(); $("battle").classList.add("hidden"); document.body.classList.remove("inbattle"); tab=B&&B.arena?"arena":B&&B.training?"training":B&&B.tower?"tower":"missions"; storySel=null; renderHub(); }
 
 
+/* ---- opening cinematic: plays after "Tap to Start" the first time, and from the Intro button. Tap or Skip ends it. ----
+   Shots are built from the game's own drawings. The Hollow King is only shown as his crown: his face is the Chapter VII reveal. */
+function playIntro(){ return new Promise(res=>{
+  if(document.getElementById("intro")){ res(); return; }
+  const o=document.createElement("div"); o.id="intro";
+  o.innerHTML=`<div class="in-bars"></div><canvas></canvas><div class="in-flash"></div><p class="in-txt"></p><button class="in-skip">Skip ${icon("next")}</button>`;
+  document.body.appendChild(o);
+  const txt=o.querySelector(".in-txt"), flashEl=o.querySelector(".in-flash"), cv=o.querySelector("canvas"), cx=cv.getContext("2d"), dpr=Math.min(2,devicePixelRatio||1);
+  const fit=()=>{ cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; }; fit();
+  let done=false, timers=[], parts=[], raf=0, cur=null;
+  const at=(ms,f)=>timers.push(setTimeout(()=>{ if(!done) f(); },ms));
+  const anim=(el,k,ms,ease="ease-out",delay=0)=>el&&el.animate(k,{duration:ms,easing:ease,delay,fill:"forwards"});
+  const say=line=>{ txt.classList.remove("on"); at(120,()=>{ txt.textContent=line||""; if(line) txt.classList.add("on"); }); };
+  const flash=(a=1,ms=420)=>anim(flashEl,[{opacity:a},{opacity:0}],ms,"ease-out");
+  const shake=(px=14,ms=380)=>o.animate([{transform:"translate(0,0)"},{transform:`translate(${px}px,${-px/2}px)`},{transform:`translate(${-px}px,${px/2}px)`},{transform:`translate(${px/2}px,${px/3}px)`},{transform:"translate(0,0)"}],{duration:ms});
+  const shot=(html,bg)=>{ const d=document.createElement("div"); d.className="in-shot"; d.innerHTML=(bg?`<div class="in-bg" style="background-image:url('${bg}')"></div>`:"")+html;
+    o.insertBefore(d,o.querySelector("canvas")); if(cur){ const c=cur; c.classList.remove("on"); c.animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"}).onfinish=()=>c.remove(); }
+    d.classList.add("on"); d.animate([{opacity:0},{opacity:1}],{duration:320}); cur=d; return d; };
+  // gold shards burst out of the crown when it breaks
+  const burst=(n,col)=>{ const W=cv.width,H=cv.height; for(let i=0;i<n;i++){ const a=Math.random()*6.28, v=(200+Math.random()*900)*dpr;
+      parts.push({x:W/2,y:H*.46,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*dpr,r:(2+Math.random()*7)*dpr,rot:Math.random()*6,vr:(Math.random()-.5)*12,life:1.6+Math.random()*1.2,t:0,col}); } };
+  let last=performance.now();
+  const tick=now=>{ const dt=Math.min(.05,(now-last)/1000); last=now; cx.clearRect(0,0,cv.width,cv.height);
+    parts=parts.filter(p=>(p.t+=dt)<p.life); for(const p of parts){ p.vy+=380*dpr*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.985; p.rot+=p.vr*dt;
+      cx.save(); cx.globalAlpha=Math.max(0,1-p.t/p.life); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.fillStyle=p.col; cx.beginPath(); cx.moveTo(0,-p.r*1.6); cx.lineTo(p.r,0); cx.lineTo(0,p.r*1.6); cx.lineTo(-p.r,0); cx.fill(); cx.restore(); }
+    if(!done) raf=requestAnimationFrame(tick); }; raf=requestAnimationFrame(tick);
+  const end=()=>{ if(done) return; done=true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); o.classList.add("out");
+    S.introSeen=1; try{ save(); }catch(e){} setTimeout(()=>{ o.remove(); res(); },650); };
+  o.addEventListener("click",end); addEventListener("keydown",function k(e){ if(e.key==="Escape"||e.key==="Enter"||e.key===" "){ removeEventListener("keydown",k); end(); } });
+  let T=300;
+  // 1. the crown
+  at(T,()=>{ const d=shot(`<div class="in-crown"></div>`); anim(d.querySelector(".in-crown"),[{opacity:0,transform:"translate(-50%,-50%) scale(.82)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],2600); say("Before the Crownfall, one crown ruled every land."); });
+  T+=3000;
+  // 2. the Hollow King inside it
+  at(T,()=>{ const d=shot(`<img class="in-fig" src="art/enemies/hollow_crown.webp" alt="">`,"art/bg/bg6_throne.webp"); anim(d.querySelector(".in-bg"),[{transform:"scale(1)",filter:"brightness(.35) hue-rotate(20deg)"},{transform:"scale(1.1)",filter:"brightness(.45) hue-rotate(20deg)"}],3200,"linear");
+    anim(d.querySelector(".in-fig"),[{opacity:0,transform:"translateX(-50%) scale(.94)"},{opacity:1,transform:"translateX(-50%) scale(1)"}],2200); say("And the Hollow King ruled from inside it."); });
+  T+=3200;
+  // 3. it shatters
+  at(T,()=>{ const d=shot(`<div class="in-crown"></div>`); const c=d.querySelector(".in-crown"); say("Until the night it shattered.");
+    at(500,()=>{ flash(1,600); shake(18,460); burst(140,"#ffd77a"); burst(60,"#fff4d0"); anim(c,[{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:0,transform:"translate(-50%,-50%) scale(1.5)"}],380,"ease-in"); }); });
+  T+=2600;
+  // 4. the Deepvault seal
+  at(T,()=>{ const d=shot(`<img class="in-crest" src="art/factions/chainbound.webp" alt=""><svg class="in-crack" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>`,"art/bg/bg9_sunken.webp");
+    anim(d.querySelector(".in-bg"),[{transform:"scale(1.12)",filter:"brightness(.4)"},{transform:"scale(1)",filter:"brightness(.5)"}],3200,"ease-out");
+    anim(d.querySelector(".in-crest"),[{opacity:0,transform:"translate(-50%,-50%) scale(1.2)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],1100); say("The Wardens sealed the shards in the Deepvault.");
+    // 5. the seal cracks
+    at(2200,()=>{ const sv=d.querySelector(".in-crack"); sv.innerHTML=`<path d="M50 20 L46 38 L54 46 L47 60 L53 72 L49 84" stroke="#ff5a4a" stroke-width=".7" fill="none" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 6px #ff3a2a)"/><path d="M54 46 L64 50 L70 60 M46 38 L36 42 L31 50" stroke="#ff7a5a" stroke-width=".5" fill="none" vector-effect="non-scaling-stroke"/>`;
+      sv.querySelectorAll("path").forEach(p=>{ const L=200; p.style.strokeDasharray=L; p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:520,easing:"ease-out",fill:"forwards"}); });
+      shake(10,300); flash(.35,300); burst(40,"#ff6a4a"); say("Now the seal has cracked."); }); });
+  T+=4200;
+  // 6. every power wants a shard: fast slashed cuts
+  say(""); const cuts=["art/cutin/torch_eye.webp","art/cutin/regalis_close.webp","art/cutin/roy_close.webp","art/cutin/reisu_close.webp","art/cutin/hugo_close.webp"];
+  cuts.forEach((src,i)=>at(T+i*560,()=>{ const d=shot(`<div class="in-lines"></div><div class="in-strip" style="background-image:url('${src}')"></div>`); d.style.background=["#2a0606","#1a0510","#041626","#200306","#05140c"][i];
+    anim(d.querySelector(".in-strip"),[{transform:`translate(${i%2?"-":""}60%,-50%) rotate(-6deg)`},{transform:"translate(0,-50%) rotate(-6deg)"}],260,"cubic-bezier(.2,.9,.3,1)");
+    flash(.25,200); if(i===0) say("Every power wants a shard."); }));
+  T+=cuts.length*560+100;
+  // 7. the last Warden
+  at(T,()=>{ const d=shot(`<div class="in-strip" style="background-image:url('art/cutin/riven_close.webp');height:56vh;transform:translateY(-50%)"></div>`); d.style.background="#020814";
+    anim(d.querySelector(".in-strip"),[{transform:"translateY(-50%) scale(1)"},{transform:"translateY(-50%) scale(1.08)"}],2800,"linear"); say("But the last Warden is still standing."); });
+  T+=2800;
+  // 8. the team strikes
+  at(T,()=>{ say(""); const d=shot(`<img class="in-fig" src="art/cutin/vaultbreaker_duo.webp" alt="" style="height:80vh;filter:drop-shadow(0 0 30px rgba(90,200,255,.5))">`,"art/bg/bg1_gate.webp");
+    anim(d.querySelector(".in-bg"),[{filter:"brightness(.45)"},{filter:"brightness(.55)"}],2000); anim(d.querySelector(".in-fig"),[{transform:"translateX(-50%) scale(1.35)",opacity:0},{transform:"translateX(-50%) scale(1)",opacity:1}],360,"cubic-bezier(.2,.9,.3,1)");
+    at(300,()=>{ flash(.8,380); shake(16,420); }); });
+  T+=2300;
+  // 9. the title
+  at(T,()=>{ const d=shot(`<div class="in-ring"></div><div class="in-logo"></div>`); d.style.background="radial-gradient(ellipse at 50% 44%,#2a1d08,#000 70%)";
+    anim(d.querySelector(".in-logo"),[{opacity:0,transform:"translate(-50%,-50%) scale(1.6)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)"}],340,"cubic-bezier(.2,.9,.3,1)");
+    at(300,()=>{ flash(.7,420); shake(12,360); burst(50,"#ffd77a"); anim(d.querySelector(".in-ring"),[{opacity:.9,transform:"translate(-50%,-50%) scale(.6)"},{opacity:0,transform:"translate(-50%,-50%) scale(5)"}],800); }); });
+  T+=2600;
+  at(T,end);
+}); }
 /* ---- start screen: shown once each time the game opens ---- */
 function titleScreen(){
   if(document.getElementById("title")) return;
   const port=innerHeight>innerWidth;
   // left→right lineup: [img, x%, height% of screen, back row?]
-  const L=port
-   ? [["art/riven/riven_base_2k.webp",23,42,0,3],["art/regalis/regalis_base.webp",77,40,0,3],["art/torch_base_2k.webp",50,48,0,0]]
-   : [["art/riven/riven_base_2k.webp",27,66],["art/regalis/regalis_base.webp",73,64],["art/torch_base_2k.webp",50,68]];
+  // the whole cast lines up, like a poster: [hero, x%, height% of screen, row (0 front, 1 middle, 2 back), bottom%]
+  const A=id=>UNITS[id]&&(heroArt(id)||UNITS[id].stand);
+  const L=(port
+   ? [["hugo",14,30,2,30],["maelis",38,29,2,31],["cassius",62,30,2,30],["rook",86,30,2,30],
+      ["roy",9,34,1,17],["reisu",33,35,1,16],["wolfblade",67,33,1,17],["jex",91,33,1,17],
+      ["riven",23,42,0,3],["regalis",77,40,0,3],["torch",50,48,0,0]]
+   : [["hugo",8,50,2,14],["maelis",22,49,2,15],["cassius",78,50,2,14],["rook",92,50,2,14],
+      ["roy",12,58,1,5],["reisu",33,60,1,4],["wolfblade",67,56,1,5],["jex",88,57,1,5],
+      ["riven",27,66,0],["regalis",73,64,0],["torch",50,68,0]]).filter(q=>A(q[0])).map(([id,x,h,r,b])=>[A(id),x,h,r,b]);
   const t=document.createElement("div"); t.id="title";
   t.innerHTML=`<div class="t-bg"></div><div class="t-shaft"></div><canvas></canvas>
-   <div class="t-heroes">${L.map(([src,x,h,b,bot],i)=>`<div class="t-h ${b?"back":""}" style="left:${x}%;height:${h}%;${bot!=null?`bottom:${bot}%;`:""}animation-delay:${.15+i*.12}s;z-index:${b?1:2+(x===50?2:0)}"><img src="${src}" alt=""></div>`).join("")}</div>
+   <div class="t-heroes">${L.map(([src,x,h,r,bot],i)=>`<div class="t-h ${r===2?"back":r===1?"mid":""}" style="left:${x}%;height:${h}%;${bot!=null?`bottom:${bot}%;`:""}animation-delay:${.1+(2-r)*.25+i*.05}s;z-index:${r===2?1:r===1?2:3+(x===50?2:0)}"><img src="${src}" alt=""></div>`).join("")}</div>
    <div class="t-vig"></div>
    <div class="t-logo"><h1><span class="t-lg" role="img" aria-label="${WORLD.title}"></span></h1><div class="t-sub">Squad Battler</div></div>
    <div class="t-tap">Tap to Start</div>
-   <div class="t-foot"><span>Chapter I · The Fallen Crown</span><button class="t-acct" id="tAcct">${CLOUD.user?"Signed in ✓":"Sign in to save"}</button></div>
+   <div class="t-foot"><span>Chapter I · The Fallen Crown</span><span class="t-fr"><button class="t-intro" id="tIntro">${icon("play")}Intro</button><button class="t-acct" id="tAcct">${CLOUD.user?"Signed in ✓":"Sign in to save"}</button></span></div>
    <div class="t-flash"></div>`;
   document.body.appendChild(t);
   // drifting embers
@@ -8797,10 +8906,11 @@ function titleScreen(){
       cx.fillStyle=p.hot?`rgba(255,${150+((p.r*30)|0)},80,${a*.85})`:`rgba(200,190,255,${a*.5})`; cx.beginPath(); cx.arc(x,y,p.r*dpr,0,6.28); cx.fill(); }
     requestAnimationFrame(tick); })(last);
   // a new player picks their captain first, as its own screen (waits for a signed-in save to load, so a saved captain is never asked for again)
-  const go=signin=>{ if(t.classList.contains("out")) return; t.classList.add("out"); setTimeout(async()=>{ run=false; t.remove();
+  const go=(signin,film)=>{ if(t.classList.contains("out")) return; t.classList.add("out"); setTimeout(async()=>{ run=false; t.remove();
+    if(film||(!signin&&!S.introSeen)) await playIntro();
     if(!signin&&!S.captain){ await Promise.race([CLOUD.ready,new Promise(r=>setTimeout(r,4000))]); if(!S.captain&&$("battle").classList.contains("hidden")&&!TUT) await capDialog(true); }
     tutHub(); },720); };
-  t.addEventListener("click",e=>{ if(e.target.id==="tAcct"&&!CLOUD.user){ e.stopPropagation(); go(true); setTimeout(()=>acctDialog(),300); return; } go(); });
+  t.addEventListener("click",e=>{ if(e.target.closest("#tIntro")){ e.stopPropagation(); go(false,true); return; } if(e.target.id==="tAcct"&&!CLOUD.user){ e.stopPropagation(); go(true); setTimeout(()=>acctDialog(),300); return; } go(); });
   addEventListener("keydown",function k(e){ if(e.key==="Enter"||e.key===" "){ removeEventListener("keydown",k); go(); } });
 }
 renderHub();
@@ -8813,5 +8923,6 @@ $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"
 CLOUD.ready=cloudInit().catch(()=>{});
 </script>
 <script src="standoff.js?v=20270101c"></script>
+<script src="grid.js?v=20270101b"></script>
 </body>
 </html>
