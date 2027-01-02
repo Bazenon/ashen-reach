@@ -8572,8 +8572,8 @@ async function tutBattle(u){
     await tutTipT("rows",$(u.uid),"Lesson 6 · Formation","We stand in a diamond. I'm the <b>Vanguard</b> at the front: tougher, and enemies aim at me. <b>Melee</b> attacks can't reach the <b>Rear</b> while the Vanguard stands, so keep healers there. Change it any time in <b>Formation</b>.");
 }
 function tutHub(){
-  if(!S.tips||S.tips.off||TUT||!$("battle").classList.contains("hidden")) return;
-  setTimeout(()=>{ if(TUT||!$("battle").classList.contains("hidden")||$("title")) return;
+  if(!S.tips||S.tips.off||TUT||!$("battle").classList.contains("hidden")||$("grid")) return;
+  setTimeout(()=>{ if(TUT||!$("battle").classList.contains("hidden")||$("title")||$("grid")) return;
     if(S.cleared===0) tutTip("story",document.querySelector('#nav button[data-tab="missions"]'),"Welcome to Crownfall","The Deepvault's seal is broken and I'm the last Warden. Follow the <b>Story</b> map: each battle brings someone new to our side.");
     else if(S.cleared>=3&&["jex","iron_sentry","seal_keeper"].every(id=>S.owned[id])) tutTip("bond",document.querySelector('#nav button[data-tab="squad"]'),"Lesson 7 · Faction Bond","The Chainbound are together again. Fighters are strongest with their <b>own faction</b>: 2, 3 or 4 of them give <b>+8%, +15% or +20%</b> HP and ATK, and a full team unlocks <b>Bedrock Oath</b>, a stone shield for everyone. See it in <b>Formation</b>.");
   },350); }
@@ -8923,6 +8923,6 @@ $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"
 CLOUD.ready=cloudInit().catch(()=>{});
 </script>
 <script src="standoff.js?v=20270101c"></script>
-<script src="grid.js?v=20270101b"></script>
+<script src="grid.js?v=20270101c"></script>
 </body>
 </html>

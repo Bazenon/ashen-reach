@@ -209,6 +209,23 @@ const TILE={ move:["rgba(236,222,190,.5)","rgba(255,244,215,.8)",null], stay:["r
   meta:["rgba(255,70,50,.5)","rgba(255,160,120,.95)","burst"] };
 const ICO={}; function icoImg(n){ if(ICO[n]) return ICO[n]; const i=new Image(); i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" color="#fff">${ICONS[n]||""}</svg>`); return ICO[n]=i; }
 
+/* ---------- tutorial: the tile board's lessons, in the game's own tip box (tutTip in index.html).
+   Each shows once, in any battle, never in AUTO; "Skip tutorial" turns them all off. ---------- */
+const tutG=(k,el,title,text)=>(G.auto||G.over||typeof tutTip!=="function"||tutSeen(k))?Promise.resolve(false):tutTip(k,el,title,text);
+function tilesRect(plan){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const T of plan.values()){ const p=iso(T.c,T.r); for(const [dx,dy] of [[-HX,0],[HX,0],[0,-HY],[0,HY]]){ const q=toScreen(p.x+dx,p.y+dy); x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); } }
+  x0=Math.max(4,x0); y0=Math.max(4,y0); x1=Math.min(innerWidth-4,x1); y1=Math.min(innerHeight-4,y1);
+  return {getBoundingClientRect:()=>({left:x0,top:y0,right:x1,bottom:y1,width:x1-x0,height:y1-y0})}; }
+async function tutTurn(u){ await sleep(350); if(!G.sel||G.sel.u!==u) return;
+  await tutG("g_tiles",tilesRect(G.sel.plan),"Tile Battles","Every <b>lit tile</b> is an action. <b>Orange</b> attacks, <b>purple</b> uses a skill, <b>green</b> heals or shields, <b>beige</b> just moves, and your own tile guards. Tap one: your fighter walks there and does it.");
+  if(!G.sel||G.sel.u!==u) return;
+  await tutG("g_goal",$g(".g-goal"),"Turns and Stars","Win within <b>10 turns</b>. Each goal here is a star: win, lose no one, and win fast.");
+  if(!G.sel||G.sel.u!==u) return;
+  const m=ultOf(u); if(m&&usableG(u,m)) await tutG("g_meta",$g("[data-k=meta]"),"Meta Skills","Attacks fill your team's <b>Meta</b> energy. When there's enough, this button lights up: tap it, then tap a red enemy. Your fighter walks into range and unleashes <b>"+m.name+"</b>.");
+  if(!G.sel||G.sel.u!==u) return;
+  await tutG("g_hold",$g(".g-card"),"Know your foe","<b>Hold</b> any fighter to see their stats and skills. Hold the Meta button to read what it does.");
+}
+
 /* ---------- damage, healing and effects ---------- */
 function gCalc(a,t,power){ const eff=effMult(a.el,t.el);
   const rage=G.round>LIMIT-3?1+.12*(G.round-(LIMIT-3)):1;
@@ -428,7 +445,8 @@ function tap(x,y){ const S=G.sel; const u=pickUnit(x,y); const t=tileAt(x,y);
     let best=null, bd=1e9; for(const f of alive()){ if(!S.metaT.has(key(f.c,f.r))) continue; const w=feetW(f), p=toScreen(w.x,w.y-FIG_H*.35), d=Math.hypot(p.x-x,p.y-y); if(d<bd){ bd=d; best=f; } }
     if(best&&bd<FIG_H*.75*G.cam.z){ finishChoice({type:"meta",t:best}); return; } S.meta=false; hint("Meta skill put away"); renderSkills(); return; }
   // a tapped fighter counts as the tile it stands on when that tile is lit (the fighter's own tile), else show its card
-  let k=t&&key(t.c,t.r); if(u&&S.plan.has(key(u.c,u.r))) k=key(u.c,u.r); else if(u){ renderCard(u); return; }
+  // a lit tile under the finger wins, even behind a fighter's body; else a tapped fighter on its own lit tile; else show its card
+  let k=t&&key(t.c,t.r); if(!(k&&S.plan.has(k))){ if(u&&S.plan.has(key(u.c,u.r))) k=key(u.c,u.r); else if(u){ renderCard(u); return; } }
   const T=k&&S.plan.get(k); if(!T) return;
   finishChoice({type:"tile",T}); }
 function tileName(T){ return T.type==="atk"?`Attack ${T.tg.name}`:T.type==="skill"?`${T.m.name} on ${T.tg.name}`:T.type==="sup"?`${T.m.name}${T.tg&&T.tg!==G.sel.u?" on "+T.tg.name:""}`:T.type==="stay"?"Stay and guard":"Move here"; }
@@ -454,8 +472,8 @@ async function turn(u){
   decay(u); renderSkills(); }
 function decay(u){ for(const k of ["weaken","soak","sealed","haste","taunt"]) if(u.st[k]>0) u.st[k]--; }
 async function playerTurn(u){
-  G.sel={u, meta:false}; selRefresh();
-  if(!G.toldTiles){ G.toldTiles=1; hint("Tap a lit tile: orange attacks, purple is a skill, green helps, beige just moves"); } else hint(`${u.name}'s turn`);
+  G.sel={u, meta:false}; selRefresh(); tutTurn(u);
+  if(!G.toldTiles&&(G.auto||!S.tips||S.tips.off||S.tips.g_tiles)){ G.toldTiles=1; hint("Tap a lit tile: orange attacks, purple is a skill, green helps, beige just moves"); } else hint(`${u.name}'s turn`);
   while(G.on&&!G.over){ const ch=await new Promise(r=>G.waiting=r);
     if(ch==="auto"){ G.sel=null; renderSkills(); return aiTurn(u); }
     if(ch.type==="meta"){ const m=ultOf(u); G.sel=null; renderSkills(); await metaGo(u,m,ch.t); return; }
@@ -504,7 +522,7 @@ async function act(u,m,t){
 async function group(u,t){ if(!t.alive) return; const mates=alive(u.side).filter(a=>a!==u&&cheb(a,t)===1&&a.groupR!==G.round&&!(a.st.stun>0));
   if(!mates.length) return; let n=0;
   for(const a of mates){ if(!t.alive) break; a.groupR=G.round; n++; const af=feetW(a), tf=feetW(t); if(tf.x!==af.x) a.face=tf.x>af.x?"r":"l";
-    if(n===1) banner("Group Attack","",u.side); focus([af,tf],1.25);
+    if(n===1){ banner("Group Attack","",u.side); if(u.side==="p") await tutG("g_group",null,"Group Attacks","Allies standing <b>next to</b> the enemy you hit jump in with a free strike, once a round each. Crowd your targets!"); } focus([af,tf],1.25);
     const dx=(tf.x-af.x)*.5, dy=(tf.y-af.y)*.5;
     await tween(100,q=>{ const e=ease(q); a.ox=dx*e; a.oy=dy*e; a.jump=Math.sin(q*3.14)*26; });
     slashFx(tf.x,tf.y-FIG_H*.45,elCol(a.el)); await land(a,{power:.55},[t],t);
@@ -525,7 +543,7 @@ function knock(x,by){ const a=feetW(by), b=feetW(x), L=Math.hypot(b.x-a.x,b.y-a.
 async function chain(u,t){ let n=0; const used=new Set([u]);
   while(t.alive&&t.combo&&n<4){ const st=t.combo, x=alive(u.side).find(a=>!used.has(a)&&a.d.chase&&a.d.chase.on===st&&cheb(a,t)<=3&&!(a.st.stun>0));
     if(!x) break; used.add(x); n++; const C=x.d.chase;
-    if(n===1&&!G.chained){ G.chained=1; await splash(x,"First Chain",C.name); } else { pop(x,`CHAIN ${n}`,"chain"); banner(`Chain x${n}`,C.name,"chain"); }
+    if(n===1&&!G.chained){ G.chained=1; await splash(x,"First Chain",C.name); if(x.side==="p") await tutG("g_chain",null,"Chains","Some hits knock foes <b>down</b>, <b>up</b> or leave them <b>staggered</b>. A nearby ally who chases that state follows up by themselves, and chains can keep going. Each chain hit adds Meta energy."); } else { pop(x,`CHAIN ${n}`,"chain"); banner(`Chain x${n}`,C.name,"chain"); }
     const xf=feetW(x), tf=feetW(t), dx=(tf.x-xf.x)*.7, dy=(tf.y-xf.y)*.7; if(tf.x!==xf.x) x.face=tf.x>xf.x?"r":"l"; focus([xf,tf],1.3);
     await tween(110,q=>{ const e=ease(q); x.ox=dx*e; x.oy=dy*e; x.jump=Math.sin(q*3.14)*40; });
     slashFx(tf.x,tf.y-FIG_H*.5,elCol(x.el)); t.combo=null;
