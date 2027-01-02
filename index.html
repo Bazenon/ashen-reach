@@ -8513,6 +8513,7 @@ async function storyStart(i){ capResolve(); const sc=SCENES[i], C=CHAPTERS[MISSI
   if(!ms.solo&&squadCost()>COST_CAP){ alert(`Your team costs ${squadCost()}/${COST_CAP}. Swap a fighter out in Formation first.`); tab="squad"; renderHub(); return; }
   if(!S.captain&&sc&&i>=S.cleared) await capDialog(true);
   if(sc&&sc.pre) await playScene(sc.pre,(BATTLE_BG[i]||{}).src,`${MISSIONS[i].chapter} · ${MISSIONS[i].name}`);   // every time, replays too: Skip ends it
+  if(i>=(S.cleared||0)&&window.gridExplore&&SET().grid!==false&&!ms.solo){ const go=await gridExplore(i); if(!go) return; }   // first time only: walk the area, then fight
   startBattle(i); }
 /* ======================= TUTORIAL =======================
    Chapter I teaches one thing at a time. Each tip shows once (S.tips), dims the screen, spotlights what it talks about,
@@ -8923,6 +8924,6 @@ $("acct").onclick=e=>{ if(e.target.id==="acct") $("acct").classList.add("hidden"
 CLOUD.ready=cloudInit().catch(()=>{});
 </script>
 <script src="standoff.js?v=20270101c"></script>
-<script src="grid.js?v=20270101c"></script>
+<script src="grid.js?v=20270101d"></script>
 </body>
 </html>
